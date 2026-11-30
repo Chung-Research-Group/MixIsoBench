@@ -22,7 +22,7 @@ class Classification(unittest.TestCase):
         self.assertEqual(len(registry.FAMILIES), 7)
         self.assertEqual(registry.FAMILIES[-1], "Equal-loading correlations")
         counts = Counter(row["model_family"] for row in self.rows.values())
-        self.assertEqual([counts[family] for family in registry.FAMILIES], [14, 7, 11, 8, 23, 2, 1])
+        self.assertEqual([counts[family] for family in registry.FAMILIES], [14, 7, 11, 9, 23, 2, 1])
         self.assertEqual({key for key, row in self.rows.items() if row["model_family"] == "Thermodynamic Langmuir models"},
                          {"Chen_gL_predictive", "Chen_gL"})
 
@@ -47,9 +47,9 @@ class Classification(unittest.TestCase):
                                                       "gBET_VLE", "RAST_DSL_SPD_aNRTL"})
         self.assertEqual(ids("nonideality", "Wilson"), {"VST_Wilson_original", "VST_Wilson_shared", "RAST_DSL", "RAST_T",
                                                        "RAST_T_generalized"})
-        self.assertEqual(Counter(row["nonideality"] for row in self.rows.values())["none"], 43)
+        self.assertEqual(Counter(row["nonideality"] for row in self.rows.values())["none"], 44)
         # A surface with two sites, regions or an energy distribution is in five families.
-        self.assertEqual(len(ids("heterogeneity", "two-site")), 14)
+        self.assertEqual(len(ids("heterogeneity", "two-site")), 15)
         self.assertEqual(ids("heterogeneity", "regions"), {"MREL", "MR_MSL"})
         self.assertEqual(ids("heterogeneity", "energy distribution"), {"AHEL_uniform", "HIAS_binomial"})
         explicit = {row["model_family"] for row in self.rows.values() if row["heterogeneity"] != "none"}
@@ -75,7 +75,7 @@ class Classification(unittest.TestCase):
         done = subprocess.run([sys.executable, str(ROOT / "tools" / "render_catalog.py"), "--check"],
                               capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertIn("**66 workflows for 38 models in seven families**", (ROOT / "README.md").read_text(encoding="utf-8"))
+        self.assertIn("**67 workflows for 38 models in seven families**", (ROOT / "README.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

@@ -49,7 +49,8 @@ class WilkinsGuideTests(unittest.TestCase):
         r = select_dsbet(F200, coadsorption="nonideal", evidence="expected")
         self.assertEqual([p["selected_model"] for p in r["components"]], ["DSL", "BET"])
         self.assertEqual(r["first_pairing"], "EES")
-        self.assertIn("Langmuir second gas", r["scope"])
+        self.assertIn("Wilkins_selected", r["scope"])
+        self.assertIn("upper-layer affinity", r["scope"])
 
     def test_binary_observations_used_only_if_they_inform_a_pairing(self):
         for stage in ("unassessed", "single_ok", "dual_failed"):

@@ -4,7 +4,7 @@ Predict binary adsorption from two pure isotherms. Add independent mixture measu
 
 ## Models
 
-The catalogue contains **66 workflows for 38 models in seven families**. Each workflow specifies its pure inputs, mixing rule and any independent measurements it requires. [Workflows and original papers](docs/workflows.md) · [Literature survey](docs/literature/README.md) · [Workflow CSV](src/mixture_isotherms/data/workflows.csv)
+The catalogue contains **67 workflows for 38 models in seven families**. Each workflow specifies its pure inputs, mixing rule and any independent measurements it requires. [Workflows and original papers](docs/workflows.md) · [Literature survey](docs/literature/README.md) · [Workflow CSV](src/mixture_isotherms/data/workflows.csv)
 
 <!-- model-index:start -->
 ![Seven approaches to mixture adsorption: competition for sites, unequal molecular footprints, lattice occupancy, successive layers, adsorbed solutions, local composition, and pure-gas pressures at equal uptake.](docs/assets/model-families.svg)
@@ -14,17 +14,17 @@ The catalogue contains **66 workflows for 38 models in seven families**. Each wo
 | [Langmuir-type forms](docs/workflows.md#langmuir-type-forms) | An explicit equation for competition on sites | 7 | 14 | Extended Langmuir, competitive Toth, dual-site Langmuir |
 | [Size-corrected explicit forms](docs/workflows.md#size-corrected-explicit-forms) | An explicit equation with a correction for unequal capacities | 4 | 7 | LeVan–Vermeulen, segregated explicit isotherm |
 | [Lattice and exchange models](docs/workflows.md#lattice-and-exchange-models) | A lattice or a solution with vacancies | 8 | 11 | Vacancy solution theory, multisite Langmuir |
-| [Multilayer forms](docs/workflows.md#multilayer-forms) | Successive layers | 3 | 8 | Extended BET, generalized BET |
+| [Multilayer forms](docs/workflows.md#multilayer-forms) | Successive layers | 3 | 9 | Extended BET, generalized BET |
 | [Adsorbed solution theories](docs/workflows.md#adsorbed-solution-theories) | Pure reference states at the spreading pressure of the mixture | 14 | 23 | IAST, RAST, segregated IAST |
 | [Thermodynamic Langmuir models](docs/workflows.md#thermodynamic-langmuir-models) | A Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites | 1 | 2 | Generalized Langmuir |
 | [Equal-loading correlations](docs/workflows.md#equal-loading-correlations) | Pure gas pressures at equal uptake | 1 | 1 | Cook–Basmadjian |
 
-Three ingredients occur in more than one family: non-ideal mixing (23 workflows), surface heterogeneity (19) and a size effect (15). [Attributes](docs/workflows.md#attributes-across-families)
+Three ingredients occur in more than one family: non-ideal mixing (23 workflows), surface heterogeneity (20) and a size effect (15). [Attributes](docs/workflows.md#attributes-across-families)
 <!-- model-index:end -->
 
 ## Run a comparison
 
-For the dual-site BET family, the [Wilkins selection guide](docs/models/wilkins.md) starts from each pure isotherm and shows which site pairings to try. Open **DSBET guide** in the workbench or run `mixisobench wilkins examples/wilkins/f200.json`.
+Select `Wilkins_selected` (workflow 67) to fit the pure isotherms and predict mixture loadings. With several possible site assignments the workbench shows their loading ranges. Independent mixture data can select a pairing. [Run the F-200 CO₂/H₂O example](examples/wilkins/f200/README.md) · [Selection criteria and inputs](docs/models/wilkins.md)
 
 ```sh
 python -m pip install .

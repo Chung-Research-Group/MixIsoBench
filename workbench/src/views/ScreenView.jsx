@@ -65,6 +65,9 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
                 </td>
                 <td>
                   <span className="wf-label">{t.workflow}</span>
+                  {t.workflow === "Wilkins_selected" && report.wilkins_choice?.wilkins_pure_models && <small className="wf-family">
+                    {[report.wilkins_choice.wilkins_pure_models, report.wilkins_choice.wilkins_pure_basis, report.wilkins_choice.wilkins_pairing, report.wilkins_choice.wilkins_selection_basis].filter(Boolean).map((x) => String(x).replaceAll("_", " ")).join(", ")}
+                  </small>}
                   {all ? <span className="wf-family"><ModelLink origin={t.origin}>{shortForm(t.form)}</ModelLink></span> : null}
                 </td>
                 {all ? null : <td className="wf-form"><ModelLink origin={t.origin}>{shortForm(t.form)}</ModelLink></td>}

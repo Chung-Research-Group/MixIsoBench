@@ -40,7 +40,7 @@ function Field({ label, value, options, onChange, disabled = false }) {
   );
 }
 
-export default function WilkinsView({ inputs, onChange, names, evaluate, runtime, onSave }) {
+export default function WilkinsView({ inputs, onChange, names, evaluate, runtime, onSave, info, temperature, onTemperature, onApply, onData }) {
   const [answer, setAnswer] = useState(null);
   const [error, setError] = useState("");
   const name1 = names?.[0] || "Component 1";
@@ -61,6 +61,9 @@ export default function WilkinsView({ inputs, onChange, names, evaluate, runtime
   }, [request, evaluate, runtime.ready]);
 
   const result = answer?.request === request ? answer.result : null;
+  const hasCalibration = Object.entries(info?.calibration || {}).some(([t, count]) => Math.abs(Number(t) - Number(temperature)) <= 1e-5 && count > 0);
+  const pureReady = result?.components.every((c) => c.selected_model);
+  const canApply = !!(info?.labels.material && temperature && pureReady && result.stage !== "exhausted");
   const eligible = answer?.request.components === components ? answer.result.eligible_pairings : [];
   const changeBasis = (patch) => onChange({ ...inputs, ...patch, rejected_pairings: [], accepted_pairing: null });
   const changeComponent = (index, next) => {
@@ -75,12 +78,15 @@ export default function WilkinsView({ inputs, onChange, names, evaluate, runtime
   return (
     <div className="view stack wilkins-view">
       <header>
-        <h1>Wilkins DSBET selection guide</h1>
-        <p>Choose a pure isotherm for each gas, then assess how the two gases share adsorption sites.
-          The guide uses your assessment of each fit. <a href={FIGURES + "#page=20"} target="_blank" rel="noreferrer">Wilkins et al., SI Figs. S3–S4</a></p>
+        <h1>Wilkins mixture prediction</h1>
+        <p>Run <code>Wilkins_selected</code> from Data to compare pure fits by AICc. Record an assessment here to use a specific pure fit or site pairing at one temperature. <a href={FIGURES + "#page=20"} target="_blank" rel="noreferrer">Wilkins et al., SI Figs. S3–S4</a></p>
       </header>
       <section aria-labelledby="wilkins-pure-title">
         <h2 id="wilkins-pure-title" className="row-title">Pure isotherms</h2>
+        {info?.temperatures.length > 0 && <div className="view-controls">
+          <Field label="Pure-fit temperature (K)" value={temperature} onChange={onTemperature}
+            options={info.temperatures.map((t) => [String(t), String(t)])} />
+        </div>}
         <div className="cols2">
           {request.components.map((component, i) => {
             const { isotherm_type: type, fit_stage: stage } = component;
@@ -140,8 +146,14 @@ export default function WilkinsView({ inputs, onChange, names, evaluate, runtime
           <>
             <p>{result.next_action}</p>
             {result.eligible_pairings.length ? <p>Applicable pairings: {result.eligible_pairings.map((p) => PAIRINGS[p]).join(", ")}.</p> : null}
-            {result.eligible_pairings.includes("EES") ? <p>{result.scope}</p> : null}
-            {result.used_binary_data ? <p>Reserve independent measurements for validation.</p> : null}
+            {result.used_binary_data ? <p>Keep the states used for this decision separate from the binary states used for scoring.</p> : null}
+            {hasCalibration && result.stage === "pairing" && <p>The calibration loadings at {temperature} K can select among the eligible pairings.</p>}
+            {info ? <>
+              {!info.labels.material ? <p>The pure tables need a material name to attach a temperature-specific selection.</p> : null}
+              {!hasCalibration && result.stage === "pairing" && !result.first_pairing && !result.accepted_pairing && result.remaining_pairings.length > 1 && <p>The prediction will report the range of the eligible pairings. Separate binary calibration can select one pairing.</p>}
+              <button type="button" id="apply-wilkins" className="button" disabled={!canApply}
+                onClick={() => onApply(request)}>Use in mixture predictions{temperature ? ` at ${temperature} K` : ""}</button>
+            </> : <button type="button" className="button" onClick={onData}>Load pure isotherms</button>}
             <button type="button" className="text-button"
               onClick={() => onSave("wilkins_selection.json", JSON.stringify({ inputs: request, decision: result }, null, 2))}>
               Download decision record

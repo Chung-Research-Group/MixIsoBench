@@ -1,6 +1,6 @@
 # Binary adsorption models
 
-66 workflows for 38 models in 7 families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
+67 workflows for 38 models in 7 families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
 
 A family is the framework that builds the mixture equilibrium: an explicit equation for competition on sites, an explicit equation with a correction for unequal capacities, a lattice or a solution with vacancies, successive layers, pure reference states at the spreading pressure of the mixture, a Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites, or pure gas pressures at equal uptake. A variant stays in the family of its parent equation. Three ingredients occur in more than one family. The registry gives them as attributes; see [Attributes across families](#attributes-across-families).
 
@@ -46,7 +46,7 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | --- | --- | --- |
 | Extended single-site BET | [Gritti & Guiochon (2003)](https://doi.org/10.1016/S0021-9797(03)00332-1) | `BET_free`, `BET_common` |
 | Generalized BET (gBET) | [Hamid & Chen (2024)](https://doi.org/10.1021/acs.iecr.4c00666) | `gBET_VLE` |
-| Extended dual-site BET (DSBET) | [Wilkins et al. (2025)](https://doi.org/10.1021/acs.iecr.5c02627) | `DBET_free_aligned`, `DBET_free_crossed`, `DBET_common_aligned`, `DBET_common_crossed`, `DBET_common_EES` |
+| Extended dual-site BET (DSBET) | [Wilkins et al. (2025)](https://doi.org/10.1021/acs.iecr.5c02627) | `DBET_free_aligned`, `DBET_free_crossed`, `DBET_common_aligned`, `DBET_common_crossed`, `DBET_common_EES`, `Wilkins_selected` |
 
 ## Adsorbed solution theories
 
@@ -102,7 +102,7 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 
 | Value | Families | Workflow IDs |
 | --- | --- | --- |
-| two-site | Langmuir-type forms, Size-corrected explicit forms, Multilayer forms, Adsorbed solution theories | `DSL_free_aligned`, `DSL_free_crossed`, `DSL_common_aligned`, `DSL_common_crossed`, `DSL_common_EES`, `SEI_DSL_aligned`, `SEI_DSL_crossed`, `DBET_free_aligned`, `DBET_free_crossed`, `DBET_common_aligned`, `DBET_common_crossed`, `DBET_common_EES`, `SIAST_DSL_aligned`, `SIAST_DSL_crossed` |
+| two-site | Langmuir-type forms, Size-corrected explicit forms, Multilayer forms, Adsorbed solution theories | `DSL_free_aligned`, `DSL_free_crossed`, `DSL_common_aligned`, `DSL_common_crossed`, `DSL_common_EES`, `SEI_DSL_aligned`, `SEI_DSL_crossed`, `DBET_free_aligned`, `DBET_free_crossed`, `DBET_common_aligned`, `DBET_common_crossed`, `DBET_common_EES`, `SIAST_DSL_aligned`, `SIAST_DSL_crossed`, `Wilkins_selected` |
 | regions | Langmuir-type forms, Lattice and exchange models | `MREL`, `MR_MSL` |
 | energy distribution | Langmuir-type forms, Adsorbed solution theories | `AHEL_uniform`, `HIAS_binomial` |
 | site types | Lattice and exchange models | `Nitta_heterogeneous` |
@@ -138,7 +138,7 @@ Use `mixisobench workflows --format grouped` to browse the families or `mixisobe
 
 ## Model notes
 
-For dual-site BET, use the [Wilkins submodel and site-pairing guide](models/wilkins.md) to follow the authors' selection procedure.
+For dual-site BET, [workflow 67](models/wilkins.md) fits the pure isotherms and calculates component loadings for the selected or eligible site assignments. Automatic pure-fit selection and binary calibration are available.
 
 For the physical inputs to the heterogeneous Nitta and Ruthven cage models, see the [century review](literature/century.md).
 

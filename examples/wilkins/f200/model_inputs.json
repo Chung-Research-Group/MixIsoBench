@@ -1,0 +1,18 @@
+{
+  "material": "F-200",
+  "components": ["CO2", "H2O"],
+  "conditions": [
+    {
+      "workflow": "Wilkins_selected",
+      "T_K": 303.15,
+      "parameters": {
+        "components": [
+          {"name": "CO2", "isotherm_type": "I", "fit_stage": "dual_ok"},
+          {"name": "H2O", "isotherm_type": "II", "fit_stage": "single_ok", "single_model": "BET"}
+        ],
+        "coadsorption": "nonideal",
+        "evidence": "observed"
+      }
+    }
+  ]
+}

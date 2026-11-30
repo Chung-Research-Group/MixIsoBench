@@ -30,13 +30,15 @@ def calculate(inputs, workflows, ratios, site_capacity=None, vacancy_capacity=No
         paths = {}
         for key, content in inputs.items():
             if content is not None:
-                paths[key] = folder / ("gbet.json" if key == "gbet" else f"{key}.csv")
+                suffix = ".json" if key in ("gbet", "wilkins") else ".csv"
+                paths[key] = folder / (key + suffix)
                 paths[key].write_bytes(content)
         output, comparison = folder / "predictions.csv", folder / "comparison.csv"
         run_predictions(Namespace(pure_1=paths["pure_1"], pure_2=paths["pure_2"],
                                   states=paths["states"], calibration=paths.get("calibration"),
                                   workflow=workflows, area_ratios=ratios, site_capacity=site_capacity,
                                   vacancy_capacity=vacancy_capacity, gbet_input=paths.get("gbet"),
+                                  wilkins_decision=paths.get("wilkins"),
                                   uniquac_volume=uniquac_volume, uniquac_surface=uniquac_surface,
                                   output=output, summary=None, comparison=comparison))
         return output.read_bytes(), comparison.read_bytes()
@@ -146,7 +148,12 @@ def main():
     if "CAMT_GM" in selected:
         capacity_text = st.text_input("Shared site capacity for CAMT (mol/kg)",
                                       help="Use the molar inventory of singly occupied adsorption sites accessible to both gases.")
-    calibration_needed = any(registry[key]["binary_calibration"].lower() == "true" for key in selected)
+    if "Wilkins_selected" in selected:
+        decision = st.file_uploader("Wilkins assessment for one temperature (optional)", type=["json"],
+                                    help="Leave empty to select the pure forms by AICc. Separate binary calibration can select the site pairing.")
+        inputs["wilkins"] = decision.getvalue() if decision is not None else None
+    calibration_needed = ("Wilkins_selected" in selected or
+                          any(registry[key]["binary_calibration"].lower() == "true" for key in selected))
     if not calibration_needed:
         inputs["calibration"] = None
     signature = (source, tuple(selected), ratio_text, capacity_text, vacancy_text, volume_text, surface_text,
@@ -178,6 +185,8 @@ def main():
     st.caption("Extrapolated predictions use pure-isotherm inputs beyond their supplied range. Talu SPD gives adsorbed mole fractions only at a calibrated pressure.")
     visible = ["state_id","workflow","T_K","P_bar_abs","y1","status","outside_pure_range",
                "q1_pred_mol_kg","q2_pred_mol_kg","x1_pred","x2_pred","detail"]
+    if "Wilkins_selected" in selected:
+        visible += ["wilkins_pure_models", "wilkins_pairing", "wilkins_selection_basis", "wilkins_candidates"]
     st.dataframe(rows[visible], hide_index=True)
     st.download_button("Download predictions", predictions, "predictions.csv", "text/csv")
     scores = pd.read_csv(BytesIO(comparison))

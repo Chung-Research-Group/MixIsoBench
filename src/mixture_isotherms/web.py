@@ -26,7 +26,9 @@ from .wilkins import select_dsbet
 
 
 # Status codes of a surface node.
-OK, EXTRAPOLATED, NO_PREDICTION, FAILED = 0, 1, 2, 3
+OK, EXTRAPOLATED, NO_PREDICTION, FAILED, SELECTION_PENDING = 0, 1, 2, 3, 4
+_WILKINS_RECORDED = ("wilkins_pure_models", "wilkins_pure_basis", "wilkins_pairing", "wilkins_selection_basis")
+_WILKINS_BOUNDS = ("wilkins_q1_min_mol_kg", "wilkins_q1_max_mol_kg", "wilkins_q2_min_mol_kg", "wilkins_q2_max_mol_kg")
 # Half step in ln(f) of the central differences for the response matrix. An eigenvalue counts as
 # negative below -_EIGEN_TOL times the largest matrix element, which is above the difference error.
 _STEP = 1e-3
@@ -191,6 +193,7 @@ class Session:
             "references": references,
             "calibration": {str(t): len(pairs[0]) for t, pairs in self.calibration.items()},
             "area_ratios": self.area_ratios,
+            "wilkins_conditions": self.model_inputs.get("Wilkins_selected", {}),
             "default_workflows": cli.select_workflows(None, self.registry, bool(self.calibration)),
         })
 
@@ -216,9 +219,12 @@ class Session:
             if key == "SipsHenry_dry" and cli.wet_components(self.labels):
                 missing.append("a dry mixture")
             missing += other
+            wilkins_with_binary = key == supplied.WILKINS and (bool(self.calibration) or any(
+                choice.get("evidence") == "observed" for choice in self.model_inputs.get(key, {}).values()))
             rows.append({
                 "workflow": key, "row": row["row"], "family": row["model_family"], "form": row["model_form"],
                 "fit": row["fit"], "binary": binary, "areas": areas, "control": key == cli.CONTROL,
+                "pure_preset": not (binary or wilkins_with_binary or key == cli.CONTROL),
                 "other": bool(other), "temperature": key in temperature_fits.IDS,
                 "sources": [u for u in row.get("source_urls", "").split(";") if u], "missing": missing,
                 # The paper that first gave the mixture model of this workflow.
@@ -395,20 +401,33 @@ class Session:
         q = np.full((2, *shape), np.nan)
         status = np.full(shape, FAILED, dtype=int)
         detail = {}
+        wilkins_choice = {}
+        wilkins_ranges = {}
         perturbed = np.full((len(workflows), len(pressures), len(y1), 4, 2), np.nan)   # [..., state, component]
         pure_at_data = [np.full((len(workflows), len(f)), np.nan) for _, f, _ in reference]
         pure_curve = [np.full((len(workflows), n_curve), np.nan) for _ in data]
         index = {wf: n for n, wf in enumerate(workflows)}
-        codes = {"ok": OK, "extrapolated": EXTRAPOLATED, "outside_pure_range": NO_PREDICTION}
+        codes = {"ok": OK, "extrapolated": EXTRAPOLATED, "outside_pure_range": NO_PREDICTION,
+                 "selection_pending": SELECTION_PENDING}
         for row in rows:
             w = index[row["workflow"]]
             kind, *where = row["state_id"].split(":")
             q1, q2 = _number(row, "q1_pred_mol_kg"), _number(row, "q2_pred_mol_kg")
             if kind == "s":
                 i, j = map(int, where)
+                if row["workflow"] == "Wilkins_selected":
+                    if not wilkins_choice and row.get("wilkins_pure_basis"):
+                        wilkins_choice = {field: row.get(field, "") for field in _WILKINS_RECORDED}
+                    if row["status"] == "selection_pending" and row.get("wilkins_candidates"):
+                        if not wilkins_ranges:
+                            wilkins_ranges = {field: np.full(shape[1:], np.nan) for field in _WILKINS_BOUNDS}
+                            wilkins_ranges["wilkins_candidates"] = np.full(shape[1:], "", dtype=object)
+                        for field in _WILKINS_BOUNDS:
+                            wilkins_ranges[field][i, j] = _number(row, field)
+                        wilkins_ranges["wilkins_candidates"][i, j] = row.get("wilkins_candidates", "")
                 q[0, w, i, j], q[1, w, i, j] = q1, q2
                 status[w, i, j] = codes.get(row["status"], FAILED)
-                if status[w, i, j] == FAILED and row["workflow"] not in detail:
+                if status[w, i, j] >= FAILED and row["workflow"] not in detail:
                     detail[row["workflow"]] = f"{row['status']}: {row.get('detail', '')}".strip(": ")
             elif kind == "j":
                 i, j, which = map(int, where)
@@ -449,6 +468,7 @@ class Session:
         return {
             "temperature": float(temperature), "workflows": workflows, "P": pressures, "y1": y1, "q": q,
             "status": status, "detail": detail, "nrmse": nrmse, "negative": negative, "checked": checked,
+            "wilkins_choice": wilkins_choice, "wilkins_ranges": wilkins_ranges,
             "data": data, "curve_f": curve_f, "pure_curve": pure_curve, "measured": measured,
             "pure_at_data": pure_at_data if measured else [np.empty((len(workflows), 0)) for _ in data],
         }
@@ -464,14 +484,17 @@ class Session:
         raise ValueError(f"The analysis has no temperature {temperature} K")
 
     def _admit(self, a, factor, floor, overrides):
-        fit = np.nanmean(a["nrmse"], axis=1)
+        errors = a["nrmse"]
+        n_errors = np.count_nonzero(~np.isnan(errors), axis=1)
+        fit = np.divide(np.nansum(errors, axis=1), n_errors, out=np.full(len(errors), np.nan), where=n_errors > 0)
         runnable = [w for w, wf in enumerate(a["workflows"]) if np.isfinite(fit[w])]
-        best = float(np.min(fit[runnable])) if runnable else math.nan
+        fixed = [w for w in runnable if a["workflows"][w] != "Wilkins_selected"]
+        best = float(np.min(fit[fixed or runnable])) if runnable else math.nan
         limit = max(factor * best, floor) if runnable else math.nan
         table = []
         for w, wf in enumerate(a["workflows"]):
             n = a["status"][w].size
-            failed = int((a["status"][w] == FAILED).sum())
+            failed = int((a["status"][w] >= FAILED).sum())
             reasons = []
             if not np.isfinite(fit[w]):
                 reasons.append(a["detail"].get(wf, "no pure-component limit"))
@@ -532,7 +555,8 @@ class Session:
         table, limit, best = self._admit(a, float(factor), float(floor), dict(overrides or {}))
         admitted = [n for n, row in enumerate(table) if row["admitted"]]
         forms = {}
-        for n in admitted:
+        voters = [n for n in admitted if table[n]["workflow"] != "Wilkins_selected"]
+        for n in voters:
             forms.setdefault(table[n]["form"], []).append(n)
         shape = a["q"].shape[2:]
         consensus = np.full((2, *shape), np.nan)
@@ -559,7 +583,7 @@ class Session:
                         distance[w] = mean_rel[w][use].mean()
         combined = np.nanmean(spread, axis=0) if forms else np.full(shape, np.nan)
         representative = None
-        candidates = [n for n in admitted if coverage[n] >= 0.95 and np.isfinite(distance[n])]
+        candidates = [n for n in voters if coverage[n] >= 0.95 and np.isfinite(distance[n])]
         if candidates:
             representative = table[min(candidates, key=lambda n: distance[n])]["workflow"]
         for n, row in enumerate(table):
@@ -569,6 +593,7 @@ class Session:
         return _plain({
             "temperature": a["temperature"], "workflows": a["workflows"], "P": a["P"], "y1": a["y1"],
             "measured": a["measured"], "temperature_fit": self.temperature_fit,
+            "wilkins_choice": a["wilkins_choice"], "wilkins_ranges": a["wilkins_ranges"],
             "reference_temperature": self.reference_temperature,
             "q1": a["q"][0], "q2": a["q"][1], "status": a["status"], "negative": a["negative"],
             "table": table, "limit": limit, "best_nrmse": best, "factor": factor, "floor": floor,
@@ -607,7 +632,7 @@ class Session:
                 "distance_mean": sum(distances) / len(distances) if complete else None,
             })
         everywhere = [row for row in rows if row["n_admitted"] == len(temperatures)]
-        candidates = [row for row in everywhere if row["distance_mean"] is not None]
+        candidates = [row for row in everywhere if row["distance_mean"] is not None and row["workflow"] != "Wilkins_selected"]
         return {
             "temperatures": temperatures, "reports": each,
             "across": {
@@ -653,7 +678,10 @@ class Session:
         temperatures = sorted(self._analyses) if temperature is None else [temperature]
         fields = ["material", "component_1", "component_2", "T_K", "P_bar_abs", "y1", "f1_bar", "f2_bar",
                   "source", "q1_mol_kg", "q2_mol_kg", "status"]
-        names = {OK: "ok", EXTRAPOLATED: "extrapolated", NO_PREDICTION: "outside_pure_range", FAILED: "unavailable"}
+        if workflow == "Wilkins_selected":
+            fields += [*_WILKINS_RECORDED, *_WILKINS_BOUNDS, "wilkins_candidates"]
+        names = {OK: "ok", EXTRAPOLATED: "extrapolated", NO_PREDICTION: "outside_pure_range",
+                 FAILED: "unavailable", SELECTION_PENDING: "selection_pending"}
         rows = []
         for value in temperatures:
             report = self.report(temperature=value, factor=factor, floor=floor, overrides=overrides, n_suggest=0)
@@ -667,11 +695,17 @@ class Session:
                 q1, q2, status, source = report["q1"][w], report["q2"][w], report["status"][w], workflow
             for i, pressure in enumerate(report["P"]):
                 for j, y in enumerate(report["y1"]):
-                    rows.append({**self.labels, "T_K": report["temperature"], "P_bar_abs": pressure, "y1": y,
+                    provenance = {}
+                    state_status = "" if status is None else names[status[i][j]]
+                    if workflow == "Wilkins_selected":
+                        provenance.update(report["wilkins_choice"])
+                        provenance.update({field: cells[i][j] for field, cells in report["wilkins_ranges"].items()})
+
+                    rows.append({**self.labels, **provenance, "T_K": report["temperature"], "P_bar_abs": pressure, "y1": y,
                                  "f1_bar": pressure * y, "f2_bar": pressure * (1 - y), "source": source,
                                  "q1_mol_kg": "" if q1[i][j] is None else q1[i][j],
                                  "q2_mol_kg": "" if q2[i][j] is None else q2[i][j],
-                                 "status": "" if status is None else names[status[i][j]]})
+                                 "status": state_status})
         return _csv_text(fields, rows)
 
     def suggestions_csv(self, suggestions, *, temperature=None):

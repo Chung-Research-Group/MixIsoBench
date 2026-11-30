@@ -69,7 +69,7 @@ The page shows what the reader changed. **Save as CSV** writes the table that th
 
 ## Views
 
-**DSBET guide.** Enter each gas's pure-isotherm type and the fits you have assessed. The guide shows the next fit to try or the possible site pairings. Record whether the coadsorption behaviour is expected, observed, or unknown. You can use this view before running the catalogue. [Decision steps and F-200 example](models/wilkins.md)
+**Wilkins DSBET.** Select workflow 67 in Data to calculate the two mixture loadings. If a site pairing is unresolved, inspect the candidate predictions and their range. To use your own pure-fit assessment or coadsorption evidence, record it for the relevant temperature in the Wilkins DSBET tab. [Workflow and F-200 example](models/wilkins.md)
 
 **Help** on the page explains each control and each term. This section gives what each view calculates.
 

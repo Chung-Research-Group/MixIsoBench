@@ -47,7 +47,8 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
         <div className="score-foot">
           <p className="caution">
             <Term id="consensus">Agreement between models is not evidence of accuracy.</Term>
-            {forms < 3 ? ` Only ${forms} model form${forms === 1 ? "" : "s"} passed the screen.` : ""}
+            {forms < 3 ? ` ${forms} model form${forms === 1 ? "" : "s"} contributed.` : ""}
+            {r.workflows.includes("Wilkins_selected") ? " The Wilkins selection uses the same family of site equations and adds no consensus vote." : ""}
           </p>
           <span className="score-actions">
             <button type="button" className="button" onClick={() => onOpenSurface("consensus")}>Consensus surface</button>
