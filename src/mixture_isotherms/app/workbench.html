@@ -414,19 +414,31 @@ function heatMap(host, o) {
 }
 
 /* ------------------------------------------------------------- downloads */
+/* A page hosted as a Claude artifact saves files through the host. Elsewhere window.claude does not exist. */
+const hostUse = (name) => (window.claude && window.claude.use ? window.claude.use(name).catch(() => null) : Promise.resolve(null));
+const hostDownloads = hostUse("downloads");
 async function saveText(filename, text) {
-  try {
-    if (window.claude && window.claude.use) {
-      const downloads = await Promise.race([window.claude.use("downloads"), new Promise((r) => setTimeout(() => r(null), 2500))]);
-      if (downloads) { await downloads.save({ filename, data: text }); return; }
-    }
-  } catch (err) { /* fall through */ }
+  const downloads = await Promise.race([hostDownloads, new Promise((r) => setTimeout(() => r(null), 3000))]);
+  if (downloads) {
+    try { await downloads.save({ filename, data: text }); return; }
+    catch (err) { if (err && (err.code === "declined" || err.code === "rate_limited")) return; }
+  }
   if (window.self !== window.top) {       // embedded pages cannot start a download: offer the text to copy
     openDialog(filename, "This page cannot start a download here. Copy the table and paste it into a file.", text); return;
   }
   const a = el("a", { href: URL.createObjectURL(new Blob([text], { type: "text/csv" })), download: filename });
   document.body.append(a); a.click(); a.remove();
 }
+hostUse("desktop").then(async (desktop) => {
+  if (!desktop) return;
+  if (desktop.app && desktop.app.dock) {      // running as an installed desktop app: give it the MixIsoBench icon
+    const img = new Image(); img.src = document.querySelector("link[rel=icon]").href; await img.decode();
+    const canvas = el("canvas", { width: 256, height: 256 }); canvas.getContext("2d").drawImage(img, 0, 0, 256, 256);
+    await desktop.app.dock.setIcon(canvas.toDataURL("image/png"));
+  } else if (desktop.install && (await desktop.install.state()) === "available") {
+    $(".runtime").before(el("button", { class: "btn small", text: "Install as app", onclick: () => desktop.install.request().catch(() => {}) }));
+  }
+}).catch(() => {});
 $("#copy-btn").addEventListener("click", async () => { const t = $("#copy-text"); t.select(); try { await navigator.clipboard.writeText(t.value); $("#copy-btn").textContent = "Copied"; } catch (e) { document.execCommand("copy"); } });
 $("#copy-close").addEventListener("click", () => { $("#copy-btn").textContent = "Copy"; $("#copy-dialog").close(); });
 function openDialog(title, note, text) { $("#copy-title").textContent = title; $("#copy-note").textContent = note; $("#copy-text").value = text; $("#copy-dialog").showModal(); }
