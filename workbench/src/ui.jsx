@@ -132,3 +132,14 @@ export function Switch({ id, label, checked, onChange, disabled }) {
     </label>
   );
 }
+
+// The name of a model as a link to the paper that first gave the model. ``origin`` comes from the workflow registry.
+export function ModelLink({ origin, children, label }) {
+  if (!origin || !origin.url) return children || null;
+  const who = [origin.authors, origin.year ? `(${origin.year})` : ""].filter(Boolean).join(" ");
+  return (
+    <a className="model-link" href={origin.url} target="_blank" rel="noreferrer" title={`First paper of this model: ${who}`} aria-label={label ? `${label}: ${who}` : undefined} onClick={(e) => e.stopPropagation()}>
+      {children || "↗"}
+    </a>
+  );
+}

@@ -1,6 +1,8 @@
 import { useId } from "react";
 import { fin } from "../format.js";
-import { COLORS, colorAt, scaler, tickText, ticksLinear, ticksLog, useWidth } from "./scales.js";
+import MathText, { Chem } from "./MathText.jsx";
+import { mathWidth } from "./mathParse.js";
+import { COLORS, TEXT, axisTicks, colorAt, fitSize, labelEvery, scaler, useWidth } from "./scales.js";
 
 function edges(values, log) {
   const u = log ? values.map(Math.log10) : values.slice();
@@ -11,22 +13,27 @@ function edges(values, log) {
 }
 
 // z[i][j] over x[i] (horizontal) and y[j] (vertical). blank(i, j): no value. hatch(i, j): flagged state.
+// The text is in Computer Modern, as in LaTeX. The ticks of each axis and of the colour bar have the same number of decimals.
 export default function HeatMap({ title, x, y, z, xlog, xlabel, ylabel, stops, zmax, unit = "", blank, hatch, pick, onPick, onHover, marks = [], height = 330 }) {
   const [ref, W] = useWidth();
   const id = useId().replace(/:/g, "");
-  const m = { l: 66, r: 72, t: 10, b: 50 };
-  const w = W - m.l - m.r;
-  const h = height - m.t - m.b;
   const ex = edges(x, xlog);
   const ey = edges(y, false);
-  const X = scaler([ex[0], ex[ex.length - 1]], [0, w], xlog);
-  const Y = scaler([ey[0], ey[ey.length - 1]], [h, 0], false);
   let top = zmax;
   if (!fin(top)) {
     top = 0;
     for (const row of z) for (const v of row) if (fin(v) && v > top) top = v;
   }
   if (!(top > 0)) top = 1;
+  const xAxis = axisTicks([ex[0], ex[ex.length - 1]], xlog, 6);
+  const yAxis = axisTicks([ey[0], ey[ey.length - 1]], false, 5);
+  const zAxis = axisTicks([0, top], false, 4, unit);
+  // The room at the left fits the longest tick text and the axis label. The room at the right fits the colour bar and its tick text.
+  const m = { l: Math.max(60, Math.ceil(yAxis.widest + 33)), r: Math.max(72, Math.ceil(zAxis.widest + 40)), t: yAxis.factor || zAxis.factor ? 28 : 10, b: 50 };
+  const w = W - m.l - m.r;
+  const h = height - m.t - m.b;
+  const X = scaler([ex[0], ex[ex.length - 1]], [0, w], xlog);
+  const Y = scaler([ey[0], ey[ey.length - 1]], [h, 0], false);
   const cell = (event) => {
     const box = event.currentTarget.getBoundingClientRect();
     const px = ((event.clientX - box.left) / box.width) * w;
@@ -37,9 +44,16 @@ export default function HeatMap({ title, x, y, z, xlog, xlabel, ylabel, stops, z
     for (let k = 0; k < y.length; k++) if (py <= Y(ey[k]) && py >= Y(ey[k + 1])) j = k;
     return [i, j];
   };
-  const inside = (v, size) => v >= -0.5 && v <= size + 0.5;
-  const xTicks = (xlog ? ticksLog(ex[0], ex[ex.length - 1]) : ticksLinear(ex[0], ex[ex.length - 1], 6)).filter((t) => inside(X(t), w));
-  const yTicks = ticksLinear(ey[0], ey[ey.length - 1], 5).filter((t) => inside(Y(t), h));
+  const xTicks = xAxis.ticks;
+  const yTicks = yAxis.ticks;
+  const xShown = labelEvery(xTicks.map(X), xAxis.widths, 7, xAxis.keep);
+  const yShown = labelEvery(yTicks.map(Y), yTicks.map(() => TEXT.tick), 2, yAxis.keep);
+  const zShown = labelEvery(zAxis.ticks.map((t) => (t / top) * h), zAxis.ticks.map(() => TEXT.tick), 2, zAxis.keep);
+  const xFactor = xAxis.factor ? mathWidth(xAxis.factor, TEXT.tick) : 0;
+  const xSize = fitSize(xlabel, TEXT.label, W - 8 - (xFactor ? xFactor + 10 : 0));
+  const xWidth = mathWidth(xlabel, xSize);
+  // The x label is in the middle of the axis. It moves to the left if the common factor of the axis needs the room.
+  const xMiddle = Math.min(w / 2, xFactor ? w - xFactor - 10 - xWidth / 2 : Infinity, W - m.l - 4 - xWidth / 2);
   const cells = [];
   for (let i = 0; i < x.length; i++)
     for (let j = 0; j < y.length; j++) {
@@ -54,7 +68,7 @@ export default function HeatMap({ title, x, y, z, xlog, xlabel, ylabel, stops, z
     }
   return (
     <figure className="chart-block">
-      {title ? <figcaption>{title}</figcaption> : null}
+      {title ? <figcaption>{typeof title === "string" ? <Chem text={title} /> : title}</figcaption> : null}
       <div ref={ref}>
       <svg viewBox={`0 0 ${W} ${height}`} width={W} height={height} role="img" aria-label={title || "Map"}>
         <defs>
@@ -75,29 +89,32 @@ export default function HeatMap({ title, x, y, z, xlog, xlabel, ylabel, stops, z
           {pick ? (
             <rect x={X(ex[pick[0]])} y={Y(ey[pick[1] + 1])} width={X(ex[pick[0] + 1]) - X(ex[pick[0]])} height={Y(ey[pick[1]]) - Y(ey[pick[1] + 1])} fill="none" stroke={COLORS.ink} strokeWidth={2} />
           ) : null}
-          {xTicks.map((t) => (
+          {xTicks.map((t, i) => (
             <g key={"x" + t}>
               <line x1={X(t)} x2={X(t)} y1={h} y2={h + 5} stroke={COLORS.ink} />
-              <text x={X(t)} y={h + 18} textAnchor="middle">{tickText(t)}</text>
+              {xShown[i] ? <MathText className="tick-text" data-axis="x" text={xAxis.labels[i]} size={TEXT.tick} x={X(t)} y={h + 20} textAnchor="middle" /> : null}
             </g>
           ))}
-          {yTicks.map((t) => (
+          {yTicks.map((t, i) => (
             <g key={"y" + t}>
               <line x1={-5} x2={0} y1={Y(t)} y2={Y(t)} stroke={COLORS.ink} />
-              <text x={-8} y={Y(t) + 4.2} textAnchor="end">{tickText(t)}</text>
+              {yShown[i] ? <MathText className="tick-text" data-axis="y" text={yAxis.labels[i]} size={TEXT.tick} x={-8} y={Y(t) + 0.322 * TEXT.tick} textAnchor="end" /> : null}
             </g>
           ))}
+          {xAxis.factor ? <MathText className="axis-factor" data-axis="x" text={xAxis.factor} size={TEXT.tick} x={w} y={h + 41} textAnchor="end" /> : null}
+          {yAxis.factor ? <MathText className="axis-factor" data-axis="y" text={yAxis.factor} size={TEXT.tick} x={0} y={-10} textAnchor="start" /> : null}
           <rect width={w} height={h} fill="none" stroke={COLORS.ink} strokeWidth={1.2} />
-          <text x={w / 2} y={h + 40} textAnchor="middle" className="axis-label">{xlabel}</text>
-          <text transform={`translate(-50,${h / 2}) rotate(-90)`} textAnchor="middle" className="axis-label">{ylabel}</text>
-          <g transform={`translate(${w + 14},0)`}>
+          <MathText className="axis-label" data-axis="x" text={xlabel} size={xSize} x={xMiddle} y={h + 41} textAnchor="middle" />
+          <MathText className="axis-label" data-axis="y" text={ylabel} size={fitSize(ylabel, TEXT.label, h + 2 * m.t - 4)} transform={`translate(${16 - m.l},${h / 2}) rotate(-90)`} textAnchor="middle" />
+          <g transform={`translate(${w + 14},0)`} className="colour-bar">
             <rect width={12} height={h} fill={`url(#${id}g)`} stroke={COLORS.ink} />
-            {ticksLinear(0, top, 4).map((t) => (
+            {zAxis.ticks.map((t, i) => (
               <g key={t} transform={`translate(0,${h - (t / top) * h})`}>
                 <line x1={12} x2={17} stroke={COLORS.ink} />
-                <text x={20} y={4.2}>{tickText(t) + unit}</text>
+                {zShown[i] ? <MathText className="tick-text" data-axis="z" text={zAxis.labels[i]} size={TEXT.tick} x={20} y={0.322 * TEXT.tick} /> : null}
               </g>
             ))}
+            {zAxis.factor ? <MathText className="axis-factor" data-axis="z" text={zAxis.factor} size={TEXT.tick} x={0} y={-10} textAnchor="start" /> : null}
           </g>
           <rect
             className="map-hit"

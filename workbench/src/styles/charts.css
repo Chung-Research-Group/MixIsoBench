@@ -1,0 +1,27 @@
+/* Styles and fonts of the charts. The shared styles are in ../styles.css. */
+
+/* Computer Modern, the font of LaTeX. Upright text and italic variables. The font files come from the katex package. */
+@font-face{font-family:"KaTeX_Main";font-style:normal;font-weight:400;font-display:block;src:url("../../node_modules/katex/dist/fonts/KaTeX_Main-Regular.woff2") format("woff2")}
+@font-face{font-family:"KaTeX_Math";font-style:italic;font-weight:400;font-display:block;src:url("../../node_modules/katex/dist/fonts/KaTeX_Math-Italic.woff2") format("woff2")}
+:root{--chart-roman:"KaTeX_Main","Latin Modern Roman","CMU Serif","Times New Roman",serif;--chart-italic:"KaTeX_Math","Latin Modern Math","CMU Serif","Times New Roman",serif}
+
+/* Chart text: tick numbers, axis labels and legend text. MathText sets the font size, because the chart also uses it to find the margins. */
+.axis text,.legend text,.chart-legend{font-family:var(--chart-roman);font-weight:400;font-style:normal;letter-spacing:0;font-variant-numeric:lining-nums}
+.axis text,.axis text.axis-label,.legend text{fill:var(--ink);font-weight:400;white-space:pre}
+.math-it{font-family:var(--chart-italic);font-style:italic}
+
+/* Legend below a chart. It stays in a box. */
+.chart-legend{font-size:13.5px;color:var(--ink);gap:3px 16px}
+.chart-legend span{gap:3px}
+.chart-legend .math{display:inline;white-space:pre}
+.chart-legend .math span{display:inline}
+.chart-legend sub,.chart-legend sup{font-size:70%;line-height:0;vertical-align:baseline;position:relative}
+.chart-legend sub{top:.29em}
+.chart-legend sup{top:-.51em}
+
+/* Chem: a chemical formula in HTML text, with the digits of the page font. */
+.chem sub{font-size:.72em;line-height:0;vertical-align:-.22em}
+
+/* Computer Modern has thin strokes. A hairline in the ink colour makes the text clear on a screen of low resolution. */
+.axis text,.legend text{stroke:var(--ink);stroke-width:.25px;stroke-linejoin:round}
+.chart-legend{-webkit-text-stroke:.25px var(--ink)}

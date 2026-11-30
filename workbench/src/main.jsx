@@ -5,6 +5,7 @@ import "./styles.css";
 import "./styles/data.css";
 import "./styles/results.css";
 import "./styles/shell.css";
+import "./styles/charts.css";
 
 // Show a message instead of an empty page if something fails.
 class Boundary extends Component {

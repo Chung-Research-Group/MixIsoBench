@@ -32,7 +32,7 @@ const BASE = {
   ranking: ["Ranking", "MAPE and MAE on the reference states that all compared workflows support. The rank uses the mean of the two components."],
   mape: ["Mean APE", "Mean absolute percentage error of the two gases on the binary states that all compared workflows support."],
   maps: ["Maps", "Loading of each gas against total pressure and composition. Click a map to move the cross-sections. Grey: no prediction. Hatched: negative eigenvalue. Rings: binary states. In the cross-sections, grey lines are the admitted workflows."],
-  against: ["Against temperature", "Loading at the selected state at each temperature of the run. Grey lines: workflows admitted at every temperature. With the pure fit at each temperature, there is no interpolation between temperatures."],
+  against: ["Against temperature", "Loading at the selected state at each temperature of the run. Grey lines: workflows admitted at every temperature. With the temperature fit off, there is no interpolation between temperatures."],
   composition: ["Adsorbed-phase composition", "x1 = q1 / (q1 + q2) against the gas mole fraction y1. Rings: binary states near this pressure."],
   selectivity: ["Selectivity", "(x1/x2) / (y1/y2). Rings: binary states near this pressure or composition."],
   spreading: ["Spreading pressure", "ψ = integral of q d ln f over the pure-component limit of the workflow, linear below the first data point. Ideal adsorbed solution theory needs both pure gases at the same ψ."],

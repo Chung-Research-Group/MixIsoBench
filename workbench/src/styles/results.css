@@ -1,1 +1,35 @@
 /* Styles of the Screen, Surface and Diagrams views. The shared styles are in ../styles.css. */
+
+/* The heading of a second part of a view, with its control on the same line. */
+.section-bar{margin:20px 0 8px;align-items:center}
+.section-bar .row-title{margin:0}
+
+/* A field with its label on the left, for a row of controls. */
+.field-row{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--ink)}
+
+/* Screen: one line with the count, the limits and the column switch. The limits open below the line. */
+.screen-bar{align-items:center;gap:6px 22px}
+#screen-count{font-size:16px;font-weight:600}
+#screen-limits{display:contents}
+#screen-limits>.disclosure-head{width:auto;padding:0;min-height:34px;align-items:center;contain:none}
+#screen-limits>.disclosure-body{order:2;flex:1 0 100%;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;padding:2px 0 4px}
+.screen-bar .switch{margin-left:auto;font-weight:500}
+#screen-table .wf-form{color:var(--ink-2)}
+#screen-table .wf-label{white-space:nowrap}
+#screen-table.all-columns .verdict{min-width:170px}
+@media (min-width:1040px){#screen-table:not(.all-columns) .verdict{white-space:nowrap}}
+@media (max-width:960px){#screen-table.all-columns th,#screen-table.all-columns td{padding-left:8px;padding-right:8px}#screen-table.all-columns th{white-space:normal;vertical-align:bottom}}
+
+/* Surface: the downloads are together at the end of the row, as in the Ranking view. The readout is one line below the maps. */
+.surface-bar{align-items:center}
+.surface-bar .term{font-size:14px}
+#surface-readout{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 18px;margin:8px 2px 0;padding:0;border:0;background:none;font-size:14.5px}
+#surface-readout .readout-head{font-weight:400}
+#surface-readout .facts{margin:0;font-size:inherit}
+#surface-readout .facts dt{color:var(--ink-2)}
+#surface-readout .facts dd{font-weight:600}
+#surface-temperature{margin:14px 0 0}
+#surface-temperature .row-title{font-size:14.5px}
+
+/* Diagrams: a workflow in the comparison, with the sign to remove it. */
+.chip{padding:0 10px;font-weight:500}

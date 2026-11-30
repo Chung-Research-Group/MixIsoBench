@@ -2,41 +2,58 @@ import { useState } from "react";
 import LineChart from "../charts/LineChart.jsx";
 import { COLORS } from "../charts/scales.js";
 import { pct, screenReason, shortForm } from "../format.js";
-import { NumberField, Segmented, Tag, Term } from "../ui.jsx";
+import { Disclosure, ModelLink, NumberField, Segmented, Switch, Tag, Term } from "../ui.jsx";
+import { Chem } from "../charts/MathText.jsx";
 
 // An energy in kJ/mol with one decimal and a true minus sign.
 const kj = (v) => v.toFixed(1).replace("-", "−");
 
+// The table shows the primary columns or all columns. The page keeps the choice until it is loaded again.
+let allColumns = false;
+
 export default function ScreenView({ report, across, names, wf, onWorkflow, screen, onScreen, overrides, onOverride, onResetOverrides }) {
   const [log, setLog] = useState(true);
+  const [all, setAll] = useState(allColumns);
   const admitted = report.table.filter((t) => t.admitted).length;
   const current = report.table.find((t) => t.workflow === wf);
   const w = report.workflows.indexOf(wf);
   const passed = across ? Object.fromEntries(across.workflows.map((row) => [row.workflow, row.n_admitted])) : null;
+  const manual = Object.keys(overrides).length;
+  const fit = report.temperature_fit;
   return (
     <div className="view">
-      <div className="view-controls">
-        <NumberField label={<Term id="limit">NRMSE factor</Term>} value={screen.factor} min={0} step={0.5} onCommit={(v) => parseFloat(v) >= 0 && onScreen({ factor: parseFloat(v) })} width={84} />
-        <NumberField label={<Term id="limit">NRMSE floor (%)</Term>} value={screen.floor} min={0} step={0.25} onCommit={(v) => parseFloat(v) >= 0 && onScreen({ floor: parseFloat(v) })} width={84} />
-        <span className="list-caption" id="screen-count" style={{ margin: 0 }}>
-          {admitted} of {report.table.length} admitted, NRMSE limit {pct(report.limit)}
+      <div className="view-controls screen-bar">
+        <span id="screen-count">
+          {admitted} of {report.table.length} admitted, <Term id="limit">NRMSE limit</Term> {pct(report.limit)}
         </span>
-        {Object.keys(overrides).length ? (
-          <button type="button" className="text-button" onClick={onResetOverrides}>Reset manual choices</button>
-        ) : null}
+        <Disclosure id="screen-limits" label="Limits" summary={`factor ${screen.factor}, floor ${screen.floor}%` + (manual ? `, ${manual} manual ${manual > 1 ? "choices" : "choice"}` : "")}>
+          <NumberField label={<Term id="limit">NRMSE factor</Term>} value={screen.factor} min={0} step={0.5} onCommit={(v) => parseFloat(v) >= 0 && onScreen({ factor: parseFloat(v) })} width={84} />
+          <NumberField label={<Term id="limit">NRMSE floor (%)</Term>} value={screen.floor} min={0} step={0.25} onCommit={(v) => parseFloat(v) >= 0 && onScreen({ floor: parseFloat(v) })} width={84} />
+          {manual ? <button type="button" className="text-button" id="screen-reset" onClick={onResetOverrides}>Reset manual choices</button> : null}
+        </Disclosure>
+        <Switch
+          id="screen-details"
+          label="All columns"
+          checked={all}
+          onChange={(value) => {
+            allColumns = value;
+            setAll(value);
+          }}
+        />
       </div>
       <div className="table-wrap">
-        <table className="grid-table" id="screen-table">
+        {/* With the primary columns, the model form has its own cell. With all columns, it is below the workflow ID. */}
+        <table className={"grid-table" + (all ? " all-columns" : "")} id="screen-table">
           <thead>
             <tr>
               <th>Use</th>
-              <th>Workflow</th>
-              <th className="num"><Term id="nrmse">NRMSE</Term> {names[0]}</th>
-              <th className="num"><Term id="nrmse">NRMSE</Term> {names[1]}</th>
-              <th className="num"><Term id="outside">Outside pure range</Term></th>
-              {across ? <th className="num"><Term id="passed">Temperatures passed</Term></th> : null}
-              {report.temperature_fit === "sites" ? <th><Term id="energy">ΔU</Term> (kJ/mol)</th> : null}
-              {report.temperature_fit === "heat" ? <th><Term id="heat" note={`Reference temperature of this run: ${report.reference_temperature} K.`}>ΔH</Term> (kJ/mol)</th> : null}
+              <th colSpan={all ? 1 : 2}>Workflow</th>
+              <th className="num"><Term id="nrmse">NRMSE</Term> <Chem text={names[0]} /></th>
+              <th className="num"><Term id="nrmse">NRMSE</Term> <Chem text={names[1]} /></th>
+              {all ? <th className="num"><Term id="outside">Outside pure range</Term></th> : null}
+              {all && across ? <th className="num"><Term id="passed">Temperatures passed</Term></th> : null}
+              {all && fit === "sites" ? <th><Term id="energy">ΔU</Term> (kJ/mol)</th> : null}
+              {all && fit === "heat" ? <th><Term id="heat" note={`Reference temperature of this run: ${report.reference_temperature} K.`}>ΔH</Term> (kJ/mol)</th> : null}
               <th><Term id="screen">Screen</Term></th>
             </tr>
           </thead>
@@ -48,15 +65,16 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
                 </td>
                 <td>
                   <span className="wf-label">{t.workflow}</span>
-                  <span className="wf-family">{shortForm(t.form)}</span>
+                  {all ? <span className="wf-family"><ModelLink origin={t.origin}>{shortForm(t.form)}</ModelLink></span> : null}
                 </td>
+                {all ? null : <td className="wf-form"><ModelLink origin={t.origin}>{shortForm(t.form)}</ModelLink></td>}
                 <td className="num">{pct(t.nrmse[0])}</td>
                 <td className="num">{pct(t.nrmse[1])}</td>
-                <td className="num">{t.n_extrapolated} / {t.n_states}</td>
-                {across ? <td className="num">{passed[t.workflow]} / {across.temperatures.length}</td> : null}
-                {report.temperature_fit === "sites" ? <td className="energy">{t.energy ? t.energy.map((sites, c) => `${names[c]} ${sites.map(kj).join(", ")}`).join("; ") : "–"}</td> : null}
-                {report.temperature_fit === "heat" ? <td className="energy">{t.heat ? t.heat.delta_h.map((v, c) => `${names[c]} ${kj(v)}`).join("; ") : "–"}</td> : null}
-                <td>
+                {all ? <td className="num">{t.n_extrapolated} / {t.n_states}</td> : null}
+                {all && across ? <td className="num">{passed[t.workflow]} / {across.temperatures.length}</td> : null}
+                {all && fit === "sites" ? <td className="energy">{t.energy ? <Chem text={t.energy.map((sites, c) => `${names[c]} ${sites.map(kj).join(", ")}`).join("; ")} /> : "–"}</td> : null}
+                {all && fit === "heat" ? <td className="energy">{t.heat ? <Chem text={t.heat.delta_h.map((v, c) => `${names[c]} ${kj(v)}`).join("; ")} /> : "–"}</td> : null}
+                <td className="verdict">
                   <Tag kind={t.admitted ? "ok" : "out"}>{t.admitted ? "admitted" : "excluded"}</Tag>
                   {screenReason(t) ? <span className="reason">{screenReason(t)}</span> : null}
                 </td>
@@ -66,8 +84,8 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
         </table>
       </div>
 
-      <div className="view-controls" style={{ marginTop: 18 }}>
-        <h2 className="row-title" style={{ margin: 0 }}>Pure-component limit of {wf}</h2>
+      <div className="view-controls section-bar">
+        <h2 className="row-title">Pure-component limit of {wf}</h2>
         <Segmented small label="Axes" value={log ? "log" : "lin"} onChange={(v) => setLog(v === "log")} options={[{ value: "log", label: "Log" }, { value: "lin", label: "Linear" }]} />
       </div>
       <div className="cols2">

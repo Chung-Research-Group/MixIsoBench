@@ -78,6 +78,10 @@ class WorkbenchDriver(unittest.TestCase):
                          ["CAMT_GM", "RAST_DSL_SPD", "RAST_DSL_SPD_aNRTL", "RAST_T_Sochard_UNIQUAC", "gBET_VLE"])
         self.assertEqual(catalog["CAMT_GM"]["missing"], ["a site capacity"])
         self.assertFalse(catalog["IAST_L"]["other"])
+        # Each workflow names the paper that first gave its mixture model.
+        self.assertEqual(catalog["EL_free"]["origin"], {"url": "https://doi.org/10.1021/ja01353a013", "year": "1931",
+                                                        "authors": "Markham & Benton", "role": "Gas-mixture equation"})
+        self.assertTrue(all(row["origin"]["url"].startswith("https://") for row in catalog.values()))
         self.assertEqual(catalog["Chen_gL"]["missing"], ["binary calibration", "area ratios"])
         self.assertEqual(catalog["IAST_L"]["missing"], [])
 

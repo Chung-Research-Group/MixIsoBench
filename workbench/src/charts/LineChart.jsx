@@ -1,18 +1,8 @@
 import { useId } from "react";
 import { fin } from "../format.js";
-import { COLORS, scaler, tickText, ticksLinear, ticksLog, useWidth } from "./scales.js";
-
-// Tick text. A power of ten outside 0.001 to 1000 on a logarithmic axis is written as 10 with an exponent.
-function TickText({ value, log, ...place }) {
-  const exponent = Math.round(Math.log10(value));
-  if (log && value > 0 && Math.abs(value / Math.pow(10, exponent) - 1) < 1e-9 && Math.abs(exponent) > 3)
-    return (
-      <text {...place}>
-        10<tspan dy={-5} fontSize={9.5}>{String(exponent).replace("-", "−")}</tspan>
-      </text>
-    );
-  return <text {...place}>{tickText(value).replace("-", "−")}</text>;
-}
+import MathText, { Chem, MathSpan } from "./MathText.jsx";
+import { mathWidth } from "./mathParse.js";
+import { COLORS, TEXT, axisTicks, fitSize, labelEvery, scaler, useWidth } from "./scales.js";
 
 // Minor tick positions: 2 to 9 in each decade of a logarithmic axis, the midpoints of a linear axis.
 function minorTicks(domain, major, log) {
@@ -29,12 +19,10 @@ function minorTicks(domain, major, log) {
 
 // series: [{label, color, x, y, width, dash, opacity, points, r, legend}]
 // The axes have a closed frame with ticks on the inside of the four sides, as in a journal figure.
+// The text is in Computer Modern, as in LaTeX. MathText writes formulas, variables and powers of ten.
 export default function LineChart({ title, series, xlabel, ylabel, xlog, ylog, xdomain, ydomain, height = 300, legendAt = "tl", empty }) {
   const [ref, W] = useWidth();
   const clip = useId().replace(/:/g, "");
-  const m = { l: 66, r: 16, t: 10, b: 50 };
-  const w = W - m.l - m.r;
-  const h = height - m.t - m.b;
   const ok = (x, y) => fin(x) && fin(y) && (!xlog || x > 0) && (!ylog || y > 0);
   const xs = [];
   const ys = [];
@@ -42,6 +30,7 @@ export default function LineChart({ title, series, xlabel, ylabel, xlog, ylog, x
 
   const keys = series.filter((s) => s.label && s.legend !== false);
   const below = legendAt === "below";
+  let left = 60;
   let body = <p className="chart-empty">{empty || "No values"}</p>;
   if (xs.length) {
     let xd = xdomain || [Math.min(...xs), Math.max(...xs)];
@@ -49,14 +38,30 @@ export default function LineChart({ title, series, xlabel, ylabel, xlog, ylog, x
     if (xd[0] === xd[1]) xd = xlog ? [xd[0] / 2, xd[1] * 2] : [xd[0] - 1, xd[1] + 1];
     if (ylog) yd = [yd[0] / 1.3, yd[1] * 1.3];
     else if (!ydomain) yd = [yd[0], yd[1] + (yd[1] - yd[0] || 1) * 0.07];
+    // If the two axes have the same domain (predicted against reference), they get the same ticks.
+    const same = !xlog === !ylog && xd[0] === yd[0] && xd[1] === yd[1];
+    const xAxis = axisTicks(xd, xlog, same ? 5 : 6);
+    const yAxis = axisTicks(yd, ylog);
+    // The room at the left fits the longest tick text and the axis label. The room at the right fits one half of the last tick text.
+    const m = { l: Math.max(60, Math.ceil(yAxis.widest + 33)), r: Math.max(16, Math.ceil(xAxis.widest / 2) + 3), t: yAxis.factor ? 28 : 10, b: 50 };
+    left = m.l;
+    const w = W - m.l - m.r;
+    const h = height - m.t - m.b;
     const X = scaler(xd, [0, w], xlog);
     const Y = scaler(yd, [h, 0], ylog);
     const inside = (v, size) => v >= -0.5 && v <= size + 0.5;
-    const yTicks = (ylog ? ticksLog(yd[0], yd[1]) : ticksLinear(yd[0], yd[1])).filter((t) => inside(Y(t), h));
-    const xTicks = (xlog ? ticksLog(xd[0], xd[1]) : ticksLinear(xd[0], xd[1], 6)).filter((t) => inside(X(t), w));
+    const xTicks = xAxis.ticks;
+    const yTicks = yAxis.ticks;
     const xMinor = minorTicks(xd, xTicks, xlog).filter((t) => inside(X(t), w));
     const yMinor = minorTicks(yd, yTicks, ylog).filter((t) => inside(Y(t), h));
-    const lw = 36 + Math.max(0, ...keys.map((s) => s.label.length)) * 6.8;
+    const xShown = labelEvery(xTicks.map(X), xAxis.widths, 7, xAxis.keep);
+    const yShown = labelEvery(yTicks.map(Y), yTicks.map(() => TEXT.tick), 2, yAxis.keep);
+    const xFactor = xAxis.factor ? mathWidth(xAxis.factor, TEXT.tick) : 0;
+    const xSize = fitSize(xlabel, TEXT.label, W - 8 - (xFactor ? xFactor + 10 : 0));
+    const xWidth = mathWidth(xlabel, xSize);
+    // The x label is in the middle of the axis. It moves to the left if the common factor of the axis needs the room.
+    const xMiddle = Math.min(w / 2, xFactor ? w - xFactor - 10 - xWidth / 2 : Infinity, W - m.l - 4 - xWidth / 2);
+    const lw = 32 + Math.max(0, ...keys.map((s) => mathWidth(s.label, TEXT.legend))) + 9;
     const lh = 9 + keys.length * 17;
     const lx = legendAt.endsWith("r") ? w - lw - 10 : 12;
     const ly = legendAt.startsWith("b") ? h - lh - 10 : 10;
@@ -107,15 +112,13 @@ export default function LineChart({ title, series, xlabel, ylabel, xlog, ylog, x
               </g>
             )),
           )}
-          {xTicks.map((t) => (
-            <TickText key={"xt" + t} value={t} log={xlog} x={X(t)} y={h + 18} textAnchor="middle" />
-          ))}
-          {yTicks.map((t) => (
-            <TickText key={"yt" + t} value={t} log={ylog} x={-8} y={Y(t) + 4.2} textAnchor="end" />
-          ))}
+          {xTicks.map((t, i) => (xShown[i] ? <MathText key={"xt" + t} className="tick-text" data-axis="x" text={xAxis.labels[i]} size={TEXT.tick} x={X(t)} y={h + 20} textAnchor="middle" /> : null))}
+          {yTicks.map((t, i) => (yShown[i] ? <MathText key={"yt" + t} className="tick-text" data-axis="y" text={yAxis.labels[i]} size={TEXT.tick} x={-8} y={Y(t) + 0.322 * TEXT.tick} textAnchor="end" /> : null))}
+          {xAxis.factor ? <MathText className="axis-factor" data-axis="x" text={xAxis.factor} size={TEXT.tick} x={w} y={h + 41} textAnchor="end" /> : null}
+          {yAxis.factor ? <MathText className="axis-factor" data-axis="y" text={yAxis.factor} size={TEXT.tick} x={0} y={-10} textAnchor="start" /> : null}
           <rect width={w} height={h} fill="none" stroke={COLORS.ink} strokeWidth={1.2} />
-          <text x={w / 2} y={h + 40} textAnchor="middle" className="axis-label">{xlabel}</text>
-          <text transform={`translate(-50,${h / 2}) rotate(-90)`} textAnchor="middle" className="axis-label">{ylabel}</text>
+          <MathText className="axis-label" data-axis="x" text={xlabel} size={xSize} x={xMiddle} y={h + 41} textAnchor="middle" />
+          <MathText className="axis-label" data-axis="y" text={ylabel} size={fitSize(ylabel, TEXT.label, h + 2 * m.t - 4)} transform={`translate(${16 - m.l},${h / 2}) rotate(-90)`} textAnchor="middle" />
           {keys.length && !below ? (
             <g transform={`translate(${lx},${ly})`} className="legend">
               <rect width={lw} height={lh} fill="#fff" fillOpacity={0.94} stroke={COLORS.ink} strokeWidth={0.9} />
@@ -126,7 +129,7 @@ export default function LineChart({ title, series, xlabel, ylabel, xlog, ylog, x
                   ) : (
                     <line x1={6} x2={26} y1={0} y2={0} stroke={s.color} strokeWidth={s.width || 2} strokeDasharray={s.dash} />
                   )}
-                  <text x={32} y={4}>{s.label}</text>
+                  <MathText text={s.label} size={TEXT.legend} x={32} y={4.2} />
                 </g>
               ))}
             </g>
@@ -137,16 +140,16 @@ export default function LineChart({ title, series, xlabel, ylabel, xlog, ylog, x
   }
   return (
     <figure className="chart-block">
-      {title ? <figcaption>{title}</figcaption> : null}
+      {title ? <figcaption>{typeof title === "string" ? <Chem text={title} /> : title}</figcaption> : null}
       <div ref={ref}>{body}</div>
       {below && keys.length && xs.length ? (
-        <div className="chart-legend">
+        <div className="chart-legend" style={{ marginLeft: left }}>
           {keys.map((s) => (
             <span key={s.label}>
               <svg width="26" height="10" aria-hidden="true">
                 {s.points ? <circle cx="13" cy="5" r="3.2" fill="#fff" stroke={s.color} strokeWidth="1.6" /> : <line x1="2" x2="24" y1="5" y2="5" stroke={s.color} strokeWidth={s.width || 2} strokeDasharray={s.dash} />}
               </svg>
-              {s.label}
+              <MathSpan text={s.label} />
             </span>
           ))}
         </div>

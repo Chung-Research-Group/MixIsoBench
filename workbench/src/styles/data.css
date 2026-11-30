@@ -1,1 +1,32 @@
 /* Styles of the Data view. The shared styles are in ../styles.css. */
+
+/* A step heading and its primary controls in one row. */
+.data-view .head-row{align-items:center}
+.data-view .head-row .row-title{margin:0 6px 0 0}
+
+/* A table slot in one compact box. The file input covers the box. */
+.data-view .slots{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.data-view .slot{position:relative;gap:1px;padding:7px 11px;border-width:1px}
+.data-view .slot:hover{background:var(--current)}
+.data-view .slot:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+.data-view .slot input{position:absolute;inset:0;width:100%;height:100%;max-width:none;opacity:0;cursor:pointer}
+.data-view .slot-title{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.data-view .slot-title .tag{margin-left:0}
+.data-view .slot-file{font-size:13.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.data-view .slot-pick{font-size:13.5px;font-weight:600;color:var(--link)}
+.data-view .slot-sample{overflow:hidden;text-overflow:ellipsis;margin:2px 0}
+
+/* One line with the loaded data, the source of the example and the tools of the charts. */
+.data-facts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:12px 0 8px;font-size:14.5px}
+.data-facts p{margin:0}
+.data-facts #example-note{color:var(--ink-2)}
+.data-facts #example-note a{color:var(--link);text-decoration-color:var(--rule-strong);text-underline-offset:2px}
+.data-facts .chart-tools{display:flex;align-items:center;gap:12px;margin-left:auto}
+
+/* The parts that open. The last row of a part has no space below it. */
+.data-view .disclosure{margin:0;border-bottom:1px solid var(--rule)}
+.data-view .disclosure-body>.view-controls:last-child{margin-bottom:2px}
+.data-view #needs{margin-top:14px}
+.data-view .switch-place{display:inline-flex}
+.data-view .run-row{align-items:center;margin:14px 0 0}
+.data-view #run-note{margin:0}

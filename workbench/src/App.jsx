@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createEngine, offerDesktopInstall, saveText } from "./engine.js";
 import { pct, screenReason, shortForm } from "./format.js";
 import Mark from "./Mark.jsx";
-import { Empty, Segmented, Tag, Term } from "./ui.jsx";
+import { Empty, ModelLink, Segmented, Tag, Term } from "./ui.jsx";
 import About from "./views/About.jsx";
 import ConsensusView from "./views/ConsensusView.jsx";
 import DataView from "./views/DataView.jsx";
@@ -173,6 +173,7 @@ export default function App({ config }) {
     setTref("");
   };
   const onClear = () => {
+    setTfit("");
     setTref("");
     setFiles({});
     setNames({});
@@ -291,58 +292,59 @@ export default function App({ config }) {
           {runtime.failed ? <p className="error">{runtime.detail}</p> : null}
           {row ? (
             <>
-              <div className="select-row">
-                <label className="picker">
-                  <span className="visually-hidden">Workflow</span>
-                  <select id="workflow" value={wf} onChange={(e) => setWf(e.target.value)}>
-                    {report.table.map((t) => (
-                      <option key={t.workflow} value={t.workflow}>{(t.admitted ? "" : "× ") + t.workflow}</option>
-                    ))}
-                  </select>
-                </label>
+              {/* Row 1: the selection. The name is the workflow list: the select lies on the name. */}
+              <div className="wf-row">
+                <div className="stepper">
+                  <button type="button" aria-label="Previous workflow" onClick={() => stepWorkflow(-1)}>‹</button>
+                  <div className="wf-pick">
+                    <h1 className="wf-name" id="wf-name">{wf}</h1>
+                    <select id="workflow" aria-label="Workflow" value={wf} onChange={(e) => setWf(e.target.value)}>
+                      {report.table.map((t) => (
+                        <option key={t.workflow} value={t.workflow}>{(t.admitted ? "" : "× ") + t.workflow}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <button type="button" aria-label="Next workflow" onClick={() => stepWorkflow(1)}>›</button>
+                </div>
+                <span className="stepper-count">{report.workflows.indexOf(wf) + 1} / {report.workflows.length}</span>
+                <span className="wf-state">
+                  <Tag kind={row.admitted ? "ok" : "out"}><Term id="screen">{row.admitted ? "admitted" : "excluded"}</Term></Tag>
+                  {screenReason(row) ? <span className="wf-reason" id="wf-reason">{screenReason(row)}</span> : null}
+                </span>
                 {across ? (
                   <span id="temperature">
                     <Segmented label="Temperature" value={across.index} onChange={setTIndex} options={across.temperatures.map((t, i) => ({ value: i, label: `${t} K${across.reports[i].measured ? "" : " (fit)"}` }))} />
                   </span>
                 ) : null}
               </div>
-              <div className="identity">
-                <div className="identity-text">
-                  <h1 className="wf-name" id="wf-name">{wf}</h1>
-                  <p className="wf-sub">
-                    {entry ? `${shortForm(entry.form)}: ${entry.fit}` : ""}
-                    <Tag kind={row.admitted ? "ok" : "out"}><Term id="screen">{row.admitted ? "admitted" : "excluded"}</Term></Tag>
-                    {screenReason(row) ? <span className="flag" id="wf-reason">{screenReason(row)}</span> : null}
-                    {entry && entry.binary ? <Tag>binary-calibrated</Tag> : null}
-                  </p>
-                </div>
-                <div className="stepper">
-                  <button type="button" aria-label="Previous workflow" onClick={() => stepWorkflow(-1)}>‹</button>
-                  <span className="stepper-count">{report.workflows.indexOf(wf) + 1} / {report.workflows.length}</span>
-                  <button type="button" aria-label="Next workflow" onClick={() => stepWorkflow(1)}>›</button>
-                </div>
+              {/* Row 2: the model of the workflow and its four scores. */}
+              <div className="wf-facts">
+                <p className="wf-sub">
+                  {entry ? <><ModelLink origin={entry.origin}>{shortForm(entry.form)}</ModelLink>{`: ${entry.fit}`}</> : ""}
+                  {entry && entry.binary ? <Tag>binary-calibrated</Tag> : null}
+                </p>
+                <dl className="score">
+                  <div>
+                    <dt><Term id="nrmse">Pure-fit NRMSE</Term></dt>
+                    <dd>{pct(row.nrmse_mean)}</dd>
+                  </div>
+                  <div>
+                    <dt><Term id="distance">Distance to consensus</Term></dt>
+                    <dd>{pct(row.distance)}</dd>
+                  </div>
+                  <div>
+                    <dt><Term id="mape">Mean APE</Term></dt>
+                    <dd>{ranked && ranked.in_common_group ? pct(ranked.mape.component_mean) : "–"}</dd>
+                  </div>
+                  <div>
+                    <dt><Term id="ranking">Rank</Term></dt>
+                    <dd>
+                      {ranked && ranked.mape_rank ? ranked.mape_rank : "–"}
+                      {ranked && ranked.mape_rank ? <small> of {nRanked}</small> : null}
+                    </dd>
+                  </div>
+                </dl>
               </div>
-              <dl className="score">
-                <div>
-                  <dt><Term id="nrmse">Pure-fit NRMSE</Term></dt>
-                  <dd>{pct(row.nrmse_mean)}</dd>
-                </div>
-                <div>
-                  <dt><Term id="distance">Distance to consensus</Term></dt>
-                  <dd>{pct(row.distance)}</dd>
-                </div>
-                <div>
-                  <dt><Term id="mape">Mean APE</Term></dt>
-                  <dd>{ranked && ranked.in_common_group ? pct(ranked.mape.component_mean) : "–"}</dd>
-                </div>
-                <div>
-                  <dt><Term id="ranking">Rank</Term></dt>
-                  <dd>
-                    {ranked && ranked.mape_rank ? ranked.mape_rank : "–"}
-                    {ranked && ranked.mape_rank ? <small> of {nRanked}</small> : null}
-                  </dd>
-                </div>
-              </dl>
             </>
           ) : null}
         </div>

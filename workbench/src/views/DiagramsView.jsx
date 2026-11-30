@@ -50,10 +50,11 @@ export default function DiagramsView({ report, names, wf, pick, onPick, refs, gr
   const rest = r.workflows.filter((k) => k !== wf && !shown.includes(k));
   const psi = r.pure.map((p) => spreading(p.curve_f, p.curve[w]));
 
+  // The four charts have the same parts in the same order: title, plot, legend in a box below the plot.
   return (
     <div className="view">
       <div className="view-controls">
-        <label className="field">
+        <label className="field field-row">
           <span>Pressure</span>
           <select id="diagram-pressure" value={pi} onChange={(e) => onPick([parseInt(e.target.value, 10), pj])}>
             {r.P.map((p, i) => (
@@ -61,7 +62,7 @@ export default function DiagramsView({ report, names, wf, pick, onPick, refs, gr
             ))}
           </select>
         </label>
-        <label className="field">
+        <label className="field field-row">
           <span>Compare with</span>
           <select id="diagram-compare" value="" disabled={shown.length >= STYLES.length} onChange={(e) => e.target.value && onCompare([...shown, e.target.value])}>
             <option value="">Add a workflow</option>
@@ -71,7 +72,7 @@ export default function DiagramsView({ report, names, wf, pick, onPick, refs, gr
           </select>
         </label>
         {shown.map((k) => (
-          <button key={k} type="button" className="button" title="Remove" onClick={() => onCompare(shown.filter((v) => v !== k))}>{k} ×</button>
+          <button key={k} type="button" className="button chip" title="Remove" aria-label={`Remove ${k}`} onClick={() => onCompare(shown.filter((v) => v !== k))}>{k} ×</button>
         ))}
       </div>
 
@@ -82,7 +83,7 @@ export default function DiagramsView({ report, names, wf, pick, onPick, refs, gr
           ylabel={`Adsorbed mole fraction of ${names[0]}, x1`}
           xdomain={[0, 1]}
           ydomain={[0, 1]}
-          legendAt="br"
+          legendAt="below"
           series={[{ color: "#7b8794", width: 1.1, x: [0, 1], y: [0, 1], legend: false }, ...alongY((q1, q2) => fraction(q1, q2)), ...points(here, (s) => s.y1, (s) => fraction(s.q1_ref_mol_kg, s.q2_ref_mol_kg))]}
         />
         <LineChart
@@ -109,7 +110,7 @@ export default function DiagramsView({ report, names, wf, pick, onPick, refs, gr
           ylabel="Spreading pressure, ψ (mol/kg)"
           xlog
           ylog
-          legendAt="br"
+          legendAt="below"
           series={r.pure.map((p, c) => ({ label: names[c], color: c ? COLORS.c2 : COLORS.c1, width: 2.4, x: p.curve_f, y: psi[c] }))}
         />
       </div>

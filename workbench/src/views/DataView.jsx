@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { shortForm } from "../format.js";
 import LineChart from "../charts/LineChart.jsx";
-import { NumberField, Segmented, Tag, Term } from "../ui.jsx";
+import { Disclosure, ModelLink, NumberField, Segmented, Switch, Tag, Term } from "../ui.jsx";
 import Formats, { TABLES } from "./Formats.jsx";
+import { Chem } from "../charts/MathText.jsx";
 
 // Color of the isotherm at position i of n, from blue (lowest temperature) through purple to red.
 const tone = (i, n) => `hsl(${Math.round(215 + (n > 1 ? (155 * i) / (n - 1) : 0)) % 360} 68% 42%)`;
@@ -23,8 +24,10 @@ function brief(notes) {
   return [...new Set(notes.map((note) => (counts.get(tail(note)) === files ? tail(note) : note)))];
 }
 
-// A table slot. It shows the first lines of the expected layout. A pure isotherm can be several files.
-function Slot({ slot, value, converted, name, onFile }) {
+// A table slot in one compact box. The file input covers the box, so a click or a dropped file goes to it.
+// While no table is loaded, each slot shows the header line of its table. The Table formats sheet shows the full layout.
+// A pure isotherm can be several files.
+function Slot({ slot, value, converted, name, sample, onFile }) {
   const text = converted || (typeof value === "string" ? value : "");
   const rows = text ? text.trim().split(/\r?\n/).length - 1 : 0;
   return (
@@ -33,11 +36,19 @@ function Slot({ slot, value, converted, name, onFile }) {
         {slot.title}
         {slot.required ? null : <Tag>optional</Tag>}
       </span>
-      <pre className="slot-sample">{TABLES[slot.table].sample.split("\n").slice(0, 3).join("\n")}</pre>
+      {value ? (
+        <span className="slot-file">{`${name || "loaded"}${rows ? `, ${rows} rows` : ""}`}</span>
+      ) : (
+        <>
+          {sample ? <pre className="slot-sample">{TABLES[slot.table].sample.split("\n")[0]}</pre> : null}
+          <span className="slot-pick">{slot.many ? "Choose CSV or AIF files" : "Choose a CSV or AIF file"}</span>
+        </>
+      )}
       <input
         type="file"
         accept=".csv,.aif,.txt,text/csv,text/plain"
         multiple={slot.many}
+        title={slot.many ? "CSV file, or one AIF file for each temperature" : "CSV or AIF file"}
         onChange={async (e) => {
           const chosen = [...e.target.files];
           if (chosen.length) {
@@ -47,7 +58,6 @@ function Slot({ slot, value, converted, name, onFile }) {
           e.target.value = "";
         }}
       />
-      <span className="slot-file">{value ? `${name || "loaded"}${rows ? `, ${rows} rows` : ""}` : slot.many ? "CSV file, or one AIF file for each temperature" : "CSV or AIF file"}</span>
     </label>
   );
 }
@@ -73,18 +83,32 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
     for (const id of ids) (on ? next.add(id) : next.delete(id));
     onSelect(next);
   };
+  // The temperature fit needs two temperatures or more for each gas. A fit that is on can always go off.
+  const fitOn = tfit === "heat" || tfit === "sites";
+  const oneT = !!(info && info.isotherms && info.isotherms.some((curves) => curves.length < 2));
+  const temps = info ? info.temperatures.map(String) : [];
+  const gridT = temps.length ? (
+    <div className="field">
+      <span>T (K)</span>
+      <div className="segmented" id="grid-T" role="group" aria-label="Temperatures">
+        {temps.map((t) => {
+          const on = grid.temps.includes(t);
+          return (
+            <button key={t} type="button" className={on ? "is-on" : ""} aria-pressed={on} onClick={() => (on && grid.temps.length === 1 ? null : onGrid({ temps: on ? grid.temps.filter((v) => v !== t) : [...grid.temps, t] }))}>{t}</button>
+          );
+        })}
+      </div>
+    </div>
+  ) : null;
+  const range = grid.pmin !== "" && grid.pmax !== "" ? `, ${grid.pmin} to ${grid.pmax} bar` : "";
+  const gridSummary = `${grid.np} pressures${range}, ${grid.log ? "log" : "linear"}; ${grid.ny} compositions, y1 ${grid.ymin} to ${grid.ymax}`;
   return (
-    <div className="view stack">
+    <div className="view stack data-view">
       <section>
-        <h2 className="row-title">1. Tables</h2>
-        <div className="slots">
-          {SLOTS.map((slot) => (
-            <Slot key={slot.key} slot={slot} value={files[slot.key]} converted={session && session.converted ? session.converted[slot.key] : null} name={names[slot.key]} onFile={onFile} />
-          ))}
-        </div>
-        <div className="view-controls" style={{ marginTop: 10 }}>
+        <div className="view-controls head-row">
+          <h2 className="row-title">Tables</h2>
           <label className="field">
-            <span>Example</span>
+            <span className="visually-hidden">Example</span>
             <select id="example-choice" value={choice} onChange={(e) => setChoice(e.target.value)}>
               {examples.map((e) => (
                 <option key={e.id} value={e.id}>{e.title}</option>
@@ -95,17 +119,11 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
           <button type="button" className="button" id="clear" onClick={onClear}>Clear</button>
           <button type="button" className="text-button" id="formats-open" onClick={() => setFormats(true)}>Table formats</button>
         </div>
-        {loaded ? (
-          <p className="list-caption" id="example-note">
-            <Term id="example">About these data</Term>
-            {loaded.source ? (
-              <>
-                {" · "}
-                <a href={loaded.url} target="_blank" rel="noopener noreferrer">{loaded.source}</a>
-              </>
-            ) : null}
-          </p>
-        ) : null}
+        <div className="slots">
+          {SLOTS.map((slot) => (
+            <Slot key={slot.key} slot={slot} value={files[slot.key]} converted={session && session.converted ? session.converted[slot.key] : null} name={names[slot.key]} sample={!SLOTS.some((each) => files[each.key])} onFile={onFile} />
+          ))}
+        </div>
         {dataError ? <p className="error" id="data-error">{dataError}</p> : null}
         {notes.length ? (
           <ul className="list-caption" id="read-notes">
@@ -117,52 +135,66 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
             ))}
           </ul>
         ) : null}
-        {info ? (
-          <p className="list-caption" id="data-summary">
-            {info.labels.material ? info.labels.material + ": " : ""}
-            {info.labels.component_1} (1) and {info.labels.component_2} (2) at {info.temperatures.join(", ") || "no common"} K
-            {info.n_states ? `, ${info.n_states} binary states` : ""}
-            {Object.keys(info.calibration).length ? `, ${Object.values(info.calibration).reduce((a, b) => a + b, 0)} calibration states` : ""}
-          </p>
+        {info || loaded ? (
+          <div className="data-facts">
+            {info ? (
+              <p id="data-summary">
+                {info.labels.material ? info.labels.material + ": " : ""}
+                <Chem text={info.labels.component_1} /> (1) and <Chem text={info.labels.component_2} /> (2) at {info.temperatures.join(", ") || "no common"} K
+                {info.n_states ? `, ${info.n_states} binary states` : ""}
+                {Object.keys(info.calibration).length ? `, ${Object.values(info.calibration).reduce((a, b) => a + b, 0)} calibration states` : ""}
+              </p>
+            ) : null}
+            {loaded ? (
+              <p id="example-note">
+                <Term id="example">About these data</Term>
+                {loaded.source ? (
+                  <>
+                    {" · "}
+                    <a href={loaded.url} target="_blank" rel="noopener noreferrer">{loaded.source}</a>
+                  </>
+                ) : null}
+              </p>
+            ) : null}
+            {info && info.isotherms ? (
+              <div className="chart-tools">
+                {info.isotherms.some((curves) => curves.some((iso) => !iso.shared)) ? <Term id="dashed">Dashed line</Term> : null}
+                <Segmented small label="Axes of the pure isotherms" value={axes} onChange={setAxes} options={[{ value: "lin", label: "Linear" }, { value: "log", label: "Log" }]} />
+              </div>
+            ) : null}
+          </div>
         ) : null}
         {info && info.isotherms ? (
-          <>
-            <div className="view-controls" style={{ marginTop: 14 }}>
-              <h3 className="row-title" style={{ margin: 0 }}>Pure isotherms</h3>
-              {info.isotherms.some((curves) => curves.some((iso) => !iso.shared)) ? <span className="hint"><Term id="dashed">Dashed line</Term></span> : null}
-              <Segmented small label="Axes" value={axes} onChange={setAxes} options={[{ value: "lin", label: "Linear" }, { value: "log", label: "Log" }]} />
-            </div>
-            <div className="cols2" id="pure-isotherms">
-              {info.isotherms.map((curves, c) => (
-                <LineChart
-                  key={c}
-                  title={`${c ? info.labels.component_2 : info.labels.component_1}, ${curves.reduce((n, iso) => n + iso.f.length, 0)} points`}
-                  xlabel="Fugacity (bar)"
-                  ylabel="Loading (mol/kg)"
-                  xlog={axes === "log"}
-                  ylog={axes === "log"}
-                  legendAt="below"
-                  series={curves.flatMap((iso, i) => [
-                    { color: tone(i, curves.length), width: 1.1, dash: iso.shared ? undefined : "3 3", x: iso.f, y: iso.q, legend: false },
-                    { label: `${iso.T} K${iso.shared ? "" : " (one file only)"}`, color: tone(i, curves.length), points: true, r: 2.3, x: iso.f, y: iso.q },
-                  ])}
-                />
-              ))}
-            </div>
-          </>
+          <div className="cols2" id="pure-isotherms">
+            {info.isotherms.map((curves, c) => (
+              <LineChart
+                key={c}
+                title={`${c ? info.labels.component_2 : info.labels.component_1}, ${curves.reduce((n, iso) => n + iso.f.length, 0)} points`}
+                xlabel="Fugacity (bar)"
+                ylabel="Loading (mol/kg)"
+                xlog={axes === "log"}
+                ylog={axes === "log"}
+                height={230}
+                legendAt="below"
+                series={curves.flatMap((iso, i) => [
+                  { color: tone(i, curves.length), width: 1.1, dash: iso.shared ? undefined : "3 3", x: iso.f, y: iso.q, legend: false },
+                  { label: `${iso.T} K${iso.shared ? "" : " (one file only)"}`, color: tone(i, curves.length), points: true, r: 2.3, x: iso.f, y: iso.q },
+                ])}
+              />
+            ))}
+          </div>
         ) : null}
       </section>
 
-      <section>
-        <h2 className="row-title">2. Workflows</h2>
-        {catalog.length ? (
-          <>
-            <div className="view-controls">
-              <button type="button" className="button" onClick={() => preset("pure")}>Pure data</button>
-              <button type="button" className="button" onClick={() => preset("all")}>All</button>
-              <button type="button" className="button" onClick={() => preset("none")}>None</button>
-              <span className="list-caption" id="wf-count" style={{ margin: 0 }}>{selected.size} selected</span>
-            </div>
+      {catalog.length ? (
+        <section>
+          <div className="view-controls head-row">
+            <h2 className="row-title">Workflows</h2>
+            <button type="button" className="button" id="preset-pure" onClick={() => preset("pure")}>Pure data</button>
+            <button type="button" className="button" id="preset-all" onClick={() => preset("all")}>All</button>
+            <button type="button" className="button" id="preset-none" onClick={() => preset("none")}>None</button>
+          </div>
+          <Disclosure id="workflows" label="List" summary={<><span id="wf-count">{selected.size} selected</span> of {catalog.length}</>}>
             {[...families].map(([family, items]) => (
               <div className="family" key={family}>
                 <div className="family-head">
@@ -180,31 +212,35 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
                         {c.areas ? <Tag><Term id="areas">areas</Term></Tag> : null}
                         {c.other ? <Tag><Term id="cli">CLI</Term></Tag> : null}
                         {tfit === "sites" && c.temperature ? <Tag kind="rep"><Term id="purefit">ΔU</Term></Tag> : null}
+                        <ModelLink origin={c.origin} label={`First paper of the model of ${c.workflow}`} />
                       </span>
                     </label>
                   ))}
                 </div>
               </div>
             ))}
-            <div className="view-controls" id="needs" style={{ marginTop: 10 }}>
+            <div className="view-controls" id="needs">
               <span className="hint"><Term id="areas">Area ratios</Term></span>
-              <NumberField label={`R1, ${info ? info.labels.component_1 : "gas 1"}`} value={areas[0]} min={0} onCommit={(v) => onAreas([v, areas[1]])} width={92} />
-              <NumberField label={`R2, ${info ? info.labels.component_2 : "gas 2"}`} value={areas[1]} min={0} onCommit={(v) => onAreas([areas[0], v])} width={92} />
+              <NumberField label={<Chem text={`R1, ${info ? info.labels.component_1 : "gas 1"}`} />} value={areas[0]} min={0} onCommit={(v) => onAreas([v, areas[1]])} width={92} />
+              <NumberField label={<Chem text={`R2, ${info ? info.labels.component_2 : "gas 2"}`} />} value={areas[1]} min={0} onCommit={(v) => onAreas([areas[0], v])} width={92} />
               <button type="button" className="button" id="equal-areas" onClick={() => onAreas(["1", "1"])}>1 and 1</button>
             </div>
-          </>
-        ) : (
-          <p className="list-caption">Load both pure isotherms.</p>
-        )}
-      </section>
+          </Disclosure>
+        </section>
+      ) : null}
 
       <section>
-        <h2 className="row-title">3. <Term id="grid">Grid</Term></h2>
+        <h2 className="row-title">Run</h2>
         <div className="view-controls">
-          <div className="field">
-            <span><Term id="purefit">Pure fit</Term></span>
-            <Segmented label="Pure fit" value={tfit || "each"} onChange={(v) => onTfit(v === "each" ? "" : v)} options={[{ value: "each", label: "Each temperature" }, { value: "heat", label: "Heat fit" }, { value: "sites", label: "Site energies" }]} />
-          </div>
+          {temps.length > 1 ? gridT : null}
+          <span className="switch-place" title={oneT && !fitOn ? "Each gas needs pure isotherms at two temperatures or more." : undefined}>
+            <Switch id="heat-switch" label={<Term id="purefit">Temperature fit</Term>} checked={fitOn} onChange={(on) => onTfit(on ? "heat" : "")} disabled={oneT && !fitOn} />
+          </span>
+          {fitOn ? (
+            <span id="heat-method">
+              <Segmented label="Method of the temperature fit" value={tfit} onChange={onTfit} options={[{ value: "heat", label: "Heat fit" }, { value: "sites", label: "Site energies" }]} />
+            </span>
+          ) : null}
           {tfit === "heat" && info ? (
             <label className="field">
               <span><Term id="tref">T ref (K)</Term></span>
@@ -213,42 +249,35 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
               </select>
             </label>
           ) : null}
-          {tfit ? (
+          {fitOn ? (
             <label className="field">
               <span><Term id="othertemps">Other temperatures (K)</Term></span>
               <input type="text" id="other-T" value={grid.extra} placeholder="295.15, 343.15" onChange={(e) => onGrid({ extra: e.target.value })} style={{ width: 190 }} />
             </label>
           ) : null}
         </div>
-        <div className="view-controls">
-          <div className="field">
-            <span>T (K)</span>
-            <div className="segmented" id="grid-T" role="group" aria-label="Temperatures">
-              {(info ? info.temperatures.map(String) : []).map((t) => {
-                const on = grid.temps.includes(t);
-                return (
-                  <button key={t} type="button" className={on ? "is-on" : ""} aria-pressed={on} onClick={() => (on && grid.temps.length === 1 ? null : onGrid({ temps: on ? grid.temps.filter((v) => v !== t) : [...grid.temps, t] }))}>{t}</button>
-                );
-              })}
-            </div>
+        <Disclosure id="grid-options" label="Grid" summary={gridSummary}>
+          <div className="view-controls">
+            {temps.length === 1 ? gridT : null}
+            <NumberField label="P min (bar)" value={grid.pmin} min={0} onCommit={(v) => onGrid({ pmin: v })} />
+            <NumberField label="P max (bar)" value={grid.pmax} min={0} onCommit={(v) => onGrid({ pmax: v })} />
+            <NumberField label="Pressures" value={grid.np} min={3} max={41} step={1} onCommit={(v) => onGrid({ np: v })} width={80} />
+            <label className="field">
+              <span>Spacing</span>
+              <select value={grid.log ? "log" : "lin"} onChange={(e) => onGrid({ log: e.target.value === "log" })}>
+                <option value="log">Log</option>
+                <option value="lin">Linear</option>
+              </select>
+            </label>
+            <NumberField label="y1 min" value={grid.ymin} min={0} max={1} onCommit={(v) => onGrid({ ymin: v })} width={80} />
+            <NumberField label="y1 max" value={grid.ymax} min={0} max={1} onCommit={(v) => onGrid({ ymax: v })} width={80} />
+            <NumberField label="Compositions" value={grid.ny} min={3} max={41} step={1} onCommit={(v) => onGrid({ ny: v })} width={80} />
+            <span className="hint"><Term id="grid">About the grid</Term></span>
           </div>
-          <NumberField label="P min (bar)" value={grid.pmin} min={0} onCommit={(v) => onGrid({ pmin: v })} />
-          <NumberField label="P max (bar)" value={grid.pmax} min={0} onCommit={(v) => onGrid({ pmax: v })} />
-          <NumberField label="Pressures" value={grid.np} min={3} max={41} step={1} onCommit={(v) => onGrid({ np: v })} width={80} />
-          <label className="field">
-            <span>Spacing</span>
-            <select value={grid.log ? "log" : "lin"} onChange={(e) => onGrid({ log: e.target.value === "log" })}>
-              <option value="log">Log</option>
-              <option value="lin">Linear</option>
-            </select>
-          </label>
-          <NumberField label="y1 min" value={grid.ymin} min={0} max={1} onCommit={(v) => onGrid({ ymin: v })} width={80} />
-          <NumberField label="y1 max" value={grid.ymax} min={0} max={1} onCommit={(v) => onGrid({ ymax: v })} width={80} />
-          <NumberField label="Compositions" value={grid.ny} min={3} max={41} step={1} onCommit={(v) => onGrid({ ny: v })} width={80} />
-        </div>
-        <div className="view-controls">
+        </Disclosure>
+        <div className="view-controls run-row">
           <button type="button" className="button primary" id="run" disabled={!canRun} onClick={onRun}>Run</button>
-          <span className="list-caption" id="run-note" style={{ margin: 0 }}>{progress ? progress.label : runNote || (grid.temps.length > 1 ? `${grid.temps.length} temperatures, ${selected.size} workflows each` : "")}</span>
+          <span className="list-caption" id="run-note">{progress ? progress.label : runNote || (grid.temps.length > 1 ? `${grid.temps.length} temperatures, ${selected.size} workflows each` : "")}</span>
         </div>
         {progress ? (
           <div className="progress"><i style={{ width: `${Math.round(100 * progress.fraction)}%` }} /></div>

@@ -3,7 +3,8 @@ import HeatMap from "../charts/HeatMap.jsx";
 import LineChart from "../charts/LineChart.jsx";
 import { COLORS, STOPS } from "../charts/scales.js";
 import { fin, num, pct } from "../format.js";
-import { Segmented, Term } from "../ui.jsx";
+import { Disclosure, Segmented, Term } from "../ui.jsx";
+import { Chem } from "../charts/MathText.jsx";
 
 const STATUS = ["", "outside pure range", "no prediction", "no prediction"];
 
@@ -49,9 +50,9 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
   };
 
   // Loading at the selected state against temperature. Each temperature has its own fits.
+  const T = across ? across.temperatures : [];
   const against = (c) => {
     const key = c ? "q2" : "q1";
-    const T = across.temperatures;
     const at = (k) => across.reports.map((rep) => rep[key][k][pi][pj]);
     const everywhere = across.workflows.filter((row) => row.n_admitted === T.length).map((row) => r.workflows.indexOf(row.workflow));
     const series = everywhere.map((k) => ({ color: COLORS.faint, width: 1, x: T, y: at(k), legend: false }));
@@ -67,11 +68,14 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
 
   return (
     <div className="view">
-      <div className="view-controls">
+      <div className="view-controls surface-bar">
         <Segmented label="Source" value={source} onChange={onSource} options={[{ value: "workflow", label: wf }, { value: "consensus", label: "Consensus" }]} />
-        <button type="button" className="button" onClick={() => onDownload(false)}>Download CSV</button>
-        <span className="hint"><Term id="maps">How to read the maps</Term></span>
-        {across ? <button type="button" className="button" onClick={() => onDownload(true)}>CSV, all temperatures</button> : null}
+        <Term id="maps">How to read the maps</Term>
+        <span className="download-group" role="group" aria-label="Download">
+          <span aria-hidden="true">Download</span>
+          <button type="button" className="text-button" id="surface-csv" onClick={() => onDownload(false)}>CSV</button>
+          {across ? <button type="button" className="text-button" id="surface-csv-all" onClick={() => onDownload(true)}>CSV, all temperatures</button> : null}
+        </span>
       </div>
       <div className="cols2" id="surface-maps">
         {[0, 1].map((c) => (
@@ -95,19 +99,19 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
         ))}
       </div>
       <div className="readout" id="surface-readout">
-        <div className="readout-head">
+        <span className="readout-head">
           {label} at {num(r.P[hi])} bar, y1 = {num(r.y1[hj])}
-        </div>
+        </span>
         <dl className="facts">
-          <div><dt>{names[0]}</dt><dd>{num(q[0][hi][hj], 4)} mol/kg</dd></div>
-          <div><dt>{names[1]}</dt><dd>{num(q[1][hi][hj], 4)} mol/kg</dd></div>
+          <div><dt><Chem text={names[0]} /></dt><dd>{num(q[0][hi][hj], 4)} mol/kg</dd></div>
+          <div><dt><Chem text={names[1]} /></dt><dd>{num(q[1][hi][hj], 4)} mol/kg</dd></div>
           <div><dt><Term id="spread">Spread between forms</Term></dt><dd>{pct(r.consensus.spread[hi][hj], 1)}</dd></div>
           {status && STATUS[status[hi][hj]] ? <div><dt>Status</dt><dd>{STATUS[status[hi][hj]]}</dd></div> : null}
           {negative && negative[hi][hj] ? <div><dt>Flag</dt><dd>negative eigenvalue</dd></div> : null}
         </dl>
       </div>
 
-      <h2 className="row-title" id="section-title" style={{ marginTop: 18 }}>
+      <h2 className="row-title section-bar" id="section-title">
         Cross-sections at y1 = {num(r.y1[pj])} and {num(r.P[pi])} bar
       </h2>
       <div className="cols2">
@@ -117,14 +121,14 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
         {section(1, "y")}
       </div>
       {across ? (
-        <>
-          <h2 className="row-title" id="temperature-title" style={{ marginTop: 18 }}>
-            <Term id="against">Against temperature</Term> at {num(r.P[pi])} bar, y1 = {num(r.y1[pj])}
+        <Disclosure id="surface-temperature" label="Against temperature" summary={`${T.length} temperatures, ${Math.min(...T)} to ${Math.max(...T)} K`}>
+          <h2 className="row-title" id="temperature-title">
+            <Term id="against">Loading at {num(r.P[pi])} bar, y1 = {num(r.y1[pj])}</Term>
           </h2>
           <div className="cols2" id="temperature-charts">
             {[0, 1].map((c) => against(c))}
           </div>
-        </>
+        </Disclosure>
       ) : null}
     </div>
   );
