@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -37,6 +38,16 @@ DISPLAY = {
     "VSM_aNRTL": "Vacancy solution with adsorption NRTL (VSM–aNRTL)",
 }
 
+# The rule for the families and the meaning of the three attribute columns of the registry.
+CLASSIFICATION = """A family is the framework that builds the mixture equilibrium: an explicit equation for competition on sites, an explicit equation with a correction for unequal capacities, a lattice or a solution with vacancies, successive layers, pure reference states at the spreading pressure of the mixture, or a Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites. A variant stays in the family of its parent equation. Three ingredients occur in more than one family. The registry gives them as attributes; see [Attributes across families](#attributes-across-families)."""
+
+ATTRIBUTE_NOTES = {
+    "nonideality": "The model of non-ideal mixing in the adsorbed phase. Wilson, the NRTL forms and UNIQUAC are local-composition models.",
+    "heterogeneity": "An explicit description of a non-uniform surface in the mixture calculation. A pure isotherm with an exponent (Sips, Toth) or with two terms as the input of a solution theory does not count.",
+    "size_effect": "An explicit term or input for unequal molecular sizes or saturation capacities. The Flory–Huggins and UNIQUAC activity models also have size terms; these are in `nonideality`.",
+}
+WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten"}
+
 NOTES = """## Reading the provenance
 
 - **Gas-mixture equations and pure inputs.** Markham and Benton give the gas-mixture Langmuir form. [Langmuir (1918)](https://doi.org/10.1021/ja02242a004) describes a pure gas. IAST uses the same Myers–Prausnitz mixture rule with different inputs, including [Sips (1948)](https://doi.org/10.1063/1.1746922), [Tóth (1971)](https://cir.nii.ac.jp/crid/1573387449959730304), [Jensen–Seaton (1996)](https://doi.org/10.1021/la9509460) and [thermodynamic Langmuir (2020)](https://doi.org/10.1007/s10450-019-00185-4). The fit labelled `T_generalized` widens the allowed Tóth exponent.
@@ -70,8 +81,10 @@ def render():
     index = [f"![{FAMILY_FIGURE_ALT}](docs/assets/model-families.svg)", "",
              "| Model family | Models and formulation years | Workflows |",
              "| --- | --- | ---: |"]
+    n_models = sum(len(groups) for groups in lane_models.values())
     guide = ["# Binary adsorption models", "",
-             f"{len(rows)} workflows in {len(lane_models)} families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.", "",
+             f"{len(rows)} workflows for {n_models} models in {len(lane_models)} families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.", "",
+             CLASSIFICATION, "",
              f"![{FAMILY_FIGURE_ALT}](assets/model-families.svg)", ""]
     for lane, groups in lane_models.items():
         anchor = lane.lower().replace(" ", "-")
@@ -87,11 +100,28 @@ def render():
             count += len(members)
         index.append(f"| [{lane}](docs/workflows.md#{anchor}) | {', '.join(labels)} | {count} |")
         guide.append("")
+    # The attributes: for each value other than "none", the workflows that have it.
+    guide.extend(["## Attributes across families", ""])
+    for name, note in ATTRIBUTE_NOTES.items():
+        values = defaultdict(list)
+        for row in rows:
+            if row[name] != "none":
+                values[row[name]].append(row)
+        guide.extend([f"**`{name}`.** {note}", "", "| Value | Families | Workflow IDs |", "| --- | --- | --- |"])
+        for value, members in values.items():
+            families = ", ".join(dict.fromkeys(r["model_family"] for r in members))
+            guide.append(f"| {value} | {families} | {', '.join('`' + r['workflow'] + '`' for r in members)} |")
+        guide.append("")
     readme = README.read_text(encoding="utf-8")
     start = "<!-- model-index:start -->"
     end = "<!-- model-index:end -->"
     prefix, tail = readme.split(start)
     _, suffix = tail.split(end)
+    # The sentence above the index has the same counts as the index.
+    counts = f"**{len(rows)} workflows for {n_models} models in {WORDS.get(len(lane_models), len(lane_models))} families**"
+    prefix, found = re.subn(r"\*\*\d+ workflows [^*]*? families\*\*", counts, prefix)
+    if found != 1:
+        raise SystemExit("README.md: the sentence with the workflow counts was not found")
     return {
         README: prefix + start + "\n" + "\n".join(index) + "\n" + end + suffix,
         GUIDE: "\n".join(guide) + "\n" + NOTES,

@@ -88,6 +88,7 @@ def catalog(available=None):
         "model_form": "Ideal adsorbed solution theory (IAST)", "fit": "Tabulated pure inputs",
         "binary_calibration": "false", "area_ratios_required": "false", "user_data_status": "additional_control",
         "pure_input": "Tabulated pure isotherms", "assignment": "none", "observable": "loadings",
+        "nonideality": "none", "heterogeneity": "none", "size_effect": "none",
         "site_capacity_required": "false", "vacancy_capacity_required": "false", "vle_required": "false", "uniquac_structure_required": "false", "origin_year": "1965", "origin_authors": "Myers & Prausnitz",
         "origin_role": "IAST mixture rule", "origin_url": "https://doi.org/10.1002/aic.690110125",
         "source_urls": "https://doi.org/10.1002/aic.690110125;https://doi.org/10.1016/j.cpc.2015.11.016",
@@ -766,6 +767,7 @@ def main(argv=None):
             else:
                 fields = ["workflow", "row", "model_family", "model_form", "fit", "binary_calibration", "area_ratios_required", "user_data_status",
                           "site_capacity_required", "vacancy_capacity_required", "vle_required", "uniquac_structure_required", "observable", "pure_input", "assignment",
+                          "nonideality", "heterogeneity", "size_effect",
                           "origin_year", "origin_authors", "origin_role", "origin_url", "provenance", "source_urls"]
                 write_rows(sys.stdout, fields, registry.values())
         elif args.command == "app":

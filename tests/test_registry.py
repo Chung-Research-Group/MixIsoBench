@@ -1,0 +1,82 @@
+import csv
+import io
+import subprocess
+import sys
+import unittest
+from collections import Counter
+from contextlib import redirect_stdout
+from pathlib import Path
+
+from mixture_isotherms import registry
+from mixture_isotherms.cli import catalog, main
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class Classification(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rows = registry.numbered_workflows()
+
+    def test_families(self):
+        self.assertEqual(len(registry.FAMILIES), 6)
+        self.assertEqual(registry.FAMILIES[-1], "Thermodynamic Langmuir models")
+        counts = Counter(row["model_family"] for row in self.rows.values())
+        self.assertEqual([counts[family] for family in registry.FAMILIES], [13, 7, 8, 8, 22, 2])
+        self.assertEqual({key for key, row in self.rows.items() if row["model_family"] == registry.FAMILIES[-1]},
+                         {"Chen_gL_predictive", "Chen_gL"})
+
+    def test_each_workflow_has_one_value_for_each_attribute(self):
+        for name, values in registry.ATTRIBUTES.items():
+            self.assertEqual(values[0], "none")
+            used = {row[name] for row in self.rows.values()}
+            self.assertEqual(used, set(values), name)          # each value of the list is in use
+
+    def test_attributes_cross_the_families(self):
+        def families(name, value):
+            return {row["model_family"] for row in self.rows.values() if row[name] == value}
+
+        def ids(name, value):
+            return {key for key, row in self.rows.items() if row[name] == value}
+
+        # The local-composition activity models are in four families, not only in the family of gL.
+        local = set().union(*(families("nonideality", value) for value in ("Wilson", "NRTL", "aNRTL", "mNRTL", "UNIQUAC")))
+        self.assertEqual(local, {"Lattice and exchange models", "Multilayer forms", "Adsorbed solution theories",
+                                 "Thermodynamic Langmuir models"})
+        self.assertEqual(ids("nonideality", "aNRTL"), {"aNRTL_tL_predictive", "Chen_gL_predictive", "Chen_gL", "VSM_aNRTL",
+                                                      "gBET_VLE", "RAST_DSL_SPD_aNRTL"})
+        self.assertEqual(ids("nonideality", "Wilson"), {"VST_Wilson_original", "VST_Wilson_shared", "RAST_DSL", "RAST_T",
+                                                       "RAST_T_generalized"})
+        self.assertEqual(Counter(row["nonideality"] for row in self.rows.values())["none"], 39)
+        # A surface with two sites, regions or an energy distribution is in five families.
+        self.assertEqual(len(ids("heterogeneity", "two-site")), 14)
+        self.assertEqual(ids("heterogeneity", "regions"), {"MREL", "MR_MSL"})
+        self.assertEqual(ids("heterogeneity", "energy distribution"), {"AHEL_uniform", "HIAS_binomial"})
+        explicit = {row["model_family"] for row in self.rows.values() if row["heterogeneity"] != "none"}
+        self.assertEqual(len(explicit), 5)
+        # The size of the molecules: each size-corrected explicit form, and workflows in four more families.
+        self.assertEqual(families("size_effect", "capacity correction"), {"Size-corrected explicit forms"})
+        self.assertEqual(len(ids("size_effect", "capacity correction")), 7)
+        self.assertEqual(ids("size_effect", "multisite"), {"multisite_Langmuir", "MR_MSL"})
+        self.assertEqual(ids("size_effect", "area ratio"), {"Chen_gL_predictive", "Chen_gL", "gBET_VLE"})
+        self.assertEqual(ids("size_effect", "regions"), {"MREL"})
+
+    def test_catalogue_output_and_control(self):
+        control = catalog()["IAST_tabulated"]
+        self.assertEqual([control[name] for name in registry.ATTRIBUTES], ["none"] * 3)
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(main(["workflows"]), 0)
+        rows = list(csv.DictReader(io.StringIO(out.getvalue())))
+        self.assertTrue(set(registry.ATTRIBUTES) <= set(rows[0]))
+        self.assertEqual(next(r for r in rows if r["workflow"] == "CAMT_GM")["nonideality"], "mean-field")
+
+    def test_the_two_indexes_are_current(self):
+        done = subprocess.run([sys.executable, str(ROOT / "tools" / "render_catalog.py"), "--check"],
+                              capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("**60 workflows for 33 models in six families**", (ROOT / "README.md").read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()
