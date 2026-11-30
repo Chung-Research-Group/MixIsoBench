@@ -30,3 +30,28 @@
 .data-view .switch-place{display:inline-flex}
 .data-view .run-row{align-items:center;margin:14px 0 0}
 .data-view #run-note{margin:0}
+
+.wilkins-view header h1 {
+  margin: 0;
+  font: 600 clamp(23px, 4vw, 30px)/1.2 var(--serif);
+}
+.wilkins-view p { margin: 6px 0; max-width: 78ch; }
+.wilkins-view fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 9px 14px 12px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.wilkins-view legend { padding: 0 5px; font-weight: 600; }
+.wilkins-view .view-controls { margin-bottom: 0; }
+.wilkins-view .field, .wilkins-view select { max-width: 100%; }
+.wilkins-view fieldset p { color: var(--ink-2); }
+.wilkins-comparison { margin-top: 12px; }
+.wilkins-comparison summary { cursor: pointer; font-weight: 600; }
+.wilkins-comparison .view-controls { align-items: start; margin-top: 8px; }
+.wilkins-check { display: block; }
+.wilkins-check input { margin-right: 6px; }
+.wilkins-result { border-left: 3px solid var(--ref); }
+.wilkins-result .row-title { margin-bottom: 2px; }

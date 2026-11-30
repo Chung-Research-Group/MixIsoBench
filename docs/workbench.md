@@ -67,6 +67,8 @@ The page shows what the reader changed. **Save as CSV** writes the table that th
 
 ## Views
 
+**DSBET guide.** Enter each gas's pure-isotherm type and the fits you have assessed. The guide shows the next fit to try or the possible site pairings. Record whether the coadsorption behaviour is expected, observed, or unknown. You can use this view before running the catalogue. [Decision steps and F-200 example](models/wilkins.md)
+
 **Help** on the page explains each control and each term. This section gives what each view calculates.
 
 **Data.** Load the tables, select the workflows and select **Run**. The default selection is the workflows that need only the pure isotherms. **Run** fits the workflows, calculates the surfaces and, if binary states are loaded, scores them. Each temperature has its own fits, thus the time of a run increases with the number of temperatures. The default pressure range is the range that the two pure isotherms cover at each selected temperature. If the binary states have six pressures or fewer, the grid also contains these pressures. The name of a model form is a link to the paper that first gave the model.

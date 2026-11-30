@@ -23,6 +23,8 @@ Three ingredients occur in more than one family: non-ideal mixing (21 workflows)
 
 ## Run a comparison
 
+For the dual-site BET family, the [Wilkins selection guide](docs/models/wilkins.md) starts from each pure isotherm and shows which site pairings to try. Open **DSBET guide** in the workbench or run `mixisobench wilkins examples/wilkins/f200.json`.
+
 ```sh
 python -m pip install .
 mixisobench predict --pure-1 examples/synthetic/pure_1.csv --pure-2 examples/synthetic/pure_2.csv --states examples/synthetic/validation.csv --workflow IAST_L --workflow DSL_free_aligned --workflow DSL_free_crossed --output predictions.csv --comparison comparison.csv
