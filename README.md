@@ -7,6 +7,8 @@ Predict binary adsorption from two pure isotherms. Add independent mixture measu
 The catalogue contains **53 workflows covering 23 model forms in six families**. Each workflow specifies a mixture equation, its pure isotherms and any calibration data. [All models, publication years and original papers](docs/workflows.md) · [Workflow CSV](src/mixture_isotherms/data/workflows.csv)
 
 <!-- model-index:start -->
+![Six views of an adsorbed mixture: competition for sites, unequal molecular footprints, occupation of a lattice, growth of successive layers, mixing in an adsorbed solution, and the neighbours around an adsorbed molecule.](docs/assets/model-families.svg)
+
 | Model family | Models and formulation years | Workflows |
 | --- | --- | ---: |
 | [Langmuir-type forms](docs/workflows.md#langmuir-type-forms) | [1931 Extended Langmuir](https://doi.org/10.1021/ja01353a013), [1971 Loading-ratio correlation (LRC)](https://books.google.com/books?id=B0VHAQAAIAAJ&pg=PA75), [1976 Competitive Toth](https://doi.org/10.1007/BF01753693), [1990 Heterogeneous extended Langmuir (AHEL, uniform energies)](https://doi.org/10.1021/la00093a022), [1996 Extended dual-site Langmuir (EDSL)](https://doi.org/10.1021/ie950291y), [2001 Multiregion extended Langmuir (MREL)](https://doi.org/10.1006/jcis.2001.7563) | 13 |

@@ -2,6 +2,8 @@
 
 53 workflows in 6 families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
 
+![Six views of an adsorbed mixture: competition for sites, unequal molecular footprints, occupation of a lattice, growth of successive layers, mixing in an adsorbed solution, and the neighbours around an adsorbed molecule.](assets/model-families.svg)
+
 ## Langmuir-type forms
 
 | Model | Formulation source | Workflow IDs |

@@ -10,6 +10,11 @@ ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "src/mixture_isotherms/data/workflows.csv"
 README = ROOT / "README.md"
 GUIDE = ROOT / "docs/workflows.md"
+FAMILY_FIGURE_ALT = (
+    "Six views of an adsorbed mixture: competition for sites, unequal molecular "
+    "footprints, occupation of a lattice, growth of successive layers, mixing in "
+    "an adsorbed solution, and the neighbours around an adsorbed molecule."
+)
 
 # Separate variants within a model form when a different paper supplied the equation.
 DISPLAY = {
@@ -51,10 +56,12 @@ def render():
         group = (name, row["origin_authors"], row["origin_year"], row["origin_url"])
         lane_models[row["model_family"]].setdefault(group, []).append(row)
 
-    index = ["| Model family | Models and formulation years | Workflows |",
+    index = [f"![{FAMILY_FIGURE_ALT}](docs/assets/model-families.svg)", "",
+             "| Model family | Models and formulation years | Workflows |",
              "| --- | --- | ---: |"]
     guide = ["# Binary adsorption models", "",
-             f"{len(rows)} workflows in {len(lane_models)} families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.", ""]
+             f"{len(rows)} workflows in {len(lane_models)} families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.", "",
+             f"![{FAMILY_FIGURE_ALT}](assets/model-families.svg)", ""]
     for lane, groups in lane_models.items():
         anchor = lane.lower().replace(" ", "-")
         labels = []
