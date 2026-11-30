@@ -1,4 +1,9 @@
-<h1><img src="docs/assets/mixisobench-logo.png" alt="MixIsoBench" width="430"></h1>
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/mixisobench-logo-dark.svg">
+    <img src="docs/assets/mixisobench-logo.svg" alt="MixIsoBench" width="430">
+  </picture>
+</h1>
 
 **Benchmarking mixture adsorption isotherm models.** Supply two pure-component isotherms and a set of gas compositions and pressures to predict how much of each gas a solid adsorbs. Supply independently measured or simulated binary loadings at those conditions to calculate prediction errors.
 
@@ -29,6 +34,16 @@ mixisobench predict --pure-1 examples/synthetic/pure_1.csv --pure-2 examples/syn
 ```
 
 Open `predictions.csv` to compare component loadings at each condition. In `scores.csv`, MAE is the mean absolute error in mol/kg of adsorbent. MAPE expresses the error as a percentage of a positive reference loading. A model that covers fewer pressures may have a smaller error simply because it was tested on easier conditions. For model selection, use the `component_mean` rows in `comparison.csv`. They rank the mean of the two component errors on conditions supported by every model in the comparison. Inspect the reported coverage alongside the rank. [Synthetic example and units](examples/synthetic/README.md)
+
+## Use the workbench
+
+The workbench is a browser app for the same calculations. Load two pure isotherms, select workflows and it draws the loading surface of each gas over pressure and composition. It also screens the workflows, shows where the model forms disagree and, if you load binary reference loadings, ranks the workflows.
+
+```sh
+mixisobench app
+```
+
+The command writes `mixisobench-workbench.html` and opens it. The page runs this package in the browser with [Pyodide](https://pyodide.org), so your data stay on your computer. It needs network access to load the Python runtime. [Workbench guide](docs/workbench.md)
 
 ## Choose a calculation
 
