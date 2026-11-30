@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python: ["3.10", "3.12"]
+        python: ["3.10", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -17,3 +17,9 @@ jobs:
       - run: python -m pytest -q
       - run: mixisobench workflows
       - run: mixisobench predict --workflow IAST_L --pure-1 examples/synthetic/pure_1.csv --pure-2 examples/synthetic/pure_2.csv --states examples/synthetic/validation.csv --output predictions.csv --summary scores.csv
+      - run: mixisobench app --no-open --output workbench/index.html
+      - uses: actions/upload-artifact@v4
+        if: matrix.python == '3.12'
+        with:
+          name: mixisobench-workbench
+          path: workbench/index.html
