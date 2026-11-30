@@ -1,5 +1,10 @@
-// One place for the explanations of the page. A Term shows one entry in a bubble. The About sheet lists all entries.
-export const GLOSSARY = {
+import data from "./glossary-data.js";
+import results from "./glossary-results.js";
+import shell from "./glossary-shell.js";
+
+// The explanations of the page. A Term shows one entry in a bubble. The Help sheet lists all entries.
+// The entries of one area are in glossary-data.js, glossary-results.js and glossary-shell.js.
+const BASE = {
   units: ["Units", "Fugacity and pressure in bar, absolute loading in mol/kg, temperature in K. Ideal gas: f1 = y1 P, f2 = (1 − y1) P."],
   workflow: ["Workflow", "A pure-isotherm fit, a mixing rule and, where needed, a binary calibration. Point at a workflow ID in the list to see its model form and fit."],
   example: ["Example data", "The measured example is structured CALF-20 with 20 wt% binder. Pure isotherms: volumetric, 25 to 80 °C. Binary states: column breakthrough at 0.97 bar and about 22 °C. The first example compares them with the 25 °C pure isotherms. The second example keeps 22 °C and uses the heat fit. The synthetic example comes from a two-site Langmuir equation at 300 K."],
@@ -33,3 +38,5 @@ export const GLOSSARY = {
   spreading: ["Spreading pressure", "ψ = integral of q d ln f over the pure-component limit of the workflow, linear below the first data point. Ideal adsorbed solution theory needs both pure gases at the same ψ."],
   order: ["Component order", "The EES and generalized Langmuir workflows treat components 1 and 2 differently."],
 };
+
+export const GLOSSARY = { ...BASE, ...data, ...results, ...shell };

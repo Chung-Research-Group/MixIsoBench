@@ -2,6 +2,9 @@ import { Component } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
 import "./styles.css";
+import "./styles/data.css";
+import "./styles/results.css";
+import "./styles/shell.css";
 
 // Show a message instead of an empty page if something fails.
 class Boundary extends Component {

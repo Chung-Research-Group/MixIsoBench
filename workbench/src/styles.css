@@ -173,3 +173,22 @@ code{font-family:var(--mono);font-size:.88em}
 .hint{font-size:13.5px;color:var(--ink-2);align-self:center}
 .bubble-note{display:block;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid #ffffff40}
 .reason{margin-left:8px;font-size:13.5px;color:var(--ink)}
+
+/* Shared parts for the simpler layout: a part that opens, and an on/off switch. */
+.disclosure{border-top:1px solid var(--rule);margin:10px 0}
+.disclosure-head{all:unset;display:flex;align-items:baseline;gap:8px;width:100%;padding:9px 0;cursor:pointer;box-sizing:border-box}
+.disclosure-head:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.disclosure-mark{flex:none;width:7px;height:7px;border-right:2px solid var(--ink-2);border-bottom:2px solid var(--ink-2);transform:rotate(-45deg);margin:0 3px 0 1px;align-self:center;transition:transform .12s}
+.disclosure.is-open>.disclosure-head .disclosure-mark{transform:rotate(45deg)}
+.disclosure-label{font-weight:600;font-size:14.5px;color:var(--ink)}
+.disclosure-summary{font-size:13.5px;color:var(--ink-2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.disclosure-body{padding:4px 0 10px}
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:14.5px;font-weight:600;color:var(--ink);min-height:34px}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch-track{flex:none;width:34px;height:20px;border-radius:10px;background:var(--rule-strong);position:relative;transition:background .12s}
+.switch-track::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .12s}
+.switch input:checked+.switch-track{background:var(--ink)}
+.switch input:checked+.switch-track::after{transform:translateX(14px)}
+.switch input:focus-visible+.switch-track{outline:2px solid var(--focus);outline-offset:2px}
+.switch.is-disabled{cursor:default;color:var(--ink-3)}
+@media (prefers-reduced-motion:reduce){.disclosure-mark,.switch-track,.switch-track::after{transition:none}}
