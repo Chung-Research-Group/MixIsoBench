@@ -123,4 +123,6 @@ Use `mixisobench workflows --format grouped` to browse the families or `mixisobe
 
 ## Model notes
 
+For dual-site BET, use the [Wilkins submodel and site-pairing guide](models/wilkins.md) to follow the authors' selection procedure.
+
 Equations, inputs and the check against the source for these models: [site and occupancy fits](models/site-models.md) · [multiregion Langmuir](models/multiregion.md) · [heterogeneous surfaces](models/heterogeneous-surfaces.md) · [CAMT and VSM–aNRTL](models/camt-vsm-anrtl.md) · [generalized BET](models/gbet.md) · [composition-dependent RAST](models/sochard.md) · [virial excess mixing coefficients](models/vemc.md)

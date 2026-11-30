@@ -10,9 +10,11 @@ import DiagramsView from "./views/DiagramsView.jsx";
 import RankingView from "./views/RankingView.jsx";
 import ScreenView from "./views/ScreenView.jsx";
 import SurfaceView from "./views/SurfaceView.jsx";
+import WilkinsView, { initialWilkinsInputs } from "./views/WilkinsView.jsx";
 
 const VIEWS = [
   ["data", "Data"],
+  ["wilkins", "DSBET guide"],
   ["screen", "Screen"],
   ["surface", "Surface"],
   ["diagrams", "Diagrams"],
@@ -95,6 +97,8 @@ export default function App({ config }) {
   const [install, setInstall] = useState(null);
   const [example, setExample] = useState(null);
   const [compare, setCompare] = useState([]);
+  const [wilkins, setWilkins] = useState(initialWilkinsInputs);
+  const evaluateWilkins = useCallback((args) => engine.current.call("wilkins_guide", args), []);
   // The pure fit: "" (each temperature), "heat" (heat fit, with a reference temperature) or "sites" (site energies).
   const [tfit, setTfit] = useState("");
   const [tref, setTref] = useState("");
@@ -159,12 +163,14 @@ export default function App({ config }) {
   }, [runtime.ready, files, areas, tfit, tref]);
 
   const onFile = (key, text, name) => {
+    if (key === "pure_1" || key === "pure_2") setWilkins(initialWilkinsInputs());
     setFiles((f) => ({ ...f, [key]: text }));
     setNames((n) => ({ ...n, [key]: name }));
     setExample(null);
     setTref("");
   };
   const onExample = (id) => {
+    setWilkins(initialWilkinsInputs());
     const chosen = config.examples.find((e) => e.id === id) || config.examples[0];
     setFiles({ ...chosen.files });
     setNames(Object.fromEntries(Object.keys(chosen.files).map((k) => [k, "example"])));
@@ -173,6 +179,7 @@ export default function App({ config }) {
     setTref("");
   };
   const onClear = () => {
+    setWilkins(initialWilkinsInputs());
     setTfit("");
     setTref("");
     setFiles({});
@@ -290,7 +297,7 @@ export default function App({ config }) {
             </span>
           </div>
           {runtime.failed ? <p className="error">{runtime.detail}</p> : null}
-          {row ? (
+          {row && view !== "wilkins" ? (
             <>
               {/* Row 1: the selection. The name is the workflow list: the select lies on the name. */}
               <div className="wf-row">
@@ -361,6 +368,9 @@ export default function App({ config }) {
       <main className="content" id={"view-" + view}>
         {view === "data" ? (
           <DataView tfit={tfit} onTfit={setTfit} tref={tref} onTref={setTref} files={files} names={names} onFile={onFile} onSave={save} examples={config.examples} example={example} onExample={onExample} onClear={onClear} areas={areas} onAreas={setAreas} session={session} dataError={dataError} selected={selected} onSelect={setSelected} grid={grid} onGrid={onGrid} onRun={run} canRun={canRun} runNote={runNote} progress={progress} runError={runError} />
+        ) : view === "wilkins" ? (
+          <WilkinsView inputs={wilkins} onChange={setWilkins} names={info ? names2 : null}
+            evaluate={evaluateWilkins} runtime={runtime} onSave={save} />
         ) : !report ? (
           needRun
         ) : view === "screen" ? (

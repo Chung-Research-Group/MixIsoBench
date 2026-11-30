@@ -22,6 +22,7 @@ import numpy as np
 
 from . import __version__, aif, cli, heatfit, temperature as temperature_fits
 from .comparison import common_summary
+from .wilkins import select_dsbet
 
 
 # Status codes of a surface node.
@@ -685,6 +686,8 @@ _job = None
 def _steps(method, args, progress):
     # One bridge call as a step generator. The long methods yield after each prediction row.
     global _session
+    if method == "wilkins_guide":
+        return select_dsbet(**args)
     if method == "open":
         _session = Session(args["pure_1"], args["pure_2"], states=args.get("states"),
                            calibration=args.get("calibration"), area_ratios=args.get("area_ratios"),

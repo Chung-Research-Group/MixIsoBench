@@ -1,0 +1,3 @@
+# Keep the standalone workbench reproducible when its HTML and raw worker are bundled.
+workbench/index.html text eol=lf
+workbench/src/worker.js text eol=lf

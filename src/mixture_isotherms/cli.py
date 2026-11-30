@@ -4,6 +4,7 @@ import argparse
 from bisect import bisect_left, bisect_right
 import csv
 import io
+import json
 from contextlib import contextmanager
 import math
 import sys
@@ -714,6 +715,8 @@ def main(argv=None):
     workflows.add_argument("--format", choices=("csv", "grouped"), default="csv",
                            help="CSV (default) or text grouped by model family and form")
     workflows.add_argument("--family", choices=FAMILIES, help="Show one family from the historical model diagram")
+    wilkins = sub.add_parser("wilkins", help="Follow the Wilkins DSBET submodel and site-pairing guide (SI Figs. S3 and S4)")
+    wilkins.add_argument("input", type=Path, help="JSON with the two pure-fit assessments and any coadsorption evidence")
     command = sub.add_parser("predict", help="Predict binary absolute uptake from pure isotherms under the ideal-gas assumption")
     for n in ("pure-1", "pure-2", "states", "output"):
         command.add_argument("--"+n, type=Path, required=True)
@@ -770,6 +773,19 @@ def main(argv=None):
                           "nonideality", "heterogeneity", "size_effect",
                           "origin_year", "origin_authors", "origin_role", "origin_url", "provenance", "source_urls"]
                 write_rows(sys.stdout, fields, registry.values())
+        elif args.command == "wilkins":
+            from .wilkins import select_dsbet
+
+            inputs = json.loads(args.input.read_text(encoding="utf-8-sig"))
+            if isinstance(inputs, dict) and "inputs" in inputs:
+                inputs = inputs["inputs"]
+            if not isinstance(inputs, dict) or "components" not in inputs:
+                raise ValueError("The guide input must be a JSON object with a 'components' list.")
+            try:
+                decision = select_dsbet(**inputs)
+            except TypeError as exc:
+                raise ValueError(f"Invalid Wilkins guide input: {exc}") from exc
+            print(json.dumps(decision, indent=2))
         elif args.command == "app":
             from .workbench import write_workbench
 
