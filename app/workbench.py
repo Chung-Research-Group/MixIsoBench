@@ -103,11 +103,26 @@ def main():
             st.markdown("Mixture conditions: `T_K, P_bar_abs, y1`. Optional reference loadings: `q1_ref_mol_kg, q2_ref_mol_kg, q_total_ref_mol_kg`.")
             st.markdown("Calibration uses the same state columns and requires both component loadings. Use different compositions, pressures or temperatures for evaluation.")
     registry = catalog()
-    selected = st.multiselect("Workflows", list(registry), default=DEFAULT_WORKFLOWS)
-    with st.expander("Model equations and fitting choices"):
-        st.dataframe([{"Workflow": key, "Model": row["model_form"], "Fit": row["fit"],
-                       "Binary calibration": row["binary_calibration"], "Area ratios": row["area_ratios_required"]}
-                      for key,row in registry.items()], hide_index=True)
+    family_order = list(dict.fromkeys(row["model_family"] for row in registry.values()))
+    grouped = sorted(registry, key=lambda key: (family_order.index(registry[key]["model_family"]),
+                                                registry[key]["model_form"],
+                                                int(registry[key]["row"] or 0)))
+    selected = st.multiselect("Workflows", grouped, default=DEFAULT_WORKFLOWS)
+    with st.expander("Models, fitting choices and sources"):
+        catalog_rows = []
+        for key in grouped:
+            row = registry[key]
+            catalog_rows.append({
+                "Type": row["model_family"], "Model": row["model_form"],
+                "Workflow": key, "Fit": row["fit"], "Year": row["origin_year"],
+                "Source": row["origin_url"], "Attribution": row["provenance"],
+                "Binary fit": row["binary_calibration"] == "true",
+                "Area ratios": row["area_ratios_required"] == "true",
+                "Site capacity": row.get("site_capacity_required") == "true",
+            })
+        st.dataframe(catalog_rows, hide_index=True, column_config={
+            "Source": st.column_config.LinkColumn("Source", display_text="Paper"),
+        })
     ratio_text = ""
     if CHEN.intersection(selected):
         ratio_text = st.text_input("Molecular-area ratios for the Chen models",

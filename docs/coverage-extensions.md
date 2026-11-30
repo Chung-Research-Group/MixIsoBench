@@ -1,6 +1,6 @@
-# Additional adsorption models
+# Heterogeneous surfaces, site inventories and vacancies
 
-The CSV catalog and the local app distinguish predictions of absolute component loadings from predictions of adsorbed mole fractions. The original 44-workflow comparison remains available with `--workflow all`. The following models use the same component numbering, ideal-gas partial fugacities (bar), and absolute loadings (mol/kg) as the original catalog.
+These workflows test different descriptions of competition using the same pure isotherm inputs as the other families. [Full catalogue](workflows.md)
 
 | Model | What determines competition | Inputs and comparison |
 | --- | --- | --- |
@@ -11,4 +11,4 @@ The CSV catalog and the local app distinguish predictions of absolute component 
 | Vacancy solution model with aNRTL (VSM–aNRTL) | The two adsorbates and vacancies form a solution. Interaction parameters from the pure systems determine the unlike interaction. | Compare with Wilson VST on the same pure observations. The present model also differs from the adsorbate-only AST–aNRTL calculation. [Santos et al.](https://doi.org/10.1016/j.seppur.2024.127000) |
 | Co-adsorption mean-field theory (CAMT) | Fractional site occupancy sets the lateral interaction. The predictive form uses the geometric mean for the unlike interaction. | `CAMT_GM` requires a common molar inventory of singly occupied sites (`--site-capacity`, mol/kg). The implemented branch assumes a single stable adsorbed phase. [Kundu, Sillar and Sauer](https://doi.org/10.1039/C9SC03008E) |
 
-The [CAMT and VSM–aNRTL numerical checks](camt-vsm-anrtl.md) give the source parameters, sign convention and comparison with published curves. The [Yancey et al. additions](workflows.md#additional-literature-workflows) cover Jensen–Seaton IAST, modified-NRTL RAST and the isobaric Talu SPD composition model. A model may have a distinct equation yet make effectively identical predictions to another workflow for a particular material. When assessing agreement among models, check the actual predicted loadings before treating those workflows as independent evidence.
+[CAMT and VSM–aNRTL validation](camt-vsm-anrtl.md) · [Adsorbed solution theories](workflows.md#adsorbed-solution-theories)

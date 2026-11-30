@@ -8,12 +8,12 @@ import math
 import sys
 from tempfile import NamedTemporaryFile
 from importlib import import_module
-from importlib.resources import files
 from pathlib import Path
 
 import numpy as np
 
 from .models import fit_pure, predict
+from .registry import FAMILIES, numbered_workflows
 
 
 ROUTES = {
@@ -64,12 +64,8 @@ def providers():
 def catalog(available=None):
     if available is None:
         available = providers()
-    with files("mixture_isotherms").joinpath("data/workflows.csv").open(encoding="utf-8-sig", newline="") as stream:
-        rows = list(csv.DictReader(stream))
-    with files("mixture_isotherms").joinpath("data/literature_workflows.csv").open(encoding="utf-8", newline="") as stream:
-        rows.extend(csv.DictReader(stream))
-    for row in rows:
-        key = row["workflow"]
+    registry = numbered_workflows()
+    for key, row in registry.items():
         row["area_ratios_required"] = str(key in CHEN).lower()
         if key in ROUTES or key in available:
             row["user_data_status"] = (
@@ -79,44 +75,47 @@ def catalog(available=None):
             row["user_data_status"] = "binary_calibration_not_implemented"
         else:
             row["user_data_status"] = "paper_replay_only"
-    rows.append({
+    registry[CONTROL] = {
         "workflow": CONTROL, "row": "", "model_family": "Adsorbed solution theories",
         "model_form": "Ideal adsorbed solution theory (IAST)", "fit": "Tabulated pure inputs",
         "binary_calibration": "false", "area_ratios_required": "false", "user_data_status": "additional_control",
-    })
-    return {r["workflow"]: r for r in rows}
+        "pure_input": "Tabulated pure isotherms", "assignment": "none", "observable": "loadings",
+        "site_capacity_required": "false", "origin_year": "1965", "origin_authors": "Myers & Prausnitz",
+        "origin_role": "IAST mixture rule", "origin_url": "https://doi.org/10.1002/aic.690110125",
+        "source_urls": "https://doi.org/10.1002/aic.690110125;https://doi.org/10.1016/j.cpc.2015.11.016",
+        "provenance": "Simon, Smit and Haranczyk (2016), interpolation of tabulated pure isotherms for IAST.",
+    }
+    return registry
 
 
 def write_grouped_catalog(stream, registry):
     families = {}
-    for key, row in registry.items():
+    for row in registry.values():
         if row["row"]:
             forms = families.setdefault(row["model_family"], {})
             forms.setdefault(row["model_form"], []).append(row)
-    form_count = sum(len(forms) for forms in families.values())
-    print(f"{form_count} model forms, {sum(bool(r['row']) for r in registry.values())} benchmark workflows", file=stream)
-    print("All workflows use two pure isotherms at the same temperature.", file=stream)
-    print("[binary] also needs mixture loadings for calibration.", file=stream)
-    print("[areas] also needs molecular areas relative to the vacancy area.", file=stream)
-    for family, forms in families.items():
+    n_workflows = sum(bool(r["row"]) for r in registry.values())
+    print(f"{n_workflows} numbered workflows in {len(families)} model families", file=stream)
+    print("All use two pure isotherms at the same temperature.", file=stream)
+    print("[binary] binary calibration, [areas] molecular area ratios, [capacity] independent site capacity.", file=stream)
+    for family in FAMILIES:
+        if family not in families:
+            continue
         print(f"\n{family}", file=stream)
-        for form, rows in forms.items():
+        for form, rows in families[family].items():
             print(f"  {form}", file=stream)
             for row in rows:
-                label = row["fit"]
-                if row["binary_calibration"] == "true":
-                    label += "  [binary]"
-                if row["area_ratios_required"] == "true":
-                    label += "  [areas]"
-                print(f"    {row['workflow']}  |  {label}", file=stream)
-    control = registry[CONTROL]
-    print("\nAdditional control (outside the benchmark count)", file=stream)
-    print(f"    {control['workflow']}  |  {control['fit']}", file=stream)
-    print("\nAdditional literature workflows", file=stream)
-    for key, row in registry.items():
-        if not row["row"] and key != CONTROL:
-            calibration = "  [binary]" if row["binary_calibration"] == "true" else ""
-            print(f"    {key}  |  {row['fit']}{calibration}", file=stream)
+                details = row["fit"]
+                for field, tag in (("binary_calibration", "binary"), ("area_ratios_required", "areas"),
+                                   ("site_capacity_required", "capacity")):
+                    if row[field] == "true":
+                        details += f"  [{tag}]"
+                if row["observable"] == "adsorbed_composition":
+                    details += "  [composition only]"
+                print(f"    {row['row']}. {row['workflow']}  |  {details}", file=stream)
+    if CONTROL in registry:
+        print("\nAdditional control (outside the numbered catalogue)", file=stream)
+        print(f"    {CONTROL}  |  {registry[CONTROL]['fit']}", file=stream)
 
 
 def read_table(path, required):
@@ -238,18 +237,24 @@ def read_calibration(path, labels, states):
 
 def select_workflows(requested, registry, has_calibration=False):
     if not requested:
-        allowed = {"portable_model_form", "additional_control"}
+        allowed = {"portable_model_form"}
         if has_calibration:
             allowed.add("portable_binary_fit")
-        return [k for k, r in registry.items() if (r["row"] or k == CONTROL) and r["user_data_status"] in allowed]
-    if requested == ["all"]:
-        return [k for k, r in registry.items() if r["row"]]
-    if requested == ["extended"]:
-        return [k for k in registry if k != CONTROL]
-    unknown = [v for v in requested if v not in registry]
+        return [k for k, row in registry.items() if row["row"] and row["user_data_status"] in allowed]
+
+    if requested in (["all"], ["extended"]):
+        return [k for k, row in registry.items() if row["row"]]
+    if requested == ["legacy44"]:
+        return [k for k, row in registry.items() if row["row"] and int(row["row"]) <= 44]
+    aliases = {"all", "extended", "legacy44"}
+    if aliases.intersection(requested):
+        raise ValueError("Use the collection selector 'all', 'extended' or 'legacy44' by itself.")
+    numbers = {row["row"]: key for key, row in registry.items() if row["row"]}
+    selected = [numbers.get(value, value) for value in requested]
+    unknown = [value for value in selected if value not in registry]
     if unknown:
-        raise ValueError(f"Unknown workflow(s) {', '.join(unknown)}. Use 'mixture-isotherms workflows' to list IDs; use 'all' by itself.")
-    return list(dict.fromkeys(requested))
+        raise ValueError(f"Unknown workflow(s) {', '.join(unknown)}. Use 'mixisobench workflows' to list IDs.")
+    return list(dict.fromkeys(selected))
 
 
 def evaluate(curves, labels, states, workflows, registry, available, calibration, area_ratios, site_capacity=None):
@@ -475,6 +480,7 @@ def main(argv=None):
     workflows = sub.add_parser("workflows", help="List workflow IDs, model forms and fitting requirements")
     workflows.add_argument("--format", choices=("csv", "grouped"), default="csv",
                            help="CSV (default) or text grouped by model family and form")
+    workflows.add_argument("--family", choices=FAMILIES, help="Show one family from the historical model diagram")
     command = sub.add_parser("predict", help="Predict binary absolute uptake from pure isotherms under the ideal-gas assumption")
     for n in ("pure-1", "pure-2", "states", "output"):
         command.add_argument("--"+n, type=Path, required=True)
@@ -483,17 +489,21 @@ def main(argv=None):
     command.add_argument("--calibration", type=Path, help="Independent binary fitting states with both component loadings; must be disjoint from --states")
     command.add_argument("--summary", type=Path, help="Write MAE and MAPE on individually supported validation rows")
     command.add_argument("--comparison", type=Path, help="Compare supported workflows on the same held-out conditions")
-    command.add_argument("--workflow", action="append", help="Repeat workflow IDs. 'all' replays the 44 original selections. 'extended' includes the additional literature models. Defaults use the original catalog and tabulated IAST.")
+    command.add_argument("--workflow", action="append", help="Repeat a workflow ID or number. Use 'all' (alias 'extended') for all 53 or 'legacy44' for the original 44. The default selects numbered workflows by calibration availability. Select IAST_tabulated explicitly for the control.")
     args = parser.parse_args(argv)
     try:
         if args.command == "workflows":
             if sys.platform == "win32" and sys.stdout is sys.__stdout__ and not sys.stdout.isatty():
                 sys.stdout.reconfigure(encoding="utf-8")
             registry = catalog()
+            if args.family:
+                registry = {key: row for key, row in registry.items() if row["model_family"] == args.family}
             if args.format == "grouped":
                 write_grouped_catalog(sys.stdout, registry)
             else:
-                fields = ["workflow", "row", "model_family", "model_form", "fit", "binary_calibration", "area_ratios_required", "user_data_status"]
+                fields = ["workflow", "row", "model_family", "model_form", "fit", "binary_calibration", "area_ratios_required", "user_data_status",
+                          "site_capacity_required", "observable", "pure_input", "assignment",
+                          "origin_year", "origin_authors", "origin_role", "origin_url", "provenance", "source_urls"]
                 write_rows(sys.stdout, fields, registry.values())
         else:
             run_predictions(args)

@@ -2,7 +2,6 @@
 
 import argparse
 import csv
-from importlib.resources import files
 import io
 import math
 from pathlib import Path
@@ -10,6 +9,7 @@ import sys
 from zipfile import BadZipFile, ZipFile
 
 from . import _paper_archive as archive
+from .registry import numbered_workflows
 
 
 GASES = ("CO2", "CH4")
@@ -20,21 +20,10 @@ SCORE_FIELDS = ("grid_n", "css_n", "grid_MAE_molkg", "css_MAE_molkg",
                 "grid_MAPE_pct", "css_MAPE_pct")
 
 
-FIXED_EXTENSION = {"IAST_JS", "RAST_DSL_mNRTL"}
-SENSITIVITY = {"MREL", "MR_MSL", "AHEL_uniform", "HIAS_binomial", "VSM_aNRTL"}
-
-
 def workflow_registry(extended=False, sensitivity=False):
-    """Return public workflow metadata keyed by the stable paper identifier."""
-    resource = files("mixture_isotherms").joinpath("data", "workflows.csv")
-    with resource.open("r", encoding="utf-8", newline="") as handle:
-        rows = list(csv.DictReader(handle))
-    if extended or sensitivity:
-        resource = files("mixture_isotherms").joinpath("data", "literature_workflows.csv")
-        with resource.open(encoding="utf-8", newline="") as handle:
-            requested = FIXED_EXTENSION | (SENSITIVITY if sensitivity else set())
-            rows.extend(r for r in csv.DictReader(handle) if r["workflow"] in requested)
-    return {record["workflow"]: record for record in rows}
+    """Select the exact numbered models scored in the 44-, 46- or 51-workflow archive."""
+    last_row = 51 if sensitivity else 46 if extended else 44
+    return {key: row for key, row in numbered_workflows().items() if int(row["row"]) <= last_row}
 
 
 def read_scores(path, registry):

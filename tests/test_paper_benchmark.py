@@ -35,6 +35,15 @@ class PaperBenchmarkTests(unittest.TestCase):
                         grid_MAPE_pct=200-j+k, css_MAPE_pct=3*j+k))
         return out.getvalue()
 
+    def test_registry_preserves_named_archive_scopes(self):
+        legacy = set(b.workflow_registry())
+        primary = set(b.workflow_registry(extended=True))
+        tested = set(b.workflow_registry(sensitivity=True))
+        self.assertEqual(len(legacy), 44)
+        self.assertEqual(primary - legacy, {"IAST_JS", "RAST_DSL_mNRTL"})
+        self.assertEqual(tested - primary, {"MREL", "AHEL_uniform", "HIAS_binomial", "MR_MSL", "VSM_aNRTL"})
+        self.assertTrue({"CAMT_GM", "RAST_DSL_SPD", "IAST_tabulated"}.isdisjoint(tested))
+
     def test_registry_and_equal_gas_weight(self):
         self.assertEqual(len(self.registry), 44)
         self.assertEqual(len({v["model_form"] for v in self.registry.values()}), 17)
