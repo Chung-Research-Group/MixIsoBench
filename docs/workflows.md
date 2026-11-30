@@ -1,6 +1,8 @@
 # Binary adsorption models
 
-60 workflows in 6 families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
+60 workflows for 33 models in 6 families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
+
+A family is the framework that builds the mixture equilibrium: an explicit equation for competition on sites, an explicit equation with a correction for unequal capacities, a lattice or a solution with vacancies, successive layers, pure reference states at the spreading pressure of the mixture, or a Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites. A variant stays in the family of its parent equation. Three ingredients occur in more than one family. The registry gives them as attributes; see [Attributes across families](#attributes-across-families).
 
 ![Six views of an adsorbed mixture: competition for sites, unequal molecular footprints, occupation of a lattice, growth of successive layers, mixing in an adsorbed solution, and the neighbours around an adsorbed molecule.](assets/model-families.svg)
 
@@ -61,11 +63,46 @@
 | RAST (modified NRTL) | [Yancey et al. (2022)](https://doi.org/10.1021/acs.langmuir.2c01491) | `RAST_DSL_mNRTL` |
 | RAST (spreading-pressure-dependent aNRTL) | [Vyawahare et al. (2023)](https://doi.org/10.1007/s10450-023-00414-x) | `RAST_DSL_SPD_aNRTL` |
 
-## Local-composition models
+## Thermodynamic Langmuir models
 
 | Model | Formulation source | Workflow IDs |
 | --- | --- | --- |
 | Generalized Langmuir (gL) | [Hamid, Vyawahare, Tun & Chen (2022)](https://doi.org/10.1002/aic.17663) | `Chen_gL_predictive`, `Chen_gL` |
+
+## Attributes across families
+
+**`nonideality`.** The model of non-ideal mixing in the adsorbed phase. Wilson, the NRTL forms and UNIQUAC are local-composition models.
+
+| Value | Families | Workflow IDs |
+| --- | --- | --- |
+| Wilson | Lattice and exchange models, Adsorbed solution theories | `VST_Wilson_original`, `VST_Wilson_shared`, `RAST_DSL`, `RAST_T`, `RAST_T_generalized` |
+| Flory-Huggins | Lattice and exchange models | `VST_FH_original`, `VST_FH_shared` |
+| aNRTL | Adsorbed solution theories, Thermodynamic Langmuir models, Lattice and exchange models, Multilayer forms | `aNRTL_tL_predictive`, `Chen_gL_predictive`, `Chen_gL`, `VSM_aNRTL`, `gBET_VLE`, `RAST_DSL_SPD_aNRTL` |
+| mNRTL | Adsorbed solution theories | `RAST_DSL_mNRTL` |
+| SPD | Adsorbed solution theories | `RAST_DSL_SPD` |
+| mean-field | Lattice and exchange models | `CAMT_GM` |
+| ABC | Adsorbed solution theories | `RAST_DSL_ABC` |
+| van Laar | Adsorbed solution theories | `RAST_DSL_vanLaar` |
+| NRTL | Adsorbed solution theories | `RAST_T_Sochard_NRTL` |
+| UNIQUAC | Adsorbed solution theories | `RAST_T_Sochard_UNIQUAC` |
+| virial | Adsorbed solution theories | `VEMC_T` |
+
+**`heterogeneity`.** An explicit description of a non-uniform surface in the mixture calculation. A pure isotherm with an exponent (Sips, Toth) or with two terms as the input of a solution theory does not count.
+
+| Value | Families | Workflow IDs |
+| --- | --- | --- |
+| two-site | Langmuir-type forms, Size-corrected explicit forms, Multilayer forms, Adsorbed solution theories | `DSL_free_aligned`, `DSL_free_crossed`, `DSL_common_aligned`, `DSL_common_crossed`, `DSL_common_EES`, `SEI_DSL_aligned`, `SEI_DSL_crossed`, `DBET_free_aligned`, `DBET_free_crossed`, `DBET_common_aligned`, `DBET_common_crossed`, `DBET_common_EES`, `SIAST_DSL_aligned`, `SIAST_DSL_crossed` |
+| regions | Langmuir-type forms, Lattice and exchange models | `MREL`, `MR_MSL` |
+| energy distribution | Langmuir-type forms, Adsorbed solution theories | `AHEL_uniform`, `HIAS_binomial` |
+
+**`size_effect`.** An explicit term or input for unequal molecular sizes or saturation capacities. The Flory–Huggins and UNIQUAC activity models also have size terms; these are in `nonideality`.
+
+| Value | Families | Workflow IDs |
+| --- | --- | --- |
+| capacity correction | Size-corrected explicit forms | `LV2`, `dsEL_P1`, `dsEL_P2`, `dsEL_arithmetic`, `dsEL_geometric`, `SEI_DSL_aligned`, `SEI_DSL_crossed` |
+| multisite | Lattice and exchange models | `multisite_Langmuir`, `MR_MSL` |
+| area ratio | Thermodynamic Langmuir models, Multilayer forms | `Chen_gL_predictive`, `Chen_gL`, `gBET_VLE` |
+| regions | Langmuir-type forms | `MREL` |
 
 ## Reading the provenance
 
