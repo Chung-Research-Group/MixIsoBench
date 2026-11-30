@@ -95,7 +95,9 @@ export default function App({ config }) {
   const [install, setInstall] = useState(null);
   const [example, setExample] = useState(null);
   const [compare, setCompare] = useState([]);
-  const [tfit, setTfit] = useState(false);
+  // The pure fit: "" (each temperature), "heat" (heat fit, with a reference temperature) or "sites" (site energies).
+  const [tfit, setTfit] = useState("");
+  const [tref, setTref] = useState("");
 
   useEffect(() => {
     const started = createEngine(config, (text) => setRuntime({ ready: false, text }));
@@ -133,7 +135,7 @@ export default function App({ config }) {
     let live = true;
     const ratios = areas.map(parseFloat);
     engine.current
-      .call("open", { pure_1: files.pure_1, pure_2: files.pure_2, states: files.states || null, calibration: files.calibration || null, area_ratios: ratios.every((v) => v > 0) ? ratios : null, temperature_fit: tfit })
+      .call("open", { pure_1: files.pure_1, pure_2: files.pure_2, states: files.states || null, calibration: files.calibration || null, area_ratios: ratios.every((v) => v > 0) ? ratios : null, temperature_fit: tfit || false, reference_temperature: tfit === "heat" && tref ? Number(tref) : null })
       .then((out) => {
         if (!live) return;
         const usable = out.catalog.filter((c) => !c.missing.length);
@@ -154,21 +156,24 @@ export default function App({ config }) {
     return () => {
       live = false;
     };
-  }, [runtime.ready, files, areas, tfit]);
+  }, [runtime.ready, files, areas, tfit, tref]);
 
   const onFile = (key, text, name) => {
     setFiles((f) => ({ ...f, [key]: text }));
     setNames((n) => ({ ...n, [key]: name }));
     setExample(null);
+    setTref("");
   };
   const onExample = (id) => {
     const chosen = config.examples.find((e) => e.id === id) || config.examples[0];
     setFiles({ ...chosen.files });
     setNames(Object.fromEntries(Object.keys(chosen.files).map((k) => [k, "example"])));
     setExample(chosen.id);
-    setTfit(!!chosen.temperature_fit);
+    setTfit(chosen.temperature_fit === true ? "sites" : chosen.temperature_fit || "");
+    setTref("");
   };
   const onClear = () => {
+    setTref("");
     setFiles({});
     setNames({});
     setSelected(new Set());
@@ -353,7 +358,7 @@ export default function App({ config }) {
       </nav>
       <main className="content" id={"view-" + view}>
         {view === "data" ? (
-          <DataView tfit={tfit} onTfit={setTfit} files={files} names={names} onFile={onFile} onSave={save} examples={config.examples} example={example} onExample={onExample} onClear={onClear} areas={areas} onAreas={setAreas} session={session} dataError={dataError} selected={selected} onSelect={setSelected} grid={grid} onGrid={onGrid} onRun={run} canRun={canRun} runNote={runNote} progress={progress} runError={runError} />
+          <DataView tfit={tfit} onTfit={setTfit} tref={tref} onTref={setTref} files={files} names={names} onFile={onFile} onSave={save} examples={config.examples} example={example} onExample={onExample} onClear={onClear} areas={areas} onAreas={setAreas} session={session} dataError={dataError} selected={selected} onSelect={setSelected} grid={grid} onGrid={onGrid} onRun={run} canRun={canRun} runNote={runNote} progress={progress} runError={runError} />
         ) : !report ? (
           needRun
         ) : view === "screen" ? (

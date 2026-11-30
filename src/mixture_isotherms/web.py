@@ -20,7 +20,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import __version__, aif, cli, temperature as temperature_fits
+from . import __version__, aif, cli, heatfit, temperature as temperature_fits
 from .comparison import common_summary
 
 
@@ -73,10 +73,15 @@ def _drain(steps):
 class Session:
     """Two pure isotherms, optional binary states and calibration, and the fits made from them."""
 
-    def __init__(self, pure_1, pure_2, *, states=None, calibration=None, area_ratios=None, temperature_fit=False):
-        # With temperature_fit, the Langmuir and dual-site Langmuir workflows fit their pure isotherms at all
-        # temperatures with b(T) = b0 exp(-dU/(R T)). They then also predict at a temperature without pure data.
-        self.temperature_fit = bool(temperature_fit)
+    def __init__(self, pure_1, pure_2, *, states=None, calibration=None, area_ratios=None, temperature_fit=False,
+                 reference_temperature=None, equal_weights=False):
+        # temperature_fit is False, "heat" or "sites" (True is "sites"); see cli.evaluate.
+        # "heat": each workflow is fitted at the reference temperature, and one heat for each gas scales the
+        # fugacity at the other temperatures (the steps of AIM HeatFit). "sites": the Langmuir and dual-site
+        # Langmuir workflows fit all temperatures with b(T) = b0 exp(-dU/(R T)) for each site.
+        # With one of the two, a workflow with a temperature term also predicts at a temperature without pure data.
+        self.temperature_fit = cli.fit_mode(temperature_fit) or False
+        self.equal_weights = bool(equal_weights)
         # A table is CSV text or AIF text. A pure table can also be a list of texts, one for each temperature.
         # ``converted`` keeps the CSV text of each table that was not CSV; ``notes`` says what the reader changed.
         self.converted, self.notes = {}, {}
@@ -120,6 +125,10 @@ class Session:
                 raise ValueError("Area ratios must be two positive finite dimensionless numbers")
         self.curves, self.labels, self.states = curves, labels, rows
         self.calibration, self.area_ratios = binary, area_ratios
+        self.reference_temperature = None
+        if self.temperature_fit == "heat":
+            self.reference_temperature = heatfit.reference_temperature(
+                curves, None if reference_temperature in (None, "") else float(reference_temperature))
         self.available = cli.providers()
         self.registry = cli.catalog(self.available)
         self._cache = {}
@@ -165,6 +174,7 @@ class Session:
         return _plain({
             "version": __version__, "labels": self.labels, "temperatures": temps, "pure": pure,
             "isotherms": isotherms, "notes": self.notes, "temperature_fit": self.temperature_fit,
+            "reference_temperature": self.reference_temperature,
             "n_states": len(self.states),
             "state_temperatures": sorted({s["T_K"] for s in self.states}),
             "state_pressures": sorted({s["P_bar_abs"] for s in self.states}),
@@ -207,7 +217,8 @@ class Session:
         rows = []
         stream = cli.evaluate(self.curves, self.labels, states, workflows, self.registry, self.available,
                               self.calibration, self.area_ratios, cache=self._cache,
-                              temperature_fit=self.temperature_fit)
+                              temperature_fit=self.temperature_fit, reference_temperature=self.reference_temperature,
+                              equal_weights=self.equal_weights)
         for index in range(total):
             if progress is not None and (index < len(workflows) or index % 64 == 0):
                 # The first state fits each workflow, so name the workflow before the fit starts.
@@ -394,7 +405,7 @@ class Session:
             # The reference points are at the measured temperatures, where each workflow has a fit. Only a
             # workflow with a temperature term has a pure-fit error at this temperature.
             for w, workflow in enumerate(workflows):
-                if workflow not in temperature_fits.IDS:
+                if not self._has_term(workflow):
                     nrmse[w] = np.nan
                     pure_curve[0][w] = pure_curve[1][w] = np.nan
 
@@ -457,14 +468,26 @@ class Session:
                 "n_extrapolated": int(np.isin(a["status"][w], (EXTRAPOLATED, NO_PREDICTION)).sum()),
                 "n_negative": int(a["negative"][w].sum()), "n_checked": int(a["checked"][w].sum()),
                 "reasons": reasons, "admitted": admitted, "overridden": wf in overrides,
-                "energy": self._energy(wf),
+                "energy": self._energy(wf), "heat": self._heat(wf),
             })
         return table, limit, best
 
+    def _has_term(self, workflow):
+        """Does the fit of this workflow have a temperature term in this session?"""
+        return self.temperature_fit == "heat" or (self.temperature_fit == "sites" and workflow in temperature_fits.IDS)
+
     def _energy(self, workflow):
-        """dU in kJ/mol of each gas and site, for a workflow that was fitted with a temperature term."""
+        """dU in kJ/mol of each gas and site, for a workflow that was fitted with site energies."""
         model = self._cache.get("trained", {}).get((workflow, "temperature"))
         return model.delta_u() if isinstance(model, temperature_fits.TemperatureModel) else None
+
+    def _heat(self, workflow):
+        """The heat fit of a workflow: dH in kJ/mol and the RMSE of theta for each gas, and the fitted theta."""
+        model = self._cache.get("trained", {}).get((workflow, "heat"))
+        if not isinstance(model, heatfit.HeatModel):
+            return None
+        return {"delta_h": model.delta_h, "rmse": model.rmse, "t_ref": model.t_ref, "refitted": model.refitted,
+                "theta": [[{"T": t, "theta": v} for t, v in gas] for gas in model.factors]}
 
     def report(self, *, temperature=None, factor=2.0, floor=1.0, overrides=None, n_suggest=6):
         """Screen the analyzed workflows at one temperature and summarize the admitted ones.
@@ -519,6 +542,7 @@ class Session:
         return _plain({
             "temperature": a["temperature"], "workflows": a["workflows"], "P": a["P"], "y1": a["y1"],
             "measured": a["measured"], "temperature_fit": self.temperature_fit,
+            "reference_temperature": self.reference_temperature,
             "q1": a["q"][0], "q2": a["q"][1], "status": a["status"], "negative": a["negative"],
             "table": table, "limit": limit, "best_nrmse": best, "factor": factor, "floor": floor,
             "forms": {form: [table[n]["workflow"] for n in members] for form, members in forms.items()},
@@ -649,7 +673,9 @@ def _steps(method, args, progress):
     if method == "open":
         _session = Session(args["pure_1"], args["pure_2"], states=args.get("states"),
                            calibration=args.get("calibration"), area_ratios=args.get("area_ratios"),
-                           temperature_fit=bool(args.get("temperature_fit")))
+                           temperature_fit=args.get("temperature_fit"),
+                           reference_temperature=args.get("reference_temperature"),
+                           equal_weights=bool(args.get("equal_weights")))
         return {"info": _session.info(), "catalog": _session.catalog(), "converted": _session.converted}
     if _session is None:
         raise ValueError("Load both pure isotherms first")

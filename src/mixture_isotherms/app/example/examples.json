@@ -23,8 +23,8 @@
     },
     "source": "T. T. T. Nguyen, J.-B. Lin, G. K. H. Shimizu, A. Rajendran, Chem. Eng. J. 442 (2022) 136263",
     "url": "https://doi.org/10.1016/j.cej.2022.136263",
-    "note": "Measured data. The binary states have their measured temperature, 22 °C. The pure isotherms have no data at 22 °C, so this example uses the pure fit with exp(−ΔU/RT).",
-    "temperature_fit": true
+    "note": "Measured data. The binary states have their measured temperature, 22 °C. The pure isotherms have no data at 22 °C, so this example uses the heat fit.",
+    "temperature_fit": "heat"
   },
   {
     "id": "synthetic",

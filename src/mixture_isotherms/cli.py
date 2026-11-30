@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import __version__, aif, temperature
+from . import __version__, aif, heatfit, temperature
 from .models import fit_pure, predict
 
 
@@ -252,34 +252,62 @@ def select_workflows(requested, registry, has_calibration=False):
     return list(dict.fromkeys(requested))
 
 
+def fit_mode(value):
+    """The pure-fit mode: None (each temperature), "heat" or "sites". True is "sites"."""
+    if value in (None, False, "", "each"):
+        return None
+    if value is True:
+        return "sites"
+    if value in ("heat", "sites"):
+        return value
+    raise ValueError(f"Unknown temperature fit {value!r}; use heat or sites")
+
+
 def evaluate(curves, labels, states, workflows, registry, available, calibration, area_ratios, cache=None,
-             temperature_fit=False):
+             temperature_fit=False, reference_temperature=None, equal_weights=False):
     """Yield one prediction row per state and workflow.
 
     Pass the same dict as cache in later calls to reuse the fitted models. It is
-    valid only for the same pure data, calibration data and area ratios.
+    valid only for the same pure data, calibration data, area ratios and fit options.
 
-    With temperature_fit, the workflows in temperature.IDS fit their pure isotherms at all
-    temperatures with b(T) = b0 exp(-dU/(R T)). They then give a prediction at each temperature,
-    also at a temperature without pure data. The other workflows do not change.
+    temperature_fit is False, "heat" or "sites" (True is "sites").
+
+    "heat": each workflow is fitted at reference_temperature (default: the lowest temperature
+    that both gases have). One heat for each gas then scales the fugacity at the other
+    temperatures, with the steps of AIM HeatFit (see heatfit). With equal_weights the heat comes
+    from ln theta and not from theta. Each workflow then gives a prediction at each temperature,
+    also at a temperature without pure data.
+
+    "sites": the workflows in temperature.IDS fit their pure isotherms at all temperatures with
+    b(T) = b0 exp(-dU/(R T)) for each site. The other workflows do not change.
     """
     if cache is None:
         cache = {}
+    mode = fit_mode(temperature_fit)
     unary = cache.setdefault("unary", {})
     trained = cache.setdefault("trained", {})
 
-    def train(key, temps, calibration_t):
+    def fit(key, pure, binary, tag=None):
         if key not in ROUTES:
-            pure = tuple(tuple(np.asarray(v, dtype=float) for v in curve[t]) for curve, t in zip(curves, temps))
-            binary = calibration[calibration_t] if calibration_t is not None else None
             if key in CHEN:
                 return available[key].train(key, pure, calibration=binary, area_ratios=area_ratios)
             return available[key].train(key, pure, calibration=binary)
         method, route = ROUTES[key]
-        if (method, temps) not in unary:
-            unary[method, temps] = [fit_pure(method, *curve[t]) for curve, t in zip(curves, temps)]
-        fitted = unary[method, temps]
+        if tag is None:
+            fitted = [fit_pure(method, *gas) for gas in pure]
+        else:
+            if (method, tag) not in unary:
+                unary[method, tag] = [fit_pure(method, *gas) for gas in pure]
+            fitted = unary[method, tag]
         return lambda f: predict(route, fitted, f)
+
+    def train(key, temps, calibration_t):
+        pure = tuple(tuple(np.asarray(v, dtype=float) for v in curve[t]) for curve, t in zip(curves, temps))
+        return fit(key, pure, calibration[calibration_t] if calibration_t is not None else None, temps)
+
+    def train_heat(key, binary):
+        return heatfit.train(key, curves, lambda pure, states: fit(key, pure, states), t_ref=reference_temperature,
+                             calibration=binary, log=equal_weights)
 
     for state in states:
         for workflow in workflows:
@@ -291,7 +319,7 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
                 yield row
                 continue
             temp = row["T_K"]
-            by_temperature = temperature_fit and workflow in temperature.IDS
+            by_temperature = mode == "heat" or (mode == "sites" and workflow in temperature.IDS)
             temps = tuple(matching_temperature(curve, temp) for curve in curves)
             if None in temps and not by_temperature:
                 row["status"] = "missing_pure_temperature"
@@ -308,7 +336,15 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
             if workflow in CHEN:
                 row["area_ratio_1"], row["area_ratio_2"] = area_ratios
             calibration_t = None
-            if scope == "portable_binary_fit":
+            if scope == "portable_binary_fit" and mode == "heat":
+                # The heat fit uses the calibration states of all temperatures at the scaled fugacities.
+                if not calibration:
+                    row["status"] = "missing_binary_calibration"
+                    row["detail"] = "Supply separate binary calibration data."
+                    yield row
+                    continue
+                row["n_binary_states_supplied"] = sum(len(group[0]) for group in calibration.values())
+            elif scope == "portable_binary_fit":
                 calibration_t = matching_temperature(calibration, temp)
                 if calibration_t is None:
                     row["status"] = "missing_binary_calibration"
@@ -316,11 +352,18 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
                     yield row
                     continue
                 row["n_binary_states_supplied"] = len(calibration[calibration_t][0])
-            fit_key = (workflow, "temperature") if by_temperature else (workflow, temps, calibration_t)
+            if mode == "heat":
+                fit_key = (workflow, "heat")
+            else:
+                fit_key = (workflow, "temperature") if by_temperature else (workflow, temps, calibration_t)
             if fit_key not in trained:
                 try:
-                    trained[fit_key] = (temperature.train(workflow, curves) if by_temperature
-                                        else train(workflow, temps, calibration_t))
+                    if mode == "heat":
+                        trained[fit_key] = train_heat(workflow, calibration if scope == "portable_binary_fit" else None)
+                    elif by_temperature:
+                        trained[fit_key] = temperature.train(workflow, curves)
+                    else:
+                        trained[fit_key] = train(workflow, temps, calibration_t)
                 except (ValueError, RuntimeError, ArithmeticError, np.linalg.LinAlgError) as exc:
                     trained[fit_key] = str(exc) or "Fit failed"
             fitted = trained[fit_key]
@@ -329,8 +372,13 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
                 yield row
                 continue
             if by_temperature:
-                row["detail"] = ("temperature fit" if None not in temps
-                                 else "temperature fit; no pure data at this temperature")
+                if mode == "heat":
+                    row["detail"] = (f"heat fit: T_ref {fitted.t_ref:g} K, dH {fitted.delta_h[0]:.2f} and "
+                                     f"{fitted.delta_h[1]:.2f} kJ/mol")
+                else:
+                    row["detail"] = "temperature fit"
+                if None in temps:
+                    row["detail"] += "; no pure data at this temperature"
                 fitted = fitted.at(temp)
             p, y = row["P_bar_abs"], row["y1"]
             try:
@@ -440,7 +488,8 @@ def run_predictions(args):
     scores = {(wf, key): {**dict.fromkeys(SUMMARY_FIELDS, 0), "workflow": wf, "quantity": key}
               for wf in workflows for key in QUANTITIES}
     rows = evaluate((pure1, pure2), labels, states, workflows, registry, available, calibration, args.area_ratios,
-                    temperature_fit=args.temperature_fit)
+                    temperature_fit=args.temperature_fit, reference_temperature=args.reference_temperature,
+                    equal_weights=args.equal_temperature_weights)
     with output_file(args.output) as out:
         writer = csv.DictWriter(out, fieldnames=PREDICTION_FIELDS, extrasaction="ignore", lineterminator="\n")
         writer.writeheader()
@@ -462,6 +511,75 @@ def run_predictions(args):
             write_rows(out, fields, records)
 
 
+HEAT_FIELDS = ["method", "workflow", "component", "T_ref_K", "T_K", "theta", "q_mol_kg", "dH_kJ_mol", "rmse", "detail"]
+
+
+def heat_rows(curves, labels, workflows, registry, available, calibration, area_ratios, *, reference_temperature=None,
+              equal_weights=False, virial=None, n_loading=9):
+    """Yield the rows of the heat table.
+
+    Clausius-Clapeyron method, for each workflow and gas: one row with dH and the RMSE of theta,
+    then one row for each temperature with the fitted theta. Virial method (``virial`` is the
+    number of a and b coefficients), for each gas: dH at ``n_loading`` loadings from zero to the
+    largest measured loading, with the RMSE of ln f.
+    """
+    names = (labels["component_1"], labels["component_2"])
+    t_ref = heatfit.reference_temperature(curves, reference_temperature)
+    cache = {}
+    state = {"state_id": "heat", "T_K": t_ref, "P_bar_abs": 1.0, "y1": 0.5}
+    for row in evaluate(curves, labels, [state], workflows, registry, available, calibration, area_ratios, cache,
+                        temperature_fit="heat", reference_temperature=t_ref, equal_weights=equal_weights):
+        workflow = row["workflow"]
+        model = cache["trained"].get((workflow, "heat"))
+        if not isinstance(model, heatfit.HeatModel):
+            yield {"method": "clausius_clapeyron", "workflow": workflow, "T_ref_K": t_ref,
+                   "detail": f"{row.get('status', '')}: {row.get('detail', '')}".strip(": ")}
+            continue
+        for c, name in enumerate(names):
+            base = {"method": "clausius_clapeyron", "workflow": workflow, "component": name, "T_ref_K": model.t_ref}
+            yield {**base, "dH_kJ_mol": model.delta_h[c], "rmse": model.rmse[c],
+                   "detail": "RMSE of theta" + ("" if model.refitted else "; the model is the fit at T_ref only")}
+            for temperature_k, factor in model.factors[c]:
+                yield {**base, "T_K": temperature_k, "theta": factor}
+    if virial:
+        n_a, n_b = virial
+        for curve, name in zip(curves, names):
+            base = {"method": "virial", "workflow": f"a{n_a}_b{n_b}", "component": name}
+            try:
+                found = heatfit.virial(curve, n_a, n_b)
+            except ValueError as exc:
+                yield {**base, "detail": str(exc)}
+                continue
+            top = max(max(q) for _, q in curve.values())
+            for loading in np.linspace(0.0, top, n_loading):
+                yield {**base, "q_mol_kg": float(loading), "dH_kJ_mol": float(heatfit.virial_heat(found["a"], loading)),
+                       "rmse": found["rmse"], "detail": "RMSE of ln f"}
+
+
+def run_heat(args):
+    (pure1, pure2), labels = read_pure_pair(args.pure_1, args.pure_2)
+    if args.output.resolve() in [p.resolve() for p in (args.pure_1, args.pure_2, args.calibration) if p]:
+        raise ValueError("The output path must differ from the input files")
+    if args.area_ratios is not None and not all(math.isfinite(v) and v > 0 for v in args.area_ratios):
+        raise ValueError("--area-ratios requires two positive finite dimensionless ratios")
+    if args.virial is not None and min(args.virial) < 1:
+        raise ValueError("--virial requires one a and one b coefficient or more")
+    available = providers()
+    registry = catalog(available)
+    workflows = select_workflows(args.workflow, registry, args.calibration is not None)
+    calibration = read_calibration(args.calibration, labels, [])
+    labels["component_1"] = labels["component_1"] or "1"
+    labels["component_2"] = labels["component_2"] or "2"
+    rows = heat_rows((pure1, pure2), labels, workflows, registry, available, calibration, args.area_ratios,
+                     reference_temperature=args.reference_temperature, equal_weights=args.equal_temperature_weights,
+                     virial=args.virial)
+    with output_file(args.output) as out:
+        writer = csv.DictWriter(out, fieldnames=HEAT_FIELDS, extrasaction="ignore", lineterminator="\n")
+        writer.writeheader()
+        for row in rows:
+            writer.writerow(row)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="mixisobench", description=__doc__)
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -473,13 +591,31 @@ def main(argv=None):
     for n in ("pure-1", "pure-2", "states", "output"):
         command.add_argument("--"+n, type=Path, required=True)
     command.add_argument("--area-ratios", nargs=2, metavar=("R1", "R2"), type=float, help="Component 1 and 2 molecular areas divided by vacancy area (dimensionless; Chen generalized Langmuir only)")
-    command.add_argument("--temperature-fit", action="store_true",
-                         help="Fit the Langmuir and dual-site Langmuir pure isotherms at all temperatures with "
-                              "b(T) = b0 exp(-dU/(R T)). These workflows then also predict at a temperature without pure data")
+    command.add_argument("--temperature-fit", nargs="?", const="sites", choices=("heat", "sites"),
+                         help="heat: fit each workflow at a reference temperature and one heat for each gas, with the "
+                              "steps of AIM HeatFit; each workflow then also predicts at a temperature without pure data. "
+                              "sites (also without a value): fit the Langmuir and dual-site Langmuir pure isotherms at all "
+                              "temperatures with b(T) = b0 exp(-dU/(R T)) for each site")
+    heat_help = ("Reference temperature in K of the heat fit (default: the lowest temperature that both gases have)",
+                 "Fit the heat to ln theta, so that each temperature has the same weight (AIM uses theta)")
+    command.add_argument("--reference-temperature", type=float, metavar="T_K", help=heat_help[0])
+    command.add_argument("--equal-temperature-weights", action="store_true", help=heat_help[1])
     command.add_argument("--calibration", type=Path, help="Independent binary fitting states with both component loadings; must be disjoint from --states")
     command.add_argument("--summary", type=Path, help="Write MAE and MAPE on individually supported validation rows")
     command.add_argument("--comparison", type=Path, help="Compare supported workflows on the same held-out conditions")
     command.add_argument("--workflow", action="append", help="Repeat with the desired workflow IDs, or use all for the 44 manuscript entries. Default: available pure-data forms and tabulated IAST; with --calibration, include available binary fits.")
+    heat = sub.add_parser("heat", help="Heat of adsorption of each gas from pure isotherms at two temperatures or more "
+                                       "(the Clausius-Clapeyron and virial methods of AIM HeatFit)")
+    for n in ("pure-1", "pure-2", "output"):
+        heat.add_argument("--"+n, type=Path, required=True)
+    heat.add_argument("--workflow", action="append", help="Repeat with the desired workflow IDs. Default: as for predict")
+    heat.add_argument("--reference-temperature", type=float, metavar="T_K", help=heat_help[0])
+    heat.add_argument("--equal-temperature-weights", action="store_true", help=heat_help[1])
+    heat.add_argument("--virial", nargs=2, type=int, metavar=("N_A", "N_B"),
+                      help="Also fit the virial equation with N_A and N_B coefficients; it gives the heat against loading")
+    heat.add_argument("--calibration", type=Path, help="Binary fitting states for the workflows that need them")
+    heat.add_argument("--area-ratios", nargs=2, metavar=("R1", "R2"), type=float,
+                      help="Area ratios for the Chen generalized Langmuir workflows")
     app = sub.add_parser("app", help="Write the browser workbench as one HTML file and open it")
     app.add_argument("--output", type=Path, default=Path("mixisobench-workbench.html"),
                      help="HTML file to write (default: mixisobench-workbench.html)")
@@ -504,6 +640,8 @@ def main(argv=None):
                 import webbrowser
 
                 webbrowser.open(path.resolve().as_uri())
+        elif args.command == "heat":
+            run_heat(args)
         else:
             run_predictions(args)
     except (ValueError, OSError) as exc:

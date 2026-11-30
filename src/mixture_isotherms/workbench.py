@@ -35,7 +35,7 @@ def examples():
         tables = {key: folder.joinpath(entry["folder"], name).read_text(encoding="utf-8")
                   for key, name in entry["files"].items()}
         listed.append({**{key: entry[key] for key in ("id", "title", "source", "url", "note")}, "files": tables,
-                       "temperature_fit": bool(entry.get("temperature_fit"))})
+                       "temperature_fit": entry.get("temperature_fit") or False})
     return listed
 
 

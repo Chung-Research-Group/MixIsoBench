@@ -4,6 +4,9 @@ import { COLORS } from "../charts/scales.js";
 import { pct, screenReason, shortForm } from "../format.js";
 import { NumberField, Segmented, Tag, Term } from "../ui.jsx";
 
+// An energy in kJ/mol with one decimal and a true minus sign.
+const kj = (v) => v.toFixed(1).replace("-", "−");
+
 export default function ScreenView({ report, across, names, wf, onWorkflow, screen, onScreen, overrides, onOverride, onResetOverrides }) {
   const [log, setLog] = useState(true);
   const admitted = report.table.filter((t) => t.admitted).length;
@@ -32,7 +35,8 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
               <th className="num"><Term id="nrmse">NRMSE</Term> {names[1]}</th>
               <th className="num"><Term id="outside">Outside pure range</Term></th>
               {across ? <th className="num"><Term id="passed">Temperatures passed</Term></th> : null}
-              {report.temperature_fit ? <th><Term id="energy">ΔU</Term> (kJ/mol)</th> : null}
+              {report.temperature_fit === "sites" ? <th><Term id="energy">ΔU</Term> (kJ/mol)</th> : null}
+              {report.temperature_fit === "heat" ? <th><Term id="heat" note={`Reference temperature of this run: ${report.reference_temperature} K.`}>ΔH</Term> (kJ/mol)</th> : null}
               <th><Term id="screen">Screen</Term></th>
             </tr>
           </thead>
@@ -50,7 +54,8 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
                 <td className="num">{pct(t.nrmse[1])}</td>
                 <td className="num">{t.n_extrapolated} / {t.n_states}</td>
                 {across ? <td className="num">{passed[t.workflow]} / {across.temperatures.length}</td> : null}
-                {report.temperature_fit ? <td className="energy">{t.energy ? t.energy.map((sites, c) => `${names[c]} ${sites.map((v) => v.toFixed(1)).join(", ")}`).join("; ") : "–"}</td> : null}
+                {report.temperature_fit === "sites" ? <td className="energy">{t.energy ? t.energy.map((sites, c) => `${names[c]} ${sites.map(kj).join(", ")}`).join("; ") : "–"}</td> : null}
+                {report.temperature_fit === "heat" ? <td className="energy">{t.heat ? t.heat.delta_h.map((v, c) => `${names[c]} ${kj(v)}`).join("; ") : "–"}</td> : null}
                 <td>
                   <Tag kind={t.admitted ? "ok" : "out"}>{t.admitted ? "admitted" : "excluded"}</Tag>
                   {screenReason(t) ? <span className="reason">{screenReason(t)}</span> : null}

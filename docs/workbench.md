@@ -51,7 +51,7 @@ Fugacity and pressure are in bar. Loading is absolute uptake in mol/kg. `y1` is 
 | Example | Tables | Source |
 | --- | --- | --- |
 | CALF-20: CO2 and N2 (measured) | `examples/calf20_co2_n2` | Nguyen et al., Chem. Eng. J. 442 (2022) 136263 |
-| CALF-20: CO2 and N2, states at 22 °C (measured) | The same pure tables and `validation_22C.csv`. This example uses the pure fit with exp(−ΔU/RT). | The same paper |
+| CALF-20: CO2 and N2, states at 22 °C (measured) | The same pure tables and `validation_22C.csv`. This example uses the heat fit. | The same paper |
 | Synthetic: CO2 and CH4 | `examples/synthetic` | A two-site Langmuir equation |
 
 A pure file can contain more than one temperature. The workbench uses the temperatures that the two pure files share.
@@ -77,7 +77,22 @@ After a run, the top of the page shows the selected workflow with its pure-fit N
 
 **Temperature.** If the run has more than one temperature, a switch at the top selects the temperature of all views.
 
-**Pure fit.** *Each temperature* fits the pure isotherms at each temperature separately, as the command line tool does by default. *exp(−ΔU/RT)* fits all temperatures of a gas together for the 18 workflows whose pure isotherm is a Langmuir or a dual-site Langmuir isotherm. Each affinity is b(T) = b0 exp(−ΔU/(RT)). The saturation capacities do not change with temperature. The fit keeps each capacity between 0.001 and 1000 times the largest loading of the data. These workflows have the tag ΔU. They also give results at the temperatures that you write in **Other temperatures**, and at binary states whose temperature has no pure data. The other workflows have no temperature term. They fit each temperature and give no result at a temperature without pure data. The fit needs pure isotherms at two temperatures or more for each gas. Results at a temperature outside the measured range are an extrapolation.
+**Pure fit.** *Each temperature* fits the pure isotherms at each temperature separately, as the command line tool does by default. The two other choices need pure isotherms at two temperatures or more for each gas. With them, a workflow with a temperature term also gives results at the temperatures that you write in **Other temperatures**, and at binary states whose temperature has no pure data. Results at a temperature outside the measured range are an extrapolation.
+
+*Heat fit* uses the Clausius-Clapeyron method of HeatFit in AIM (Hassan et al., Comput. Phys. Commun. 319 (2026) 109944, <https://github.com/Chung-Research-Group/AIM>). The method has four steps:
+
+1. Fit the workflow at the reference temperature T ref.
+2. For each other temperature, find the factor θ on the fugacity that brings the measured loadings onto the isotherm at T ref.
+3. Fit one heat ΔH for each gas to θ = exp(−ΔH/R (1/T − 1/T ref)).
+4. Fit the workflow again to the data of all temperatures at the scaled fugacities.
+
+The prediction at a temperature T is the prediction of this model at the component fugacities θ1 f1 and θ2 f2. The heat ΔH does not change with loading or temperature. The method does not use the form of the isotherm, so each workflow gets a temperature term. For the ideal adsorbed solution theory and the explicit Langmuir forms, the scaled fugacities give the same result as pure isotherms with the scaled affinities. For the other workflows, it is the same assumption: the workflow has no other temperature term.
+
+The default T ref is the lowest temperature that both gases have, as in AIM. Step 3 uses the deviations of θ, and θ is larger at a lower temperature. Thus the low temperatures have the most weight, and ΔH changes with T ref. On the command line, `--equal-temperature-weights` uses ln θ in step 3. Each temperature then has the same weight. A tabulated isotherm cannot use step 4, so the tabulated control keeps the table at T ref.
+
+*Site energies* fits all temperatures of a gas together for the 18 workflows whose pure isotherm is a Langmuir or a dual-site Langmuir isotherm. Each affinity is b(T) = b0 exp(−ΔU/(RT)). The saturation capacities do not change with temperature. The fit keeps each capacity between 0.001 and 1000 times the largest loading of the data. These workflows have the tag ΔU. The other workflows have no temperature term in this mode. They fit each temperature and give no result at a temperature without pure data.
+
+`mixisobench heat` writes the heats without a prediction. The table has ΔH of each gas for each workflow, the RMSE of θ, and θ at each temperature. With `--virial N_A N_B`, it also fits the virial equation of HeatFit, ln f = ln q + (1/T) Σ a_i q^i + Σ b_j q^j, and writes the heat R Σ a_i q^i at nine loadings. Use the virial heat to see if the heat changes with loading.
 
 **Inputs for the greyed workflows.** The tag *binary* shows a workflow that fits an interaction parameter to measured binary loadings. Load a **Binary calibration** table for these workflows. The tag *areas* shows the Chen generalized Langmuir workflows. They need two area ratios. R1 is the surface area that one adsorbed molecule of gas 1 covers, divided by the area of one vacant site. R2 is the same for gas 2. The ratios have no unit. The page has no values for a gas. Give the values for your adsorbent, or use 1 and 1 for molecules that cover one site each.
 
@@ -87,7 +102,7 @@ After a run, the top of the page shows the selected workflow with its pure-fit N
 - Its response matrix has no negative eigenvalue at the tested states.
 - Its mean pure-fit NRMSE is not more than the larger of *factor* × best NRMSE and *floor*. The defaults are 2 and 1%.
 
-You can change the two limits. You can also include or exclude a workflow with its check box. The two charts show the pure-component limit of the selected workflow with the pure data. If the run has more than one temperature, the table shows at how many temperatures each workflow passes. With the pure fit exp(−ΔU/RT), the table also shows ΔU of each site in kJ/mol. At a temperature without pure data, the pure-fit NRMSE compares the fit with the pure data of all temperatures.
+You can change the two limits. You can also include or exclude a workflow with its check box. The two charts show the pure-component limit of the selected workflow with the pure data. If the run has more than one temperature, the table shows at how many temperatures each workflow passes. With the heat fit, the table also shows ΔH of each gas in kJ/mol. With the site energies, it shows ΔU of each site. At a temperature without pure data, the pure-fit NRMSE compares the fit with the pure data of all temperatures.
 
 **Surface.** The two maps show the loading of each gas as a function of total pressure and composition. Select the workflow or the consensus as the source. Click a map to move the cross-sections: loading as a function of pressure at one composition, and loading as a function of composition at one pressure. **Download CSV** writes the grid with the two loadings and the partial fugacities. If the run has more than one temperature, two more charts show the loading at the selected state as a function of temperature, and a second button writes the grids of all temperatures to one file.
 
@@ -130,7 +145,8 @@ A process calculation with each candidate workflow is the final test of a select
 ## Limits
 
 - The workbench calculates binary mixtures.
-- Only the Langmuir and dual-site Langmuir workflows have a pure fit with a temperature term. The other workflows give results only at the temperatures of the pure data.
+- The heat fit uses one heat for each gas. This heat does not change with loading or temperature.
+- With the site energies, only the Langmuir and dual-site Langmuir workflows have a temperature term. The other workflows then give results only at the temperatures of the pure data.
 - Gas-phase fugacities are ideal: f1 = y1 P and f2 = (1 − y1) P.
 - The grid has a maximum of 41 pressures and 41 compositions.
 - The EES and generalized Langmuir workflows use component 1 and component 2 differently. Their predictions change if you exchange the two pure files.

@@ -130,7 +130,8 @@ class TemperatureFit(unittest.TestCase):
         self.assertEqual(two["s2", "DSL_free_aligned"]["detail"], "temperature fit")
         self.assertEqual(two["s1", "Toth_consistent"]["status"], "missing_pure_temperature")
         self.assertEqual(two["s2", "Toth_consistent"]["q1_pred_mol_kg"], one["s2", "Toth_consistent"]["q1_pred_mol_kg"])
-        self.assertTrue(fitted.info()["temperature_fit"])
+        self.assertEqual(fitted.info()["temperature_fit"], "sites")           # True is the site-energy fit
+        self.assertFalse(plain.info()["temperature_fit"])
         self.assertEqual(sum(row["temperature"] for row in fitted.catalog()), 18)
 
         # Analysis at 290 K, where the pure tables have no data.

@@ -52,7 +52,7 @@ function Slot({ slot, value, converted, name, onFile }) {
   );
 }
 
-export default function DataView({ tfit, onTfit, files, names, onFile, onSave, examples, example, onExample, onClear, areas, onAreas, session, dataError, selected, onSelect, grid, onGrid, onRun, canRun, runNote, progress, runError }) {
+export default function DataView({ tfit, onTfit, tref, onTref, files, names, onFile, onSave, examples, example, onExample, onClear, areas, onAreas, session, dataError, selected, onSelect, grid, onGrid, onRun, canRun, runNote, progress, runError }) {
   const info = session && session.info;
   const [choice, setChoice] = useState(examples[0].id);
   const [axes, setAxes] = useState("lin");
@@ -178,7 +178,7 @@ export default function DataView({ tfit, onTfit, files, names, onFile, onSave, e
                         <code>{c.workflow}</code>
                         {c.binary ? <Tag><Term id="binary">binary</Term></Tag> : null}
                         {c.areas ? <Tag><Term id="areas">areas</Term></Tag> : null}
-                        {tfit && c.temperature ? <Tag kind="rep"><Term id="purefit">ΔU</Term></Tag> : null}
+                        {tfit === "sites" && c.temperature ? <Tag kind="rep"><Term id="purefit">ΔU</Term></Tag> : null}
                       </span>
                     </label>
                   ))}
@@ -202,8 +202,16 @@ export default function DataView({ tfit, onTfit, files, names, onFile, onSave, e
         <div className="view-controls">
           <div className="field">
             <span><Term id="purefit">Pure fit</Term></span>
-            <Segmented label="Pure fit" value={tfit ? "t" : "each"} onChange={(v) => onTfit(v === "t")} options={[{ value: "each", label: "Each temperature" }, { value: "t", label: "exp(−ΔU/RT)" }]} />
+            <Segmented label="Pure fit" value={tfit || "each"} onChange={(v) => onTfit(v === "each" ? "" : v)} options={[{ value: "each", label: "Each temperature" }, { value: "heat", label: "Heat fit" }, { value: "sites", label: "Site energies" }]} />
           </div>
+          {tfit === "heat" && info ? (
+            <label className="field">
+              <span><Term id="tref">T ref (K)</Term></span>
+              <select id="heat-tref" value={tref || String(info.reference_temperature ?? "")} onChange={(e) => onTref(e.target.value)}>
+                {info.temperatures.map((t) => <option key={t} value={String(t)}>{t}</option>)}
+              </select>
+            </label>
+          ) : null}
           {tfit ? (
             <label className="field">
               <span><Term id="othertemps">Other temperatures (K)</Term></span>
