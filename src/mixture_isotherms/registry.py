@@ -11,6 +11,7 @@ FAMILIES = (
     "Adsorbed solution theories",
     "Thermodynamic Langmuir models",
     "Equal-loading correlations",
+    "Surface equations of state",
 )
 
 # A family is the framework that builds the mixture equilibrium. Three attributes describe ingredients that
@@ -24,7 +25,7 @@ ATTRIBUTES = {
     "heterogeneity": ("none", "two-site", "regions", "energy distribution", "site types"),
     # An explicit term or input for unequal molecular sizes or saturation capacities. The Flory-Huggins and
     # UNIQUAC activity models also have size terms; these are in "nonideality".
-    "size_effect": ("none", "capacity correction", "regions", "multisite", "area ratio", "cage free volume"),
+    "size_effect": ("none", "capacity correction", "regions", "multisite", "area ratio", "cage free volume", "covolume"),
 }
 
 

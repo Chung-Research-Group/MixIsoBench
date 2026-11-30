@@ -32,7 +32,7 @@ ROUTES = {
 CONTROL = "IAST_tabulated"
 CHEN = {"Chen_gL_predictive", "Chen_gL"}
 PROVIDER_MODULES = ("vacancy", "cohort", "activity", "literature", "heterogeneous", "sochard", "vemc",
-                    "zeolite_models", "cook_basmadjian", "sips_henry", "wilkins_prediction")
+                    "zeolite_models", "cook_basmadjian", "sips_henry", "wilkins_prediction", "unilan", "surface_eos")
 CAMT = {"CAMT_GM", "CAMT_AM"}
 # Absolute tolerances for temperatures shared across input files and for detecting overlapping observations.
 T_TOL_K = 1e-5

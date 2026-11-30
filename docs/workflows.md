@@ -1,10 +1,10 @@
 # Binary adsorption models
 
-70 workflows for 40 models in 7 families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
+73 workflows for 41 models in 8 families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
 
-A family is the framework that builds the mixture equilibrium: an explicit equation for competition on sites, an explicit equation with a correction for unequal capacities, a lattice or a solution with vacancies, successive layers, pure reference states at the spreading pressure of the mixture, a Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites, or pure gas pressures at equal uptake. A variant stays in the family of its parent equation. Three ingredients occur in more than one family. The registry gives them as attributes; see [Attributes across families](#attributes-across-families).
+A family is the framework that builds the mixture equilibrium: an explicit equation for competition on sites, an explicit equation with a correction for unequal capacities, a lattice or a solution with vacancies, successive layers, pure reference states at the spreading pressure of the mixture, a Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites, pure gas pressures at equal uptake, or an equation of state for a mobile two-dimensional adsorbed phase. A variant stays in the family of its parent equation. Three ingredients occur in more than one family. The registry gives them as attributes; see [Attributes across families](#attributes-across-families).
 
-![Seven approaches to mixture adsorption: competition for sites, unequal molecular footprints, lattice occupancy, successive layers, adsorbed solutions, local composition, and pure-gas pressures at equal uptake.](assets/model-families.svg)
+![Eight approaches to mixture adsorption: competition for sites, unequal molecular footprints, lattice occupancy, successive layers, adsorbed solutions, local composition, pure-gas pressures at equal uptake, and a mobile two-dimensional fluid.](assets/model-families.svg)
 
 ## Langmuir-type forms
 
@@ -52,7 +52,7 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 
 | Model | Formulation source | Workflow IDs |
 | --- | --- | --- |
-| Ideal adsorbed solution theory (IAST) | [Myers & Prausnitz (1965)](https://doi.org/10.1002/aic.690110125) | `IAST_L`, `IAST_DSL`, `IAST_S`, `IAST_T`, `IAST_T_generalized`, `IAST_tL`, `IAST_JS` |
+| Ideal adsorbed solution theory (IAST) | [Myers & Prausnitz (1965)](https://doi.org/10.1002/aic.690110125) | `IAST_L`, `IAST_DSL`, `IAST_S`, `IAST_T`, `IAST_T_generalized`, `IAST_tL`, `IAST_JS`, `IAST_U` |
 | RAST (Talu SPD) | [Talu & Zwiebel (1986)](https://doi.org/10.1002/aic.690320805) | `RAST_DSL_SPD` |
 | Heterogeneous ideal adsorbed solution (HIAS) | [Valenzuela, Myers, Talu & Zwiebel (1988)](https://doi.org/10.1002/aic.690340306) | `HIAS_binomial` |
 | Real adsorbed solution theory (RAST), damped Wilson | [Talu & Myers (1988)](https://doi.org/10.1002/aic.690341114) | `RAST_DSL`, `RAST_T`, `RAST_T_generalized` |
@@ -81,6 +81,12 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | --- | --- | --- |
 | Cook–Basmadjian correlation | [Cook & Basmadjian (1965)](https://doi.org/10.1002/cjce.5450430208) | `Cook_Basmadjian` |
 
+## Surface equations of state
+
+| Model | Formulation source | Workflow IDs |
+| --- | --- | --- |
+| Two-dimensional equation of state | [Zhou, Hall, Gasem & Robinson (1994)](https://doi.org/10.1021/ie00029a026) | `EOS2D_vdW`, `EOS2D_ZGR` |
+
 ## Attributes across families
 
 **`nonideality`.** The model of non-ideal mixing in the adsorbed phase. Wilson, the NRTL forms and UNIQUAC are local-composition models.
@@ -92,7 +98,7 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | aNRTL | Adsorbed solution theories, Thermodynamic Langmuir models, Lattice and exchange models, Multilayer forms | `aNRTL_tL_predictive`, `Chen_gL_predictive`, `Chen_gL`, `VSM_aNRTL`, `gBET_VLE`, `RAST_DSL_SPD_aNRTL` |
 | mNRTL | Adsorbed solution theories | `RAST_DSL_mNRTL` |
 | SPD | Adsorbed solution theories | `RAST_DSL_SPD` |
-| mean-field | Lattice and exchange models | `CAMT_GM`, `CAMT_AM` |
+| mean-field | Lattice and exchange models, Surface equations of state | `CAMT_GM`, `CAMT_AM`, `EOS2D_vdW`, `EOS2D_ZGR` |
 | ABC | Adsorbed solution theories | `RAST_DSL_ABC` |
 | van Laar | Adsorbed solution theories | `RAST_DSL_vanLaar` |
 | NRTL | Adsorbed solution theories | `RAST_T_Sochard_NRTL` |
@@ -118,6 +124,7 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | area ratio | Thermodynamic Langmuir models, Multilayer forms | `Chen_gL_predictive`, `Chen_gL`, `gBET_VLE` |
 | regions | Langmuir-type forms | `MREL` |
 | cage free volume | Lattice and exchange models | `Ruthven_cage` |
+| covolume | Surface equations of state | `EOS2D_vdW`, `EOS2D_ZGR` |
 
 ## Reading the provenance
 
@@ -146,4 +153,4 @@ For dual-site BET, [workflow 67](models/wilkins.md) fits the pure isotherms and 
 
 For the physical inputs to the heterogeneous Nitta and Ruthven cage models, see the [century review](literature/century.md).
 
-Equations, inputs and the check against the source for these models: [site and occupancy fits](models/site-models.md) · [multiregion Langmuir](models/multiregion.md) · [heterogeneous surfaces](models/heterogeneous-surfaces.md) · [CAMT and VSM–aNRTL](models/camt-vsm-anrtl.md) · [generalized BET](models/gbet.md) · [composition-dependent RAST](models/sochard.md) · [virial excess mixing coefficients](models/vemc.md)
+Equations, inputs and the check against the source for these models: [site and occupancy fits](models/site-models.md) · [multiregion Langmuir](models/multiregion.md) · [heterogeneous surfaces](models/heterogeneous-surfaces.md) · [CAMT and VSM–aNRTL](models/camt-vsm-anrtl.md) · [generalized BET](models/gbet.md) · [composition-dependent RAST](models/sochard.md) · [virial excess mixing coefficients](models/vemc.md) · [two-dimensional equations of state](models/surface-eos.md)

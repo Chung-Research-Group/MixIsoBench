@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="940" height="892" viewBox="0 0 940 892" role="img" aria-labelledby="overview-title overview-description">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="940" height="974" viewBox="0 0 940 974" role="img" aria-labelledby="overview-title overview-description">
   <title id="overview-title">How adsorption models describe a gas mixture</title>
-  <desc id="overview-description">Seven model families, in the order used in the catalogue. Teal circles and rust diamonds represent two gases. Each drawing illustrates the principle of one published model in its family.</desc>
+  <desc id="overview-description">Eight model families, in the order used in the catalogue. Teal circles and rust diamonds represent two gases. Each drawing illustrates the principle of one published model in its family.</desc>
   <defs>
     <style>
       text { font-family: Arial, Helvetica, sans-serif; fill: #193744; }
@@ -21,13 +21,13 @@
       <path d="M 0,0 10,5 0,10 Z" fill="#59757a"/>
     </marker>
   </defs>
-  <rect width="940" height="892" rx="8" fill="#ffffff"/>
+  <rect width="940" height="974" rx="8" fill="#ffffff"/>
   <text x="28" y="42" class="heading">How the models describe a gas mixture</text>
   <g class="label">
     <use xlink:href="#molecule-a" x="729" y="34"/><text x="749" y="39">Gas A</text>
     <use xlink:href="#molecule-b" x="826" y="34"/><text x="846" y="39">Gas B</text>
   </g>
-  <path class="rule" d="M 28,64 H 912 M 28,280 H 912 M 28,504 H 912 M 28,732 H 912 M 470,84 V 710"/>
+  <path class="rule" d="M 28,64 H 912 M 28,280 H 912 M 28,504 H 912 M 28,732 H 912 M 470,84 V 946"/>
 
   <g id="langmuir-type" transform="translate(28 93)">
     <text class="family">Langmuir-type forms</text>
@@ -148,21 +148,39 @@
   <g id="equal-loading" transform="translate(28 768)">
     <text class="family">Equal-loading correlations</text>
     <text y="24" class="example">Cook and Basmadjian (1965)</text>
-    <text y="67" class="caption">At each loading, compare the pressures needed</text>
-    <text y="89" class="caption">to adsorb the same amount of either pure gas.</text>
-    <g transform="translate(466 -16)">
-      <path class="guide" d="M 56,8 V 98 H 292"/>
-      <text x="2" y="14" class="label">Uptake</text>
-      <text x="299" y="103" class="label">Pressure</text>
-      <path d="M 56,98 Q 73,65 102,49 Q 149,25 231,18" fill="none" stroke="#177477" stroke-width="2.8"/>
-      <path d="M 56,98 Q 111,71 178,49 Q 219,36 258,31" fill="none" stroke="#ac5836" stroke-width="2.8"/>
-      <text x="237" y="19" class="label" style="fill:#11595d">Pure A</text>
-      <text x="265" y="38" class="label" style="fill:#8a452b">Pure B</text>
-      <path d="M 56,49 H 178 M 102,49 V 98 M 178,49 V 98" fill="none" stroke="#748a8c" stroke-dasharray="4 3" stroke-width="1.4"/>
-      <circle cx="102" cy="49" r="4" fill="#177477"/>
-      <path d="M 178,44 183,49 178,54 173,49 Z" fill="#ac5836"/>
-      <text x="102" y="116" class="label" text-anchor="middle">p<tspan dy="3" font-size="11">A</tspan></text>
-      <text x="178" y="116" class="label" text-anchor="middle">p<tspan dy="3" font-size="11">B</tspan></text>
+    <g transform="translate(31 34)">
+      <path class="guide" d="M 46,2 V 78.5 H 230"/>
+      <text x="40" y="12" class="label" text-anchor="end">Uptake</text>
+      <text x="236" y="83" class="label">Pressure</text>
+      <path d="M 46,78.5 Q 59.3,50.5 81.9,36.9 Q 118.5,16.5 182.5,10.5" fill="none" stroke="#177477" stroke-width="2.8"/>
+      <path d="M 46,78.5 Q 88.9,55.6 141.2,36.9 Q 173.1,25.8 203.6,21.6" fill="none" stroke="#ac5836" stroke-width="2.8"/>
+      <text x="189" y="11" class="label" style="fill:#11595d">Pure A</text>
+      <text x="210" y="29" class="label" style="fill:#8a452b">Pure B</text>
+      <path d="M 46,36.9 H 141.2 M 81.9,36.9 V 78.5 M 141.2,36.9 V 78.5" fill="none" stroke="#748a8c" stroke-dasharray="4 3" stroke-width="1.4"/>
+      <circle cx="81.9" cy="36.9" r="4" fill="#177477"/>
+      <path d="M 141.2,31.9 146.2,36.9 141.2,41.9 136.2,36.9 Z" fill="#ac5836"/>
+      <text x="81.9" y="95" class="label" text-anchor="middle">p<tspan dy="3" font-size="11">A</tspan></text>
+      <text x="141.2" y="95" class="label" text-anchor="middle">p<tspan dy="3" font-size="11">B</tspan></text>
     </g>
+    <text y="154" class="caption">At each loading, compare the pressures needed</text>
+    <text y="175" class="caption">to adsorb the same amount of either pure gas.</text>
+  </g>
+
+  <g id="surface-equation-of-state" transform="translate(494 768)">
+    <text class="family">Surface equations of state</text>
+    <text y="24" class="example">Two-dimensional equation of state (1994)</text>
+    <g transform="translate(31 45)">
+      <rect class="bed" x="0" y="66" width="262" height="17" rx="3"/>
+      <g transform="translate(0 55)">
+        <use xlink:href="#molecule-a" x="22"/><use xlink:href="#molecule-b" x="62"/><use xlink:href="#molecule-a" x="104"/>
+        <use xlink:href="#molecule-b" x="158"/><use xlink:href="#molecule-a" x="204"/><use xlink:href="#molecule-b" x="242"/>
+      </g>
+      <path class="guide" d="M 6,30 H 40" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+      <path class="guide" d="M 140,30 H 176" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+      <text x="268" y="34" class="label">Free to move</text>
+      <text x="268" y="80" class="label">Surface</text>
+    </g>
+    <text y="154" class="caption">Molecules move along the surface as a fluid</text>
+    <text y="175" class="caption">with their own size and mutual attraction.</text>
   </g>
 </svg>

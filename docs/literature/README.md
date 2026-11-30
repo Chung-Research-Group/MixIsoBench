@@ -2,7 +2,7 @@
 
 The [literature catalogue](model-coverage.csv) records the source, physical assumptions, required data and corresponding workflow for each entry. A single paper can describe several equations, and several papers can use the same equation.
 
-The [1926–2026 search](century.md) and [subsequent source audit](mixture-model-audit.md) describe the coverage and remaining gaps. The [RAST–Margules comparison](../models/rast-margules.md) identifies five executable workflows and the evidence for each.
+The [1926–2026 search](century.md), its [second search](century.md#second-search-1-december-2026) and the [subsequent source audit](mixture-model-audit.md) describe the coverage and remaining gaps. The [RAST–Margules comparison](../models/rast-margules.md) identifies five executable workflows and the evidence for each.
 
 ## Search and scope
 
