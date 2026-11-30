@@ -86,7 +86,7 @@ export default function App({ config }) {
     engine.current = started;
     started.ready
       .then((out) => setRuntime({ ready: true, text: "Ready", python: out.python }))
-      .catch((err) => setRuntime({ ready: false, failed: true, text: "Python did not load", detail: `${err.message}. The page needs network access to ${config.pyodide}` }));
+      .catch((err) => setRuntime({ ready: false, failed: true, text: "Python did not load", detail: `Python did not load: ${err.message}\nOpen this file in a web browser (Chrome, Edge, Firefox or Safari) with internet access. A preview pane cannot run it. The page loads Python from ${config.pyodide}` }));
     offerDesktopInstall((request) => setInstall(() => request));
     const onHash = () => setView(viewFromHash());
     window.addEventListener("hashchange", onHash);
