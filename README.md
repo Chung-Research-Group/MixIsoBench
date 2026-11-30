@@ -37,3 +37,7 @@ mixisobench app
 ```
 
 The command writes `mixisobench-workbench.html` and opens it. The page runs this package in your browser, so your data stay on your computer. Load two pure isotherms and select workflows. The page draws the loading surfaces, screens the workflows, shows where the model forms disagree and ranks the workflows against binary reference loadings. [Workbench guide](docs/workbench.md) · [Streamlit app](app/README.md)
+
+## License
+
+MixIsoBench has the [MIT License](LICENSE). The example data have their own sources and conditions; see the guide of each example. The browser app contains third-party software; see [its licences](src/mixture_isotherms/app/licenses/README.txt).
