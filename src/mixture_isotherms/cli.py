@@ -85,6 +85,33 @@ def catalog(available=None):
     return {r["workflow"]: r for r in rows}
 
 
+def write_grouped_catalog(stream, registry):
+    families = {}
+    for key, row in registry.items():
+        if key != CONTROL:
+            forms = families.setdefault(row["model_family"], {})
+            forms.setdefault(row["model_form"], []).append(row)
+    form_count = sum(len(forms) for forms in families.values())
+    print(f"{form_count} model forms, {len(registry) - 1} benchmark workflows", file=stream)
+    print("All workflows use two pure isotherms at the same temperature.", file=stream)
+    print("[binary] also needs mixture loadings for calibration.", file=stream)
+    print("[areas] also needs molecular areas relative to the vacancy area.", file=stream)
+    for family, forms in families.items():
+        print(f"\n{family}", file=stream)
+        for form, rows in forms.items():
+            print(f"  {form}", file=stream)
+            for row in rows:
+                label = row["fit"]
+                if row["binary_calibration"] == "true":
+                    label += "  [binary]"
+                if row["area_ratios_required"] == "true":
+                    label += "  [areas]"
+                print(f"    {row['workflow']}  |  {label}", file=stream)
+    control = registry[CONTROL]
+    print("\nAdditional control (outside the benchmark count)", file=stream)
+    print(f"    {control['workflow']}  |  {control['fit']}", file=stream)
+
+
 def read_table(path, required):
     with path.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
@@ -404,7 +431,9 @@ def run_predictions(args):
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="mixisobench", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("workflows", help="Print paper workflow IDs and fresh-data implementation status (CSV)")
+    workflows = sub.add_parser("workflows", help="List workflow IDs, model forms and fitting requirements")
+    workflows.add_argument("--format", choices=("csv", "grouped"), default="csv",
+                           help="CSV (default) or text grouped by model family and form")
     command = sub.add_parser("predict", help="Predict binary absolute uptake from pure isotherms under the ideal-gas assumption")
     for n in ("pure-1", "pure-2", "states", "output"):
         command.add_argument("--"+n, type=Path, required=True)
@@ -416,8 +445,12 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if args.command == "workflows":
-            fields = ["workflow", "row", "model_family", "model_form", "fit", "binary_calibration", "area_ratios_required", "user_data_status"]
-            write_rows(sys.stdout, fields, catalog().values())
+            registry = catalog()
+            if args.format == "grouped":
+                write_grouped_catalog(sys.stdout, registry)
+            else:
+                fields = ["workflow", "row", "model_family", "model_form", "fit", "binary_calibration", "area_ratios_required", "user_data_status"]
+                write_rows(sys.stdout, fields, registry.values())
         else:
             run_predictions(args)
     except (ValueError, OSError) as exc:

@@ -44,6 +44,42 @@ class CLIValidationTests(unittest.TestCase):
         self.assertEqual(sum(r["binary_calibration"].lower() == "true" for r in rows), 4)
         self.assertEqual(sum(r["user_data_status"] == "additional_control" for r in rows), 1)
 
+    def test_grouped_catalog_matches_csv_and_labels_required_inputs(self):
+        def display(*options):
+            out = io.StringIO()
+            with redirect_stdout(out):
+                self.assertEqual(main(["workflows", *options]), 0)
+            return out.getvalue()
+
+        csv_output = display()
+        self.assertEqual(csv_output, display("--format", "csv"))
+        rows = list(csv.DictReader(io.StringIO(csv_output)))
+        self.assertEqual(list(rows[0]), ["workflow", "row", "model_family", "model_form", "fit",
+                                         "binary_calibration", "area_ratios_required", "user_data_status"])
+        grouped = display("--format", "grouped").splitlines()
+        self.assertEqual(grouped[0], "17 model forms, 44 benchmark workflows")
+        control_start = grouped.index("Additional control (outside the benchmark count)")
+        paper = grouped[:control_start]
+        forms = [line.strip() for line in paper if line.startswith("  ") and not line.startswith("    ")]
+        self.assertCountEqual(forms, {r["model_form"] for r in rows if r["row"]})
+        displayed = [line.strip().split("  |  ") for line in paper if line.startswith("    ")]
+        self.assertCountEqual([key for key, _ in displayed], [row["workflow"] for row in rows if row["row"]])
+        labels = dict(displayed)
+        for row in rows:
+            wf = row["workflow"]
+            if not row["row"]:
+                self.assertNotIn(wf, labels)
+                self.assertEqual(grouped[control_start+1].strip(), f"{wf}  |  {row['fit']}")
+                continue
+            i_family = paper.index(row["model_family"])
+            i_form = paper.index("  " + row["model_form"])
+            i_id = paper.index(f"    {wf}  |  {labels[wf]}")
+            self.assertLess(i_family, i_form)
+            self.assertLess(i_form, i_id)
+            self.assertTrue(labels[wf].startswith(row["fit"]))
+            self.assertEqual("[binary]" in labels[wf], row["binary_calibration"] == "true")
+            self.assertEqual("[areas]" in labels[wf], row["area_ratios_required"] == "true")
+
     def test_component_and_total_validation(self):
         rows, scores = self.run_predict(EXAMPLE/"validation.csv", "--workflow", "DSL_free_aligned")
         self.assertEqual(len(rows), 4)

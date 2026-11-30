@@ -2,6 +2,23 @@
 
 **Benchmarking mixture adsorption isotherm models.** Supply two pure-component isotherms and a set of gas compositions and pressures to predict how much of each gas a solid adsorbs. Supply independently measured or simulated binary loadings at those conditions to calculate prediction errors.
 
+## Which mixture models are included?
+
+MixIsoBench implements **17 mixture model forms in 44 workflows**. A workflow specifies how to fit the pure isotherms, how to combine them and, where needed, which parameters to fit to binary data. For example, six workflows use the same IAST mixing rule. They use Langmuir, dual-site Langmuir, Sips, thermodynamic Langmuir or Toth pure isotherms, with two choices for the upper bound on the Toth exponent (`t ≤ 1` or `t ≤ 5`).
+
+| Model family | Mixture model forms (number of workflows per form) | Workflows |
+| --- | --- | ---: |
+| [Adsorbed solution theories](docs/workflows.md#adsorbed-solution-theories) | Ideal adsorbed solution theory **(IAST, 6)**, segregated IAST **(SIAST, 2)**, real adsorbed solution theory **(RAST, 3)**, adsorbed solution theory with an adsorbed-phase NRTL activity model **(AST-aNRTL, 1)** | 12 |
+| [Langmuir-type models](docs/workflows.md#langmuir-type-forms) | Extended Langmuir **(2)**, loading-ratio correlation **(LRC, 2)**, competitive Toth **(2)**, extended dual-site Langmuir **(EDSL, 5)** | 11 |
+| [Size-corrected explicit models](docs/workflows.md#size-corrected-explicit-forms) | LeVan–Vermeulen approximation **(1)**, size-corrected extended Langmuir **(4)**, segregated explicit isotherm **(SEI, 2)** | 7 |
+| [Lattice and exchange models](docs/workflows.md#lattice-and-exchange-models) | Wilson vacancy solution theory **(VST, 2)**, Flory–Huggins VST **(2)**, multisite Langmuir **(1)** | 5 |
+| [Multilayer models](docs/workflows.md#multilayer-forms) | Extended single-site BET **(2)**, extended dual-site BET **(5)** | 7 |
+| [Local-composition models](docs/workflows.md#local-composition-models) | Chen generalized Langmuir **(gL, 2)** | 2 |
+
+**What data do I need?** Forty workflows fit parameters without binary loadings. Three RAST workflows and one Chen gL workflow fit interaction parameters to binary data. Both Chen variants also need the two molecular footprint ratios relative to a vacancy. An additional IAST control, `IAST_tabulated`, interpolates the supplied pure data and is counted separately from the 44.
+
+[Browse all 44 workflow IDs, fitting choices and model references](docs/workflows.md), or run `mixisobench workflows --format grouped` to see them by model in the terminal.
+
 ## Run the example
 
 ```sh
@@ -22,7 +39,11 @@ Open `predictions.csv` to compare component loadings at each condition. In `scor
 | Additional binary calibration data | Fit mixture interaction parameters for RAST or generalized Langmuir and test predictions on separate conditions |
 | Temperature, pressure and composition from a column simulation | Equilibrium loadings at the supplied conditions. A cyclic process model is required to calculate product purity, recovery or cost. |
 
-`mixisobench workflows` lists 44 fitting and mixing workflows across 17 model categories. The registry links each form to its sources and identifies data used for calibration. `IAST_tabulated` is a separate control for testing how a parametric pure fit affects the mixture prediction. To test site pairing with the same pure fits, compare `DSL_free_aligned` and `DSL_free_crossed`. Both assignments can reproduce the two pure curves. Only independent mixture data can establish which assignment better predicts a given binary loading. [Workflow registry](src/mixture_isotherms/data/workflows.csv)
+- **Pure-isotherm fit.** Compare `IAST_DSL` with `IAST_tabulated` at the same mixture conditions to see how the dual-site Langmuir fit affects IAST predictions.
+- **Mixing rule and binary calibration.** Compare `IAST_T` and `RAST_T`. Both use the same Toth pure fits. RAST also fits a spreading-pressure-dependent Wilson activity model to separate binary data.
+- **Site pairing.** Compare `DSL_free_aligned` and `DSL_free_crossed`. These EDSL workflows use identical pure fits and pair their high- and low-affinity terms differently.
+
+The [machine-readable registry](src/mixture_isotherms/data/workflows.csv) gives the model form, fitting procedure and sources for each workflow.
 
 The CLI assumes ideal-gas partial fugacities, absolute component uptake in mol/kg and one pair of pure isotherms per evaluation temperature. Gas 1 in the pure file corresponds to `y1` and `q1_ref_mol_kg` throughout. The generalized Langmuir workflows also require molecular footprint ratios. `--workflow all` reports the status of every workflow, including missing inputs or a fit that failed. [CLI and calibration examples](examples/synthetic/README.md)
 
