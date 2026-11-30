@@ -1,0 +1,104 @@
+import math
+import unittest
+
+import numpy as np
+from scipy.optimize import brentq
+
+from mixture_isotherms._solution import IASTModel, PureIsotherm
+from mixture_isotherms._thermodynamic_langmuir import ThermodynamicLangmuir
+from mixture_isotherms.rast_reference import ABCRAST, SPDaNRTLRAST, VanLaarRAST, fit_model
+
+
+class TestLiteratureRAST(unittest.TestCase):
+    def setUp(self):
+        self.pure = [PureIsotherm("L", [2.5, 2.]), PureIsotherm("L", [1.4, .5])]
+        self.models = [ABCRAST(self.pure, -1.2, .8), SPDaNRTLRAST(self.pure, -2.4, 2.),
+                       VanLaarRAST(self.pure, -.7, -1.4, .4)]
+
+    def test_gibbs_adsorption_and_reciprocity(self):
+        # Independently differentiate the equilibrium grand potential and the
+        # component loadings. This catches omitted derivatives of activities
+        # with respect to spreading pressure in the total loading.
+        for model in self.models:
+            for f in (np.array([.25, .8]), np.array([1.3, .5])):
+                s = model.state(f)
+                steps = np.eye(2)*1e-5
+                numeric_n = [(model.potential(f*np.exp(d))-model.potential(f*np.exp(-d)))/2e-5
+                             for d in steps]
+                numeric_j = np.column_stack([(model(f*np.exp(d))-model(f*np.exp(-d)))/2e-5
+                                             for d in steps])
+                with self.subTest(model=type(model).__name__, f=f):
+                    np.testing.assert_allclose(numeric_n, s["n"], rtol=5.e-8)
+                    np.testing.assert_allclose(numeric_j, s["J"], rtol=2.e-6)
+                    np.testing.assert_allclose(s["J"], s["J"].T, atol=1.e-13)
+                    self.assertGreater(abs(s["inverse_total_loading_excess_term"]), 1.e-5)
+
+    def test_pure_and_ideal_limits(self):
+        for model in self.models:
+            for f in ([0, 0], [.4, 0], [0, 1.4]):
+                q = [p.loading(v) for p, v in zip(self.pure, f)]
+                np.testing.assert_allclose(model(f), q, atol=1.e-12)
+            np.testing.assert_allclose(model.state([1.e-10, 2.e-10])["log_gamma"], 0., atol=1.e-9)
+        f = [.55, .8]
+        for model in (ABCRAST(self.pure, 0., .2), SPDaNRTLRAST(self.pure, 0., 2.2),
+                      VanLaarRAST(self.pure, 0., 0., .2)):
+            np.testing.assert_allclose(model(f), IASTModel(self.pure)(f), atol=1.e-12)
+        np.testing.assert_allclose(VanLaarRAST(self.pure, -.8, -.8, .23)(f),
+                                   ABCRAST(self.pure, -.8, .23)(f), atol=1.e-12)
+        with self.assertRaises(ValueError):
+            VanLaarRAST(self.pure, -.5, .4, .1)
+        with self.assertRaises(ValueError):
+            SPDaNRTLRAST(self.pure, -1, None)
+
+    def test_published_13x_azeotrope(self):
+        # Luberti et al. Tables 2–3, Figs. 7–8, doi:10.1007/s10450-021-00324-w.
+        # Tables give affinities in 1/kPa. Multiply by 100 for 1/bar.
+        pure = [PureIsotherm("DSL", [.7336, 228.51, 2.1795, 12.98]),
+                PureIsotherm("DSL", [1.9897, 62.95, 2.6039, 2.99])]
+        model = VanLaarRAST(pure, -2.204, -.514, .221)
+
+        def state(y):
+            return model.state([1.378*y, 1.378*(1-y)])
+
+        y_az = brentq(lambda y: state(y)["x"][0]-y, .02, .2)
+        self.assertAlmostEqual(y_az, .10, delta=.005)
+        self.assertAlmostEqual(state(y_az)["psi"], 13.4, delta=.05)
+        for y in (0, 1.e-9):
+            self.assertAlmostEqual(math.exp(state(y)["log_gamma"][0]), .12, delta=.005)
+        # At fixed T the paper's 1-Margules closure is exactly the ABC equation.
+        # Fig. 7a: the two infinite-dilution endpoints. Fig. 7b: the dashed
+        # gE/RT curve at adsorbed (rather than gas) mole fraction x1=.5.
+        abc = ABCRAST(pure, -1.138, .070)
+        self.assertAlmostEqual(math.exp(abc.state([0, 1.378])["log_gamma"][0]), .50, delta=.006)
+        self.assertAlmostEqual(math.exp(abc.state([1.378, 0])["log_gamma"][1]), .55, delta=.006)
+        y_half = brentq(lambda y: abc.state([1.378*y, 1.378*(1-y)])["x"][0]-.5, 0, 1)
+        equimolar = abc.state([1.378*y_half, 1.378*(1-y_half)])
+        self.assertAlmostEqual(equimolar["x"] @ equimolar["log_gamma"], -.161, delta=.003)
+
+    def test_published_mordenite_activities(self):
+        # Vyawahare et al. Table 1, Table S1 and Fig. 2c at 303.15 K.
+        # Red lines at y1=.5, digitized from the 2034 x 606-pixel Fig. 2.
+        h2s = ThermodynamicLangmuir(2.78, 75.08, -3.09)
+        co2 = ThermodynamicLangmuir(4.14, 1.632, -2.42)
+        propane = ThermodynamicLangmuir(1.27, 41.04, -3.02)
+        rows = [((h2s, co2), .156, -2.71, .877),
+                ((propane, co2), .410, -4.66, .386),
+                ((propane, h2s), .081, -5.25, .192)]
+        for pure, pressure, tau, expected in rows:
+            model = SPDaNRTLRAST(pure, tau, site_capacity=1/.240)
+            self.assertAlmostEqual(model.state([pressure/2]*2)["x"][0], expected, delta=.005)
+
+    def test_temperature_laws_and_calibration(self):
+        temp = 300.
+        abc = ABCRAST.from_temperature_law(self.pure, a_j_mol=-11500, b_j_mol_k=14.53,
+                                            c_kg_mol=.096, temperature_k=temp)
+        self.assertAlmostEqual(abc.strength, (-11500+temp*14.53)/(8.314462618*temp))
+        anrtl = SPDaNRTLRAST.from_temperature_law(self.pure, b12_k=-600, site_capacity=2.,
+                                                  temperature_k=temp)
+        self.assertEqual(anrtl.tau_infinity, -2.)
+        f = np.array([[.05, .07], [.8, .12], [.4, .7], [1.2, 2.2], [2., .17]])
+        for key, model in zip(("RAST_DSL_ABC", "RAST_DSL_SPD_aNRTL", "RAST_DSL_vanLaar"),
+                              self.models):
+            calibration = np.array([model(v) for v in f])
+            fitted = fit_model(key, self.pure, (f, calibration), site_capacity=2.)
+            np.testing.assert_allclose(fitted([.6, .35]), model([.6, .35]), atol=1.e-6)

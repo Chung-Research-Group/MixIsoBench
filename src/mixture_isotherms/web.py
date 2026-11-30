@@ -32,6 +32,11 @@ _STEP = 1e-3
 _EIGEN_TOL = 1e-4
 
 
+# Registry flags of inputs that the browser driver does not take, with their names.
+_OTHER_INPUTS = (("site_capacity_required", "a site capacity"), ("vacancy_capacity_required", "a vacancy capacity"),
+                 ("vle_required", "dew states"), ("uniquac_structure_required", "UNIQUAC parameters"))
+
+
 def _plain(value):
     """Convert arrays and non-finite numbers to JSON-safe lists and None."""
     if isinstance(value, dict):
@@ -195,10 +200,15 @@ class Session:
                 missing.append("binary calibration")
             if areas and self.area_ratios is None:
                 missing.append("area ratios")
+            # Inputs that this driver does not take. The command line tool takes them.
+            other = [name for flag, name in _OTHER_INPUTS if row.get(flag) == "true"]
+            if row.get("observable", "loadings") != "loadings":
+                other.append("a result as loadings (this workflow gives adsorbed compositions)")
+            missing += other
             rows.append({
                 "workflow": key, "row": row["row"], "family": row["model_family"], "form": row["model_form"],
                 "fit": row["fit"], "binary": binary, "areas": areas, "control": key == cli.CONTROL,
-                "temperature": key in temperature_fits.IDS,
+                "other": bool(other), "temperature": key in temperature_fits.IDS,
                 "sources": [u for u in row.get("source_urls", "").split(";") if u], "missing": missing,
             })
         return rows
@@ -474,7 +484,7 @@ class Session:
 
     def _has_term(self, workflow):
         """Does the fit of this workflow have a temperature term in this session?"""
-        return self.temperature_fit == "heat" or (self.temperature_fit == "sites" and workflow in temperature_fits.IDS)
+        return cli.has_temperature_term(self.temperature_fit or None, workflow)
 
     def _energy(self, workflow):
         """dU in kJ/mol of each gas and site, for a workflow that was fitted with site energies."""

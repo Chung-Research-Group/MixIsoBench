@@ -1,0 +1,110 @@
+"""Render the two GitHub model indexes from the installed package's source CSV."""
+
+import argparse
+import csv
+from collections import defaultdict
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+REGISTRY = ROOT / "src/mixture_isotherms/data/workflows.csv"
+README = ROOT / "README.md"
+GUIDE = ROOT / "docs/workflows.md"
+FAMILY_FIGURE_ALT = (
+    "Six views of an adsorbed mixture: competition for sites, unequal molecular "
+    "footprints, occupation of a lattice, growth of successive layers, mixing in "
+    "an adsorbed solution, and the neighbours around an adsorbed molecule."
+)
+
+# Separate variants within a model form when a different paper supplied the equation.
+DISPLAY = {
+    "RAST_DSL": "Real adsorbed solution theory (RAST), damped Wilson",
+    "RAST_T": "Real adsorbed solution theory (RAST), damped Wilson",
+    "RAST_T_generalized": "Real adsorbed solution theory (RAST), damped Wilson",
+    "RAST_DSL_mNRTL": "RAST (modified NRTL)",
+    "RAST_DSL_SPD": "RAST (Talu SPD)",
+    "RAST_DSL_ABC": "RAST (Siperstein–Myers ABC)",
+    "RAST_T_Sochard_NRTL": "RAST (ordinary NRTL)",
+    "RAST_T_Sochard_UNIQUAC": "RAST (UNIQUAC)",
+    "RAST_DSL_vanLaar": "RAST (damped van Laar)",
+    "RAST_DSL_SPD_aNRTL": "RAST (spreading-pressure-dependent aNRTL)",
+    "dsEL_geometric": "Size-corrected extended Langmuir (geometric mean)",
+    "AHEL_uniform": "Heterogeneous extended Langmuir (AHEL, uniform energies)",
+    "MREL": "Multiregion extended Langmuir (MREL)",
+    "MR_MSL": "Multiregion multisite Langmuir (MR-MSL)",
+    "CAMT_GM": "Co-adsorption mean-field theory (CAMT)",
+    "HIAS_binomial": "Heterogeneous ideal adsorbed solution (HIAS)",
+    "VSM_aNRTL": "Vacancy solution with adsorption NRTL (VSM–aNRTL)",
+}
+
+NOTES = """## Reading the provenance
+
+- **Gas-mixture equations and pure inputs.** Markham and Benton give the gas-mixture Langmuir form. [Langmuir (1918)](https://doi.org/10.1021/ja02242a004) describes a pure gas. IAST uses the same Myers–Prausnitz mixture rule with different inputs, including [Sips (1948)](https://doi.org/10.1063/1.1746922), [Tóth (1971)](https://cir.nii.ac.jp/crid/1573387449959730304), [Jensen–Seaton (1996)](https://doi.org/10.1021/la9509460) and [thermodynamic Langmuir (2020)](https://doi.org/10.1007/s10450-019-00185-4). The fit labelled `T_generalized` widens the allowed Tóth exponent.
+- **Sites and layers.** Mathias et al. give an early binary dual-site Langmuir treatment. [Ritter et al. (2011)](https://doi.org/10.1021/la104965w) compare site assignments. Aligned pairs the two stronger terms, crossed pairs a stronger term with a weaker one. Gritti and Guiochon derived the competitive single-site BET form for liquid adsorption; [Wilkins et al. (2025)](https://doi.org/10.1021/acs.iecr.5c02627) give its gas-pressure form and dual-site extension.
+- **Activity models.** The damped Wilson, modified NRTL and Talu SPD rows name the specific RAST formulations. [Yancey et al. (2022)](https://doi.org/10.1021/acs.langmuir.2c01491) used DSL inputs for these three and Jensen–Seaton inputs for IAST. SPD predicts adsorbed mole fractions on one calibrated isobar. For AST–aNRTL, [Kaur et al. (2019)](https://doi.org/10.1007/s10450-019-00127-0) give the activity model and Tun and Chen give the pure-data prediction used here.
+- **Control.** `IAST_tabulated` interpolates measured or simulated pure loadings and uses the [IAST mixture rule (1965)](https://doi.org/10.1002/aic.690110125). Select it separately. [Interpolation implementation, Simon et al. (2016)](https://doi.org/10.1016/j.cpc.2015.11.016)
+
+## Using the workflows
+
+Sochard's NRTL and UNIQUAC fits use ordinary, composition-dependent activities and separate binary adsorption data. UNIQUAC requires dimensionless molecular volume and surface parameters in component order (`--uniquac-volume R1 R2 --uniquac-surface Q1 Q2`). These equations may retain nonideal activity coefficients at vanishing total loading. [Sochard et al.](https://doi.org/10.1002/aic.12220)
+
+The gBET example, Sochard residual checks and VEMC fitting equations are documented separately. [Generalized BET](gbet.md), [composition-dependent RAST](sochard.md), [virial excess mixing coefficients](vemc.md)
+
+For generalized BET supply `--gbet-input` with the temperature-specific first-layer parameters and dew points at the evaluated gas compositions. For `RAST_DSL_SPD_aNRTL` supply the independent reference vacancy capacity using `--vacancy-capacity` (mol/kg). ABC and damped van Laar use binary calibration at the evaluation temperature. [Original models and applicability](literature-coverage.md)
+
+Supply two pure isotherms at one temperature, component fugacities in bar and absolute loadings in mol/kg. RAST and calibrated generalized Langmuir also need separate binary data. Both generalized Langmuir variants require molecular area ratios, and CAMT needs the shared site capacity. The [CSV registry](../src/mixture_isotherms/data/workflows.csv) lists inputs, calibration, fitting choices and sources by ID.
+
+Use `mixisobench workflows --format grouped` to browse the families or `mixisobench predict --workflow all` to select all numbered workflows. [Examples](../examples/synthetic/README.md) · [Site and energy models](coverage-extensions.md) · [Saved paper benchmarks](paper-benchmark.md)
+"""
+
+
+def render():
+    with REGISTRY.open(encoding="utf-8-sig", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    lane_models = defaultdict(dict)
+    for row in rows:
+        name = DISPLAY.get(row["workflow"], row["model_form"])
+        group = (name, row["origin_authors"], row["origin_year"], row["origin_url"])
+        lane_models[row["model_family"]].setdefault(group, []).append(row)
+
+    index = [f"![{FAMILY_FIGURE_ALT}](docs/assets/model-families.svg)", "",
+             "| Model family | Models and formulation years | Workflows |",
+             "| --- | --- | ---: |"]
+    guide = ["# Binary adsorption models", "",
+             f"{len(rows)} workflows in {len(lane_models)} families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.", "",
+             f"![{FAMILY_FIGURE_ALT}](assets/model-families.svg)", ""]
+    for lane, groups in lane_models.items():
+        anchor = lane.lower().replace(" ", "-")
+        labels = []
+        guide.extend([f"## {lane}", "", "| Model | Formulation source | Workflow IDs |",
+                      "| --- | --- | --- |"])
+        count = 0
+        for name, authors, year, url in sorted(groups, key=lambda g: (g[2], g[0])):
+            members = groups[(name, authors, year, url)]
+            labels.append(f"[{year} {name}]({url})")
+            ids = ", ".join(f"`{r['workflow']}`" for r in members)
+            guide.append(f"| {name} | [{authors} ({year})]({url}) | {ids} |")
+            count += len(members)
+        index.append(f"| [{lane}](docs/workflows.md#{anchor}) | {', '.join(labels)} | {count} |")
+        guide.append("")
+    readme = README.read_text(encoding="utf-8")
+    start = "<!-- model-index:start -->"
+    end = "<!-- model-index:end -->"
+    prefix, tail = readme.split(start)
+    _, suffix = tail.split(end)
+    return {
+        README: prefix + start + "\n" + "\n".join(index) + "\n" + end + suffix,
+        GUIDE: "\n".join(guide) + "\n" + NOTES,
+    }
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="fail if either index is stale")
+    args = parser.parse_args()
+    for path, content in render().items():
+        if args.check:
+            if path.read_text(encoding="utf-8") != content:
+                parser.exit(1, f"Regenerate {path.name} with {Path(__file__).name}\n")
+        else:
+            path.write_text(content, encoding="utf-8", newline="\n")

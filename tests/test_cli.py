@@ -35,14 +35,22 @@ class CLIValidationTests(unittest.TestCase):
         self.assertEqual(rc, 0)
         return records(pred), records(scores)
 
-    def test_catalog_separates_paper_and_control(self):
+    def test_catalog_separates_numbered_workflows_and_control(self):
         buffer = io.StringIO()
         with redirect_stdout(buffer):
             main(["workflows"])
         rows = list(csv.DictReader(io.StringIO(buffer.getvalue())))
-        self.assertEqual(len(rows), 45)
-        self.assertEqual(sum(r["binary_calibration"].lower() == "true" for r in rows), 4)
+        self.assertEqual(len(rows), 61)
+        self.assertEqual([int(r["row"]) for r in rows if r["row"]], list(range(1, 61)))
+        self.assertEqual(sum(r["binary_calibration"].lower() == "true" for r in rows), 12)
         self.assertEqual(sum(r["user_data_status"] == "additional_control" for r in rows), 1)
+        for row in rows:
+            with self.subTest(workflow=row["workflow"]):
+                self.assertRegex(row["origin_year"], r"^\d{4}$")
+                self.assertRegex(row["origin_url"], r"^https?://[^/]+/")
+                self.assertIn(row["origin_url"], row["source_urls"].split(";"))
+                for field in ("origin_authors", "origin_role", "provenance"):
+                    self.assertTrue(row[field].strip(), field)
 
     def test_grouped_catalog_matches_csv_and_labels_required_inputs(self):
         def display(*options):
@@ -54,31 +62,72 @@ class CLIValidationTests(unittest.TestCase):
         csv_output = display()
         self.assertEqual(csv_output, display("--format", "csv"))
         rows = list(csv.DictReader(io.StringIO(csv_output)))
-        self.assertEqual(list(rows[0]), ["workflow", "row", "model_family", "model_form", "fit",
-                                         "binary_calibration", "area_ratios_required", "user_data_status"])
+        self.assertTrue({"workflow", "row", "model_family", "model_form", "fit", "binary_calibration",
+                         "area_ratios_required", "user_data_status", "observable", "site_capacity_required",
+                         "origin_year", "origin_url", "provenance", "source_urls"} <= set(rows[0]))
         grouped = display("--format", "grouped").splitlines()
-        self.assertEqual(grouped[0], "17 model forms, 44 benchmark workflows")
-        control_start = grouped.index("Additional control (outside the benchmark count)")
-        paper = grouped[:control_start]
-        forms = [line.strip() for line in paper if line.startswith("  ") and not line.startswith("    ")]
+        self.assertEqual(grouped[0], "60 numbered workflows in 6 model families")
+        control_start = grouped.index("Additional control (outside the numbered catalogue)")
+        numbered = grouped[:control_start]
+        forms = [line.strip() for line in numbered if line.startswith("  ") and not line.startswith("    ")]
         self.assertCountEqual(forms, {r["model_form"] for r in rows if r["row"]})
-        displayed = [line.strip().split("  |  ") for line in paper if line.startswith("    ")]
-        self.assertCountEqual([key for key, _ in displayed], [row["workflow"] for row in rows if row["row"]])
+        displayed = [line.strip().split("  |  ") for line in numbered if line.startswith("    ")]
         labels = dict(displayed)
+        self.assertEqual(len(labels), 60)
         for row in rows:
-            wf = row["workflow"]
+            key = row["workflow"]
             if not row["row"]:
-                self.assertNotIn(wf, labels)
-                self.assertEqual(grouped[control_start+1].strip(), f"{wf}  |  {row['fit']}")
+                self.assertTrue(any(line.strip().startswith(key + "  |  ") for line in grouped[control_start+1:]))
                 continue
-            i_family = paper.index(row["model_family"])
-            i_form = paper.index("  " + row["model_form"])
-            i_id = paper.index(f"    {wf}  |  {labels[wf]}")
-            self.assertLess(i_family, i_form)
-            self.assertLess(i_form, i_id)
-            self.assertTrue(labels[wf].startswith(row["fit"]))
-            self.assertEqual("[binary]" in labels[wf], row["binary_calibration"] == "true")
-            self.assertEqual("[areas]" in labels[wf], row["area_ratios_required"] == "true")
+            legend = f"{row['row']}. {key}"
+            index = numbered.index(f"    {legend}  |  {labels[legend]}")
+            self.assertLess(numbered.index(row["model_family"]), index)
+            self.assertLess(numbered.index("  " + row["model_form"]), index)
+            self.assertTrue(labels[legend].startswith(row["fit"]))
+            for field, tag in (("binary_calibration","[binary]"), ("area_ratios_required","[areas]"),
+                               ("site_capacity_required","[capacity]")):
+                self.assertEqual(tag in labels[legend], row[field] == "true")
+            self.assertEqual("[composition only]" in labels[legend], row["observable"] == "adsorbed_composition")
+
+        family = "Lattice and exchange models"
+        subset = list(csv.DictReader(io.StringIO(display("--family", family))))
+        self.assertEqual(subset, [row for row in rows if row["model_family"] == family])
+        grouped_family = display("--family", family, "--format", "grouped")
+        self.assertIn("CAMT_GM", grouped_family)
+        self.assertNotIn("HIAS_binomial", grouped_family)
+
+    def test_literature_selection_and_observables(self):
+        from mixture_isotherms.cli import catalog, select_workflows
+        registry = catalog()
+        all_ids = select_workflows(["all"], registry)
+        self.assertEqual(len(all_ids), 60)
+        self.assertEqual(all_ids, select_workflows(["extended"], registry))
+        self.assertEqual(all_ids[:44], select_workflows(["legacy44"], registry))
+        self.assertNotIn("IAST_tabulated", select_workflows(None, registry))
+        self.assertNotIn("IAST_tabulated", select_workflows(None, registry, True))
+        self.assertEqual(select_workflows(["45", "IAST_JS", "IAST_tabulated"], registry),
+                         ["IAST_JS", "IAST_tabulated"])
+        with self.assertRaisesRegex(ValueError, "by itself"):
+            select_workflows(["all", "IAST_tabulated"], registry)
+        with self.assertRaisesRegex(ValueError, "Unknown workflow"):
+            select_workflows(["9999"], registry)
+        self.assertEqual(set(select_workflows(["extended"], registry)), set(registry) - {"IAST_tabulated"})
+        rows, _ = self.run_predict(EXAMPLE/"validation.csv", "--workflow", "IAST_JS",
+                                   "--workflow", "RAST_DSL_mNRTL", "--workflow", "RAST_DSL_SPD")
+        for row in rows:
+            if row["workflow"] == "IAST_JS":
+                self.assertIn(row["status"], {"ok", "extrapolated"})
+                self.assertAlmostEqual(float(row["x1_pred"])+float(row["x2_pred"]), 1.)
+            else:
+                self.assertEqual(row["status"], "missing_binary_calibration")
+                self.assertEqual(row["q1_pred_mol_kg"], "")
+
+    def test_camt_requires_a_physical_capacity(self):
+        result, _ = self.run_predict(EXAMPLE/"validation.csv", "--workflow", "CAMT_GM")
+        for row in result:
+            self.assertEqual(row["status"], "requires_site_capacity")
+            self.assertEqual(row["q1_pred_mol_kg"], "")
+            self.assertEqual(row["site_capacity_mol_kg"], "")
 
     def test_component_and_total_validation(self):
         rows, scores = self.run_predict(EXAMPLE/"validation.csv", "--workflow", "DSL_free_aligned")

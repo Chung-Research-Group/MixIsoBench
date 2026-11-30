@@ -5,35 +5,37 @@
   </picture>
 </h1>
 
-**Benchmarking mixture adsorption isotherm models.** Supply two pure-component isotherms and a set of gas compositions and pressures to predict how much of each gas a solid adsorbs. Supply independently measured or simulated binary loadings at those conditions to calculate prediction errors.
+Predict binary adsorption from two pure isotherms. Add independent mixture measurements or simulation results to see which models predict each component accurately over your operating range.
 
-## Which mixture models are included?
+## Models
 
-MixIsoBench implements **17 mixture model forms in 44 workflows**. A workflow specifies how to fit the pure isotherms, how to combine them and, where needed, which parameters to fit to binary data. For example, six workflows use the same IAST mixing rule. They use Langmuir, dual-site Langmuir, Sips, thermodynamic Langmuir or Toth pure isotherms, with two choices for the upper bound on the Toth exponent (`t ≤ 1` or `t ≤ 5`).
+The catalogue contains **60 workflows covering 25 model forms in six families**. Each workflow specifies its pure inputs, mixing rule and any independent measurements it requires. [Workflows and original papers](docs/workflows.md) · [Literature coverage and unimplemented formulations](docs/literature-coverage.md) · [Workflow CSV](src/mixture_isotherms/data/workflows.csv)
 
-| Model family | Mixture model forms (number of workflows per form) | Workflows |
+<!-- model-index:start -->
+![Six views of an adsorbed mixture: competition for sites, unequal molecular footprints, occupation of a lattice, growth of successive layers, mixing in an adsorbed solution, and the neighbours around an adsorbed molecule.](docs/assets/model-families.svg)
+
+| Model family | Models and formulation years | Workflows |
 | --- | --- | ---: |
-| [Adsorbed solution theories](docs/workflows.md#adsorbed-solution-theories) | Ideal adsorbed solution theory **(IAST, 6)**, segregated IAST **(SIAST, 2)**, real adsorbed solution theory **(RAST, 3)**, adsorbed solution theory with an adsorbed-phase NRTL activity model **(AST-aNRTL, 1)** | 12 |
-| [Langmuir-type models](docs/workflows.md#langmuir-type-forms) | Extended Langmuir **(2)**, loading-ratio correlation **(LRC, 2)**, competitive Toth **(2)**, extended dual-site Langmuir **(EDSL, 5)** | 11 |
-| [Size-corrected explicit models](docs/workflows.md#size-corrected-explicit-forms) | LeVan–Vermeulen approximation **(1)**, size-corrected extended Langmuir **(4)**, segregated explicit isotherm **(SEI, 2)** | 7 |
-| [Lattice and exchange models](docs/workflows.md#lattice-and-exchange-models) | Wilson vacancy solution theory **(VST, 2)**, Flory–Huggins VST **(2)**, multisite Langmuir **(1)** | 5 |
-| [Multilayer models](docs/workflows.md#multilayer-forms) | Extended single-site BET **(2)**, extended dual-site BET **(5)** | 7 |
-| [Local-composition models](docs/workflows.md#local-composition-models) | Chen generalized Langmuir **(gL, 2)** | 2 |
+| [Langmuir-type forms](docs/workflows.md#langmuir-type-forms) | [1931 Extended Langmuir](https://doi.org/10.1021/ja01353a013), [1971 Loading-ratio correlation (LRC)](https://books.google.com/books?id=B0VHAQAAIAAJ&pg=PA75), [1976 Competitive Toth](https://doi.org/10.1007/BF01753693), [1990 Heterogeneous extended Langmuir (AHEL, uniform energies)](https://doi.org/10.1021/la00093a022), [1996 Extended dual-site Langmuir (EDSL)](https://doi.org/10.1021/ie950291y), [2001 Multiregion extended Langmuir (MREL)](https://doi.org/10.1006/jcis.2001.7563) | 13 |
+| [Size-corrected explicit forms](docs/workflows.md#size-corrected-explicit-forms) | [1981 LeVan–Vermeulen approximation](https://doi.org/10.1021/j150622a009), [2018 Size-corrected extended Langmuir](https://doi.org/10.1007/s10450-018-9962-1), [2021 Size-corrected extended Langmuir (geometric mean)](https://doi.org/10.1021/acs.iecr.1c01657), [2023 Segregated explicit isotherm (SEI)](https://doi.org/10.1080/00268976.2023.2183721) | 7 |
+| [Lattice and exchange models](docs/workflows.md#lattice-and-exchange-models) | [1980 Vacancy solution theory (VST), Wilson](https://doi.org/10.1002/aic.690260113), [1984 Multisite Langmuir](https://doi.org/10.1252/jcej.17.39), [1985 VST, Flory–Huggins](https://doi.org/10.1002/aic.690310214), [2003 Multiregion multisite Langmuir (MR-MSL)](https://doi.org/10.1021/la020838v), [2020 Co-adsorption mean-field theory (CAMT)](https://doi.org/10.1039/C9SC03008E), [2024 Vacancy solution with adsorption NRTL (VSM–aNRTL)](https://doi.org/10.1016/j.seppur.2024.127000) | 8 |
+| [Multilayer forms](docs/workflows.md#multilayer-forms) | [2003 Extended single-site BET](https://doi.org/10.1016/S0021-9797(03)00332-1), [2024 Generalized BET (gBET)](https://doi.org/10.1021/acs.iecr.4c00666), [2025 Extended dual-site BET (DSBET)](https://doi.org/10.1021/acs.iecr.5c02627) | 8 |
+| [Adsorbed solution theories](docs/workflows.md#adsorbed-solution-theories) | [1965 Ideal adsorbed solution theory (IAST)](https://doi.org/10.1002/aic.690110125), [1986 RAST (Talu SPD)](https://doi.org/10.1002/aic.690320805), [1988 Heterogeneous ideal adsorbed solution (HIAS)](https://doi.org/10.1002/aic.690340306), [1988 Real adsorbed solution theory (RAST), damped Wilson](https://doi.org/10.1002/aic.690341114), [2001 RAST (Siperstein–Myers ABC)](https://doi.org/10.1002/aic.690470520), [2005 Virial excess mixing coefficient model (VEMC)](https://doi.org/10.1021/ie049110v), [2010 RAST (UNIQUAC)](https://doi.org/10.1002/aic.12220), [2010 RAST (ordinary NRTL)](https://doi.org/10.1002/aic.12220), [2013 Segregated IAST (SIAST)](https://doi.org/10.1002/aic.14058), [2020 Adsorbed solution theory (AST-aNRTL)](https://doi.org/10.1002/aic.16243), [2021 RAST (damped van Laar)](https://doi.org/10.1007/s10450-021-00324-w), [2022 RAST (modified NRTL)](https://doi.org/10.1021/acs.langmuir.2c01491), [2023 RAST (spreading-pressure-dependent aNRTL)](https://doi.org/10.1007/s10450-023-00414-x) | 22 |
+| [Local-composition models](docs/workflows.md#local-composition-models) | [2022 Generalized Langmuir (gL)](https://doi.org/10.1002/aic.17663) | 2 |
+<!-- model-index:end -->
 
-**What data do I need?** Forty workflows fit parameters without binary loadings. Three RAST workflows and one Chen gL workflow fit interaction parameters to binary data. Both Chen variants also need the two molecular footprint ratios relative to a vacancy. An additional IAST control, `IAST_tabulated`, interpolates the supplied pure data and is counted separately from the 44.
+The CO₂/CH₄ paper compares 51 workflows over the full grid and at column step ends. Some models require other inputs. Generalized BET uses first-layer parameters and a vapor–liquid dew point at the gas composition. SPD-aNRTL RAST uses an independent reference vacancy capacity. Talu SPD predicts composition on a calibrated isobar. [Paper benchmark](docs/paper-benchmark.md)
 
-[Browse all 44 workflow IDs, fitting choices and model references](docs/workflows.md), or run `mixisobench workflows --format grouped` to see them by model in the terminal.
-
-## Run the example
+## Run a comparison
 
 ```sh
-git clone https://github.com/Chung-Research-Group/MixIsoBench.git
-cd MixIsoBench
 python -m pip install .
-mixisobench predict --pure-1 examples/synthetic/pure_1.csv --pure-2 examples/synthetic/pure_2.csv --states examples/synthetic/validation.csv --workflow IAST_L --workflow DSL_free_aligned --workflow DSL_free_crossed --output predictions.csv --summary scores.csv --comparison comparison.csv
+mixisobench predict --pure-1 examples/synthetic/pure_1.csv --pure-2 examples/synthetic/pure_2.csv --states examples/synthetic/validation.csv --workflow IAST_L --workflow DSL_free_aligned --workflow DSL_free_crossed --output predictions.csv --comparison comparison.csv
 ```
 
-Open `predictions.csv` to compare component loadings at each condition. In `scores.csv`, MAE is the mean absolute error in mol/kg of adsorbent. MAPE expresses the error as a percentage of a positive reference loading. A model that covers fewer pressures may have a smaller error simply because it was tested on easier conditions. For model selection, use the `component_mean` rows in `comparison.csv`. They rank the mean of the two component errors on conditions supported by every model in the comparison. Inspect the reported coverage alongside the rank. [Synthetic example and units](examples/synthetic/README.md)
+Use `--workflow all` to select the catalogue. Supply independent binary observations when a model needs calibration. The comparison reports loading errors on shared evaluation conditions. With pure data alone you can compare predictions and identify extrapolation. [Input files and units](examples/synthetic/README.md) · [Local browser app](app/README.md)
+
+The pure and mixture tables can also be Adsorption Information Files (AIF). With `--temperature-fit heat`, each workflow is fitted at a reference temperature, and one heat of adsorption for each gas gives the other temperatures. These are the steps of HeatFit in [AIM](https://github.com/Chung-Research-Group/AIM). Each workflow then also predicts at a temperature without pure data. `mixisobench heat` writes the heat of each gas. `examples/calf20_co2_n2` has measured CO₂ and N₂ data for CALF-20. [Options of the pure fit](docs/workbench.md#views) · [Measured example](examples/calf20_co2_n2/README.md)
 
 ## Use the workbench
 
@@ -44,29 +46,3 @@ mixisobench app
 ```
 
 The command writes `mixisobench-workbench.html` and opens it. The page runs this package in the browser with [Pyodide](https://pyodide.org), so your data stay on your computer. It needs network access to load the Python runtime. [Workbench guide](docs/workbench.md)
-
-## Choose a calculation
-
-| Data available | What you can calculate |
-| --- | --- |
-| Two pure isotherms at the same temperature | Binary predictions, the spread between models, and where an input is extrapolated |
-| Pure isotherms and independent binary measurements | Component errors at the measured conditions, or total-loading error if only total uptake was measured |
-| Additional binary calibration data | Fit mixture interaction parameters for RAST or generalized Langmuir and test predictions on separate conditions |
-| Temperature, pressure and composition from a column simulation | Equilibrium loadings at the supplied conditions. A cyclic process model is required to calculate product purity, recovery or cost. |
-
-- **Pure-isotherm fit.** Compare `IAST_DSL` with `IAST_tabulated` at the same mixture conditions to see how the dual-site Langmuir fit affects IAST predictions.
-- **Mixing rule and binary calibration.** Compare `IAST_T` and `RAST_T`. Both use the same Toth pure fits. RAST also fits a spreading-pressure-dependent Wilson activity model to separate binary data.
-- **Site pairing.** Compare `DSL_free_aligned` and `DSL_free_crossed`. These EDSL workflows use identical pure fits and pair their high- and low-affinity terms differently.
-
-The [machine-readable registry](src/mixture_isotherms/data/workflows.csv) gives the model form, fitting procedure and sources for each workflow.
-
-The CLI assumes ideal-gas partial fugacities, absolute component uptake in mol/kg and one pair of pure isotherms per evaluation temperature. Gas 1 in the pure file corresponds to `y1` and `q1_ref_mol_kg` throughout. The generalized Langmuir workflows also require molecular footprint ratios. `--workflow all` reports the status of every workflow, including missing inputs or a fit that failed. [CLI and calibration examples](examples/synthetic/README.md)
-
-An optional archive reader can rescore saved model predictions from a separately supplied companion dataset. With `--temperature-fit heat`, each workflow is fitted at a reference temperature, and one heat of adsorption for each gas gives the other temperatures. These are the steps of HeatFit in [AIM](https://github.com/Chung-Research-Group/AIM). Each workflow then also predicts at a temperature without pure data. With `--temperature-fit sites`, the 18 workflows with a Langmuir or dual-site Langmuir pure isotherm fit all temperatures together with b(T) = b0 exp(−ΔU/(RT)) for each site. `mixisobench heat --pure-1 A.csv --pure-2 B.csv --output heat.csv` writes the heat of each gas for each workflow; with `--virial N_A N_B` it also fits the virial equation, which gives the heat as a function of loading. See the [workbench guide](docs/workbench.md#views). `--pure-1`, `--pure-2`, `--states` and `--calibration` also accept an Adsorption Information File (AIF) in place of a CSV table; see the [workbench guide](docs/workbench.md#aif-files). The input data in `examples/synthetic` are synthetic. The input data in `examples/calf20_co2_n2` are measured data from the paper that its README cites. [Archive format and reproduction commands](docs/paper-benchmark.md)
-
-## Run the tests
-
-```sh
-python -m pip install ".[test]"
-python -m pytest -q
-```

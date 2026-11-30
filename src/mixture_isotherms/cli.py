@@ -9,13 +9,14 @@ import math
 import sys
 from tempfile import NamedTemporaryFile
 from importlib import import_module
-from importlib.resources import files
 from pathlib import Path
 
 import numpy as np
 
 from . import __version__, aif, heatfit, temperature
 from .models import fit_pure, predict
+from .gbet_input import read_conditions as read_gbet_conditions
+from .registry import FAMILIES, numbered_workflows
 
 
 ROUTES = {
@@ -29,7 +30,7 @@ ROUTES = {
 }
 CONTROL = "IAST_tabulated"
 CHEN = {"Chen_gL_predictive", "Chen_gL"}
-PROVIDER_MODULES = ("vacancy", "cohort", "activity")
+PROVIDER_MODULES = ("vacancy", "cohort", "activity", "literature", "heterogeneous", "sochard", "vemc")
 # Absolute tolerances for temperatures shared across input files and for detecting overlapping observations.
 T_TOL_K = 1e-5
 P_TOL_BAR = 1e-6
@@ -38,10 +39,10 @@ QUANTITIES = ("q1", "q2", "q_total")
 REFERENCE = {q: f"{q}_ref_mol_kg" for q in QUANTITIES}
 STATE_FIELDS = ["state_id", "design_id", "step", "cell", "T_K", "P_bar_abs", "y1"]
 PREDICTION_FIELDS = [
-    *STATE_FIELDS, "material", "component_1", "component_2", "workflow", "scope",
+    *STATE_FIELDS, "material", "component_1", "component_2", "workflow", "scope", "site_capacity_mol_kg", "vacancy_capacity_mol_kg",
     "status", "detail", "n_binary_states_supplied", "area_ratio_1", "area_ratio_2", "outside_pure_range",
     *(f"{q}_pred_mol_kg" for q in QUANTITIES),
-    *REFERENCE.values(), "total_reference_source",
+    *REFERENCE.values(), "total_reference_source", "x1_pred", "x2_pred",
     *(f"{q}_{metric}" for q in QUANTITIES for metric in ("error_mol_kg", "abs_error_mol_kg", "abs_pct_error")),
 ]
 
@@ -66,12 +67,15 @@ def providers():
 def catalog(available=None):
     if available is None:
         available = providers()
-    with files("mixture_isotherms").joinpath("data/workflows.csv").open(encoding="utf-8-sig", newline="") as stream:
-        rows = list(csv.DictReader(stream))
-    for row in rows:
-        key = row["workflow"]
+    registry = numbered_workflows()
+    for key, row in registry.items():
         row["area_ratios_required"] = str(key in CHEN).lower()
-        if key in ROUTES or key in available:
+        row["vle_required"] = str(key == "gBET_VLE").lower()
+        row["uniquac_structure_required"] = str(key == "RAST_T_Sochard_UNIQUAC").lower()
+        row["vacancy_capacity_required"] = str(key == "RAST_DSL_SPD_aNRTL").lower()
+        if key == "gBET_VLE":
+            row["user_data_status"] = "supplied_parameters_and_vle"
+        elif key in ROUTES or key in available:
             row["user_data_status"] = (
                 "portable_binary_fit" if row["binary_calibration"].lower() == "true" else "portable_model_form"
             )
@@ -79,39 +83,49 @@ def catalog(available=None):
             row["user_data_status"] = "binary_calibration_not_implemented"
         else:
             row["user_data_status"] = "paper_replay_only"
-    rows.append({
+    registry[CONTROL] = {
         "workflow": CONTROL, "row": "", "model_family": "Adsorbed solution theories",
         "model_form": "Ideal adsorbed solution theory (IAST)", "fit": "Tabulated pure inputs",
         "binary_calibration": "false", "area_ratios_required": "false", "user_data_status": "additional_control",
-    })
-    return {r["workflow"]: r for r in rows}
+        "pure_input": "Tabulated pure isotherms", "assignment": "none", "observable": "loadings",
+        "site_capacity_required": "false", "vacancy_capacity_required": "false", "vle_required": "false", "uniquac_structure_required": "false", "origin_year": "1965", "origin_authors": "Myers & Prausnitz",
+        "origin_role": "IAST mixture rule", "origin_url": "https://doi.org/10.1002/aic.690110125",
+        "source_urls": "https://doi.org/10.1002/aic.690110125;https://doi.org/10.1016/j.cpc.2015.11.016",
+        "provenance": "Simon, Smit and Haranczyk (2016), interpolation of tabulated pure isotherms for IAST.",
+    }
+    return registry
 
 
 def write_grouped_catalog(stream, registry):
     families = {}
-    for key, row in registry.items():
-        if key != CONTROL:
+    for row in registry.values():
+        if row["row"]:
             forms = families.setdefault(row["model_family"], {})
             forms.setdefault(row["model_form"], []).append(row)
-    form_count = sum(len(forms) for forms in families.values())
-    print(f"{form_count} model forms, {len(registry) - 1} benchmark workflows", file=stream)
-    print("All workflows use two pure isotherms at the same temperature.", file=stream)
-    print("[binary] also needs mixture loadings for calibration.", file=stream)
-    print("[areas] also needs molecular areas relative to the vacancy area.", file=stream)
-    for family, forms in families.items():
+    n_workflows = sum(bool(r["row"]) for r in registry.values())
+    print(f"{n_workflows} numbered workflows in {len(families)} model families", file=stream)
+    print("[binary] binary calibration, [areas] molecular area ratios, [capacity] shared sites, "
+          "[vacancy] vacant-surface capacity, [VLE] supplied gBET parameters and vapor–liquid dew points, "
+          "[UNIQUAC] molecular volume and surface parameters.", file=stream)
+    for family in FAMILIES:
+        if family not in families:
+            continue
         print(f"\n{family}", file=stream)
-        for form, rows in forms.items():
+        for form, rows in families[family].items():
             print(f"  {form}", file=stream)
             for row in rows:
-                label = row["fit"]
-                if row["binary_calibration"] == "true":
-                    label += "  [binary]"
-                if row["area_ratios_required"] == "true":
-                    label += "  [areas]"
-                print(f"    {row['workflow']}  |  {label}", file=stream)
-    control = registry[CONTROL]
-    print("\nAdditional control (outside the benchmark count)", file=stream)
-    print(f"    {control['workflow']}  |  {control['fit']}", file=stream)
+                details = row["fit"]
+                for field, tag in (("binary_calibration", "binary"), ("area_ratios_required", "areas"),
+                                   ("site_capacity_required", "capacity"), ("vacancy_capacity_required", "vacancy"),
+                                   ("vle_required", "VLE"), ("uniquac_structure_required", "UNIQUAC")):
+                    if row[field] == "true":
+                        details += f"  [{tag}]"
+                if row["observable"] == "adsorbed_composition":
+                    details += "  [composition only]"
+                print(f"    {row['row']}. {row['workflow']}  |  {details}", file=stream)
+    if CONTROL in registry:
+        print("\nAdditional control (outside the numbered catalogue)", file=stream)
+        print(f"    {CONTROL}  |  {registry[CONTROL]['fit']}", file=stream)
 
 
 def read_table(path, required):
@@ -240,16 +254,24 @@ def read_calibration(path, labels, states):
 
 def select_workflows(requested, registry, has_calibration=False):
     if not requested:
-        allowed = {"portable_model_form", "additional_control"}
+        allowed = {"portable_model_form"}
         if has_calibration:
             allowed.add("portable_binary_fit")
-        return [k for k, r in registry.items() if r["user_data_status"] in allowed]
-    if requested == ["all"]:
-        return [k for k in registry if k != CONTROL]
-    unknown = [v for v in requested if v not in registry]
+        return [k for k, row in registry.items() if row["row"] and row["user_data_status"] in allowed]
+
+    if requested in (["all"], ["extended"]):
+        return [k for k, row in registry.items() if row["row"]]
+    if requested == ["legacy44"]:
+        return [k for k, row in registry.items() if row["row"] and int(row["row"]) <= 44]
+    aliases = {"all", "extended", "legacy44"}
+    if aliases.intersection(requested):
+        raise ValueError("Use the collection selector 'all', 'extended' or 'legacy44' by itself.")
+    numbers = {row["row"]: key for key, row in registry.items() if row["row"]}
+    selected = [numbers.get(value, value) for value in requested]
+    unknown = [value for value in selected if value not in registry]
     if unknown:
-        raise ValueError(f"Unknown workflow(s) {', '.join(unknown)}. Use 'mixisobench workflows' to list IDs; use 'all' by itself.")
-    return list(dict.fromkeys(requested))
+        raise ValueError(f"Unknown workflow(s) {', '.join(unknown)}. Use 'mixisobench workflows' to list IDs.")
+    return list(dict.fromkeys(selected))
 
 
 def fit_mode(value):
@@ -263,12 +285,25 @@ def fit_mode(value):
     raise ValueError(f"Unknown temperature fit {value!r}; use heat or sites")
 
 
-def evaluate(curves, labels, states, workflows, registry, available, calibration, area_ratios, cache=None,
-             temperature_fit=False, reference_temperature=None, equal_weights=False):
+# These workflows have no fit that a heat can scale: one is fitted on an isobar and gives compositions only,
+# the other uses supplied dew states and has no pure fit.
+NO_TEMPERATURE_TERM = frozenset({"RAST_DSL_SPD", "gBET_VLE"})
+
+
+def has_temperature_term(mode, workflow):
+    """Does this workflow have a temperature term with the pure-fit mode ``mode``?"""
+    if mode == "heat":
+        return workflow not in NO_TEMPERATURE_TERM
+    return mode == "sites" and workflow in temperature.IDS
+
+
+def evaluate(curves, labels, states, workflows, registry, available, calibration, area_ratios,
+             site_capacity=None, vacancy_capacity=None, gbet_tables=None, uniquac_volume=None, uniquac_surface=None,
+             cache=None, temperature_fit=False, reference_temperature=None, equal_weights=False):
     """Yield one prediction row per state and workflow.
 
     Pass the same dict as cache in later calls to reuse the fitted models. It is
-    valid only for the same pure data, calibration data, area ratios and fit options.
+    valid only for the same pure data, calibration data, model inputs and fit options.
 
     temperature_fit is False, "heat" or "sites" (True is "sites").
 
@@ -276,7 +311,7 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
     that both gases have). One heat for each gas then scales the fugacity at the other
     temperatures, with the steps of AIM HeatFit (see heatfit). With equal_weights the heat comes
     from ln theta and not from theta. Each workflow then gives a prediction at each temperature,
-    also at a temperature without pure data.
+    also at a temperature without pure data. The workflows in NO_TEMPERATURE_TERM do not change.
 
     "sites": the workflows in temperature.IDS fit their pure isotherms at all temperatures with
     b(T) = b0 exp(-dU/(R T)) for each site. The other workflows do not change.
@@ -287,10 +322,22 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
     unary = cache.setdefault("unary", {})
     trained = cache.setdefault("trained", {})
 
-    def fit(key, pure, binary, tag=None):
+    def fit(key, pure, binary, tag=None, isobar=None):
         if key not in ROUTES:
+            if isobar is not None and binary is not None:
+                on_isobar = np.isclose(binary[0].sum(axis=1), isobar, rtol=1e-8, atol=0)
+                if not np.any(on_isobar):
+                    raise ValueError("SPD needs binary calibration at the evaluation pressure.")
+                binary = tuple(a[on_isobar] for a in binary)
             if key in CHEN:
                 return available[key].train(key, pure, calibration=binary, area_ratios=area_ratios)
+            if key == "CAMT_GM":
+                return available[key].train(key, pure, site_capacity=site_capacity)
+            if key == "RAST_DSL_SPD_aNRTL":
+                return available[key].train(key, pure, calibration=binary, site_capacity=vacancy_capacity)
+            if key == "RAST_T_Sochard_UNIQUAC":
+                return available[key].train(key, pure, calibration=binary, volume_parameters=uniquac_volume,
+                                            surface_parameters=uniquac_surface)
             return available[key].train(key, pure, calibration=binary)
         method, route = ROUTES[key]
         if tag is None:
@@ -301,9 +348,9 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
             fitted = unary[method, tag]
         return lambda f: predict(route, fitted, f)
 
-    def train(key, temps, calibration_t):
+    def train(key, temps, calibration_t, isobar=None):
         pure = tuple(tuple(np.asarray(v, dtype=float) for v in curve[t]) for curve, t in zip(curves, temps))
-        return fit(key, pure, calibration[calibration_t] if calibration_t is not None else None, temps)
+        return fit(key, pure, calibration[calibration_t] if calibration_t is not None else None, temps, isobar)
 
     def train_heat(key, binary):
         return heatfit.train(key, curves, lambda pure, states: fit(key, pure, states), t_ref=reference_temperature,
@@ -313,13 +360,34 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
         for workflow in workflows:
             scope = registry[workflow]["user_data_status"]
             row = {**state, **labels, "workflow": workflow, "scope": scope, "n_binary_states_supplied": 0}
-            if workflow not in ROUTES and workflow not in available:
+            if workflow == "RAST_T_Sochard_UNIQUAC" and (uniquac_volume is None or uniquac_surface is None):
+                row.update(status="requires_uniquac_parameters",
+                           detail="Supply dimensionless UNIQUAC volume (r1, r2) and surface (q1, q2) parameters in gas order.")
+                yield row
+                continue
+            if workflow == "CAMT_GM":
+                if site_capacity is None:
+                    row.update(status="requires_site_capacity", detail="Supply the shared singly occupied site capacity using --site-capacity (mol/kg).")
+                    yield row
+                    continue
+                row["site_capacity_mol_kg"] = site_capacity
+            if workflow == "RAST_DSL_SPD_aNRTL":
+                if vacancy_capacity is None:
+                    row.update(status="requires_vacancy_capacity", detail="Supply the independently determined empty-surface reference capacity using --vacancy-capacity (mol/kg).")
+                    yield row
+                    continue
+                row["vacancy_capacity_mol_kg"] = vacancy_capacity
+            if workflow == "gBET_VLE" and not gbet_tables:
+                row.update(status="requires_vle", detail="Supply gBET parameters and a physical dew point at this temperature and gas composition using --gbet-input.")
+                yield row
+                continue
+            if workflow not in ROUTES and workflow not in available and workflow != "gBET_VLE":
                 row["status"] = scope
                 row["detail"] = "No fresh-data fitting implementation for this workflow."
                 yield row
                 continue
             temp = row["T_K"]
-            by_temperature = mode == "heat" or (mode == "sites" and workflow in temperature.IDS)
+            by_temperature = has_temperature_term(mode, workflow)
             temps = tuple(matching_temperature(curve, temp) for curve in curves)
             if None in temps and not by_temperature:
                 row["status"] = "missing_pure_temperature"
@@ -336,7 +404,8 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
             if workflow in CHEN:
                 row["area_ratio_1"], row["area_ratio_2"] = area_ratios
             calibration_t = None
-            if scope == "portable_binary_fit" and mode == "heat":
+            heat = mode == "heat" and by_temperature
+            if scope == "portable_binary_fit" and heat:
                 # The heat fit uses the calibration states of all temperatures at the scaled fugacities.
                 if not calibration:
                     row["status"] = "missing_binary_calibration"
@@ -352,27 +421,33 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
                     yield row
                     continue
                 row["n_binary_states_supplied"] = len(calibration[calibration_t][0])
-            if mode == "heat":
+            isobar = row["P_bar_abs"] if workflow == "RAST_DSL_SPD" else None
+            if isobar is not None and calibration_t is not None:
+                pressures = calibration[calibration_t][0].sum(axis=1)
+                row["n_binary_states_supplied"] = int(np.count_nonzero(np.isclose(pressures, isobar, rtol=1e-8, atol=0)))
+            if heat:
                 fit_key = (workflow, "heat")
+            elif by_temperature:
+                fit_key = (workflow, "temperature")
             else:
-                fit_key = (workflow, "temperature") if by_temperature else (workflow, temps, calibration_t)
-            if fit_key not in trained:
+                fit_key = (workflow, temps, calibration_t, isobar)
+            if workflow != "gBET_VLE" and fit_key not in trained:
                 try:
-                    if mode == "heat":
+                    if heat:
                         trained[fit_key] = train_heat(workflow, calibration if scope == "portable_binary_fit" else None)
                     elif by_temperature:
                         trained[fit_key] = temperature.train(workflow, curves)
                     else:
-                        trained[fit_key] = train(workflow, temps, calibration_t)
+                        trained[fit_key] = train(workflow, temps, calibration_t, isobar)
                 except (ValueError, RuntimeError, ArithmeticError, np.linalg.LinAlgError) as exc:
                     trained[fit_key] = str(exc) or "Fit failed"
-            fitted = trained[fit_key]
+            fitted = trained.get(fit_key)
             if isinstance(fitted, str):
                 row.update(status="fit_failed", detail=fitted)
                 yield row
                 continue
             if by_temperature:
-                if mode == "heat":
+                if heat:
                     row["detail"] = (f"heat fit: T_ref {fitted.t_ref:g} K, dH {fitted.delta_h[0]:.2f} and "
                                      f"{fitted.delta_h[1]:.2f} kJ/mol")
                 else:
@@ -382,7 +457,36 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
                 fitted = fitted.at(temp)
             p, y = row["P_bar_abs"], row["y1"]
             try:
-                q1, q2, outside = fitted(np.asarray([p*y, p*(1-y)]))
+                fugacities = np.asarray([p*y, p*(1-y)])
+                if workflow == "RAST_DSL_SPD":
+                    x1, x2, outside = fitted.composition(fugacities)
+                    if not (0 <= x1 <= 1 and 0 <= x2 <= 1 and math.isclose(x1+x2, 1, abs_tol=1e-9)):
+                        raise ValueError("Invalid adsorbed-phase composition")
+                    row.update(status="composition_only", x1_pred=x1, x2_pred=x2,
+                               outside_pure_range=str(bool(outside)).lower(),
+                               detail="Talu SPD predicts adsorbed mole fractions at the calibrated pressure.")
+                    yield row
+                    continue
+                if workflow == "gBET_VLE":
+                    from .gbet import predict as gbet_predict, GBETDomainError
+                    matched = matching_temperature(gbet_tables, temp)
+                    node = None
+                    if matched is not None:
+                        parameters, dew = gbet_tables[matched]
+                        node = next((value for gas_y, value in dew.items() if abs(gas_y-y) <= Y_TOL), None)
+                    if node is None:
+                        row.update(status="requires_vle", detail="No supplied dew state at this temperature and gas composition.")
+                        yield row
+                        continue
+                    try:
+                        q1, q2 = gbet_predict(parameters, fugacities, node["dew_pressure_bar"], node["liquid_mole_fractions"], node["eta"])
+                    except GBETDomainError as exc:
+                        row.update(status="outside_model_domain", detail=str(exc))
+                        yield row
+                        continue
+                    outside = any(f>0 and not min(curve[t][0])<=f<=max(curve[t][0]) for f,curve,t in zip(fugacities,curves,temps))
+                else:
+                    q1, q2, outside = fitted(fugacities)
             except (ValueError, RuntimeError, ArithmeticError, np.linalg.LinAlgError) as exc:
                 row.update(status="prediction_failed", detail=str(exc))
                 yield row
@@ -398,6 +502,8 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
                 yield row
                 continue
             row["status"] = "extrapolated" if outside else "ok"
+            if q1 + q2 > 0:
+                row.update(x1_pred=q1/(q1+q2), x2_pred=q2/(q1+q2))
             for key, val in zip(QUANTITIES, (q1, q2, q1+q2)):
                 row[f"{key}_pred_mol_kg"] = val
                 if REFERENCE[key] in row:
@@ -469,15 +575,32 @@ def read_pure_pair(path_1, path_2):
 def run_predictions(args):
     (pure1, pure2), labels = read_pure_pair(args.pure_1, args.pure_2)
     states = states_input(args.states, labels)
-    input_paths = [p.resolve() for p in (args.pure_1, args.pure_2, args.states, args.calibration) if p]
+    gbet_path = getattr(args, "gbet_input", None)
+    input_paths = [p.resolve() for p in (args.pure_1, args.pure_2, args.states, args.calibration, gbet_path) if p]
     output_paths = [p.resolve() for p in (args.output, args.summary, args.comparison) if p]
     if set(input_paths).intersection(output_paths) or len(set(output_paths)) != len(output_paths):
         raise ValueError("Output paths must differ from input files and from each other")
     if args.area_ratios is not None and not all(math.isfinite(v) and v > 0 for v in args.area_ratios):
         raise ValueError("--area-ratios requires two positive finite dimensionless ratios")
+    site_capacity = getattr(args, "site_capacity", None)
+    if site_capacity is not None and (not math.isfinite(site_capacity) or site_capacity <= 0):
+        raise ValueError("--site-capacity requires a positive finite capacity in mol/kg")
+    vacancy_capacity = getattr(args, "vacancy_capacity", None)
+    uniquac_volume = getattr(args, "uniquac_volume", None)
+    uniquac_surface = getattr(args, "uniquac_surface", None)
+    for pair in (uniquac_volume, uniquac_surface):
+        if pair is not None and (len(pair) != 2 or not all(math.isfinite(v) and v > 0 for v in pair)):
+            raise ValueError("Supply two finite positive UNIQUAC parameters in component order for each input.")
+    if vacancy_capacity is not None and (not math.isfinite(vacancy_capacity) or vacancy_capacity <= 0):
+        raise ValueError("--vacancy-capacity requires a positive finite capacity in mol/kg")
     available = providers()
     registry = catalog(available)
     workflows = select_workflows(args.workflow, registry, args.calibration is not None)
+    gbet_tables = read_gbet_conditions(gbet_path, labels)
+    if gbet_path and not args.workflow:
+        workflows.append("gBET_VLE")
+    if gbet_path and "gBET_VLE" not in workflows:
+        raise ValueError("--gbet-input requires selecting gBET_VLE.")
     if args.calibration and not any(registry[k]["user_data_status"] == "portable_binary_fit" for k in workflows):
         raise ValueError("The selected workflows do not use binary calibration; omit --calibration or include a calibrated workflow")
     calibration = read_calibration(args.calibration, labels, states)
@@ -487,9 +610,11 @@ def run_predictions(args):
         raise ValueError("The two components must be different")
     scores = {(wf, key): {**dict.fromkeys(SUMMARY_FIELDS, 0), "workflow": wf, "quantity": key}
               for wf in workflows for key in QUANTITIES}
-    rows = evaluate((pure1, pure2), labels, states, workflows, registry, available, calibration, args.area_ratios,
-                    temperature_fit=args.temperature_fit, reference_temperature=args.reference_temperature,
-                    equal_weights=args.equal_temperature_weights)
+    rows = evaluate((pure1, pure2), labels, states, workflows, registry, available, calibration,
+                    args.area_ratios, site_capacity, vacancy_capacity, gbet_tables, uniquac_volume, uniquac_surface,
+                    temperature_fit=getattr(args, "temperature_fit", None),
+                    reference_temperature=getattr(args, "reference_temperature", None),
+                    equal_weights=getattr(args, "equal_temperature_weights", False))
     with output_file(args.output) as out:
         writer = csv.DictWriter(out, fieldnames=PREDICTION_FIELDS, extrasaction="ignore", lineterminator="\n")
         writer.writeheader()
@@ -527,7 +652,7 @@ def heat_rows(curves, labels, workflows, registry, available, calibration, area_
     t_ref = heatfit.reference_temperature(curves, reference_temperature)
     cache = {}
     state = {"state_id": "heat", "T_K": t_ref, "P_bar_abs": 1.0, "y1": 0.5}
-    for row in evaluate(curves, labels, [state], workflows, registry, available, calibration, area_ratios, cache,
+    for row in evaluate(curves, labels, [state], workflows, registry, available, calibration, area_ratios, cache=cache,
                         temperature_fit="heat", reference_temperature=t_ref, equal_weights=equal_weights):
         workflow = row["workflow"]
         model = cache["trained"].get((workflow, "heat"))
@@ -587,6 +712,7 @@ def main(argv=None):
     workflows = sub.add_parser("workflows", help="List workflow IDs, model forms and fitting requirements")
     workflows.add_argument("--format", choices=("csv", "grouped"), default="csv",
                            help="CSV (default) or text grouped by model family and form")
+    workflows.add_argument("--family", choices=FAMILIES, help="Show one family from the historical model diagram")
     command = sub.add_parser("predict", help="Predict binary absolute uptake from pure isotherms under the ideal-gas assumption")
     for n in ("pure-1", "pure-2", "states", "output"):
         command.add_argument("--"+n, type=Path, required=True)
@@ -600,10 +726,15 @@ def main(argv=None):
                  "Fit the heat to ln theta, so that each temperature has the same weight (AIM uses theta)")
     command.add_argument("--reference-temperature", type=float, metavar="T_K", help=heat_help[0])
     command.add_argument("--equal-temperature-weights", action="store_true", help=heat_help[1])
+    command.add_argument("--site-capacity", type=float, metavar="MOL_PER_KG", help="Independent molar inventory of shared, singly occupied sites for CAMT")
+    command.add_argument("--vacancy-capacity", type=float, metavar="MOL_PER_KG", help="Empty-surface reference capacity for SPD-aNRTL RAST (mol/kg)")
+    command.add_argument("--gbet-input", type=Path, help="gBET parameters and composition-specific dew states in JSON")
+    command.add_argument("--uniquac-volume", nargs=2, type=float, metavar=("R1", "R2"), help="Dimensionless UNIQUAC volume parameters in component order")
+    command.add_argument("--uniquac-surface", nargs=2, type=float, metavar=("Q1", "Q2"), help="Dimensionless UNIQUAC surface parameters in component order")
     command.add_argument("--calibration", type=Path, help="Independent binary fitting states with both component loadings; must be disjoint from --states")
     command.add_argument("--summary", type=Path, help="Write MAE and MAPE on individually supported validation rows")
     command.add_argument("--comparison", type=Path, help="Compare supported workflows on the same held-out conditions")
-    command.add_argument("--workflow", action="append", help="Repeat with the desired workflow IDs, or use all for the 44 manuscript entries. Default: available pure-data forms and tabulated IAST; with --calibration, include available binary fits.")
+    command.add_argument("--workflow", action="append", help="Repeat a workflow ID or number. Use 'all' for the numbered catalogue or 'legacy44' for the original 44. The default selects by input availability. Select IAST_tabulated explicitly for the control.")
     heat = sub.add_parser("heat", help="Heat of adsorption of each gas from pure isotherms at two temperatures or more "
                                        "(the Clausius-Clapeyron and virial methods of AIM HeatFit)")
     for n in ("pure-1", "pure-2", "output"):
@@ -625,11 +756,17 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if args.command == "workflows":
+            if sys.platform == "win32" and sys.stdout is sys.__stdout__ and not sys.stdout.isatty():
+                sys.stdout.reconfigure(encoding="utf-8")
             registry = catalog()
+            if args.family:
+                registry = {key: row for key, row in registry.items() if row["model_family"] == args.family}
             if args.format == "grouped":
                 write_grouped_catalog(sys.stdout, registry)
             else:
-                fields = ["workflow", "row", "model_family", "model_form", "fit", "binary_calibration", "area_ratios_required", "user_data_status"]
+                fields = ["workflow", "row", "model_family", "model_form", "fit", "binary_calibration", "area_ratios_required", "user_data_status",
+                          "site_capacity_required", "vacancy_capacity_required", "vle_required", "uniquac_structure_required", "observable", "pure_input", "assignment",
+                          "origin_year", "origin_authors", "origin_role", "origin_url", "provenance", "source_urls"]
                 write_rows(sys.stdout, fields, registry.values())
         elif args.command == "app":
             from .workbench import write_workbench

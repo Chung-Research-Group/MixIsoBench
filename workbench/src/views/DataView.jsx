@@ -178,6 +178,7 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
                         <code>{c.workflow}</code>
                         {c.binary ? <Tag><Term id="binary">binary</Term></Tag> : null}
                         {c.areas ? <Tag><Term id="areas">areas</Term></Tag> : null}
+                        {c.other ? <Tag><Term id="cli">CLI</Term></Tag> : null}
                         {tfit === "sites" && c.temperature ? <Tag kind="rep"><Term id="purefit">ΔU</Term></Tag> : null}
                       </span>
                     </label>

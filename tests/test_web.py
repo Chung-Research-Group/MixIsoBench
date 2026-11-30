@@ -71,8 +71,13 @@ class WorkbenchDriver(unittest.TestCase):
         self.assertEqual(info["state_pressures"], sorted({1.0, 2.0, 3.0, 5.0} & set(info["state_pressures"])))
         self.assertEqual(len(info["state_pressures"]), len({s["P_bar_abs"] for s in self.session.states}))
         catalog = {row["workflow"]: row for row in self.session.catalog()}
-        self.assertEqual(len(catalog), 45)
+        self.assertEqual(len(catalog), 61)
         self.assertEqual(catalog["RAST_T"]["missing"], ["binary calibration"])
+        # Workflows whose other inputs only the command line tool takes.
+        self.assertEqual(sorted(key for key, row in catalog.items() if row["other"]),
+                         ["CAMT_GM", "RAST_DSL_SPD", "RAST_DSL_SPD_aNRTL", "RAST_T_Sochard_UNIQUAC", "gBET_VLE"])
+        self.assertEqual(catalog["CAMT_GM"]["missing"], ["a site capacity"])
+        self.assertFalse(catalog["IAST_L"]["other"])
         self.assertEqual(catalog["Chen_gL"]["missing"], ["binary calibration", "area ratios"])
         self.assertEqual(catalog["IAST_L"]["missing"], [])
 

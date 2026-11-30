@@ -207,25 +207,41 @@ class DampedWilsonRAST:
         kw=x[1]*(lam12/a)**2+x[0]*(lam21/b)**2
         return L,g,kw
 
+    def _liquid_activity(self, x):
+        """Return liquid log activities, reduced excess free energy and curvature."""
+        return self._wilson(x)
+
+    def _ideal_limit(self):
+        return np.all(self.parameters[:2] == 1.)
+
+    def _activity_derivatives(self, x, psi):
+        """ln(gamma_i), its psi derivative, d²(gE/RT)/dpsi² and mixture curvature."""
+        c = self.parameters[2]
+        decay = math.exp(-c*psi)
+        damping = -math.expm1(-c*psi)
+        activities, excess, curvature = self._liquid_activity(x)
+        return (damping*activities, c*decay*activities,
+                -c*c*decay*excess, decay+damping*curvature)
+
     def _equations(self,u,logf,full=False):
         z,logpsi=map(float,u)
         if not np.isfinite(u).all() or not -700<logpsi<700 or abs(z)>1400:
             raise RouteDomainError('RAST iterate exceeds representable log-coordinate domain.')
-        psi=math.exp(logpsi);c=self.parameters[2]
-        e=math.exp(-c*psi);h=-math.expm1(-c*psi);hp=c*e;hpp=-c*c*e
+        psi=math.exp(logpsi)
         logx=np.array([-np.logaddexp(0.,-z),-np.logaddexp(0.,z)]);x=np.exp(logx)
-        L,g,kw=self._wilson(x);K=e+h*kw
-        logp=logf-logx-h*L
+        log_gamma, log_gamma_psi, excess_psi2, K = self._activity_derivatives(x, psi)
+        logp=logf-logx-log_gamma
         vals=np.array([p.evaluate_log(v) for p,v in zip(self.pure,logp)])
         n0,slope,psis=vals.T
         if not np.isfinite(vals).all() or (n0<=0).any() or (psis<=0).any():
             raise RouteDomainError('Unrepresentable pure standard state in RAST.')
         residual=np.log(psis)-logpsi
         nr=n0/psis
-        jac=np.column_stack((nr*np.array([-x[1]*K,x[0]*K]),-nr*hp*psi*L-1.))
+        jac=np.column_stack((nr*np.array([-x[1]*K,x[0]*K]),-nr*psi*log_gamma_psi-1.))
         if full:
-            return dict(x=x,L=L,gW=float(g),K=float(K),psi=psi,logP0=logp,
-                        n0=n0,slope=slope,h=float(h),hp=hp,hpp=hpp,
+            return dict(x=x,log_gamma=log_gamma,log_gamma_psi=log_gamma_psi,
+                        excess_psi2=excess_psi2,K=float(K),psi=psi,logP0=logp,
+                        n0=n0,slope=slope,
                         residual=residual,equilibrium_jacobian=jac)
         return residual,jac
 
@@ -233,13 +249,13 @@ class DampedWilsonRAST:
         v=self._equations(u,logf,full=True)
         if np.max(np.abs(v['residual']))>2e-10:
             raise RouteDomainError('RAST equilibrium closure did not converge.')
-        x=v['x'];n0=v['n0'];a=1./n0+v['hp']*v['L']
+        x=v['x'];n0=v['n0'];a=1./n0+v['log_gamma_psi']
         D=float(x@a)
         if not np.isfinite(D) or D<=0:
             raise RouteDomainError('RAST inverse total loading is nonpositive.')
         nt=1./D;n=nt*x
         S=float(np.sum(x*v['slope']/n0**3))
-        response_coefficient=S-v['hpp']*v['gW']
+        response_coefficient=S-v['excess_psi2']
         # Exact analytic implicit derivative, manifestly reciprocal.
         ar=nt*a;direction=np.array([ar[1],-ar[0]])
         J=nt*(x[0]*x[1]/v['K']*np.outer(direction,direction)
@@ -251,9 +267,9 @@ class DampedWilsonRAST:
             raise RouteDomainError('RAST root has a negative response-Hessian eigenvalue.')
         with np.errstate(over='ignore'): P0=np.exp(v['logP0'])
         return {'n':n,'J':J,'P0':P0,'x':x,'psi':v['psi'],
-                'log_gamma':v['h']*v['L'],'inverse_total_loading':D,
+                'log_gamma':v['log_gamma'],'inverse_total_loading':D,
                 'inverse_total_loading_ideal_term':float(np.sum(x/n0)),
-                'inverse_total_loading_excess_term':v['hp']*v['gW'],
+                'inverse_total_loading_excess_term':float(x @ v['log_gamma_psi']),
                 'equilibrium_log_residual':float(np.max(np.abs(v['residual']))),
                 'minimum_response_eigenvalue':mineig,'composition_curvature_factor':v['K'],
                 'root_coordinates':np.array(u)}
@@ -276,8 +292,13 @@ class DampedWilsonRAST:
     def _solve(self,f1,f2):
         f=np.array([f1,f2])
         ideal=self.ideal.state(f)
-        if np.count_nonzero(f)<2 or np.all(self.parameters[:2]==1.):
-            return dict(ideal,log_gamma=np.zeros(2),equilibrium_log_residual=0.,
+        if np.count_nonzero(f)<2 or self._ideal_limit():
+            log_gamma=np.zeros(2)
+            if np.count_nonzero(f)==1 and not self._ideal_limit():
+                # The present species is pure. The absent species is at
+                # infinite dilution and can retain a non-unit activity coefficient.
+                log_gamma=self._activity_derivatives(ideal['x'], ideal['psi'])[0]
+            return dict(ideal,log_gamma=log_gamma,equilibrium_log_residual=0.,
                         inverse_total_loading=np.inf if ideal['n'].sum()==0 else 1/ideal['n'].sum(),
                         inverse_total_loading_excess_term=0.,
                         inverse_total_loading_ideal_term=np.inf if ideal['n'].sum()==0 else 1/ideal['n'].sum(),
