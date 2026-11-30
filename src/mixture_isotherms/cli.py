@@ -27,7 +27,7 @@ ROUTES = {
 }
 CONTROL = "IAST_tabulated"
 CHEN = {"Chen_gL_predictive", "Chen_gL"}
-PROVIDER_MODULES = ("vacancy", "cohort", "activity", "literature")
+PROVIDER_MODULES = ("vacancy", "cohort", "activity", "literature", "heterogeneous")
 # Absolute tolerances for temperatures shared across input files and for detecting overlapping observations.
 T_TOL_K = 1e-5
 P_TOL_BAR = 1e-6
@@ -36,7 +36,7 @@ QUANTITIES = ("q1", "q2", "q_total")
 REFERENCE = {q: f"{q}_ref_mol_kg" for q in QUANTITIES}
 STATE_FIELDS = ["state_id", "design_id", "step", "cell", "T_K", "P_bar_abs", "y1"]
 PREDICTION_FIELDS = [
-    *STATE_FIELDS, "material", "component_1", "component_2", "workflow", "scope",
+    *STATE_FIELDS, "material", "component_1", "component_2", "workflow", "scope", "site_capacity_mol_kg",
     "status", "detail", "n_binary_states_supplied", "area_ratio_1", "area_ratio_2", "outside_pure_range",
     *(f"{q}_pred_mol_kg" for q in QUANTITIES),
     *REFERENCE.values(), "total_reference_source", "x1_pred", "x2_pred",
@@ -112,7 +112,7 @@ def write_grouped_catalog(stream, registry):
     control = registry[CONTROL]
     print("\nAdditional control (outside the benchmark count)", file=stream)
     print(f"    {control['workflow']}  |  {control['fit']}", file=stream)
-    print("\nAdditional literature workflows (Yancey et al., 2022)", file=stream)
+    print("\nAdditional literature workflows", file=stream)
     for key, row in registry.items():
         if not row["row"] and key != CONTROL:
             calibration = "  [binary]" if row["binary_calibration"] == "true" else ""
@@ -252,7 +252,7 @@ def select_workflows(requested, registry, has_calibration=False):
     return list(dict.fromkeys(requested))
 
 
-def evaluate(curves, labels, states, workflows, registry, available, calibration, area_ratios):
+def evaluate(curves, labels, states, workflows, registry, available, calibration, area_ratios, site_capacity=None):
     unary = {}
     trained = {}
 
@@ -267,6 +267,8 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
                 binary = tuple(a[on_isobar] for a in binary)
             if key in CHEN:
                 return available[key].train(key, pure, calibration=binary, area_ratios=area_ratios)
+            if key == "CAMT_GM":
+                return available[key].train(key, pure, site_capacity=site_capacity)
             return available[key].train(key, pure, calibration=binary)
         method, route = ROUTES[key]
         if (method, temps) not in unary:
@@ -278,6 +280,12 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
         for workflow in workflows:
             scope = registry[workflow]["user_data_status"]
             row = {**state, **labels, "workflow": workflow, "scope": scope, "n_binary_states_supplied": 0}
+            if workflow == "CAMT_GM":
+                if site_capacity is None:
+                    row.update(status="requires_site_capacity", detail="Supply the shared singly occupied site capacity using --site-capacity (mol/kg).")
+                    yield row
+                    continue
+                row["site_capacity_mol_kg"] = site_capacity
             if workflow not in ROUTES and workflow not in available:
                 row["status"] = scope
                 row["detail"] = "No fresh-data fitting implementation for this workflow."
@@ -424,6 +432,9 @@ def run_predictions(args):
         raise ValueError("Output paths must differ from input files and from each other")
     if args.area_ratios is not None and not all(math.isfinite(v) and v > 0 for v in args.area_ratios):
         raise ValueError("--area-ratios requires two positive finite dimensionless ratios")
+    site_capacity = getattr(args, "site_capacity", None)
+    if site_capacity is not None and (not math.isfinite(site_capacity) or site_capacity <= 0):
+        raise ValueError("--site-capacity requires a positive finite capacity in mol/kg")
     available = providers()
     registry = catalog(available)
     workflows = select_workflows(args.workflow, registry, args.calibration is not None)
@@ -436,7 +447,7 @@ def run_predictions(args):
         raise ValueError("The two components must be different")
     scores = {(wf, key): {**dict.fromkeys(SUMMARY_FIELDS, 0), "workflow": wf, "quantity": key}
               for wf in workflows for key in QUANTITIES}
-    rows = evaluate((pure1, pure2), labels, states, workflows, registry, available, calibration, args.area_ratios)
+    rows = evaluate((pure1, pure2), labels, states, workflows, registry, available, calibration, args.area_ratios, site_capacity)
     with output_file(args.output) as out:
         writer = csv.DictWriter(out, fieldnames=PREDICTION_FIELDS, extrasaction="ignore", lineterminator="\n")
         writer.writeheader()
@@ -468,10 +479,11 @@ def main(argv=None):
     for n in ("pure-1", "pure-2", "states", "output"):
         command.add_argument("--"+n, type=Path, required=True)
     command.add_argument("--area-ratios", nargs=2, metavar=("R1", "R2"), type=float, help="Component 1 and 2 molecular areas divided by vacancy area (dimensionless; Chen generalized Langmuir only)")
+    command.add_argument("--site-capacity", type=float, metavar="MOL_PER_KG", help="Independent molar inventory of shared, singly occupied sites for CAMT")
     command.add_argument("--calibration", type=Path, help="Independent binary fitting states with both component loadings; must be disjoint from --states")
     command.add_argument("--summary", type=Path, help="Write MAE and MAPE on individually supported validation rows")
     command.add_argument("--comparison", type=Path, help="Compare supported workflows on the same held-out conditions")
-    command.add_argument("--workflow", action="append", help="Repeat workflow IDs. 'all' replays the 44 original selections. 'extended' selects those 44 and the three literature additions. Defaults use the original catalog and tabulated IAST.")
+    command.add_argument("--workflow", action="append", help="Repeat workflow IDs. 'all' replays the 44 original selections. 'extended' includes the additional literature models. Defaults use the original catalog and tabulated IAST.")
     args = parser.parse_args(argv)
     try:
         if args.command == "workflows":

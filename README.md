@@ -2,9 +2,11 @@
 
 **Benchmarking mixture adsorption isotherm models.** Supply two pure-component isotherms and a set of gas compositions and pressures to predict how much of each gas a solid adsorbs. Supply independently measured or simulated binary loadings at those conditions to calculate prediction errors.
 
+The [local browser app](app/README.md) accepts the same CSV files as the CLI, plots gas loadings and adsorbed mole fractions, and exports predictions and errors.
+
 ## Which mixture models are included?
 
-MixIsoBench implements **17 mixture model forms in 44 workflows**. A workflow specifies how to fit the pure isotherms, how to combine them and, where needed, which parameters to fit to binary data. For example, six workflows use the same IAST mixing rule. They use Langmuir, dual-site Langmuir, Sips, thermodynamic Langmuir or Toth pure isotherms, with two choices for the upper bound on the Toth exponent (`t ≤ 1` or `t ≤ 5`).
+The original benchmark implements **17 model forms in 44 workflows**. Nine additional literature workflows bring the selectable total to **53**, alongside a tabulated IAST control. Of the 53, Talu SPD predicts adsorbed mole fractions, and CAMT needs the inventory of shared adsorption sites. A workflow specifies the pure-isotherm fits, mixture rule and any additional fitting data. Six original workflows, for example, use IAST with different pure isotherms.
 
 | Model family | Mixture model forms (number of workflows per form) | Workflows |
 | --- | --- | ---: |
@@ -19,7 +21,9 @@ MixIsoBench implements **17 mixture model forms in 44 workflows**. A workflow sp
 
 [Browse all 44 workflow IDs, fitting choices and model references](docs/workflows.md), or run `mixisobench workflows --format grouped` to see them by model in the terminal.
 
-Three additional selections cover the remaining equilibrium models used by Yancey et al. for HFC-125/HFC-32 on zeolite 5A. Select `IAST_JS` for IAST with Jensen–Seaton pure isotherms, `RAST_DSL_mNRTL` for DSL with modified NRTL, or `RAST_DSL_SPD` for DSL with Talu's SPD model of adsorbed-phase composition. `--workflow all` preserves the original 44-workflow benchmark. `--workflow extended` requests those 44 plus these three. [Equations, calibration and output](docs/workflows.md#additional-literature-workflows) · [Yancey et al.](https://doi.org/10.1021/acs.langmuir.2c01491)
+Three additional selections cover the remaining equilibrium models used by Yancey et al. for HFC-125/HFC-32 on zeolite 5A. Select `IAST_JS` for IAST with Jensen–Seaton pure isotherms, `RAST_DSL_mNRTL` for DSL with modified NRTL, or `RAST_DSL_SPD` for DSL with Talu's SPD model of adsorbed-phase composition. [Equations, calibration and output](docs/workflows.md#additional-literature-workflows) · [Yancey et al.](https://doi.org/10.1021/acs.langmuir.2c01491)
+
+The additional models also cover multiregion adsorption, local equilibrium on surfaces with a distribution of adsorption energies, and lateral interactions on a common lattice. `--workflow all` selects the original 44. `--workflow extended` includes all implemented literature additions. [Models, input requirements and source equations](docs/coverage-extensions.md)
 
 ## Run the example
 

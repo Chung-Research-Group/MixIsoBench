@@ -1,9 +1,18 @@
-"""Additional models for the isotherm comparison of Yancey et al. (2022)."""
+"""Published mixture adsorption models outside the original 44 workflows."""
 
-IDS = {"IAST_JS", "RAST_DSL_mNRTL", "RAST_DSL_SPD"}
+IDS = {"IAST_JS", "RAST_DSL_mNRTL", "RAST_DSL_SPD", "MREL", "MR_MSL", "VSM_aNRTL", "CAMT_GM"}
 
 
-def train(workflow, pure, calibration=None):
+def train(workflow, pure, calibration=None, *, site_capacity=None):
+    if workflow == "VSM_aNRTL":
+        from .vsm_anrtl import train as train_vsm
+        return train_vsm(workflow, pure, calibration=calibration)
+    if workflow == "CAMT_GM":
+        from .camt import train as train_camt
+        return train_camt(pure, site_capacity=site_capacity)
+    if workflow in {"MREL", "MR_MSL"}:
+        from .multiregion import train as train_regions
+        return train_regions(workflow, pure)
     if workflow == "IAST_JS":
         from .jensen_seaton import train as train_js
         return train_js(pure)

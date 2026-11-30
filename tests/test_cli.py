@@ -40,7 +40,7 @@ class CLIValidationTests(unittest.TestCase):
         with redirect_stdout(buffer):
             main(["workflows"])
         rows = list(csv.DictReader(io.StringIO(buffer.getvalue())))
-        self.assertEqual(len(rows), 48)
+        self.assertEqual(len(rows), 54)
         self.assertEqual(sum(bool(r["row"]) for r in rows), 44)
         self.assertEqual(sum(r["binary_calibration"].lower() == "true" for r in rows), 6)
         self.assertEqual(sum(r["user_data_status"] == "additional_control" for r in rows), 1)
@@ -85,7 +85,7 @@ class CLIValidationTests(unittest.TestCase):
         from mixture_isotherms.cli import catalog, select_workflows
         registry = catalog()
         self.assertEqual(len(select_workflows(["all"], registry)), 44)
-        self.assertEqual(len(select_workflows(["extended"], registry)), 47)
+        self.assertEqual(set(select_workflows(["extended"], registry)), set(registry) - {"IAST_tabulated"})
         rows, _ = self.run_predict(EXAMPLE/"validation.csv", "--workflow", "IAST_JS",
                                    "--workflow", "RAST_DSL_mNRTL", "--workflow", "RAST_DSL_SPD")
         for row in rows:
@@ -95,6 +95,13 @@ class CLIValidationTests(unittest.TestCase):
             else:
                 self.assertEqual(row["status"], "missing_binary_calibration")
                 self.assertEqual(row["q1_pred_mol_kg"], "")
+
+    def test_camt_requires_a_physical_capacity(self):
+        result, _ = self.run_predict(EXAMPLE/"validation.csv", "--workflow", "CAMT_GM")
+        for row in result:
+            self.assertEqual(row["status"], "requires_site_capacity")
+            self.assertEqual(row["q1_pred_mol_kg"], "")
+            self.assertEqual(row["site_capacity_mol_kg"], "")
 
     def test_component_and_total_validation(self):
         rows, scores = self.run_predict(EXAMPLE/"validation.csv", "--workflow", "DSL_free_aligned")

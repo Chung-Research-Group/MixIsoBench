@@ -1,6 +1,6 @@
 # Reproducing the paper benchmark
 
-The paper studies CO₂/CH₄ on AFG and GIS. Its 44 workflows cover 17 model categories. Each workflow has a stable identifier, a pure-isotherm fitting prescription and a mixing rule. Forty do not use measured binary loadings to fit parameters. Three RAST variants and one generalized Langmuir variant use binary calibration. [The workflow registry](../src/mixture_isotherms/data/workflows.csv) gives the definitions and DOI links. Tabulated IAST is a separate control.
+The paper studies CO₂/CH₄ on AFG and GIS. Its original 44 workflows cover 17 model categories. Three original RAST variants and one generalized Langmuir variant use binary calibration. The v165 archive also includes seven additional loading workflows over the same reference grid and column conditions. Use the commands below to select a comparison. [Original workflow registry](../src/mixture_isotherms/data/workflows.csv) · [Additional models and inputs](coverage-extensions.md)
 
 ## Rank models using saved scores
 
@@ -35,3 +35,5 @@ The reader opens only the named members of the supplied archive. It checks the S
 
 The molecular reference data originate from [Yoon et al., 2025](https://doi.org/10.1021/acs.iecr.5c03794) and the [versioned study repository](https://github.com/Chung-Research-Group/reproducible-workflows/tree/313f8f4cb67ef589638b289e0fea15176d54cbdf/2025-MPD-PVSA/MPD/2-component). The saved workflow predictions and their scoring rules are those of the companion mixture-model study. The earlier molecular-data repository alone does not contain these later model predictions.
 Use `python -m mixture_isotherms.benchmark rank SUPPLEMENT.zip --extended` for the expanded set of 46 loading workflows in v164. The default replays the original 44. The additional SPD route predicts adsorbed composition and has no loading rank.
+
+For v165, `python -m mixture_isotherms.benchmark rank SUPPLEMENT.zip --include-sensitivity` combines the main cohort with the additional models that supplied predictions for both gases at every eligible grid and column condition. The archive gives separate results for each component. A direct comparison at previously saved column states tests local equilibrium predictions. New cycle simulations are required to evaluate a change in product purity, recovery or production cost.
