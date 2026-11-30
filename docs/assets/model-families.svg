@@ -121,8 +121,8 @@
     <text y="175" class="caption">spreading pressure (Π) of the mixture.</text>
   </g>
 
-  <g id="local-composition" transform="translate(494 537)">
-    <text class="family">Local-composition models</text>
+  <g id="thermodynamic-langmuir" transform="translate(494 537)">
+    <text class="family">Thermodynamic Langmuir models</text>
     <text y="24" class="example">Generalized Langmuir (2022)</text>
     <g transform="translate(31 45)">
       <rect x="0" y="0" width="203" height="85" rx="8" fill="#f1f5f3" stroke="#9aafaf" stroke-width="1.2"/>

@@ -9,8 +9,22 @@ FAMILIES = (
     "Lattice and exchange models",
     "Multilayer forms",
     "Adsorbed solution theories",
-    "Local-composition models",
+    "Thermodynamic Langmuir models",
 )
+
+# A family is the framework that builds the mixture equilibrium. Three attributes describe ingredients that
+# occur in more than one family. Each workflow has one value for each attribute.
+ATTRIBUTES = {
+    # The model of non-ideal mixing in the adsorbed phase.
+    "nonideality": ("none", "Wilson", "Flory-Huggins", "NRTL", "aNRTL", "mNRTL", "UNIQUAC", "van Laar", "ABC", "SPD",
+                    "virial", "mean-field"),
+    # An explicit description of a non-uniform surface in the mixture calculation. A pure isotherm with an
+    # exponent (Sips, Toth) or with two terms as the input of a solution theory does not count.
+    "heterogeneity": ("none", "two-site", "regions", "energy distribution"),
+    # An explicit term or input for unequal molecular sizes or saturation capacities. The Flory-Huggins and
+    # UNIQUAC activity models also have size terms; these are in "nonideality".
+    "size_effect": ("none", "capacity correction", "regions", "multisite", "area ratio"),
+}
 
 
 def numbered_workflows():
@@ -23,4 +37,10 @@ def numbered_workflows():
     registry = {r["workflow"]: r for r in rows}
     if len(registry) != len(rows):
         raise ValueError("Duplicate workflow identifier in the registry")
+    for row in rows:
+        if row["model_family"] not in FAMILIES:
+            raise ValueError(f"{row['workflow']}: unknown model family {row['model_family']!r}")
+        for name, values in ATTRIBUTES.items():
+            if row.get(name) not in values:
+                raise ValueError(f"{row['workflow']}: {name} must be one of {', '.join(values)}")
     return registry
