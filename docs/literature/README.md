@@ -1,8 +1,8 @@
 # Coverage of gas-mixture equilibrium models
 
-The [literature catalogue](model-coverage.csv) contains 141 source records. For each source it gives the year, link, physical assumptions or required inputs, and the corresponding executable workflow where one exists. Several papers develop the same equation, and a single paper can describe several equations. Row counts therefore refer to sources.
+The [literature catalogue](model-coverage.csv) records the source, physical assumptions, required data and corresponding workflow for each entry. A single paper can describe several equations, and several papers can use the same equation.
 
-The [100-year follow-up](century.md) adds missing numerical procedures, examples and source records.
+The [1926–2026 search](century.md) and [subsequent source audit](mixture-model-audit.md) describe the coverage and remaining gaps. The [RAST–Margules comparison](../models/rast-margules.md) identifies five executable workflows and the evidence for each.
 
 ## Search and scope
 
@@ -10,7 +10,7 @@ The survey targeted equilibrium adsorption of mixed gases and vapours on solids.
 
 ## What has a numerical test?
 
-The [follow-up table for 136 titles](title-followup.csv) retains 40 cross-links to the source catalogue, 30 titles that warrant comparison of primary equations, and 66 whose phase, observable or contribution requires clarification. These counts describe the title search. Papers found by citation tracing enter the source catalogue separately.
+The [follow-up table for 136 titles](title-followup.csv) records the initial title screen and subsequent equation checks. Papers found by citation tracing also enter the source catalogue.
 
 - **Mixed-gas generalized BET** uses adsorption NRTL for the first layer and the incipient liquid composition for higher layers. Its inputs include the mixture dew pressure, composition of the incipient liquid, surface correction and first-layer parameters. An O₂/N₂ example on anatase at 78.2 K checks the implementation against the published calculation. Graph readings have finite precision. Supplied binary parameters may themselves have been fitted to mixture data. [Original gBET and SI](https://doi.org/10.1021/acs.iecr.4c00666)
 - **Spreading-pressure-dependent RAST activity models** specify how nonideal mixing varies with spreading pressure. The ABC and damped van Laar equations allow a comparison using the same pure inputs and binary calibration states. The published spreading-pressure-dependent adsorption NRTL procedure additionally specifies an independent reference capacity. A one-temperature ABC fit identifies the combination A + BT. [ABC](https://doi.org/10.1002/aic.690470520), [damped van Laar](https://doi.org/10.1007/s10450-021-00324-w), [spreading-pressure-dependent adsorption NRTL](https://doi.org/10.1007/s10450-023-00414-x)

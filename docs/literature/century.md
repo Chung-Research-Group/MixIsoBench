@@ -2,6 +2,8 @@
 
 The December 2026 review examined 1926–2026 in eight date intervals, with three Crossref queries per interval (35 hits per query), citation tracing from the [Langmuir centennial review](https://doi.org/10.1021/acs.langmuir.9b00154) and a check against the existing source catalogue. The 773 distinct search hits included work on other phases and observables. The 40 closely reviewed papers included 22 DOIs absent from the previous 119 source records. The [combined source catalogue](model-coverage.csv) gives the physical assumptions, evidence and implemented workflows. Coverage depends on indexing and access to the primary equations.
 
+A follow-up checked named activity equations and their loading dependence against the primary papers. It found missing composition-only Margules calculations and a different way of fitting the damped model. The initial search was relevance-ranked and capped per query. See the [Margules comparison](../models/rast-margules.md) and [audit across model families](mixture-model-audit.md).
+
 ## Choosing a calculation
 
 | Available information | Workflow | What the comparison changes |

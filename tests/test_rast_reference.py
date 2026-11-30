@@ -109,6 +109,88 @@ class TestLiteratureRAST(unittest.TestCase):
             model = SPDaNRTLRAST(pure, tau, site_capacity=1/.240)
             self.assertAlmostEqual(model.state([pressure/2]*2)["x"][0], expected, delta=.005)
 
+    def test_constant_margules_published_parameters_and_dilute_limit(self):
+        from mixture_isotherms.rast_reference import CompositionMargulesRAST
+        pure = [PureIsotherm("L", [1., 1.]), PureIsotherm("L", [1., 1.])]
+        # Kaur & Marshall Table 2, H2O/CO2 on CALF-20 at 295 K: A=4000 J/mol.
+        # Jung et al. Table 2, CH4/C2H6. At equimolar adsorbed composition
+        # their Eqs. 6–7 give ln(gamma_1)=A21/4, ln(gamma_2)=A12/4.
+        a = 4000/(8.314462618*295)
+        for a12, a21 in [(a, a), (.4659, 1.3587), (-7.717, -4.083)]:
+            model = CompositionMargulesRAST(pure, a12, a21)
+            gamma = np.exp([a21/4, a12/4])
+            for p0 in (1., 1.e-7):
+                state = model.state(0.5*p0*gamma)
+                np.testing.assert_allclose(state["x"], [.5, .5], atol=1.e-10)
+                np.testing.assert_allclose(np.exp(state["log_gamma"]), gamma, rtol=1.e-10)
+                np.testing.assert_allclose(state["n"], [.5*p0/(1+p0)]*2, rtol=1.e-10)
+                self.assertEqual(state["inverse_total_loading_excess_term"], 0.)
+            np.testing.assert_allclose(model([0., .4]), [0., .4/1.4])
+            f = np.array([.4, .72])
+            steps = np.eye(2)*1.e-5
+            j = np.column_stack([(model(f*np.exp(d))-model(f*np.exp(-d)))/2.e-5 for d in steps])
+            np.testing.assert_allclose(model.jac(f), j, rtol=2.e-6)
+            np.testing.assert_allclose(j, j.T, rtol=2.e-6)
+            reverse = CompositionMargulesRAST(pure[::-1], a21, a12)
+            np.testing.assert_allclose(model(f), reverse(f[::-1])[::-1], rtol=1.e-10)
+        np.testing.assert_allclose(CompositionMargulesRAST(pure, 0., 0.)(f), IASTModel(pure)(f))
+
+    def test_constant_margules_phase_selection(self):
+        from mixture_isotherms.rast_reference import CompositionMargulesRAST
+        pure = [PureIsotherm("L", [1., 1.]), PureIsotherm("L", [1., 1.])]
+        model = CompositionMargulesRAST(pure, 3., 3.)
+        with self.assertRaisesRegex(ValueError, "Coexisting"):
+            model([.6, .6])
+        # Equal pure curves, positive repulsion. A slight fugacity bias picks the gas-rich phase.
+        left = model.state([.601, .6])
+        self.assertGreater(left["x"][0], .9)
+        np.testing.assert_allclose(left["n"], model([.6, .601])[::-1], atol=1.e-10)
+        self.assertGreater(left["composition_curvature_factor"], 0.)
+
+    def test_capacity_damping_and_fitted_margules_workflows(self):
+        from mixture_isotherms.rast_reference import CompositionMargulesRAST, capacity_damping
+        pure = [PureIsotherm("DSL", [1., 1.9, 1.26, .7]),
+                PureIsotherm("DSL", [1., 3.8, 2.26, .2])]
+        c = capacity_damping(pure)
+        # Krishna & van Baten (2024) SI Table S13, toluene/1-propanol on DAY-13.
+        self.assertAlmostEqual(c, .375, delta=.0005)
+        f = np.array([[.05, .07], [.8, .12], [.4, .7], [1.2, 2.2], [2., .17]])
+        for key, model in (
+            ("RAST_DSL_Margules1_const", CompositionMargulesRAST(pure, .7, .7)),
+            ("RAST_DSL_Margules3_const", CompositionMargulesRAST(pure, .4659, 1.3587)),
+            ("RAST_DSL_Margules3_capacity", Margules3RAST(pure, -4.818, .232, c)),
+        ):
+            q_cal = np.array([model(fi) for fi in f])
+            fitted = fit_model(key, pure, (f, q_cal))
+            np.testing.assert_allclose(fitted([.6, .35]), model([.6, .35]), atol=1.e-6)
+            if key.endswith("capacity"):
+                np.testing.assert_allclose(fitted.parameters, [-4.818, .232, c], atol=1.e-5)
+                state = fitted.state([.6, .35])
+                self.assertGreater(abs(state["inverse_total_loading_excess_term"]), 1.e-5)
+                np.testing.assert_allclose(fitted.state([1.e-9, 2.e-9])["log_gamma"], 0., atol=1.e-7)
+        with self.assertRaisesRegex(ValueError, "saturation capacities"):
+            capacity_damping([object(), pure[1]])
+        with self.assertRaisesRegex(ValueError, "two pure isotherms"):
+            capacity_damping([])
+        # The API also accepts pure-isotherm objects from external callers.
+        from types import SimpleNamespace
+        for capacity in (0., -1., np.nan, np.inf, 1.e-320):
+            invalid = SimpleNamespace(family="L", parameters=[capacity, 1.])
+            with self.subTest(capacity=capacity), self.assertRaises(ValueError):
+                capacity_damping([invalid, pure[1]])
+
+    def test_published_day13_reference(self):
+        from mixture_isotherms.rast_reference import capacity_damping
+        # S13 gives LF parameters in Pa**(-nu); this API uses (b*f_bar)**nu.
+        pure = [PureIsotherm("S", [q, 1.e5*b**(1/nu), nu])
+                for q, b, nu in [(2.26, .2585, .74), (3.26, .09743, .56)]]
+        model = Margules3RAST(pure, -4.818, .232, .375)  # printed C is rounded.
+        self.assertAlmostEqual(capacity_damping(pure), .375, delta=.0005)
+        # Independent scalar inversion of Eqs. S32–S39, at x_toluene=.25 and 1.06 kPa.
+        state = model.state(np.array([88.2830053, 971.716995])/1.e5)
+        np.testing.assert_allclose(state["n"], [.669815563, 2.009446688], rtol=1.e-7)
+        np.testing.assert_allclose(np.exp(state["log_gamma"]), [.27919204, .63510094], rtol=1.e-7)
+
     def test_temperature_laws_and_calibration(self):
         temp = 300.
         abc = ABCRAST.from_temperature_law(self.pure, a_j_mol=-11500, b_j_mol_k=14.53,

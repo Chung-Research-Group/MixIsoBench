@@ -224,10 +224,11 @@ class Session:
             rows.append({
                 "workflow": key, "row": row["row"], "family": row["model_family"], "form": row["model_form"],
                 "fit": row["fit"], "binary": binary, "areas": areas, "control": key == cli.CONTROL,
+                "activity_label": row["origin_role"] if row["nonideality"] in {"ABC", "Margules"} else "",
                 "pure_preset": not (binary or wilkins_with_binary or key == cli.CONTROL),
                 "other": bool(other), "temperature": key in temperature_fits.IDS,
                 "sources": [u for u in row.get("source_urls", "").split(";") if u], "missing": missing,
-                # The paper that first gave the mixture model of this workflow.
+                # Primary source for the model or its adsorption application.
                 "origin": {"url": row.get("origin_url", ""), "year": row.get("origin_year", ""),
                            "authors": row.get("origin_authors", ""), "role": row.get("origin_role", "")},
             })

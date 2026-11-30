@@ -8,14 +8,20 @@ https://doi.org/10.1021/acs.langmuir.4c02579 (Eqs. 9–14).
 Fugacities are in bar. Reduced spreading pressure and component loadings
 are in mol/kg. Fits use the two component loadings at one temperature.
 """
+from functools import lru_cache
 import math
 
 import numpy as np
 from scipy.constants import R
+from scipy.optimize import brentq
 
 from ._solution import DampedWilsonRAST, IASTModel, PureIsotherm
 from .activity import _best_fit
 from .models import fit_pure
+
+
+MARGULES_CONST = {"RAST_DSL_Margules1_const", "RAST_DSL_Margules3_const"}
+MARGULES_FIXED_C = "RAST_DSL_Margules3_capacity"
 
 
 class ABCRAST(DampedWilsonRAST):
@@ -63,7 +69,7 @@ class Margules3RAST(DampedWilsonRAST):
         return np.all(self.parameters[:2] == 0.)
 
     def _liquid_activity(self, x):
-        a12, a21, _ = self.parameters
+        a12, a21 = self.parameters[:2]
         x1, x2 = x
         difference = a21 - a12
         strength = a12*x2 + a21*x1
@@ -73,6 +79,89 @@ class Margules3RAST(DampedWilsonRAST):
         # Thermodynamic factor 1 + x1*x2*d²(gE/RT)/dx1² before pressure damping.
         curvature = 1 + 2*x1*x2*((x2-x1)*difference - strength)
         return activities, excess, curvature
+
+
+class CompositionMargulesRAST(Margules3RAST):
+    """Composition-only activities can remain nonideal at vanishing pressure.
+
+    Equal dimensionless parameters give Kaur & Marshall Eqs. 7–8, a12=A/(RT).
+    The asymmetric form follows Jung et al. Eqs. 6–7 (10.1016/j.egyr.2019.09.017).
+    """
+
+    def __init__(self, pure, a12, a21):
+        if not np.isfinite([a12, a21]).all():
+            raise ValueError("Composition-only Margules needs finite interaction parameters.")
+        self.parameters = np.array([a12, a21], dtype=float)
+        self.parameters.setflags(write=False)
+        self.pure = tuple(pure)
+        self.ideal = IASTModel(self.pure)
+        # Zeros of 1 + x(1-x) d²(gE/RT)/dx² separate monotone equilibrium branches.
+        delta = a21-a12
+        zeros = np.roots([6*delta, 2*a12-8*delta, 2*(delta-a12), 1.])
+        self.spinodals = sorted(math.log(r.real) - math.log1p(-r.real)
+                                for r in zeros if abs(r.imag) < 1.e-10 and 0 < r.real < 1)
+
+    def _activity_derivatives(self, x, psi):
+        log_gamma, _, curvature = self._liquid_activity(x)
+        return log_gamma, np.zeros(2), 0., curvature
+
+    @lru_cache(maxsize=512)
+    def _solve(self, f1, f2):
+        # On a convex composition domain the stable root is unique.
+        if not self.spinodals or min(f1, f2) == 0:
+            return super()._solve(f1, f2)
+        logf = np.log([f1, f2])
+        ideal = self.ideal.state([f1, f2])
+        center = math.log(ideal["x"][0]) - math.log(ideal["x"][1])
+        span = 32. + 6.*max(abs(self.parameters))
+        knots = [min(center-span, self.spinodals[0]-32.), *self.spinodals,
+                 max(center+span, self.spinodals[-1]+32.)]
+
+        def pure_potentials(z):
+            logx = -np.logaddexp(0., [-z, z])
+            log_gamma, _, _ = self._liquid_activity(np.exp(logx))
+            return np.array([gas.evaluate_log(v)[2]
+                             for gas, v in zip(self.pure, logf-logx-log_gamma)])
+
+        def mismatch(z):
+            p1, p2 = pure_potentials(z)
+            return math.log(p1)-math.log(p2)
+
+        roots = []
+        for left, right in zip(knots, knots[1:]):
+            # On a stable branch the difference decreases through zero.
+            if left == right or mismatch(left) <= 0 or mismatch(right) >= 0:
+                continue
+            z = brentq(mismatch, left, right, xtol=1.e-13)
+            psi = pure_potentials(z)[0]
+            roots.append(self._state_from_root((z, math.log(psi)), logf))
+        if not roots:
+            raise ValueError("No strictly stable composition-only Margules equilibrium at this state.")
+        # The highest spreading pressure at fixed fugacities gives the lowest grand potential.
+        roots.sort(key=lambda result: result["psi"], reverse=True)
+        if len(roots) > 1 and math.isclose(roots[0]["psi"], roots[1]["psi"], rel_tol=1.e-10):
+            raise ValueError("Coexisting Margules phases have equal spreading pressure and different loadings.")
+        return roots[0]
+
+
+def capacity_damping(pure):
+    """Capacity-derived C in kg/mol, Krishna & van Baten (2024) SI pp. S48–S50."""
+    if len(pure) != 2:
+        raise ValueError("Capacity-derived damping requires two pure isotherms.")
+    capacities = []
+    for gas in pure:
+        if getattr(gas, "family", None) == "DSL":
+            capacities.append(sum(gas.parameters[::2]))
+        elif getattr(gas, "family", None) in {"L", "S", "T"}:
+            capacities.append(gas.parameters[0])
+        else:
+            raise ValueError("Capacity-derived damping requires finite pure saturation capacities in mol/kg.")
+    if not np.isfinite(capacities).all() or min(capacities) <= 0:
+        raise ValueError("Both pure saturation capacities must be finite and positive.")
+    c = sum(0.5/float(q) for q in capacities)
+    if not math.isfinite(c):
+        raise ValueError("Capacity-derived damping exceeds the floating-point range.")
+    return c
 
 
 class SPDaNRTLRAST(DampedWilsonRAST):
@@ -157,7 +246,8 @@ def fit_model(workflow, pure_fits, calibration, *, site_capacity=None):
     ABC identifies only (A+B*T)/(R*T) and C at this temperature. SPD-aNRTL
     fits tau12 at saturation and fixes beta from the supplied capacity.
     """
-    if workflow not in {"RAST_DSL_ABC", "RAST_DSL_vanLaar", "RAST_DSL_SPD_aNRTL", "RAST_DSL_Margules3"}:
+    if workflow not in MARGULES_CONST | {MARGULES_FIXED_C, "RAST_DSL_ABC", "RAST_DSL_vanLaar",
+                                        "RAST_DSL_SPD_aNRTL", "RAST_DSL_Margules3"}:
         raise ValueError(f"Unknown RAST workflow {workflow!r}.")
     if calibration is None:
         raise ValueError("Supply separate binary calibration loadings.")
@@ -187,6 +277,20 @@ def fit_model(workflow, pure_fits, calibration, *, site_capacity=None):
 
         def make_model(v):
             return Margules3RAST(pure_fits, v[0], v[1], math.exp(v[2]))
+    elif workflow == "RAST_DSL_Margules1_const":
+        starts, bounds = [(0.,), (-2.,), (1.7,), (3.,)], [[-20.], [20.]]
+
+        def make_model(v):
+            return CompositionMargulesRAST(pure_fits, v[0], v[0])
+    elif workflow in {"RAST_DSL_Margules3_const", MARGULES_FIXED_C}:
+        c = capacity_damping(pure_fits) if workflow == MARGULES_FIXED_C else None
+        starts = [(0., 0.), (-3., -.5), (-.5, -3.), (1., -1.), (-1., 1.), (3., 3.)]
+        bounds = [[-20., -20.], [20., 20.]]
+
+        def make_model(v):
+            if c is None:
+                return CompositionMargulesRAST(pure_fits, *v)
+            return Margules3RAST(pure_fits, *v, c)
     elif workflow == "RAST_DSL_vanLaar":
         # Signed geometric mean and log ratio cover both smooth sign branches
         # and include the exact ideal limit without a pole in composition.
