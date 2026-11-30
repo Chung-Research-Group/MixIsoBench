@@ -1,7 +1,8 @@
 """In-memory driver for the browser workbench.
 
 CSV text in, plain Python objects out. The same code runs under CPython and
-under Pyodide, where the workbench calls it from a web worker. Fitting and
+under Pyodide, where the workbench calls it from a web worker or, if the
+viewer has no worker thread, from the page in time slices. Fitting and
 prediction are those of the command line interface: the driver reads the
 tables with the CLI readers and evaluates them with ``cli.evaluate``.
 
@@ -10,8 +11,10 @@ Units follow the CLI: fugacity and pressure in bar, absolute loading in mol/kg.
 
 import csv
 import io
+import json
 import math
 import tempfile
+import time
 import warnings
 from pathlib import Path
 
@@ -56,6 +59,15 @@ def _csv_text(fields, rows):
 def _number(row, key):
     value = row.get(key)
     return float(value) if value not in (None, "") else math.nan
+
+
+def _drain(steps):
+    """Run a step generator to its end and return its result."""
+    try:
+        while True:
+            next(steps)
+    except StopIteration as stop:
+        return stop.value
 
 
 class Session:
@@ -151,6 +163,10 @@ class Session:
 
     def evaluate(self, workflows, states, progress=None):
         """Prediction rows in state-major order, as written by ``mixisobench predict``."""
+        return _drain(self._evaluate_steps(workflows, states, progress))
+
+    def _evaluate_steps(self, workflows, states, progress=None):
+        # Generator form of evaluate. It yields after each row, so that a caller can run it in time slices.
         workflows = cli.select_workflows(list(workflows), self.registry)
         states = list(states)
         total = len(states) * len(workflows)
@@ -162,17 +178,21 @@ class Session:
                 # The first state fits each workflow, so name the workflow before the fit starts.
                 progress(index, total, workflows[index % len(workflows)] if index < len(workflows) else "")
             rows.append(next(stream))
+            yield
         if progress is not None:
             progress(total, total, "")
         return workflows, rows
 
     def benchmark(self, workflows=None, progress=None):
         """Score the supplied states. The three tables equal the CLI output files."""
+        return _drain(self._benchmark_steps(workflows, progress))
+
+    def _benchmark_steps(self, workflows=None, progress=None):
         if not self.states:
             raise ValueError("Load a states table to run a benchmark")
         if not workflows:
             workflows = cli.select_workflows(None, self.registry, bool(self.calibration))
-        workflows, rows = self.evaluate(workflows, self.states, progress)
+        workflows, rows = yield from self._evaluate_steps(workflows, self.states, progress)
         predictions = _csv_text(cli.PREDICTION_FIELDS, rows)
         scores = {(wf, key): {**dict.fromkeys(cli.SUMMARY_FIELDS, 0), "workflow": wf, "quantity": key}
                   for wf in workflows for key in cli.QUANTITIES}
@@ -226,6 +246,10 @@ class Session:
         dense fugacity grid, and the sign test of the response matrix dn_i/dln f_j on every
         ``stride``-th node.
         """
+        _drain(self._analyze_steps(workflows, temperature, pressures, y1, stride=stride, n_curve=n_curve,
+                                   progress=progress))
+
+    def _analyze_steps(self, workflows, temperature, pressures, y1, *, stride=2, n_curve=60, progress=None):
         pressures = np.asarray(pressures, dtype=float)
         y1 = np.asarray(y1, dtype=float)
         if (pressures.ndim != 1 or y1.ndim != 1 or len(pressures) < 2 or len(y1) < 2
@@ -252,7 +276,7 @@ class Session:
             limit = 1.0 if c == 0 else 0.0
             states += [self._grid_state(temperature, f"p:{c}:{k}", v, limit) for k, v in enumerate(f)]
             states += [self._grid_state(temperature, f"c:{c}:{k}", v, limit) for k, v in enumerate(grid)]
-        workflows, rows = self.evaluate(workflows, states, progress)
+        workflows, rows = yield from self._evaluate_steps(workflows, states, progress)
 
         shape = (len(workflows), len(pressures), len(y1))
         q = np.full((2, *shape), np.nan)
@@ -476,34 +500,75 @@ class Session:
 _session = None
 
 
+_ERRORS = (ValueError, RuntimeError, ArithmeticError, np.linalg.LinAlgError, KeyError)
+_job = None
+
+
+def _steps(method, args, progress):
+    # One bridge call as a step generator. The long methods yield after each prediction row.
+    global _session
+    if method == "open":
+        _session = Session(args["pure_1"], args["pure_2"], states=args.get("states"),
+                           calibration=args.get("calibration"), area_ratios=args.get("area_ratios"))
+        return {"info": _session.info(), "catalog": _session.catalog()}
+    if _session is None:
+        raise ValueError("Load both pure isotherms first")
+    if method == "benchmark":
+        return (yield from _session._benchmark_steps(args.get("workflows"), progress))
+    if method == "analyze":
+        yield from _session._analyze_steps(args["workflows"], args["temperature"], args["pressures"], args["y1"],
+                                           stride=int(args.get("stride", 2)), progress=progress)
+        return _session.report(**args.get("screen", {}))
+    if method == "report":
+        return _session.report(**args)
+    if method == "surface_csv":
+        return {"text": _session.surface_csv(args.get("workflow"), **args.get("screen", {}))}
+    if method == "suggestions_csv":
+        return {"text": _session.suggestions_csv(args["suggestions"])}
+    raise ValueError(f"Unknown method {method}")
+
+
 def call(method, payload="{}", progress=None):
     """JSON bridge for the workbench worker: one session per page, text in and text out.
 
     Input errors come back as {"error": message}. Other exceptions propagate.
     """
-    import json
-
-    global _session
-    args = json.loads(payload) if payload else {}
     try:
-        if method == "open":
-            _session = Session(args["pure_1"], args["pure_2"], states=args.get("states"),
-                               calibration=args.get("calibration"), area_ratios=args.get("area_ratios"))
-            return json.dumps({"info": _session.info(), "catalog": _session.catalog()})
-        if _session is None:
-            raise ValueError("Load both pure isotherms first")
-        if method == "benchmark":
-            return json.dumps(_session.benchmark(args.get("workflows"), progress))
-        if method == "analyze":
-            _session.analyze(args["workflows"], args["temperature"], args["pressures"], args["y1"],
-                             stride=int(args.get("stride", 2)), progress=progress)
-            return json.dumps(_session.report(**args.get("screen", {})))
-        if method == "report":
-            return json.dumps(_session.report(**args))
-        if method == "surface_csv":
-            return json.dumps({"text": _session.surface_csv(args.get("workflow"), **args.get("screen", {}))})
-        if method == "suggestions_csv":
-            return json.dumps({"text": _session.suggestions_csv(args["suggestions"])})
-        raise ValueError(f"Unknown method {method}")
-    except (ValueError, RuntimeError, ArithmeticError, np.linalg.LinAlgError, KeyError) as exc:
+        return json.dumps(_drain(_steps(method, json.loads(payload) if payload else {}, progress)))
+    except _ERRORS as exc:
         return json.dumps({"error": str(exc) or type(exc).__name__})
+
+
+def start(method, payload="{}", progress=None):
+    """Begin a bridge call that ``step`` runs in time slices.
+
+    This is for a page that has no worker thread. Between two slices the page can draw the progress.
+    """
+    global _job
+    _job = _steps(method, json.loads(payload) if payload else {}, progress)
+
+
+def step(budget_ms=50.0):
+    """Run the call from ``start`` for about ``budget_ms`` milliseconds.
+
+    Returns JSON text: {"done": false}, or {"done": true, "result": ...} with the result of ``call``.
+    One fit is one step, so a slice can be longer than the budget.
+    """
+    global _job
+    if _job is None:
+        raise RuntimeError("No call is in progress")
+    end = time.perf_counter() + budget_ms / 1000.0
+    try:
+        while True:
+            next(_job)
+            if time.perf_counter() >= end:
+                return json.dumps({"done": False})
+    except StopIteration as stop:
+        _job = None
+        return json.dumps({"done": True, "result": stop.value})
+    except _ERRORS as exc:
+        _job = None
+        return json.dumps({"done": True, "result": {"error": str(exc) or type(exc).__name__}})
+    except BaseException:
+        _job = None
+        raise

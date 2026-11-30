@@ -39,7 +39,8 @@ export default function About({ config, runtime, onClose }) {
         </dl>
         <p className="footnote">
           MixIsoBench {config.version}
-          {runtime.python ? `, Python ${runtime.python}` : ""}.{" "}
+          {runtime.python ? `, Python ${runtime.python}` : ""}
+          {runtime.mode === "page" ? " on the page thread (this viewer blocks web workers, so the page pauses during each fit)" : ""}.{" "}
           <a href={config.repository} target="_blank" rel="noopener noreferrer">Source and workflow list</a>
         </p>
       </div>

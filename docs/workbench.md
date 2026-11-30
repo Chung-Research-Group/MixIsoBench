@@ -21,7 +21,7 @@ The command writes `mixisobench-workbench.html` and opens it in your browser. Th
 
 On the first start, the page downloads the Python runtime (about 35 MB) from jsDelivr. The browser keeps a copy for later starts.
 
-Open the file in a web browser (Chrome, Edge, Firefox or Safari) on a computer with internet access. A file preview in a chat or mail program cannot run the page. If Python does not load, the page shows the cause.
+Open the file in a web browser (Chrome, Edge, Firefox or Safari) on a computer with internet access. The page runs Python in a web worker. If a viewer blocks web workers, the page runs Python on the page thread. Then the page pauses during each fit. If a viewer also blocks the download of the Python runtime, the page shows the cause. Then download the file and open it in a web browser.
 
 ### Publish the workbench with GitHub Pages
 

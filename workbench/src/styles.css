@@ -16,13 +16,13 @@ button,select,input,textarea{font:inherit;color:inherit}
 code{font-family:var(--mono);font-size:.88em}
 
 .top{background:var(--surface);border-bottom:1px solid var(--rule)}
-.top-inner{max-width:var(--max);margin:0 auto;padding:12px var(--pad) 14px}
+.top-inner{max-width:var(--max);margin:0 auto;padding:16px var(--pad) 16px}
 .brand-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
 .brand svg{color:var(--ink);flex:none}
-.brand-name{font-size:20px;letter-spacing:-.02em;line-height:1}
+.brand-name{font-size:32px;letter-spacing:-.025em;line-height:1}
 .brand-name b{font-weight:600}.brand-name b:first-child{color:var(--ref)}.brand-name span{font-weight:400}
-.brand-sub{font-size:13px;color:var(--ink-2);font-weight:600;letter-spacing:.01em}
+.brand-sub{font-size:16px;color:var(--ink-2);font-weight:600;letter-spacing:.01em;align-self:flex-end;padding-bottom:3px}
 .brand-tools{display:flex;align-items:center;gap:14px;flex:none}
 .runtime{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2)}
 .runtime i{width:8px;height:8px;border-radius:50%;background:var(--rule-strong)}
@@ -118,6 +118,7 @@ code{font-family:var(--mono);font-size:.88em}
 .flag{font-size:12.5px;color:var(--ink-3);margin-left:8px;white-space:nowrap}
 
 .cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:560px){.brand{gap:9px}.brand svg{width:36px;height:36px}.brand-name{font-size:24px}.brand-sub{font-size:13px;padding-bottom:2px}.brand-tools{gap:10px}}
 @media (max-width:760px){.cols2{grid-template-columns:minmax(0,1fr)}.score{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px}.score>div:nth-child(3){padding-left:0;border-left:0}}
 .chart-block{margin:0;min-width:0;background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:10px 10px 6px}
 .chart-block figcaption{font-weight:600;font-size:14px;margin-bottom:4px}

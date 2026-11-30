@@ -179,6 +179,37 @@ class WorkbenchDriver(unittest.TestCase):
         self.assertIn("error", json.loads(web.call("open", json.dumps({"pure_1": "x", "pure_2": "y"}))))
         self.assertIn("error", json.loads(web.call("nothing")))
 
+    def test_time_sliced_bridge_equals_one_call(self):
+        opened = json.dumps({"pure_1": read("pure_1.csv"), "pure_2": read("pure_2.csv"), "states": read("validation.csv")})
+        analysis = json.dumps({"workflows": ["IAST_L", "DSL_common_EES", "EL_free"], "temperature": 300,
+                               "pressures": [0.1, 1.0, 3.0], "y1": [0.2, 0.5, 0.8], "screen": {"floor": 10}})
+        scored = json.dumps({"workflows": ["IAST_L", "EL_free"]})
+
+        def sliced(method, payload, progress=None):
+            web.start(method, payload, progress)
+            slices = 0
+            while True:
+                out = json.loads(web.step(0.0))
+                slices += 1
+                if out["done"]:
+                    return out["result"], slices
+
+        web.call("open", opened)
+        whole = [json.loads(web.call("analyze", analysis)), json.loads(web.call("benchmark", scored))]
+        self.assertEqual(whole[0]["workflows"], ["IAST_L", "DSL_common_EES", "EL_free"])
+        self.assertEqual(len(whole[1]["ranking"]), 2)
+        seen = []
+        self.assertEqual(sliced("open", opened)[1], 1)
+        first, slices = sliced("analyze", analysis, lambda done, total, label: seen.append(label))
+        self.assertGreater(slices, 50)
+        self.assertEqual(seen[:3], ["IAST_L", "DSL_common_EES", "EL_free"])
+        self.assertEqual([first, sliced("benchmark", scored)[0]], whole)
+        self.assertEqual(sliced("report", json.dumps({"floor": 10}))[0], json.loads(web.call("report", json.dumps({"floor": 10}))))
+        self.assertIn("error", sliced("nothing", "{}")[0])
+        self.assertIn("error", sliced("analyze", json.dumps({"workflows": ["IAST_L"], "temperature": 300, "pressures": [1.0], "y1": [0.5]}))[0])
+        with self.assertRaises(RuntimeError):
+            web.step()
+
 
 if __name__ == "__main__":
     unittest.main()

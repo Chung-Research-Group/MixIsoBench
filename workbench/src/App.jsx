@@ -85,8 +85,8 @@ export default function App({ config }) {
     const started = createEngine(config, (text) => setRuntime({ ready: false, text }));
     engine.current = started;
     started.ready
-      .then((out) => setRuntime({ ready: true, text: "Ready", python: out.python }))
-      .catch((err) => setRuntime({ ready: false, failed: true, text: "Python did not load", detail: `Python did not load: ${err.message}\nOpen this file in a web browser (Chrome, Edge, Firefox or Safari) with internet access. A preview pane cannot run it. The page loads Python from ${config.pyodide}` }));
+      .then((out) => setRuntime({ ready: true, text: "Ready", python: out.python, mode: out.mode }))
+      .catch((err) => setRuntime({ ready: false, failed: true, text: "Python did not load", detail: `Python did not load: ${err.message}\nDownload this file and open it in a web browser (Chrome, Edge, Firefox or Safari) with internet access. The page loads Python from ${config.pyodide}` }));
     offerDesktopInstall((request) => setInstall(() => request));
     const onHash = () => setView(viewFromHash());
     window.addEventListener("hashchange", onHash);
@@ -236,7 +236,7 @@ export default function App({ config }) {
         <div className="top-inner">
           <div className="brand-row">
             <span className="brand">
-              <Mark size={30} />
+              <Mark size={50} />
               <span className="brand-name">
                 <b>Mix</b>
                 <b>Iso</b>
@@ -245,7 +245,7 @@ export default function App({ config }) {
               <span className="brand-sub">workbench</span>
             </span>
             <span className="brand-tools">
-              <span className="runtime" id="runtime" data-state={runtime.failed ? "failed" : busy ? "busy" : runtime.ready ? "ready" : "loading"}>
+              <span className="runtime" id="runtime" data-state={runtime.failed ? "failed" : busy ? "busy" : runtime.ready ? "ready" : "loading"} data-mode={runtime.mode || ""}>
                 <i />
                 {busy ? "Calculating" : runtime.text}
               </span>

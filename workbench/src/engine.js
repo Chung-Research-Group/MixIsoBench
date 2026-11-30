@@ -1,29 +1,24 @@
 import workerSource from "./worker.js?raw";
 
-// Start the Python worker and return call(method, args, onProgress) plus the boot promise.
-// Nothing here throws: a page that cannot start a worker gets a rejected boot promise.
-export function createEngine(config, onStatus) {
+const pause = () => new Promise((resolve) => setTimeout(resolve, 0));
+const message = (err) => String((err && err.message) || err);
+
+// Python in a web worker. The page stays responsive during a run.
+function startWorker(base, files, onStatus) {
   const pending = new Map();
   let seq = 0;
-  let worker;
-  try {
-    worker = new Worker(URL.createObjectURL(new Blob([workerSource], { type: "text/javascript" })));
-  } catch (err) {
-    const failed = Promise.reject(new Error(`this page cannot start a web worker here (${(err && err.message) || err})`));
-    failed.catch(() => {});
-    return { call: () => failed, ready: failed };
-  }
+  const worker = new Worker(URL.createObjectURL(new Blob([workerSource], { type: "text/javascript" })));
   worker.onmessage = (event) => {
-    const message = event.data;
-    const entry = pending.get(message.id);
+    const data = event.data;
+    const entry = pending.get(data.id);
     if (!entry) return;
-    if (message.progress) {
-      if (entry.onProgress) entry.onProgress(message.progress);
+    if (data.progress) {
+      if (entry.onProgress) entry.onProgress(data.progress);
       return;
     }
-    pending.delete(message.id);
-    if (message.error) entry.reject(new Error(message.error));
-    else entry.resolve(message.result);
+    pending.delete(data.id);
+    if (data.error) entry.reject(new Error(data.error));
+    else entry.resolve(data.result);
   };
   worker.onerror = (event) => {
     if (event && event.preventDefault) event.preventDefault();
@@ -37,8 +32,115 @@ export function createEngine(config, onStatus) {
       pending.set(id, { resolve, reject, onProgress });
       worker.postMessage({ id, method, args });
     });
-  const ready = call("boot", { pyodide: new URL(config.pyodide, window.location.href).href, files: config.package }, (p) => onStatus(p.label));
-  return { call, ready };
+  return { call, stop: () => worker.terminate(), ready: call("boot", { pyodide: base, files }, (p) => onStatus(p.label)) };
+}
+
+// Pyodide does not settle if WebAssembly or a download is blocked, so test both before it starts.
+async function reach(base) {
+  try {
+    new WebAssembly.Module(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]));
+  } catch (err) {
+    throw new Error("WebAssembly is blocked here");
+  }
+  let response;
+  try {
+    response = await fetch(base + "pyodide-lock.json");
+  } catch (err) {
+    throw new Error(`no download from ${base} (${message(err)})`);
+  }
+  if (!response.ok) throw new Error(`${base}pyodide-lock.json answered ${response.status}`);
+}
+
+// Settle with the work, or reject when a download or WebAssembly failure escapes from it.
+function guarded(work) {
+  return new Promise((resolve, reject) => {
+    const escaped = (event) => {
+      const reason = message(event.reason);
+      if (/fetch|network|load failed|wasm|webassembly|abort/i.test(reason)) reject(new Error(reason));
+    };
+    window.addEventListener("unhandledrejection", escaped);
+    work()
+      .then(resolve, reject)
+      .finally(() => window.removeEventListener("unhandledrejection", escaped));
+  });
+}
+
+// Python on the page, for a viewer that has no worker thread. The driver runs each call in time slices,
+// so the page can draw the progress between two slices. One fit is one slice.
+async function startOnPage(base, files, onStatus) {
+  onStatus("Loading Python");
+  if (typeof window.loadPyodide !== "function")
+    await new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = base + "pyodide.js";
+      script.onload = resolve;
+      script.onerror = () => reject(new Error(`the page did not load ${script.src}`));
+      document.head.append(script);
+    });
+  await reach(base);
+  const py = await guarded(() => window.loadPyodide({ indexURL: base }));
+  onStatus("Loading numpy and scipy");
+  await guarded(() => py.loadPackage(["numpy", "scipy"]));
+  onStatus("Loading MixIsoBench");
+  for (const name of Object.keys(files)) {
+    const path = "/mixisobench/" + name;
+    py.FS.mkdirTree(path.slice(0, path.lastIndexOf("/")));
+    py.FS.writeFile(path, files[name]);
+  }
+  py.runPython('import sys\nsys.path.insert(0, "/mixisobench")\nfrom mixture_isotherms import web as _web');
+  const begin = py.runPython("_web.start");
+  const step = py.runPython("_web.step");
+  let queue = Promise.resolve();
+  const run = async (method, args, onProgress) => {
+    begin(method, JSON.stringify(args || {}), (done, total, label) => {
+      if (onProgress) onProgress({ done, total, label });
+    });
+    for (;;) {
+      const out = JSON.parse(step(60));
+      if (out.done) {
+        if (out.result && out.result.error) throw new Error(out.result.error);
+        return out.result;
+      }
+      await pause();
+    }
+  };
+  const call = (method, args, onProgress) => {
+    const result = queue.then(() => run(method, args, onProgress));
+    queue = result.catch(() => {});
+    return result;
+  };
+  return { call, info: { python: py.runPython("sys.version.split()[0]"), version: py.runPython("_web.__version__") } };
+}
+
+// Start Python and return call(method, args, onProgress) plus the boot promise.
+// A worker is the first choice. If the viewer blocks it, Python runs on the page.
+// Nothing here throws: a page that cannot start Python gets a rejected boot promise.
+export function createEngine(config, onStatus) {
+  let active = null;
+  const boot = async () => {
+    const base = new URL(config.pyodide, window.location.href).href;
+    let blocked = "";
+    let worker = null;
+    try {
+      worker = startWorker(base, config.package, onStatus);
+      const info = await worker.ready;
+      active = worker;
+      return { ...info, mode: "worker" };
+    } catch (err) {
+      blocked = message(err);
+      if (worker) worker.stop();
+    }
+    try {
+      const page = await startOnPage(base, config.package, onStatus);
+      active = page;
+      return { ...page.info, mode: "page" };
+    } catch (err) {
+      throw new Error(`${message(err)} (web worker: ${blocked})`);
+    }
+  };
+  const ready = boot();
+  ready.catch(() => {});
+  return { call: (method, args, onProgress) => ready.then(() => active.call(method, args, onProgress)), ready };
 }
 
 /* A page hosted as a Claude artifact saves files through the host. Elsewhere window.claude does not exist. */
