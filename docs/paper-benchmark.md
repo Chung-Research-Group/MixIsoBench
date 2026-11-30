@@ -1,8 +1,6 @@
 # Reproducing the paper benchmark
 
-The CO₂/CH₄ study compares all 60 workflows over the same operating grid and column conditions. Some models require additional physical inputs. For instance, gBET requires a dew state and the Talu SPD workflow predicts adsorbed composition on one calibrated isobar. [Model catalogue](workflows.md)
-
-Supply the manuscript’s v173 Supplementary Data 1 ZIP. This command reads the component scores, checks their eligibility counts and ranks the workflows using your selected grid and bed metrics. The v173 archive has grid and bed scores for 53 workflows.
+Supply the v173 Supplementary Data 1 ZIP of the CO₂/CH₄ study. This command reads the component scores, checks their eligibility counts and ranks the workflows using your selected grid and bed metrics. The v173 archive has grid and bed scores for 53 workflows.
 
 ```sh
 python -m mixture_isotherms.benchmark rank supplementary-data-1.zip --include-activity --output paper_ranks.csv

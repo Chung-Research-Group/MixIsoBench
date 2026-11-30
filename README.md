@@ -4,19 +4,21 @@ Predict binary adsorption from two pure isotherms. Add independent mixture measu
 
 ## Models
 
-The catalogue contains **60 workflows for 33 models in six families**. Each workflow specifies its pure inputs, mixing rule and any independent measurements it requires. [Workflows and original papers](docs/workflows.md) · [Literature coverage and unimplemented formulations](docs/literature-coverage.md) · [Workflow CSV](src/mixture_isotherms/data/workflows.csv)
+The catalogue contains **60 workflows for 33 models in six families**. Each workflow specifies its pure inputs, mixing rule and any independent measurements it requires. [Workflows and original papers](docs/workflows.md) · [Literature survey](docs/literature/README.md) · [Workflow CSV](src/mixture_isotherms/data/workflows.csv)
 
 <!-- model-index:start -->
 ![Six views of an adsorbed mixture: competition for sites, unequal molecular footprints, occupation of a lattice, growth of successive layers, mixing in an adsorbed solution, and the neighbours around an adsorbed molecule.](docs/assets/model-families.svg)
 
-| Model family | Models and formulation years | Workflows |
-| --- | --- | ---: |
-| [Langmuir-type forms](docs/workflows.md#langmuir-type-forms) | [1931 Extended Langmuir](https://doi.org/10.1021/ja01353a013), [1971 Loading-ratio correlation (LRC)](https://books.google.com/books?id=B0VHAQAAIAAJ&pg=PA75), [1976 Competitive Toth](https://doi.org/10.1007/BF01753693), [1990 Heterogeneous extended Langmuir (AHEL, uniform energies)](https://doi.org/10.1021/la00093a022), [1996 Extended dual-site Langmuir (EDSL)](https://doi.org/10.1021/ie950291y), [2001 Multiregion extended Langmuir (MREL)](https://doi.org/10.1006/jcis.2001.7563) | 13 |
-| [Size-corrected explicit forms](docs/workflows.md#size-corrected-explicit-forms) | [1981 LeVan–Vermeulen approximation](https://doi.org/10.1021/j150622a009), [2018 Size-corrected extended Langmuir](https://doi.org/10.1007/s10450-018-9962-1), [2021 Size-corrected extended Langmuir (geometric mean)](https://doi.org/10.1021/acs.iecr.1c01657), [2023 Segregated explicit isotherm (SEI)](https://doi.org/10.1080/00268976.2023.2183721) | 7 |
-| [Lattice and exchange models](docs/workflows.md#lattice-and-exchange-models) | [1980 Vacancy solution theory (VST), Wilson](https://doi.org/10.1002/aic.690260113), [1984 Multisite Langmuir](https://doi.org/10.1252/jcej.17.39), [1985 VST, Flory–Huggins](https://doi.org/10.1002/aic.690310214), [2003 Multiregion multisite Langmuir (MR-MSL)](https://doi.org/10.1021/la020838v), [2020 Co-adsorption mean-field theory (CAMT)](https://doi.org/10.1039/C9SC03008E), [2024 Vacancy solution with adsorption NRTL (VSM–aNRTL)](https://doi.org/10.1016/j.seppur.2024.127000) | 8 |
-| [Multilayer forms](docs/workflows.md#multilayer-forms) | [2003 Extended single-site BET](https://doi.org/10.1016/S0021-9797(03)00332-1), [2024 Generalized BET (gBET)](https://doi.org/10.1021/acs.iecr.4c00666), [2025 Extended dual-site BET (DSBET)](https://doi.org/10.1021/acs.iecr.5c02627) | 8 |
-| [Adsorbed solution theories](docs/workflows.md#adsorbed-solution-theories) | [1965 Ideal adsorbed solution theory (IAST)](https://doi.org/10.1002/aic.690110125), [1986 RAST (Talu SPD)](https://doi.org/10.1002/aic.690320805), [1988 Heterogeneous ideal adsorbed solution (HIAS)](https://doi.org/10.1002/aic.690340306), [1988 Real adsorbed solution theory (RAST), damped Wilson](https://doi.org/10.1002/aic.690341114), [2001 RAST (Siperstein–Myers ABC)](https://doi.org/10.1002/aic.690470520), [2005 Virial excess mixing coefficient model (VEMC)](https://doi.org/10.1021/ie049110v), [2010 RAST (UNIQUAC)](https://doi.org/10.1002/aic.12220), [2010 RAST (ordinary NRTL)](https://doi.org/10.1002/aic.12220), [2013 Segregated IAST (SIAST)](https://doi.org/10.1002/aic.14058), [2020 Adsorbed solution theory (AST-aNRTL)](https://doi.org/10.1002/aic.16243), [2021 RAST (damped van Laar)](https://doi.org/10.1007/s10450-021-00324-w), [2022 RAST (modified NRTL)](https://doi.org/10.1021/acs.langmuir.2c01491), [2023 RAST (spreading-pressure-dependent aNRTL)](https://doi.org/10.1007/s10450-023-00414-x) | 22 |
-| [Thermodynamic Langmuir models](docs/workflows.md#thermodynamic-langmuir-models) | [2022 Generalized Langmuir (gL)](https://doi.org/10.1002/aic.17663) | 2 |
+| Family | Mixture equilibrium from | Models | Workflows | Examples |
+| --- | --- | ---: | ---: | --- |
+| [Langmuir-type forms](docs/workflows.md#langmuir-type-forms) | An explicit equation for competition on sites | 6 | 13 | Extended Langmuir, competitive Toth, dual-site Langmuir |
+| [Size-corrected explicit forms](docs/workflows.md#size-corrected-explicit-forms) | An explicit equation with a correction for unequal capacities | 4 | 7 | LeVan–Vermeulen, segregated explicit isotherm |
+| [Lattice and exchange models](docs/workflows.md#lattice-and-exchange-models) | A lattice or a solution with vacancies | 6 | 8 | Vacancy solution theory, multisite Langmuir |
+| [Multilayer forms](docs/workflows.md#multilayer-forms) | Successive layers | 3 | 8 | Extended BET, generalized BET |
+| [Adsorbed solution theories](docs/workflows.md#adsorbed-solution-theories) | Pure reference states at the spreading pressure of the mixture | 13 | 22 | IAST, RAST, segregated IAST |
+| [Thermodynamic Langmuir models](docs/workflows.md#thermodynamic-langmuir-models) | A Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites | 1 | 2 | Generalized Langmuir |
+
+Three ingredients occur in more than one family: non-ideal mixing (21 workflows), surface heterogeneity (18) and a size effect (13). [Attributes](docs/workflows.md#attributes-across-families)
 <!-- model-index:end -->
 
 ## Run a comparison
@@ -26,7 +28,7 @@ python -m pip install .
 mixisobench predict --pure-1 examples/synthetic/pure_1.csv --pure-2 examples/synthetic/pure_2.csv --states examples/synthetic/validation.csv --workflow IAST_L --workflow DSL_free_aligned --workflow DSL_free_crossed --output predictions.csv --comparison comparison.csv
 ```
 
-Use `--workflow all` to select the catalogue. Supply independent binary observations when a model needs calibration. The comparison reports loading errors on shared evaluation conditions. With pure data alone you can compare predictions and identify extrapolation. [Input files and units](examples/synthetic/README.md) · [AIF input files](docs/workbench.md#aif-files) · [Temperature fit and heat of adsorption](docs/workbench.md#views) · [Measured CALF-20 example](examples/calf20_co2_n2/README.md)
+Use `--workflow all` to select the catalogue. Supply independent binary observations when a model needs calibration. The comparison reports loading errors on shared evaluation conditions. With pure data alone you can compare predictions and identify extrapolation. [Input files and units](examples/synthetic/README.md) · [AIF input files](docs/workbench.md#aif-files) · [Temperature fit and heat of adsorption](docs/workbench.md#temperature-fit) · [Measured CALF-20 example](examples/calf20_co2_n2/README.md)
 
 ## Use a browser app
 
@@ -35,3 +37,7 @@ mixisobench app
 ```
 
 The command writes `mixisobench-workbench.html` and opens it. The page runs this package in your browser, so your data stay on your computer. Load two pure isotherms and select workflows. The page draws the loading surfaces, screens the workflows, shows where the model forms disagree and ranks the workflows against binary reference loadings. [Workbench guide](docs/workbench.md) · [Streamlit app](app/README.md)
+
+## License
+
+MixIsoBench has the [MIT License](LICENSE). The example data have their own sources and conditions; see the guide of each example. The browser app contains third-party software; see [its licences](src/mixture_isotherms/app/licenses/README.txt).

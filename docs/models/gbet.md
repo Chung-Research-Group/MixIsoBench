@@ -10,4 +10,4 @@ $$ n_i=n_i^\circ+x_i^*\frac{r}{1-r}\frac{\sum_j a_j n_j^\circ}{\sum_j a_j x_j^*}
 
 These expressions are equivalent to Eqs. 30–33. Missing dew points, bulk two-phase states and divergent multilayer series cannot supply a single-vapour prediction. No binary fit or vapour–liquid equilibrium model is inferred from two pure adsorption curves. [Equations and physical inputs](https://doi.org/10.1021/acs.langmuir.4c02579)
 
-The [anatase example](../examples/gbet_anatase) compares O₂ and N₂ predictions against published curves and reports how the vacancy area was recovered from the pure curves. Tests separately solve the simultaneous area-balance equations and recover the classical unary BET limit for equal areas and ideal mixing.
+The [anatase example](../../examples/gbet_anatase) compares O₂ and N₂ predictions against published curves and reports how the vacancy area was recovered from the pure curves. Tests separately solve the simultaneous area-balance equations and recover the classical unary BET limit for equal areas and ideal mixing.
