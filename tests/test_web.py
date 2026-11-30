@@ -1,3 +1,5 @@
+import csv
+import io
 import json
 import tempfile
 import unittest
@@ -71,7 +73,9 @@ class WorkbenchDriver(unittest.TestCase):
         self.assertEqual(info["state_pressures"], sorted({1.0, 2.0, 3.0, 5.0} & set(info["state_pressures"])))
         self.assertEqual(len(info["state_pressures"]), len({s["P_bar_abs"] for s in self.session.states}))
         catalog = {row["workflow"]: row for row in self.session.catalog()}
-        self.assertEqual(len(catalog), 67)
+        self.assertEqual(len(catalog), 68)
+        self.assertEqual(catalog["Wilkins_selected"]["missing"], [])
+        self.assertTrue(catalog["Wilkins_selected"]["pure_preset"])
         self.assertEqual(catalog["RAST_T"]["missing"], ["binary calibration"])
         # Workflows whose other inputs only the command line tool takes.
         self.assertEqual(sorted(key for key, row in catalog.items() if row["other"]),
@@ -85,6 +89,44 @@ class WorkbenchDriver(unittest.TestCase):
         self.assertTrue(all(row["origin"]["url"].startswith("https://") for row in catalog.values()))
         self.assertEqual(catalog["Chen_gL"]["missing"], ["binary calibration", "area ratios"])
         self.assertEqual(catalog["IAST_L"]["missing"], [])
+
+    def test_wilkins_surfaces_retain_decision_and_unresolved_pairings(self):
+        selection = "Wilkins_selected"
+        components = [{"name": gas, "isotherm_type": "I", "fit_stage": "dual_ok"} for gas in ("CO2", "CH4")]
+        record = {"workflow": selection, "T_K": 300, "parameters": {"components": components}}
+        envelope = {"material": "synthetic", "components": ["CO2", "CH4"], "conditions": [record]}
+        pure = (read("pure_1.csv"), read("pure_2.csv"))
+        grid = ([0.5, 1.], [0.3, 0.7])
+        pending = Session(*pure, model_inputs=envelope)
+        pending.analyze([selection], 300., *grid)
+        report = pending.report()
+        self.assertEqual(report["wilkins_choice"]["wilkins_pure_basis"], "user_assessed")
+        self.assertIsNone(report["representative"])
+        self.assertFalse(report["forms"])
+        row = next(csv.DictReader(io.StringIO(pending.surface_csv(selection))))
+        self.assertEqual(row["status"], "selection_pending")
+        self.assertEqual(row["q1_mol_kg"], "")
+        candidates = json.loads(row["wilkins_candidates"])
+        self.assertEqual(set(candidates), {"PP", "PN"})
+        self.assertAlmostEqual(float(row["wilkins_q1_min_mol_kg"]), min(q[0] for q in candidates.values()))
+        record["parameters"].update(evidence="expected", coadsorption="near_ideal")
+        decided = Session(*pure, model_inputs=envelope)
+        decided.analyze(["IAST_L"], 300., *grid)
+        fixed = decided.report()
+        decided.analyze(["IAST_L", selection], 300., *grid)
+        result = decided.report()
+        self.assertEqual(result["wilkins_choice"]["wilkins_pairing"], "PP")
+        self.assertEqual(result["forms"], fixed["forms"])
+        self.assertEqual(result["representative"], fixed["representative"])
+        self.assertEqual(result["consensus"]["q1"], fixed["consensus"]["q1"])
+        self.assertEqual(result["limit"], fixed["limit"])
+        scored = next(csv.DictReader(io.StringIO(decided.surface_csv(selection))))
+        self.assertAlmostEqual(float(scored["q1_mol_kg"]), candidates["PP"][0])
+        record["parameters"]["evidence"] = "observed"
+        observed = Session(*pure, model_inputs=envelope)
+        entry = next(r for r in observed.catalog() if r["workflow"] == selection)
+        self.assertFalse(entry["pure_preset"])
+        self.assertFalse(entry["missing"])
 
     def test_surfaces_and_pure_limits(self):
         report = self.report

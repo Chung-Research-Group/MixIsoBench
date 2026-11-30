@@ -88,7 +88,7 @@ Use `mixisobench workflows --format grouped` to browse the families or `mixisobe
 
 ## Model notes
 
-For dual-site BET, use the [Wilkins submodel and site-pairing guide](models/wilkins.md) to follow the authors' selection procedure.
+For dual-site BET, [workflow 67](models/wilkins.md) fits the pure isotherms and calculates component loadings for the selected or eligible site assignments. Automatic pure-fit selection and binary calibration are available.
 
 For the physical inputs to the heterogeneous Nitta and Ruthven cage models, see the [century review](literature/century.md).
 

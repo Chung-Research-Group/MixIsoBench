@@ -10,6 +10,22 @@ PURE_MODELS = {"I": (("SSL",), "DSL"), "II": (("BET", "GAB", "AL"), "DSBET"),
 FIT_STAGES = ("unassessed", "single_ok", "single_failed", "dual_ok", "dual_failed")
 
 
+def input_record(record):
+    """Read guide inputs, a browser export, or the CLI decision JSON."""
+    if isinstance(record, dict) and "inputs" in record:
+        record = record["inputs"]
+    if not isinstance(record, dict) or "components" not in record:
+        raise ValueError("The Wilkins decision requires the assessments of two components.")
+    if "stage" in record and "eligible_pairings" in record:
+        keys = ("components", "coadsorption", "evidence", "accepted_pairing", "rejected_pairings")
+        record = {k: record[k] for k in keys if k in record}
+    try:
+        select_dsbet(**record)
+    except TypeError as exc:
+        raise ValueError(f"Invalid Wilkins decision: {exc}") from exc
+    return record
+
+
 def _pure_choice(component):
     if not isinstance(component, Mapping):
         raise ValueError("Each component must give a name, isotherm_type and fit_stage.")
@@ -83,9 +99,9 @@ def select_dsbet(components, *, coadsorption="unknown", evidence="none",
                used_binary_data=False, eligible_pairings=[], first_pairing=None,
                remaining_pairings=[], rejected_pairings=rejected, accepted_pairing=accepted_pairing,
                source=SOURCE, supporting_information=SI,
-               scope="This guide selects pure models and site pairings. A numerical prediction requires "
-                     "the corresponding constrained fits. The numbered EES preset assumes a single-site "
-                     "Langmuir second gas; it does not implement single-site BET for that gas.")
+               scope="Wilkins_selected fits these pure submodels at the specified temperature and uses the "
+                     "pairing to predict both component loadings. Its single-site BET form retains the "
+                     "upper-layer affinity on each occupied site.")
     sites = [p["sites"] for p in pure]
     if None in sites or sites == [1, 1]:
         if rejected or accepted_pairing:

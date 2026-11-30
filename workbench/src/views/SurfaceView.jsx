@@ -6,19 +6,23 @@ import { fin, num, pct } from "../format.js";
 import { Disclosure, Segmented, Term } from "../ui.jsx";
 import { Chem } from "../charts/MathText.jsx";
 
-const STATUS = ["", "outside pure range", "no prediction", "no prediction"];
+const STATUS = ["", "outside pure range", "no prediction", "no prediction", "selection pending"];
 
 export default function SurfaceView({ report, across, names, wf, source, onSource, pick, onPick, refs, gridLog, onDownload }) {
   const [hover, setHover] = useState(null);
+  const [bound, setBound] = useState("min");
   const r = report;
   const w = r.workflows.indexOf(wf);
   const consensus = source === "consensus";
-  const q = consensus ? [r.consensus.q1, r.consensus.q2] : [r.q1[w], r.q2[w]];
+  const ranges = !consensus && wf === "Wilkins_selected" && r.wilkins_ranges?.wilkins_candidates ? r.wilkins_ranges : null;
+  const q = ranges ? [ranges[`wilkins_q1_${bound}_mol_kg`], ranges[`wilkins_q2_${bound}_mol_kg`]]
+    : consensus ? [r.consensus.q1, r.consensus.q2] : [r.q1[w], r.q2[w]];
   const status = consensus ? null : r.status[w];
   const negative = consensus ? null : r.negative[w];
   const label = consensus ? "Consensus" : wf;
   const [pi, pj] = pick;
   const [hi, hj] = hover || pick;
+  const pairingValues = ranges?.wilkins_candidates[hi][hj];
   const inGrid = refs.filter((s) => s.P_bar_abs >= r.P[0] * 0.999 && s.P_bar_abs <= r.P[r.P.length - 1] * 1.001 && s.y1 >= r.y1[0] - 1e-9 && s.y1 <= r.y1[r.y1.length - 1] + 1e-9);
   const admitted = r.table.filter((t) => t.admitted).map((t) => r.workflows.indexOf(t.workflow));
   const all = [r.q1, r.q2];
@@ -32,7 +36,10 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
     const at = (grid) => (along === "P" ? r.P.map((_, i) => grid[i][pj]) : grid[pi]);
     const series = admitted.map((k) => ({ color: COLORS.faint, width: 1, x: xs, y: at(all[c][k]), legend: false }));
     series.push({ label: "Consensus", color: COLORS.ink, dash: "5 4", width: 1.8, x: xs, y: at(cons[c]) });
-    if (!consensus) series.push({ label: wf, color: c ? COLORS.c2 : COLORS.c1, width: 2.6, x: xs, y: at(q[c]) });
+    if (ranges) {
+      series.push({ label: "Pairing minimum", color: c ? COLORS.c2 : COLORS.c1, width: 2, x: xs, y: at(ranges[`wilkins_q${c + 1}_min_mol_kg`]) });
+      series.push({ label: "Pairing maximum", color: c ? COLORS.c2 : COLORS.c1, width: 2, dash: "4 2", x: xs, y: at(ranges[`wilkins_q${c + 1}_max_mol_kg`]) });
+    } else if (!consensus) series.push({ label: wf, color: c ? COLORS.c2 : COLORS.c1, width: 2.6, x: xs, y: at(q[c]) });
     const key = `q${c + 1}_ref_mol_kg`;
     const pts = refs.filter((s) => fin(s[key]) && (along === "P" ? Math.abs(s.y1 - r.y1[pj]) <= dy : nearP(s.P_bar_abs)));
     if (pts.length) series.push({ label: "Reference", color: COLORS.ref, points: true, x: pts.map((s) => (along === "P" ? s.P_bar_abs : s.y1)), y: pts.map((s) => s[key]) });
@@ -77,11 +84,15 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
           {across ? <button type="button" className="text-button" id="surface-csv-all" onClick={() => onDownload(true)}>CSV, all temperatures</button> : null}
         </span>
       </div>
+      {ranges && <div className="view-controls">
+        <Segmented label="Site-pairing range" value={bound} onChange={setBound} options={[{ value: "min", label: "Pairing minimum" }, { value: "max", label: "Pairing maximum" }]} />
+        <span className="control-note">Each map shows one component’s range across eligible pairings.</span>
+      </div>}
       <div className="cols2" id="surface-maps">
         {[0, 1].map((c) => (
           <HeatMap
             key={c}
-            title={`${names[c]} loading (mol/kg)`}
+            title={`${names[c]} ${ranges ? (bound === "min" ? "minimum " : "maximum ") : ""}loading (mol/kg)`}
             x={r.P}
             y={r.y1}
             z={q[c]}
@@ -89,7 +100,7 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
             xlabel="Total pressure (bar)"
             ylabel={`Gas mole fraction of ${names[0]}`}
             stops={c ? STOPS.c2 : STOPS.c1}
-            blank={status ? (i, j) => status[i][j] >= 2 : null}
+            blank={ranges ? (i, j) => !fin(q[c][i][j]) : status ? (i, j) => status[i][j] >= 2 : null}
             hatch={negative ? (i, j) => negative[i][j] : null}
             pick={pick}
             onPick={onPick}
@@ -103,12 +114,18 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
           {label} at {num(r.P[hi])} bar, y1 = {num(r.y1[hj])}
         </span>
         <dl className="facts">
-          <div><dt><Chem text={names[0]} /></dt><dd>{num(q[0][hi][hj], 4)} mol/kg</dd></div>
-          <div><dt><Chem text={names[1]} /></dt><dd>{num(q[1][hi][hj], 4)} mol/kg</dd></div>
+          {[0, 1].map((c) => <div key={c}><dt><Chem text={names[c]} /></dt><dd>{ranges
+            ? `${num(ranges[`wilkins_q${c + 1}_min_mol_kg`][hi][hj], 4)} to ${num(ranges[`wilkins_q${c + 1}_max_mol_kg`][hi][hj], 4)}`
+            : num(q[c][hi][hj], 4)} mol/kg</dd></div>)}
           <div><dt><Term id="spread">Spread between forms</Term></dt><dd>{pct(r.consensus.spread[hi][hj], 1)}</dd></div>
-          {status && STATUS[status[hi][hj]] ? <div><dt>Status</dt><dd>{STATUS[status[hi][hj]]}</dd></div> : null}
+          {ranges ? <div><dt>Site pairing</dt><dd>Undecided</dd></div> : status && STATUS[status[hi][hj]] ? <div><dt>Status</dt><dd>{STATUS[status[hi][hj]]}</dd></div> : null}
           {negative && negative[hi][hj] ? <div><dt>Flag</dt><dd>negative eigenvalue</dd></div> : null}
         </dl>
+        {pairingValues && <dl className="facts" aria-label="Predictions by site pairing">
+          {Object.entries(JSON.parse(pairingValues)).map(([pair, values]) => <div key={pair}>
+            <dt>{pair}</dt><dd>{values ? `${num(values[0], 4)}, ${num(values[1], 4)} mol/kg` : "Outside model range"}</dd>
+          </div>)}
+        </dl>}
       </div>
 
       <h2 className="row-title section-bar" id="section-title">

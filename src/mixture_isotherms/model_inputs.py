@@ -2,7 +2,9 @@
 import math
 
 ZEOLITE = frozenset({"Nitta_heterogeneous", "Ruthven_cage"})
+WILKINS = "Wilkins_selected"
 REQUIRED = ZEOLITE
+SUPPORTED = ZEOLITE | {WILKINS}
 
 
 def parse(data, labels, tolerance):
@@ -21,12 +23,21 @@ def parse(data, labels, tolerance):
         if not isinstance(entry, dict):
             raise ValueError("Each model-input condition must be an object.")
         key, temp, parameters = (entry.get(k) for k in ("workflow", "T_K", "parameters"))
-        if not isinstance(key, str) or key not in REQUIRED:
+        if not isinstance(key, str) or key not in SUPPORTED:
             raise ValueError(f"Unknown supplied-input workflow: {key!r}")
         if isinstance(temp, bool) or not isinstance(temp, (int, float)) or not math.isfinite(temp) or temp <= 0:
             raise ValueError("Model-input T_K must be finite and positive.")
         if not isinstance(parameters, dict) or not parameters:
             raise ValueError(f"{key}: parameters must be a nonempty object.")
+        if key == WILKINS:
+            from .wilkins import input_record
+
+            parameters = input_record(parameters)
+            records = parameters.get("components")
+            if (not isinstance(records, list) or len(records) != 2 or
+                    any(not isinstance(record, dict) for record in records) or
+                    [record.get("name") for record in records] != components):
+                raise ValueError("Wilkins component names and order must match the two pure isotherms.")
         if "temperature_K" in parameters:
             raise ValueError("Supply the condition temperature in T_K only.")
         bucket = result.setdefault(key, {})

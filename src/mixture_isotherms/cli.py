@@ -32,7 +32,7 @@ ROUTES = {
 CONTROL = "IAST_tabulated"
 CHEN = {"Chen_gL_predictive", "Chen_gL"}
 PROVIDER_MODULES = ("vacancy", "cohort", "activity", "literature", "heterogeneous", "sochard", "vemc",
-                    "zeolite_models", "cook_basmadjian", "sips_henry")
+                    "zeolite_models", "cook_basmadjian", "sips_henry", "wilkins_prediction")
 CAMT = {"CAMT_GM", "CAMT_AM"}
 # Absolute tolerances for temperatures shared across input files and for detecting overlapping observations.
 T_TOL_K = 1e-5
@@ -47,6 +47,8 @@ PREDICTION_FIELDS = [
     *(f"{q}_pred_mol_kg" for q in QUANTITIES),
     *REFERENCE.values(), "total_reference_source", "x1_pred", "x2_pred",
     *(f"{q}_{metric}" for q in QUANTITIES for metric in ("error_mol_kg", "abs_error_mol_kg", "abs_pct_error")),
+    "wilkins_pure_models", "wilkins_pairing", "wilkins_selection_basis", "wilkins_pure_basis", "wilkins_candidates",
+    "wilkins_q1_min_mol_kg", "wilkins_q1_max_mol_kg", "wilkins_q2_min_mol_kg", "wilkins_q2_max_mol_kg",
 ]
 
 
@@ -77,7 +79,9 @@ def catalog(available=None):
         row["vle_required"] = str(key == "gBET_VLE").lower()
         row["uniquac_structure_required"] = str(key == "RAST_T_Sochard_UNIQUAC").lower()
         row["vacancy_capacity_required"] = str(key == "RAST_DSL_SPD_aNRTL").lower()
-        if key == "gBET_VLE":
+        if key == supplied.WILKINS:
+            row["user_data_status"] = "adaptive_selection"
+        elif key == "gBET_VLE":
             row["user_data_status"] = "supplied_parameters_and_vle"
         elif key in ROUTES or key in available:
             row["user_data_status"] = (
@@ -260,7 +264,7 @@ def read_calibration(path, labels, states):
 
 def select_workflows(requested, registry, has_calibration=False):
     if not requested:
-        allowed = {"portable_model_form"}
+        allowed = {"portable_model_form", "adaptive_selection"}
         if has_calibration:
             allowed.add("portable_binary_fit")
         return [k for k, row in registry.items() if row["row"] and row["user_data_status"] in allowed]
@@ -298,7 +302,7 @@ def fit_mode(value):
 
 # These workflows have no fit that a heat can scale: one is fitted on an isobar and gives compositions only,
 # the other uses supplied dew states and has no pure fit.
-NO_TEMPERATURE_TERM = frozenset({"RAST_DSL_SPD", "gBET_VLE", "Cook_Basmadjian"}) | supplied.REQUIRED
+NO_TEMPERATURE_TERM = frozenset({"RAST_DSL_SPD", "gBET_VLE", "Cook_Basmadjian"}) | supplied.SUPPORTED
 
 
 def has_temperature_term(mode, workflow):
@@ -331,6 +335,9 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
         cache = {}
     mode = fit_mode(temperature_fit)
     model_inputs = model_inputs or {}
+    from .wilkins_auto import assess_pure_inputs, describe_candidates
+    from .wilkins_prediction import SelectionPending
+
     unary = cache.setdefault("unary", {})
     trained = cache.setdefault("trained", {})
 
@@ -362,6 +369,10 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
 
     def train(key, temps, calibration_t, isobar=None, input_t=None):
         pure = tuple(tuple(np.asarray(v, dtype=float) for v in curve[t]) for curve, t in zip(curves, temps))
+        if key == supplied.WILKINS:
+            names = (labels["component_1"], labels["component_2"])
+            params = model_inputs[key][input_t] if input_t is not None else assess_pure_inputs(pure, names)
+            return available[key].train(key, pure, model_inputs=params, calibration=calibration.get(calibration_t))
         if key in supplied.REQUIRED:
             params = model_inputs[key][input_t]
             if key == "Nitta_heterogeneous":
@@ -383,9 +394,9 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
                 yield row
                 continue
             input_t = None
-            if workflow in supplied.REQUIRED:
+            if workflow in supplied.SUPPORTED:
                 input_t = matching_temperature(model_inputs.get(workflow, {}), row["T_K"])
-                if input_t is None:
+                if input_t is None and workflow in supplied.REQUIRED:
                     row.update(status="requires_model_inputs", detail="Supply --model-inputs for this material, component order and temperature.")
                     yield row
                     continue
@@ -449,6 +460,11 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
                     yield row
                     continue
                 row["n_binary_states_supplied"] = len(calibration[calibration_t][0])
+            if workflow == supplied.WILKINS:
+                row["wilkins_pure_basis"] = "user_assessed" if input_t is not None else "AICc"
+                calibration_t = matching_temperature(calibration, temp)
+                if calibration_t is not None:
+                    row["n_binary_states_supplied"] = len(calibration[calibration_t][0])
             isobar = row["P_bar_abs"] if workflow == "RAST_DSL_SPD" else None
             if isobar is not None and calibration_t is not None:
                 pressures = calibration[calibration_t][0].sum(axis=1)
@@ -467,9 +483,15 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
                         trained[fit_key] = temperature.train(workflow, curves)
                     else:
                         trained[fit_key] = train(workflow, temps, calibration_t, isobar, input_t)
+                except SelectionPending as exc:
+                    trained[fit_key] = exc
                 except (ValueError, RuntimeError, ArithmeticError, np.linalg.LinAlgError) as exc:
                     trained[fit_key] = str(exc) or "Fit failed"
             fitted = trained.get(fit_key)
+            if isinstance(fitted, SelectionPending):
+                row.update(describe_candidates(fitted, row["P_bar_abs"], row["y1"]))
+                yield row
+                continue
             if isinstance(fitted, str):
                 row.update(status="fit_failed", detail=fitted)
                 yield row
@@ -483,6 +505,9 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
                 if None in temps:
                     row["detail"] += "; no pure data at this temperature"
                 fitted = fitted.at(temp)
+            if workflow == supplied.WILKINS:
+                row.update(wilkins_pure_models="/".join(fitted.pure_models), wilkins_pairing=fitted.pairing,
+                           wilkins_selection_basis=fitted.selection_basis)
             p, y = row["P_bar_abs"], row["y1"]
             try:
                 fugacities = np.asarray([p*y, p*(1-y)])
@@ -605,7 +630,9 @@ def run_predictions(args):
     states = states_input(args.states, labels)
     gbet_path = getattr(args, "gbet_input", None)
     parameters_path = getattr(args, "model_inputs", None)
-    input_paths = [p.resolve() for p in (args.pure_1, args.pure_2, args.states, args.calibration, gbet_path, parameters_path) if p]
+    decision_path = getattr(args, "wilkins_decision", None)
+    input_paths = [p.resolve() for p in (args.pure_1, args.pure_2, args.states, args.calibration, gbet_path,
+                                         parameters_path, decision_path) if p]
     output_paths = [p.resolve() for p in (args.output, args.summary, args.comparison) if p]
     if set(input_paths).intersection(output_paths) or len(set(output_paths)) != len(output_paths):
         raise ValueError("Output paths must differ from input files and from each other")
@@ -626,6 +653,18 @@ def run_predictions(args):
     registry = catalog(available)
     workflows = select_workflows(args.workflow, registry, args.calibration is not None)
     model_inputs = supplied.parse(json.loads(parameters_path.read_text(encoding="utf-8-sig")), labels, T_TOL_K) if parameters_path else {}
+    if decision_path:
+        if supplied.WILKINS in model_inputs:
+            raise ValueError("Specify the Wilkins decision once, in --wilkins-decision or --model-inputs.")
+        shared = [t for t in pure1 if matching_temperature(pure2, t) is not None]
+        if len(shared) != 1:
+            raise ValueError("A standalone Wilkins decision requires one shared pure temperature. Use --model-inputs for temperature-specific decisions.")
+        decision = json.loads(decision_path.read_text(encoding="utf-8-sig"))
+        if isinstance(decision, dict) and "inputs" in decision:
+            decision = decision["inputs"]
+        envelope = {"material": labels["material"], "components": [labels["component_1"], labels["component_2"]],
+                    "conditions": [{"workflow": supplied.WILKINS, "T_K": shared[0], "parameters": decision}]}
+        model_inputs.update(supplied.parse(envelope, labels, T_TOL_K))
     if set(model_inputs).difference(workflows):
         raise ValueError("--model-inputs contains a model outside the selected workflows.")
     gbet_tables = read_gbet_conditions(gbet_path, labels)
@@ -633,7 +672,7 @@ def run_predictions(args):
         workflows.append("gBET_VLE")
     if gbet_path and "gBET_VLE" not in workflows:
         raise ValueError("--gbet-input requires selecting gBET_VLE.")
-    if args.calibration and not any(registry[k]["user_data_status"] == "portable_binary_fit" for k in workflows):
+    if args.calibration and not any(registry[k]["user_data_status"] in ("portable_binary_fit", "adaptive_selection") for k in workflows):
         raise ValueError("The selected workflows do not use binary calibration; omit --calibration or include a calibrated workflow")
     calibration = read_calibration(args.calibration, labels, states)
     labels["component_1"] = labels["component_1"] or "1"
@@ -769,6 +808,7 @@ def main(argv=None):
     command.add_argument("--calibration", type=Path, help="Independent binary fitting states with both component loadings; must be disjoint from --states")
     command.add_argument("--summary", type=Path, help="Write MAE and MAPE on individually supported validation rows")
     command.add_argument("--comparison", type=Path, help="Compare supported workflows on the same held-out conditions")
+    command.add_argument("--wilkins-decision", type=Path, help="Wilkins fit and pairing decision JSON for a single temperature; accepts a downloaded decision record or guide inputs.")
     command.add_argument("--workflow", action="append", help="Repeat a workflow ID or number. Use 'all' for the numbered catalogue or 'legacy44' for the original 44. The default selects by input availability. Select IAST_tabulated explicitly for the control.")
     heat = sub.add_parser("heat", help="Heat of adsorption of each gas from pure isotherms at two temperatures or more "
                                        "(the Clausius-Clapeyron and virial methods of AIM HeatFit)")

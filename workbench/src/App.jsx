@@ -14,7 +14,7 @@ import WilkinsView, { initialWilkinsInputs } from "./views/WilkinsView.jsx";
 
 const VIEWS = [
   ["data", "Data"],
-  ["wilkins", "DSBET guide"],
+  ["wilkins", "Wilkins DSBET"],
   ["screen", "Screen"],
   ["surface", "Surface"],
   ["diagrams", "Diagrams"],
@@ -98,6 +98,8 @@ export default function App({ config }) {
   const [example, setExample] = useState(null);
   const [compare, setCompare] = useState([]);
   const [wilkins, setWilkins] = useState(initialWilkinsInputs);
+  const [wilkinsTemperature, setWilkinsTemperature] = useState("");
+  const [appliedWilkins, setAppliedWilkins] = useState(null);
   const evaluateWilkins = useCallback((args) => engine.current.call("wilkins_guide", args), []);
   // The pure fit: "" (each temperature), "heat" (heat fit, with a reference temperature) or "sites" (site energies).
   const [tfit, setTfit] = useState("");
@@ -141,6 +143,13 @@ export default function App({ config }) {
     let modelInputs;
     try {
       modelInputs = files.model_inputs ? JSON.parse(files.model_inputs.replace(/^\uFEFF/, "")) : null;
+      if (appliedWilkins) {
+        const base = modelInputs || { ...appliedWilkins, conditions: [] };
+        modelInputs = { ...base, conditions: [
+          ...base.conditions.filter((c) => c.workflow !== "Wilkins_selected" || !appliedWilkins.conditions.some((w) => Math.abs(w.T_K - c.T_K) <= 1e-5)),
+          ...appliedWilkins.conditions,
+        ] };
+      }
     } catch (err) {
       setSession(null);
       setDataError(`Model parameters: ${err.message}`);
@@ -156,7 +165,7 @@ export default function App({ config }) {
         setDataError("");
         setSelected((previous) => {
           const kept = [...previous].filter((k) => names_.has(k));
-          return new Set(kept.length ? kept : usable.filter((c) => !c.binary && !c.control).map((c) => c.workflow));
+          return new Set(kept.length ? kept : usable.filter((c) => c.pure_preset).map((c) => c.workflow));
         });
         setGrid((g) => gridDefaults(out.info, g, g.temps));
       })
@@ -168,17 +177,22 @@ export default function App({ config }) {
     return () => {
       live = false;
     };
-  }, [runtime.ready, files, areas, tfit, tref]);
+  }, [runtime.ready, files, areas, tfit, tref, appliedWilkins]);
 
+  const resetWilkins = () => {
+    setWilkins(initialWilkinsInputs());
+    setWilkinsTemperature("");
+    setAppliedWilkins(null);
+  };
   const onFile = (key, text, name) => {
-    if (key === "pure_1" || key === "pure_2") setWilkins(initialWilkinsInputs());
+    if (key === "pure_1" || key === "pure_2" || key === "model_inputs" || key === "calibration") resetWilkins();
     setFiles((f) => ({ ...f, [key]: text }));
     setNames((n) => ({ ...n, [key]: name }));
     setExample(null);
     setTref("");
   };
   const onExample = (id) => {
-    setWilkins(initialWilkinsInputs());
+    resetWilkins();
     const chosen = config.examples.find((e) => e.id === id) || config.examples[0];
     setFiles({ ...chosen.files });
     setNames(Object.fromEntries(Object.keys(chosen.files).map((k) => [k, "example"])));
@@ -187,7 +201,7 @@ export default function App({ config }) {
     setTref("");
   };
   const onClear = () => {
-    setWilkins(initialWilkinsInputs());
+    resetWilkins();
     setTfit("");
     setTref("");
     setFiles({});
@@ -264,6 +278,24 @@ export default function App({ config }) {
   };
 
   const names2 = info ? [info.labels.component_1, info.labels.component_2] : ["1", "2"];
+  const chosenWilkinsT = wilkinsTemperature || String(info?.temperatures[0] ?? "");
+  const editWilkins = (t) => {
+    setWilkinsTemperature(t);
+    const entry = Object.entries(info?.wilkins_conditions || {}).find(([key]) => Math.abs(Number(key) - Number(t)) <= 1e-5);
+    setWilkins({ ...initialWilkinsInputs(), ...entry?.[1] });
+    go("wilkins");
+  };
+  const applyWilkins = (parameters) => {
+    const T_K = Number(chosenWilkinsT);
+    const condition = { workflow: "Wilkins_selected", T_K, parameters };
+    setSession(null);
+    setAppliedWilkins((previous) => ({
+      material: info.labels.material, components: names2,
+      conditions: [...(previous?.conditions || []).filter((c) => Math.abs(c.T_K - T_K) > 1e-5), condition],
+    }));
+    setSelected((previous) => new Set([...previous, "Wilkins_selected"]));
+    go("data");
+  };
   const row = report && wf ? report.table.find((t) => t.workflow === wf) : null;
   const entry = session && wf ? session.catalog.find((c) => c.workflow === wf) : null;
   const ranked = bench && wf ? bench.ranking.find((r) => r.workflow === wf) : null;
@@ -375,10 +407,11 @@ export default function App({ config }) {
       </nav>
       <main className="content" id={"view-" + view}>
         {view === "data" ? (
-          <DataView tfit={tfit} onTfit={setTfit} tref={tref} onTref={setTref} files={files} names={names} onFile={onFile} onSave={save} examples={config.examples} example={example} onExample={onExample} onClear={onClear} areas={areas} onAreas={setAreas} session={session} dataError={dataError} selected={selected} onSelect={setSelected} grid={grid} onGrid={onGrid} onRun={run} canRun={canRun} runNote={runNote} progress={progress} runError={runError} />
+          <DataView tfit={tfit} onTfit={setTfit} tref={tref} onTref={setTref} files={files} names={names} onFile={onFile} onSave={save} examples={config.examples} example={example} onExample={onExample} onClear={onClear} areas={areas} onAreas={setAreas} session={session} dataError={dataError} selected={selected} onSelect={setSelected} grid={grid} onGrid={onGrid} onRun={run} canRun={canRun} runNote={runNote} progress={progress} runError={runError} onWilkins={() => editWilkins(chosenWilkinsT)} onClearWilkins={appliedWilkins ? () => { setSession(null); resetWilkins(); } : null} />
         ) : view === "wilkins" ? (
           <WilkinsView inputs={wilkins} onChange={setWilkins} names={info ? names2 : null}
-            evaluate={evaluateWilkins} runtime={runtime} onSave={save} />
+            evaluate={evaluateWilkins} runtime={runtime} onSave={save} info={info} temperature={chosenWilkinsT}
+            onTemperature={editWilkins} onApply={applyWilkins} onData={() => go("data")} />
         ) : !report ? (
           needRun
         ) : view === "screen" ? (

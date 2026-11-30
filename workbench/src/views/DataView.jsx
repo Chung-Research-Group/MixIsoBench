@@ -62,7 +62,7 @@ function Slot({ slot, value, converted, name, sample, onFile }) {
   );
 }
 
-export default function DataView({ tfit, onTfit, tref, onTref, files, names, onFile, onSave, examples, example, onExample, onClear, areas, onAreas, session, dataError, selected, onSelect, grid, onGrid, onRun, canRun, runNote, progress, runError }) {
+export default function DataView({ tfit, onTfit, tref, onTref, files, names, onFile, onSave, examples, example, onExample, onClear, areas, onAreas, session, dataError, selected, onSelect, grid, onGrid, onRun, canRun, runNote, progress, runError, onWilkins, onClearWilkins }) {
   const info = session && session.info;
   const [choice, setChoice] = useState(examples[0].id);
   const [axes, setAxes] = useState("lin");
@@ -77,7 +77,7 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
     families.get(family).push(c);
   }
   const usable = catalog.filter((c) => !c.missing.length);
-  const preset = (kind) => onSelect(new Set(kind === "none" ? [] : usable.filter((c) => kind === "all" || (!c.binary && !c.control)).map((c) => c.workflow)));
+  const preset = (kind) => onSelect(new Set(kind === "none" ? [] : usable.filter((c) => kind === "all" || c.pure_preset).map((c) => c.workflow)));
   const toggle = (ids, on) => {
     const next = new Set(selected);
     for (const id of ids) (on ? next.add(id) : next.delete(id));
@@ -205,7 +205,12 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
             <button type="button" className="button" id="preset-pure" onClick={() => preset("pure")}>Pure data</button>
             <button type="button" className="button" id="preset-all" onClick={() => preset("all")}>All</button>
             <button type="button" className="button" id="preset-none" onClick={() => preset("none")}>None</button>
+            <button type="button" className="text-button" id="configure-wilkins" onClick={onWilkins}>Wilkins fit and pairing options</button>
           </div>
+          {Object.keys(info.wilkins_conditions || {}).length > 0 && <p className="list-caption">
+            Wilkins fit and pairing choices recorded at {Object.keys(info.wilkins_conditions).map(Number).sort((a, b) => a - b).join(", ")} K.{" "}
+            {onClearWilkins && <button type="button" className="text-button" id="clear-wilkins" onClick={onClearWilkins}>Clear choices entered here</button>}
+          </p>}
           <Disclosure id="workflows" label="List" summary={<><span id="wf-count">{selected.size} selected</span> of {catalog.length}</>}>
             {[...families].map(([family, items]) => (
               <div className="family" key={family}>
