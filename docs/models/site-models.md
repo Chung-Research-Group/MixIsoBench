@@ -1,6 +1,6 @@
 # Fitting occupancy and site models
 
-These 27 workflows take two measured absolute pure-component isotherms at one temperature. Use the same loading basis (mol/kg) and component fugacity unit (bar) for both gases. The model-specific equations and published sources are identified in the [workflow registry](../src/mixture_isotherms/data/workflows.csv). The saved-plane [benchmark](paper-benchmark.md) reproduces archived predictions with the original fits. A fresh regression on user data can give different parameters.
+These 27 workflows take two measured absolute pure-component isotherms at one temperature. Use the same loading basis (mol/kg) and component fugacity unit (bar) for both gases. The model-specific equations and published sources are identified in the [workflow registry](../../src/mixture_isotherms/data/workflows.csv). The saved-plane [benchmark](../paper-benchmark.md) reproduces archived predictions with the original fits. A fresh regression on user data can give different parameters.
 
 | Workflows | What is fitted or paired |
 | --- | --- |

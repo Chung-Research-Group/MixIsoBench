@@ -38,9 +38,25 @@ DISPLAY = {
     "VSM_aNRTL": "Vacancy solution with adsorption NRTL (VSM–aNRTL)",
 }
 
-# The rule for the families and the meaning of the three attribute columns of the registry.
-CLASSIFICATION = """A family is the framework that builds the mixture equilibrium: an explicit equation for competition on sites, an explicit equation with a correction for unequal capacities, a lattice or a solution with vacancies, successive layers, pure reference states at the spreading pressure of the mixture, or a Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites. A variant stays in the family of its parent equation. Three ingredients occur in more than one family. The registry gives them as attributes; see [Attributes across families](#attributes-across-families)."""
+# For each family: the framework that builds the mixture equilibrium, and examples for the README.
+FAMILY_NOTES = {
+    "Langmuir-type forms": ("an explicit equation for competition on sites",
+                            "Extended Langmuir, competitive Toth, dual-site Langmuir"),
+    "Size-corrected explicit forms": ("an explicit equation with a correction for unequal capacities",
+                                      "LeVan–Vermeulen, segregated explicit isotherm"),
+    "Lattice and exchange models": ("a lattice or a solution with vacancies",
+                                    "Vacancy solution theory, multisite Langmuir"),
+    "Multilayer forms": ("successive layers", "Extended BET, generalized BET"),
+    "Adsorbed solution theories": ("pure reference states at the spreading pressure of the mixture",
+                                   "IAST, RAST, segregated IAST"),
+    "Thermodynamic Langmuir models": ("a Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites",
+                                      "Generalized Langmuir"),
+}
 
+# The rule for the families and the meaning of the three attribute columns of the registry.
+CLASSIFICATION = """A family is the framework that builds the mixture equilibrium: {frameworks}. A variant stays in the family of its parent equation. Three ingredients occur in more than one family. The registry gives them as attributes; see [Attributes across families](#attributes-across-families)."""
+
+ATTRIBUTE_LABELS = {"nonideality": "non-ideal mixing", "heterogeneity": "surface heterogeneity", "size_effect": "a size effect"}
 ATTRIBUTE_NOTES = {
     "nonideality": "The model of non-ideal mixing in the adsorbed phase. Wilson, the NRTL forms and UNIQUAC are local-composition models.",
     "heterogeneity": "An explicit description of a non-uniform surface in the mixture calculation. A pure isotherm with an exponent (Sips, Toth) or with two terms as the input of a solution theory does not count.",
@@ -59,13 +75,15 @@ NOTES = """## Reading the provenance
 
 Sochard's NRTL and UNIQUAC fits use ordinary, composition-dependent activities and separate binary adsorption data. UNIQUAC requires dimensionless molecular volume and surface parameters in component order (`--uniquac-volume R1 R2 --uniquac-surface Q1 Q2`). These equations may retain nonideal activity coefficients at vanishing total loading. [Sochard et al.](https://doi.org/10.1002/aic.12220)
 
-The gBET example, Sochard residual checks and VEMC fitting equations are documented separately. [Generalized BET](gbet.md), [composition-dependent RAST](sochard.md), [virial excess mixing coefficients](vemc.md)
-
-For generalized BET supply `--gbet-input` with the temperature-specific first-layer parameters and dew points at the evaluated gas compositions. For `RAST_DSL_SPD_aNRTL` supply the independent reference vacancy capacity using `--vacancy-capacity` (mol/kg). ABC and damped van Laar use binary calibration at the evaluation temperature. [Original models and applicability](literature-coverage.md)
+For generalized BET supply `--gbet-input` with the temperature-specific first-layer parameters and dew points at the evaluated gas compositions. For `RAST_DSL_SPD_aNRTL` supply the independent reference vacancy capacity using `--vacancy-capacity` (mol/kg). ABC and damped van Laar use binary calibration at the evaluation temperature. [Literature survey](literature/README.md)
 
 Supply two pure isotherms at one temperature, component fugacities in bar and absolute loadings in mol/kg. RAST and calibrated generalized Langmuir also need separate binary data. Both generalized Langmuir variants require molecular area ratios, and CAMT needs the shared site capacity. The [CSV registry](../src/mixture_isotherms/data/workflows.csv) lists inputs, calibration, fitting choices and sources by ID.
 
-Use `mixisobench workflows --format grouped` to browse the families or `mixisobench predict --workflow all` to select all numbered workflows. [Examples](../examples/synthetic/README.md) · [Site and energy models](coverage-extensions.md) · [Saved paper benchmarks](paper-benchmark.md)
+Use `mixisobench workflows --format grouped` to browse the families or `mixisobench predict --workflow all` to select all numbered workflows. [Examples](../examples/synthetic/README.md) · [Saved paper benchmarks](paper-benchmark.md)
+
+## Model notes
+
+Equations, inputs and the check against the source for these models: [site and occupancy fits](models/site-models.md) · [multiregion Langmuir](models/multiregion.md) · [heterogeneous surfaces](models/heterogeneous-surfaces.md) · [CAMT and VSM–aNRTL](models/camt-vsm-anrtl.md) · [generalized BET](models/gbet.md) · [composition-dependent RAST](models/sochard.md) · [virial excess mixing coefficients](models/vemc.md)
 """
 
 
@@ -78,27 +96,31 @@ def render():
         group = (name, row["origin_authors"], row["origin_year"], row["origin_url"])
         lane_models[row["model_family"]].setdefault(group, []).append(row)
 
+    missing = set(lane_models) ^ set(FAMILY_NOTES)
+    if missing:
+        raise SystemExit(f"FAMILY_NOTES does not match the families of the registry: {sorted(missing)}")
     index = [f"![{FAMILY_FIGURE_ALT}](docs/assets/model-families.svg)", "",
-             "| Model family | Models and formulation years | Workflows |",
-             "| --- | --- | ---: |"]
+             "| Family | Mixture equilibrium from | Models | Workflows | Examples |",
+             "| --- | --- | ---: | ---: | --- |"]
     n_models = sum(len(groups) for groups in lane_models.values())
+    frameworks = [FAMILY_NOTES[lane][0] for lane in lane_models]
+    classification = CLASSIFICATION.format(frameworks=", ".join(frameworks[:-1]) + ", or " + frameworks[-1])
     guide = ["# Binary adsorption models", "",
              f"{len(rows)} workflows for {n_models} models in {len(lane_models)} families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.", "",
-             CLASSIFICATION, "",
+             classification, "",
              f"![{FAMILY_FIGURE_ALT}](assets/model-families.svg)", ""]
     for lane, groups in lane_models.items():
         anchor = lane.lower().replace(" ", "-")
-        labels = []
         guide.extend([f"## {lane}", "", "| Model | Formulation source | Workflow IDs |",
                       "| --- | --- | --- |"])
         count = 0
         for name, authors, year, url in sorted(groups, key=lambda g: (g[2], g[0])):
             members = groups[(name, authors, year, url)]
-            labels.append(f"[{year} {name}]({url})")
             ids = ", ".join(f"`{r['workflow']}`" for r in members)
             guide.append(f"| {name} | [{authors} ({year})]({url}) | {ids} |")
             count += len(members)
-        index.append(f"| [{lane}](docs/workflows.md#{anchor}) | {', '.join(labels)} | {count} |")
+        framework, examples = FAMILY_NOTES[lane]
+        index.append(f"| [{lane}](docs/workflows.md#{anchor}) | {framework[0].upper()}{framework[1:]} | {len(groups)} | {count} | {examples} |")
         guide.append("")
     # The attributes: for each value other than "none", the workflows that have it.
     guide.extend(["## Attributes across families", ""])
@@ -112,6 +134,11 @@ def render():
             families = ", ".join(dict.fromkeys(r["model_family"] for r in members))
             guide.append(f"| {value} | {families} | {', '.join('`' + r['workflow'] + '`' for r in members)} |")
         guide.append("")
+    # One line in the README for the attributes, with the number of workflows that have each.
+    shared = [(label, sum(row[name] != "none" for row in rows)) for name, label in ATTRIBUTE_LABELS.items()]
+    index.extend(["", f"Three ingredients occur in more than one family: {shared[0][0]} ({shared[0][1]} workflows), "
+                      f"{shared[1][0]} ({shared[1][1]}) and {shared[2][0]} ({shared[2][1]}). "
+                      "[Attributes](docs/workflows.md#attributes-across-families)"])
     readme = README.read_text(encoding="utf-8")
     start = "<!-- model-index:start -->"
     end = "<!-- model-index:end -->"

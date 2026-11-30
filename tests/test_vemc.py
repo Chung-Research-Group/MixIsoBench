@@ -61,7 +61,7 @@ def test_package_entry_point_fits_pure_inputs_and_flags_range():
     assert pred([0,20])[2]
 
 
-@pytest.mark.xfail(strict=True, reason="Printed Table 4 aggregate for 13X not reproduced from Tables 1 and 3–4; see docs/vemc.md.")
+@pytest.mark.xfail(strict=True, reason="Printed Table 4 aggregate for 13X not reproduced from Tables 1 and 3–4; see docs/models/vemc.md.")
 def test_published_13x_co2_water_normalized_errors():
     # Wang and LeVan (2010), Tables 1, 3–4 and Eq. 16.
     # Each row lists temperature in Celsius, preloaded water in mol/kg,
