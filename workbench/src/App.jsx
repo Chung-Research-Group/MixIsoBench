@@ -344,7 +344,7 @@ export default function App({ config }) {
       </nav>
       <main className="content" id={"view-" + view}>
         {view === "data" ? (
-          <DataView files={files} names={names} onFile={onFile} examples={config.examples} example={example} onExample={onExample} onClear={onClear} areas={areas} onAreas={setAreas} session={session} dataError={dataError} selected={selected} onSelect={setSelected} grid={grid} onGrid={onGrid} onRun={run} canRun={canRun} runNote={runNote} progress={progress} runError={runError} />
+          <DataView files={files} names={names} onFile={onFile} onSave={save} examples={config.examples} example={example} onExample={onExample} onClear={onClear} areas={areas} onAreas={setAreas} session={session} dataError={dataError} selected={selected} onSelect={setSelected} grid={grid} onGrid={onGrid} onRun={run} canRun={canRun} runNote={runNote} progress={progress} runError={runError} />
         ) : !report ? (
           needRun
         ) : view === "screen" ? (

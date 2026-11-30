@@ -2,44 +2,62 @@ import { useState } from "react";
 import { shortForm } from "../format.js";
 import LineChart from "../charts/LineChart.jsx";
 import { NumberField, Segmented, Tag } from "../ui.jsx";
+import Formats, { TABLES } from "./Formats.jsx";
 
 // Color of the isotherm at position i of n, from blue (lowest temperature) through purple to red.
 const tone = (i, n) => `hsl(${Math.round(215 + (n > 1 ? (155 * i) / (n - 1) : 0)) % 360} 68% 42%)`;
 
 const SLOTS = [
-  { key: "pure_1", title: "Pure isotherm 1", required: true, columns: "T_K, f_bar, q_mol_kg" },
-  { key: "pure_2", title: "Pure isotherm 2", required: true, columns: "T_K, f_bar, q_mol_kg" },
-  { key: "states", title: "Binary states", columns: "T_K, P_bar_abs, y1, q1_ref_mol_kg, q2_ref_mol_kg" },
-  { key: "calibration", title: "Binary calibration", columns: "T_K, P_bar_abs, y1, q1_ref_mol_kg, q2_ref_mol_kg" },
+  { key: "pure_1", title: "Pure isotherm 1", required: true, many: true, table: 0 },
+  { key: "pure_2", title: "Pure isotherm 2", required: true, many: true, table: 0 },
+  { key: "states", title: "Binary states", table: 1 },
+  { key: "calibration", title: "Binary calibration", table: 2 },
 ];
 
-function Slot({ slot, text, name, onFile }) {
+// Notes of the AIF reader, each given once. A note that is the same at each temperature loses its temperature.
+function brief(notes) {
+  const tail = (note) => note.slice(note.indexOf(": ") + 2);
+  const counts = new Map();
+  for (const note of notes) counts.set(tail(note), (counts.get(tail(note)) || 0) + 1);
+  const files = new Set(notes.map((note) => note.slice(0, note.indexOf(": ")))).size;
+  return [...new Set(notes.map((note) => (counts.get(tail(note)) === files ? tail(note) : note)))];
+}
+
+// A table slot. It shows the first lines of the expected layout. A pure isotherm can be several files.
+function Slot({ slot, value, converted, name, onFile }) {
+  const text = converted || (typeof value === "string" ? value : "");
   const rows = text ? text.trim().split(/\r?\n/).length - 1 : 0;
   return (
-    <label className={"slot" + (text ? " has" : "")}>
+    <label className={"slot" + (value ? " has" : "")}>
       <span className="slot-title">
         {slot.title}
         {slot.required ? null : <Tag>optional</Tag>}
       </span>
-      <code className="slot-cols">{slot.columns}</code>
+      <pre className="slot-sample">{TABLES[slot.table].sample.split("\n").slice(0, 3).join("\n")}</pre>
       <input
         type="file"
-        accept=".csv,text/csv,text/plain"
+        accept=".csv,.aif,.txt,text/csv,text/plain"
+        multiple={slot.many}
         onChange={async (e) => {
-          const file = e.target.files[0];
-          if (file) onFile(slot.key, await file.text(), file.name);
+          const chosen = [...e.target.files];
+          if (chosen.length) {
+            const texts = await Promise.all(chosen.map((file) => file.text()));
+            onFile(slot.key, texts.length === 1 ? texts[0] : texts, chosen.length === 1 ? chosen[0].name : `${chosen.length} files`);
+          }
           e.target.value = "";
         }}
       />
-      <span className="slot-file">{text ? `${name || "loaded"}, ${rows} rows` : "CSV file"}</span>
+      <span className="slot-file">{value ? `${name || "loaded"}${rows ? `, ${rows} rows` : ""}` : slot.many ? "CSV file, or one AIF file for each temperature" : "CSV or AIF file"}</span>
     </label>
   );
 }
 
-export default function DataView({ files, names, onFile, examples, example, onExample, onClear, areas, onAreas, session, dataError, selected, onSelect, grid, onGrid, onRun, canRun, runNote, progress, runError }) {
+export default function DataView({ files, names, onFile, onSave, examples, example, onExample, onClear, areas, onAreas, session, dataError, selected, onSelect, grid, onGrid, onRun, canRun, runNote, progress, runError }) {
   const info = session && session.info;
   const [choice, setChoice] = useState(examples[0].id);
   const [axes, setAxes] = useState("lin");
+  const [formats, setFormats] = useState(false);
+  const notes = info && info.notes ? SLOTS.filter((slot) => (info.notes[slot.key] || []).length || (session.converted || {})[slot.key]) : [];
   const loaded = examples.find((e) => e.id === example);
   const catalog = session ? session.catalog : [];
   const families = new Map();
@@ -61,7 +79,7 @@ export default function DataView({ files, names, onFile, examples, example, onEx
         <h2 className="row-title">1. Tables</h2>
         <div className="slots">
           {SLOTS.map((slot) => (
-            <Slot key={slot.key} slot={slot} text={files[slot.key]} name={names[slot.key]} onFile={onFile} />
+            <Slot key={slot.key} slot={slot} value={files[slot.key]} converted={session && session.converted ? session.converted[slot.key] : null} name={names[slot.key]} onFile={onFile} />
           ))}
         </div>
         <div className="view-controls" style={{ marginTop: 10 }}>
@@ -75,6 +93,7 @@ export default function DataView({ files, names, onFile, examples, example, onEx
           </label>
           <button type="button" className="button" id="load-example" onClick={() => onExample(choice)}>Load example</button>
           <button type="button" className="button" id="clear" onClick={onClear}>Clear</button>
+          <button type="button" className="text-button" id="formats-open" onClick={() => setFormats(true)}>Table formats</button>
           <NumberField label="Area ratio R1" value={areas[0]} min={0} onCommit={(v) => onAreas([v, areas[1]])} width={92} />
           <NumberField label="R2 (Chen gL only)" value={areas[1]} min={0} onCommit={(v) => onAreas([areas[0], v])} width={92} />
         </div>
@@ -90,6 +109,16 @@ export default function DataView({ files, names, onFile, examples, example, onEx
           </p>
         ) : null}
         {dataError ? <p className="error" id="data-error">{dataError}</p> : null}
+        {notes.length ? (
+          <ul className="list-caption" id="read-notes">
+            {notes.map((slot) => (
+              <li key={slot.key}>
+                {slot.title}, read from AIF{(info.notes[slot.key] || []).length ? ": " + brief(info.notes[slot.key]).join("; ") : ""}.{" "}
+                <button type="button" className="text-button" onClick={() => onSave(`${slot.key}.csv`, session.converted[slot.key])}>Save as CSV</button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         {info ? (
           <p className="list-caption" id="data-summary">
             {info.labels.material ? info.labels.material + ": " : ""}
@@ -201,6 +230,7 @@ export default function DataView({ files, names, onFile, examples, example, onEx
         ) : null}
         {runError ? <p className="error" id="run-error">{runError}</p> : null}
       </section>
+      {formats ? <Formats onSave={onSave} onClose={() => setFormats(false)} /> : null}
     </div>
   );
 }

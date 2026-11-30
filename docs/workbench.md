@@ -35,7 +35,7 @@ GitHub Pages for a private repository needs a paid GitHub plan. The test workflo
 
 ## Input tables
 
-All tables are CSV files. They use the formats of the command line tool. See the [measured CALF-20 example](../examples/calf20_co2_n2/README.md) and the [synthetic example](../examples/synthetic/README.md).
+All tables are CSV files. They use the formats of the command line tool. See the [measured CALF-20 example](../examples/calf20_co2_n2/README.md) and the [synthetic example](../examples/synthetic/README.md). Each table slot on the page shows the first lines of its table. **Table formats** gives the columns, a sample and a template of each table.
 
 | Table | Columns | Use |
 | --- | --- | --- |
@@ -54,6 +54,19 @@ Fugacity and pressure are in bar. Loading is absolute uptake in mol/kg. `y1` is 
 | Synthetic: CO2 and CH4 | `examples/synthetic` | A two-site Langmuir equation |
 
 A pure file can contain more than one temperature. The workbench uses the temperatures that the two pure files share.
+
+### AIF files
+
+The page and the command line tool also read Adsorption Information Files (AIF, data names of version 1.0.0).
+
+- For a pure isotherm on the page, select one AIF file for each temperature. The page makes one table from the files. The command line tool reads one AIF file for each gas.
+- The reader uses the adsorption branch. It does not use the desorption branch.
+- The reader changes the units to bar and mol/kg. It reads Pa, kPa, MPa, bar, mbar, atm, torr and psi for pressure, and mol/kg, mmol/g, cm3(STP)/g, mg/g and g/g for loading. One cm3(STP) is 1/22414 mol. A mass unit needs the formula of the gas.
+- The reader leaves out the points with zero pressure or negative loading.
+- If a file gives excess or net loadings, the page shows a note. MixIsoBench needs absolute loadings and does not convert them.
+- A mixture AIF with two components can be the **Binary states** table. If its components are in the opposite order of the pure tables, the page exchanges them.
+
+The page shows what the reader changed. **Save as CSV** writes the table that the page made.
 
 ## Views
 

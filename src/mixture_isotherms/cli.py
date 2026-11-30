@@ -3,6 +3,7 @@
 import argparse
 from bisect import bisect_left, bisect_right
 import csv
+import io
 from contextlib import contextmanager
 import math
 import sys
@@ -13,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import __version__
+from . import __version__, aif
 from .models import fit_pure, predict
 
 
@@ -114,7 +115,14 @@ def write_grouped_catalog(stream, registry):
 
 
 def read_table(path, required):
-    with path.open(encoding="utf-8-sig", newline="") as stream:
+    text = path.read_text(encoding="utf-8-sig")
+    if aif.is_aif(text):
+        # An Adsorption Information File: one pure isotherm, or the states of a binary mixture.
+        try:
+            text = (aif.pure_table(text) if "f_bar" in required else aif.states_table(text))[0]
+        except ValueError as exc:
+            raise ValueError(f"{path}: {exc}") from None
+    with io.StringIO(text, newline="") as stream:
         reader = csv.DictReader(stream)
         names = reader.fieldnames or []
         if len(names) != len(set(names)):

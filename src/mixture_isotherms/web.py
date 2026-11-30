@@ -20,7 +20,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import __version__, cli
+from . import __version__, aif, cli
 from .comparison import common_summary
 
 
@@ -74,6 +74,9 @@ class Session:
     """Two pure isotherms, optional binary states and calibration, and the fits made from them."""
 
     def __init__(self, pure_1, pure_2, *, states=None, calibration=None, area_ratios=None):
+        # A table is CSV text or AIF text. A pure table can also be a list of texts, one for each temperature.
+        # ``converted`` keeps the CSV text of each table that was not CSV; ``notes`` says what the reader changed.
+        self.converted, self.notes = {}, {}
         with tempfile.TemporaryDirectory() as folder:
             folder = Path(folder)
 
@@ -82,12 +85,25 @@ class Session:
                 path.write_text(text, encoding="utf-8", newline="")
                 return path
 
+            def pure(name, value):
+                if isinstance(value, str) and not aif.is_aif(value):
+                    return table(name + ".csv", value)
+                self.converted[name], self.notes[name] = aif.pure_table(value)
+                return table(name + ".csv", self.converted[name])
+
+            def mixture(name, value, labels):
+                if not (value and value.strip()):
+                    return None
+                if aif.is_aif(value):
+                    value, self.notes[name] = aif.states_table(value, (labels["component_1"], labels["component_2"]))
+                    self.converted[name] = value
+                return table(name + ".csv", value)
+
             try:
-                curves, labels = cli.read_pure_pair(table("pure_1.csv", pure_1), table("pure_2.csv", pure_2))
-                rows = cli.states_input(table("states.csv", states), labels) if states and states.strip() else []
-                binary = cli.read_calibration(
-                    table("calibration.csv", calibration) if calibration and calibration.strip() else None,
-                    labels, rows)
+                curves, labels = cli.read_pure_pair(pure("pure_1", pure_1), pure("pure_2", pure_2))
+                path = mixture("states", states, labels)
+                rows = cli.states_input(path, labels) if path else []
+                binary = cli.read_calibration(mixture("calibration", calibration, labels), labels, rows)
             except (ValueError, OSError) as exc:
                 # Name the table without the temporary folder.
                 raise ValueError(str(exc).replace(str(folder) + "/", "").replace(str(folder) + "\\", "")) from None
@@ -145,7 +161,7 @@ class Session:
             isotherms.append(listed)
         return _plain({
             "version": __version__, "labels": self.labels, "temperatures": temps, "pure": pure,
-            "isotherms": isotherms,
+            "isotherms": isotherms, "notes": self.notes,
             "n_states": len(self.states),
             "state_temperatures": sorted({s["T_K"] for s in self.states}),
             "state_pressures": sorted({s["P_bar_abs"] for s in self.states}),
@@ -589,7 +605,7 @@ def _steps(method, args, progress):
     if method == "open":
         _session = Session(args["pure_1"], args["pure_2"], states=args.get("states"),
                            calibration=args.get("calibration"), area_ratios=args.get("area_ratios"))
-        return {"info": _session.info(), "catalog": _session.catalog()}
+        return {"info": _session.info(), "catalog": _session.catalog(), "converted": _session.converted}
     if _session is None:
         raise ValueError("Load both pure isotherms first")
     if method == "benchmark":
