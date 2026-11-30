@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { mathWidth } from "./mathParse.js";
 
 export function ticksLinear(lo, hi, n = 5) {
   const span = hi - lo;
@@ -12,22 +13,124 @@ export function ticksLinear(lo, hi, n = 5) {
   return out;
 }
 
+// Ticks of a logarithmic axis: the powers of ten. If the axis has less than two of them: 1, 2 and 5 in each decade.
+// If the axis is so short that it has less than two of these: each multiple (4, 5, 6, 7), then linear ticks.
 export function ticksLog(lo, hi) {
+  const within = (v) => v >= lo * 0.999 && v <= hi * 1.001;
+  const decade = (multiples) => {
+    const out = [];
+    for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++)
+      for (const m of multiples) {
+        const v = m * Math.pow(10, e);
+        if (within(v) && !out.some((t) => Math.abs(t - v) < 1e-9 * v)) out.push(v);
+      }
+    return out;
+  };
   let out = [];
   for (let e = Math.ceil(Math.log10(lo) - 1e-9); e <= Math.floor(Math.log10(hi) + 1e-9); e++) out.push(Math.pow(10, e));
-  if (out.length < 2) {
-    out = [];
-    for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++)
-      for (const m of [1, 2, 5]) {
-        const v = m * Math.pow(10, e);
-        if (v >= lo * 0.999 && v <= hi * 1.001) out.push(v);
-      }
-  }
+  if (out.length < 2) out = decade([1, 2, 5]);
+  if (out.length < 2) out = decade([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  if (out.length < 2) out = ticksLinear(lo, hi, 4).filter((v) => v > 0);
   return out;
 }
 
 export const tickText = (v) =>
   v === 0 ? "0" : Math.abs(v) >= 1e4 || Math.abs(v) < 1e-3 ? v.toExponential(0).replace("e+", "e") : String(+v.toPrecision(3));
+
+// Font sizes of the chart text in px. The charts use them to draw the text and to find the room that the text needs.
+export const TEXT = { tick: 13.5, label: 15, legend: 13.5 };
+
+// Number of decimals that a tick step needs: 0.5 gives 1, 0.25 gives 2, 20 gives 0.
+export function stepDecimals(step) {
+  if (!(step > 0) || !Number.isFinite(step)) return 0;
+  for (let d = 0; d < 12; d += 1) {
+    const scaled = step * Math.pow(10, d);
+    if (Math.round(scaled) > 0 && Math.abs(scaled - Math.round(scaled)) < 1e-6 * scaled) return d;
+  }
+  return 12;
+}
+
+// A number with a fixed number of decimals and a real minus sign. Zero has no sign.
+function fixed(value, decimals) {
+  const text = Math.abs(value).toFixed(decimals);
+  return (value < 0 && Number(text) !== 0 ? "\u2212" : "") + text;
+}
+
+// The text of the ticks of one axis, for MathText. All ticks of one axis have the same form.
+// Linear axis: each tick has the same number of decimals. The tick step gives this number (step 0.5: 0.0, 0.5, 1.0).
+//   If the largest tick is 10000 or more, or is less than 0.01, the axis gets one common factor (factor: "×10^{-3}")
+//   and the ticks show the values divided by this factor.
+// Logarithmic axis: powers of ten (10^{-2}, 10^{0}, 10^{1}). If the ticks are not all powers of ten (1, 2, 5),
+//   each tick has the same number of decimals, or the form 2×10^{-5} if the values are less than 0.001 or 10000 or more.
+// unit: text after each number, for example "%".
+export function tickLabels(ticks, { log = false, unit = "" } = {}) {
+  const none = { labels: ticks.map(() => ""), factor: "" };
+  if (!ticks.length || ticks.some((t) => !Number.isFinite(t))) return none;
+  if (log) {
+    if (ticks.some((t) => !(t > 0))) return none;
+    const exponents = ticks.map((t) => Math.log10(t));
+    const power = (e) => `10^{${e < 0 ? "\u2212" : ""}${Math.abs(e)}}`;
+    if (exponents.every((e) => Math.abs(e - Math.round(e)) < 1e-9)) return { labels: exponents.map((e) => power(Math.round(e)) + unit), factor: "" };
+    // Not all ticks are powers of ten: decimals for three significant digits at most, the same for each tick.
+    const digits = (values) => Math.max(0, ...values.map((v) => stepDecimals(+v.toPrecision(3))));
+    if (Math.min(...ticks) >= 1e-3 && Math.max(...ticks) < 1e4) {
+      const decimals = digits(ticks);
+      return { labels: ticks.map((t) => fixed(t, decimals) + unit), factor: "" };
+    }
+    const floors = exponents.map((e) => Math.floor(e + 1e-9));
+    const mantissas = ticks.map((t, i) => t / Math.pow(10, floors[i]));
+    const decimals = digits(mantissas);
+    return { labels: mantissas.map((m, i) => `${fixed(m, decimals)}×${power(floors[i])}${unit}`), factor: "" };
+  }
+  const top = Math.max(...ticks.map(Math.abs));
+  let power = top > 0 ? Math.floor(Math.log10(top) + 1e-9) : 0;
+  if (power >= -2 && power <= 3) power = 0;
+  const scale = Math.pow(10, power);
+  let decimals = 0;
+  if (ticks.length > 1) {
+    let step = Infinity;
+    for (let i = 1; i < ticks.length; i += 1) step = Math.min(step, Math.abs(ticks[i] - ticks[i - 1]));
+    decimals = Math.min(8, stepDecimals(step / scale));
+  } else if (top > 0) {
+    // One tick only: three significant digits at most.
+    decimals = Math.min(6, stepDecimals(+(top / scale).toPrecision(3)));
+  }
+  return { labels: ticks.map((t) => fixed(t / scale, decimals) + unit), factor: power ? `×10^{${power < 0 ? "\u2212" : ""}${Math.abs(power)}}` : "" };
+}
+
+// The ticks that get text. If the texts of all ticks do not fit, each second (third, ...) tick gets text.
+// positions and sizes are in px along the axis. keep: index of a tick that keeps its text (zero, or 10^0).
+export function labelEvery(positions, sizes, gap = 7, keep = 0) {
+  const n = positions.length;
+  for (let stride = 1; stride < n; stride += 1) {
+    const shown = [];
+    for (let i = ((keep % stride) + stride) % stride; i < n; i += stride) shown.push(i);
+    let fits = true;
+    for (let k = 1; k < shown.length; k += 1)
+      if (Math.abs(positions[shown[k]] - positions[shown[k - 1]]) < (sizes[shown[k]] + sizes[shown[k - 1]]) / 2 + gap) fits = false;
+    if (fits) return positions.map((_, i) => shown.includes(i));
+  }
+  return positions.map((_, i) => i === Math.max(0, Math.min(n - 1, keep)));
+}
+
+// A tick is on the axis if it is in the domain. The small tolerance keeps a tick that is on the frame.
+export function inDomain(value, domain, log) {
+  const f = (v) => (log ? Math.log10(v) : v);
+  const u = (f(value) - f(domain[0])) / (f(domain[1]) - f(domain[0]) || 1);
+  return u >= -0.002 && u <= 1.002;
+}
+
+// The ticks of one axis with their text and the width of each text in px. keep: the tick at zero (or at 10^0), if the axis has it.
+export function axisTicks(domain, log, count, unit = "") {
+  const ticks = (log ? ticksLog(domain[0], domain[1]) : ticksLinear(domain[0], domain[1], count)).filter((t) => inDomain(t, domain, log));
+  const { labels, factor } = tickLabels(ticks, { log, unit });
+  const widths = labels.map((label) => mathWidth(label, TEXT.tick));
+  const keep = Math.max(0, ticks.findIndex((t) => (log ? Math.abs(t - 1) < 1e-9 : t === 0)));
+  return { ticks, labels, factor, widths, widest: Math.max(0, ...widths), keep };
+}
+
+// The font size at which a label fits in the room that it has.
+export const fitSize = (text, size, room) => Math.max(9, Math.min(size, (size * room) / (mathWidth(text, size) || 1)));
 
 export function scaler(domain, range, log) {
   const a = log ? Math.log10(domain[0]) : domain[0];

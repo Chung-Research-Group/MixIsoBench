@@ -1,5 +1,10 @@
-// One place for the explanations of the page. A Term shows one entry in a bubble. The About sheet lists all entries.
-export const GLOSSARY = {
+import data from "./glossary-data.js";
+import results from "./glossary-results.js";
+import shell from "./glossary-shell.js";
+
+// The explanations of the page. A Term shows one entry in a bubble. The Help sheet lists all entries.
+// The entries of one area are in glossary-data.js, glossary-results.js and glossary-shell.js.
+const BASE = {
   units: ["Units", "Fugacity and pressure in bar, absolute loading in mol/kg, temperature in K. Ideal gas: f1 = y1 P, f2 = (1 − y1) P."],
   workflow: ["Workflow", "A pure-isotherm fit, a mixing rule and, where needed, a binary calibration. Point at a workflow ID in the list to see its model form and fit."],
   example: ["Example data", "The measured example is structured CALF-20 with 20 wt% binder. Pure isotherms: volumetric, 25 to 80 °C. Binary states: column breakthrough at 0.97 bar and about 22 °C. The first example compares them with the 25 °C pure isotherms. The second example keeps 22 °C and uses the heat fit. The synthetic example comes from a two-site Langmuir equation at 300 K."],
@@ -27,9 +32,11 @@ export const GLOSSARY = {
   ranking: ["Ranking", "MAPE and MAE on the reference states that all compared workflows support. The rank uses the mean of the two components."],
   mape: ["Mean APE", "Mean absolute percentage error of the two gases on the binary states that all compared workflows support."],
   maps: ["Maps", "Loading of each gas against total pressure and composition. Click a map to move the cross-sections. Grey: no prediction. Hatched: negative eigenvalue. Rings: binary states. In the cross-sections, grey lines are the admitted workflows."],
-  against: ["Against temperature", "Loading at the selected state at each temperature of the run. Grey lines: workflows admitted at every temperature. With the pure fit at each temperature, there is no interpolation between temperatures."],
+  against: ["Against temperature", "Loading at the selected state at each temperature of the run. Grey lines: workflows admitted at every temperature. With the temperature fit off, there is no interpolation between temperatures."],
   composition: ["Adsorbed-phase composition", "x1 = q1 / (q1 + q2) against the gas mole fraction y1. Rings: binary states near this pressure."],
   selectivity: ["Selectivity", "(x1/x2) / (y1/y2). Rings: binary states near this pressure or composition."],
   spreading: ["Spreading pressure", "ψ = integral of q d ln f over the pure-component limit of the workflow, linear below the first data point. Ideal adsorbed solution theory needs both pure gases at the same ψ."],
   order: ["Component order", "The EES and generalized Langmuir workflows treat components 1 and 2 differently."],
 };
+
+export const GLOSSARY = { ...BASE, ...data, ...results, ...shell };

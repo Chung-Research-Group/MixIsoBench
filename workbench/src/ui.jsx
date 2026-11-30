@@ -100,3 +100,46 @@ export function NumberField({ label, value, onCommit, min, max, step = "any", wi
     </label>
   );
 }
+
+// A part of a view that is closed at first. The page keeps the state of each part until it is loaded again.
+const OPENED = new Map();
+
+export function Disclosure({ id, label, summary, defaultOpen = false, children }) {
+  const [open, setOpen] = useState(() => (OPENED.has(id) ? OPENED.get(id) : defaultOpen));
+  const toggle = () => {
+    OPENED.set(id, !open);
+    setOpen(!open);
+  };
+  return (
+    <div className={"disclosure" + (open ? " is-open" : "")} id={id}>
+      <button type="button" className="disclosure-head" aria-expanded={open} aria-controls={id + "-body"} onClick={toggle}>
+        <span className="disclosure-mark" aria-hidden="true" />
+        <span className="disclosure-label">{label}</span>
+        {summary ? <span className="disclosure-summary">{summary}</span> : null}
+      </button>
+      {open ? <div className="disclosure-body" id={id + "-body"}>{children}</div> : null}
+    </div>
+  );
+}
+
+// An on/off control for one option.
+export function Switch({ id, label, checked, onChange, disabled }) {
+  return (
+    <label className={"switch" + (disabled ? " is-disabled" : "")} htmlFor={id}>
+      <input id={id} type="checkbox" role="switch" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
+      <span className="switch-track" aria-hidden="true" />
+      <span className="switch-label">{label}</span>
+    </label>
+  );
+}
+
+// The name of a model as a link to the paper that first gave the model. ``origin`` comes from the workflow registry.
+export function ModelLink({ origin, children, label }) {
+  if (!origin || !origin.url) return children || null;
+  const who = [origin.authors, origin.year ? `(${origin.year})` : ""].filter(Boolean).join(" ");
+  return (
+    <a className="model-link" href={origin.url} target="_blank" rel="noreferrer" title={`First paper of this model: ${who}`} aria-label={label ? `${label}: ${who}` : undefined} onClick={(e) => e.stopPropagation()}>
+      {children || "↗"}
+    </a>
+  );
+}

@@ -210,6 +210,9 @@ class Session:
                 "fit": row["fit"], "binary": binary, "areas": areas, "control": key == cli.CONTROL,
                 "other": bool(other), "temperature": key in temperature_fits.IDS,
                 "sources": [u for u in row.get("source_urls", "").split(";") if u], "missing": missing,
+                # The paper that first gave the mixture model of this workflow.
+                "origin": {"url": row.get("origin_url", ""), "year": row.get("origin_year", ""),
+                           "authors": row.get("origin_authors", ""), "role": row.get("origin_role", "")},
             })
         return rows
 
@@ -474,6 +477,8 @@ class Session:
                 admitted = bool(overrides[wf])
             table.append({
                 "workflow": wf, "form": self.registry[wf]["model_form"], "family": self.registry[wf]["model_family"],
+                "origin": {"url": self.registry[wf].get("origin_url", ""), "year": self.registry[wf].get("origin_year", ""),
+                           "authors": self.registry[wf].get("origin_authors", "")},
                 "nrmse": a["nrmse"][w], "nrmse_mean": fit[w], "n_states": n, "n_failed": failed,
                 "n_extrapolated": int(np.isin(a["status"][w], (EXTRAPOLATED, NO_PREDICTION)).sum()),
                 "n_negative": int(a["negative"][w].sum()), "n_checked": int(a["checked"][w].sum()),
