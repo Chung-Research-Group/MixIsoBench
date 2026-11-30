@@ -24,8 +24,11 @@ DISPLAY = {
     "RAST_T_generalized": "Real adsorbed solution theory (RAST), damped Wilson",
     "RAST_DSL_mNRTL": "RAST (modified NRTL)",
     "RAST_DSL_SPD": "RAST (Talu SPD)",
-    "RAST_DSL_ABC": "RAST (Siperstein–Myers ABC)",
-    "RAST_DSL_Margules3": "RAST (three-suffix Margules)",
+    "RAST_DSL_ABC": "RAST (symmetric Margules with damping, ABC)",
+    "RAST_DSL_Margules3": "RAST (asymmetric Margules with damping)",
+    "RAST_DSL_Margules3_capacity": "RAST (asymmetric Margules with damping)",
+    "RAST_DSL_Margules1_const": "RAST (symmetric Margules without damping)",
+    "RAST_DSL_Margules3_const": "RAST (asymmetric Margules without damping)",
     "RAST_T_Sochard_NRTL": "RAST (ordinary NRTL)",
     "RAST_T_Sochard_UNIQUAC": "RAST (UNIQUAC)",
     "RAST_DSL_vanLaar": "RAST (damped van Laar)",
@@ -77,6 +80,8 @@ NOTES = """## Reading the provenance
 ## Using the workflows
 
 The [century review](literature/century.md) gives the data required by each new workflow, worked examples and the models that require separate measurements.
+
+RAST–Margules has five workflows. The [equations and selection table](models/rast-margules.md) distinguish symmetric and asymmetric composition dependence, and fitted, capacity-derived or absent spreading-pressure damping.
 
 Sochard's NRTL and UNIQUAC fits use ordinary, composition-dependent activities and separate binary adsorption data. UNIQUAC requires dimensionless molecular volume and surface parameters in component order (`--uniquac-volume R1 R2 --uniquac-surface Q1 Q2`). These equations may retain nonideal activity coefficients at vanishing total loading. [Sochard et al.](https://doi.org/10.1002/aic.12220)
 

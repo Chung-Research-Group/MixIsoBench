@@ -1,6 +1,6 @@
 # Binary adsorption models
 
-67 workflows for 38 models in 7 families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
+70 workflows for 40 models in 7 families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
 
 A family is the framework that builds the mixture equilibrium: an explicit equation for competition on sites, an explicit equation with a correction for unequal capacities, a lattice or a solution with vacancies, successive layers, pure reference states at the spreading pressure of the mixture, a Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites, or pure gas pressures at equal uptake. A variant stays in the family of its parent equation. Three ingredients occur in more than one family. The registry gives them as attributes; see [Attributes across families](#attributes-across-families).
 
@@ -56,16 +56,18 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | RAST (Talu SPD) | [Talu & Zwiebel (1986)](https://doi.org/10.1002/aic.690320805) | `RAST_DSL_SPD` |
 | Heterogeneous ideal adsorbed solution (HIAS) | [Valenzuela, Myers, Talu & Zwiebel (1988)](https://doi.org/10.1002/aic.690340306) | `HIAS_binomial` |
 | Real adsorbed solution theory (RAST), damped Wilson | [Talu & Myers (1988)](https://doi.org/10.1002/aic.690341114) | `RAST_DSL`, `RAST_T`, `RAST_T_generalized` |
-| RAST (Siperstein–Myers ABC) | [Siperstein & Myers (2001)](https://doi.org/10.1002/aic.690470520) | `RAST_DSL_ABC` |
+| RAST (symmetric Margules with damping, ABC) | [Siperstein & Myers (2001)](https://doi.org/10.1002/aic.690470520) | `RAST_DSL_ABC` |
+| RAST (asymmetric Margules without damping) | [Tondeur, Bonnot & Luo (2004)](https://doi.org/10.1023/B:ADSO.0000039871.54178.1b) | `RAST_DSL_Margules3_const` |
 | Virial excess mixing coefficient model (VEMC) | [Qi & LeVan (2005)](https://doi.org/10.1021/ie049110v) | `VEMC_T` |
 | RAST (UNIQUAC) | [Sochard et al. (2010)](https://doi.org/10.1002/aic.12220) | `RAST_T_Sochard_UNIQUAC` |
 | RAST (ordinary NRTL) | [Sochard et al. (2010)](https://doi.org/10.1002/aic.12220) | `RAST_T_Sochard_NRTL` |
 | Segregated IAST (SIAST) | [Swisher, Lin, Kim & Smit (2013)](https://doi.org/10.1002/aic.14058) | `SIAST_DSL_aligned`, `SIAST_DSL_crossed` |
 | Adsorbed solution theory (AST-aNRTL) | [Tun & Chen (2020)](https://doi.org/10.1002/aic.16243) | `aNRTL_tL_predictive` |
-| RAST (three-suffix Margules) | [Krishna & van Baten (2020)](https://doi.org/10.1021/acsomega.0c04491) | `RAST_DSL_Margules3` |
+| RAST (asymmetric Margules with damping) | [Krishna & van Baten (2020)](https://doi.org/10.1021/acsomega.0c04491) | `RAST_DSL_Margules3`, `RAST_DSL_Margules3_capacity` |
 | RAST (damped van Laar) | [Luberti et al. (2021)](https://doi.org/10.1007/s10450-021-00324-w) | `RAST_DSL_vanLaar` |
 | RAST (modified NRTL) | [Yancey et al. (2022)](https://doi.org/10.1021/acs.langmuir.2c01491) | `RAST_DSL_mNRTL` |
 | RAST (spreading-pressure-dependent aNRTL) | [Vyawahare et al. (2023)](https://doi.org/10.1007/s10450-023-00414-x) | `RAST_DSL_SPD_aNRTL` |
+| RAST (symmetric Margules without damping) | [Kaur & Marshall (2023)](https://doi.org/10.26434/chemrxiv-2023-2cp2c) | `RAST_DSL_Margules1_const` |
 
 ## Thermodynamic Langmuir models
 
@@ -96,7 +98,7 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | NRTL | Adsorbed solution theories | `RAST_T_Sochard_NRTL` |
 | UNIQUAC | Adsorbed solution theories | `RAST_T_Sochard_UNIQUAC` |
 | virial | Adsorbed solution theories | `VEMC_T` |
-| Margules | Adsorbed solution theories | `RAST_DSL_Margules3` |
+| Margules | Adsorbed solution theories | `RAST_DSL_Margules3`, `RAST_DSL_Margules1_const`, `RAST_DSL_Margules3_const`, `RAST_DSL_Margules3_capacity` |
 
 **`heterogeneity`.** An explicit description of a non-uniform surface in the mixture calculation. A pure isotherm with an exponent (Sips, Toth) or with two terms as the input of a solution theory does not count.
 
@@ -127,6 +129,8 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 ## Using the workflows
 
 The [century review](literature/century.md) gives the data required by each new workflow, worked examples and the models that require separate measurements.
+
+RAST–Margules has five workflows. The [equations and selection table](models/rast-margules.md) distinguish symmetric and asymmetric composition dependence, and fitted, capacity-derived or absent spreading-pressure damping.
 
 Sochard's NRTL and UNIQUAC fits use ordinary, composition-dependent activities and separate binary adsorption data. UNIQUAC requires dimensionless molecular volume and surface parameters in component order (`--uniquac-volume R1 R2 --uniquac-surface Q1 Q2`). These equations may retain nonideal activity coefficients at vanishing total loading. [Sochard et al.](https://doi.org/10.1002/aic.12220)
 

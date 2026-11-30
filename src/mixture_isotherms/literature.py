@@ -1,6 +1,7 @@
 """Published mixture adsorption models outside the original 44 workflows."""
 
-REFERENCE_RAST = {"RAST_DSL_ABC", "RAST_DSL_SPD_aNRTL", "RAST_DSL_vanLaar", "RAST_DSL_Margules3"}
+REFERENCE_RAST = {"RAST_DSL_ABC", "RAST_DSL_SPD_aNRTL", "RAST_DSL_vanLaar", "RAST_DSL_Margules3",
+                  "RAST_DSL_Margules1_const", "RAST_DSL_Margules3_const", "RAST_DSL_Margules3_capacity"}
 IDS = {"IAST_JS", "RAST_DSL_mNRTL", "RAST_DSL_SPD", "MREL", "MR_MSL", "VSM_aNRTL", "CAMT_GM", "CAMT_AM"} | REFERENCE_RAST
 
 

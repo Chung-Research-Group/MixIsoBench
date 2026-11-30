@@ -224,12 +224,13 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
                     <label key={c.workflow} className={"wf-check" + (c.missing.length ? " off" : "")} title={`${shortForm(c.form)}: ${c.fit}` + (c.missing.length ? `. Needs ${c.missing.join(" and ")}` : "")}>
                       <input type="checkbox" checked={selected.has(c.workflow)} disabled={c.missing.length > 0} onChange={(e) => toggle([c.workflow], e.target.checked)} />
                       <span>
+                        {c.activity_label && <span className="activity-label">{c.activity_label}</span>}
                         <code>{c.workflow}</code>
                         {c.binary ? <Tag><Term id="binary">binary</Term></Tag> : null}
                         {c.areas ? <Tag><Term id="areas">areas</Term></Tag> : null}
                         {c.other ? <Tag><Term id="cli">CLI</Term></Tag> : null}
                         {tfit === "sites" && c.temperature ? <Tag kind="rep"><Term id="purefit">ΔU</Term></Tag> : null}
-                        <ModelLink origin={c.origin} label={`First paper of the model of ${c.workflow}`} />
+                        <ModelLink origin={c.origin} label={`Formulation source for ${c.workflow}`} />
                       </span>
                     </label>
                   ))}
