@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mixisobench"
-version = "0.2.0"
+dynamic = ["version"]
 description = "Benchmarking mixture adsorption isotherm models"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -23,8 +23,11 @@ mixture-isotherms = "mixture_isotherms.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.dynamic]
+version = {attr = "mixture_isotherms.__version__"}
+
 [tool.setuptools.package-data]
-mixture_isotherms = ["data/*.csv"]
+mixture_isotherms = ["data/*.csv", "app/*.html", "app/example/*.json", "app/example/*/*.csv", "app/licenses/*.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,0 +1,15 @@
+material,component,T_K,f_bar,q_mol_kg
+synthetic,CH4,300,0.001,0.0011871769
+synthetic,CH4,300,0.003,0.0035536194
+synthetic,CH4,300,0.01,0.0117540420
+synthetic,CH4,300,0.03,0.0345025416
+synthetic,CH4,300,0.1,0.1069679543
+synthetic,CH4,300,0.3,0.2678680947
+synthetic,CH4,300,0.6,0.4306460759
+synthetic,CH4,300,1,0.5713766119
+synthetic,CH4,300,2,0.7663390663
+synthetic,CH4,300,3,0.8744225298
+synthetic,CH4,300,6,1.0471019320
+synthetic,CH4,300,10,1.1683870968
+synthetic,CH4,300,30,1.4076800425
+synthetic,CH4,300,80,1.5596176822

@@ -1,0 +1,407 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createEngine, offerDesktopInstall, saveText } from "./engine.js";
+import { pct, screenReason, shortForm } from "./format.js";
+import Mark from "./Mark.jsx";
+import { Empty, Segmented, Tag, Term } from "./ui.jsx";
+import About from "./views/About.jsx";
+import ConsensusView from "./views/ConsensusView.jsx";
+import DataView from "./views/DataView.jsx";
+import DiagramsView from "./views/DiagramsView.jsx";
+import RankingView from "./views/RankingView.jsx";
+import ScreenView from "./views/ScreenView.jsx";
+import SurfaceView from "./views/SurfaceView.jsx";
+
+const VIEWS = [
+  ["data", "Data"],
+  ["screen", "Screen"],
+  ["surface", "Surface"],
+  ["diagrams", "Diagrams"],
+  ["consensus", "Consensus"],
+  ["ranking", "Ranking"],
+];
+const viewFromHash = () => {
+  const id = typeof window !== "undefined" ? window.location.hash.slice(1) : "";
+  return VIEWS.some(([v]) => v === id) ? id : "data";
+};
+
+// Default temperatures: all. Default pressure range: the total pressures that both pure isotherms cover
+// at each chosen temperature. A partial fugacity below the first pure data point is an extrapolation
+// to low loading, and the Screen view counts it.
+function gridDefaults(info, grid, wanted) {
+  const all = info.temperatures.map(String);
+  if (!all.length) return grid;
+  let temps = all.filter((t) => (wanted || []).includes(t));
+  if (!temps.length) temps = all;
+  const last = (a) => a[a.length - 1];
+  let lo = 0;
+  let hi = Infinity;
+  let widest = [Infinity, 0];
+  for (const T of temps) {
+    const pure = info.pure[all.indexOf(T)];
+    lo = Math.max(lo, pure[0].f[0], pure[1].f[0]);
+    hi = Math.min(hi, last(pure[0].f), last(pure[1].f));
+    widest = [Math.min(widest[0], pure[0].f[0], pure[1].f[0]), Math.max(widest[1], last(pure[0].f), last(pure[1].f))];
+  }
+  if (!(hi > lo)) [lo, hi] = widest;
+  return { ...grid, temps, pmin: +lo.toPrecision(3), pmax: +hi.toPrecision(3) };
+}
+
+// The grid also gets the pressures of the binary states, if these are few, so that the diagrams
+// show the reference loadings at their pressure.
+function buildGrid(grid, statePressures = []) {
+  const value = (v) => parseFloat(v);
+  const count = (v) => Math.max(3, Math.min(41, Math.round(value(v)) || 3));
+  const [pmin, pmax, ymin, ymax] = [grid.pmin, grid.pmax, grid.ymin, grid.ymax].map(value);
+  if (!(pmin > 0 && pmax > pmin)) throw new Error("Give a positive pressure range with P max above P min.");
+  if (!(ymin >= 0 && ymax <= 1 && ymax > ymin)) throw new Error("Give y1 min and y1 max between 0 and 1.");
+  const np = count(grid.np);
+  const ny = count(grid.ny);
+  const P = Array.from({ length: np }, (_, i) => {
+    const t = i / (np - 1);
+    return grid.log ? Math.exp(Math.log(pmin) + t * (Math.log(pmax) - Math.log(pmin))) : pmin + t * (pmax - pmin);
+  });
+  const y = Array.from({ length: ny }, (_, j) => ymin + (j / (ny - 1)) * (ymax - ymin));
+  const extra = statePressures.filter((p) => p > pmin && p < pmax);
+  if (extra.length <= 6)
+    for (const p of extra) if (P.length < 41 && !P.some((v) => Math.abs(Math.log(v / p)) < 1e-3)) P.push(p);
+  P.sort((a, b) => a - b);
+  return { P, y };
+}
+
+export default function App({ config }) {
+  const engine = useRef(null);
+  const [runtime, setRuntime] = useState({ ready: false, text: "Starting" });
+  const [files, setFiles] = useState({});
+  const [names, setNames] = useState({});
+  const [areas, setAreas] = useState(["", ""]);
+  const [session, setSession] = useState(null);
+  const [dataError, setDataError] = useState("");
+  const [selected, setSelected] = useState(() => new Set());
+  const [grid, setGrid] = useState({ temps: [], extra: "", pmin: "", pmax: "", np: 17, log: true, ymin: 0.05, ymax: 0.95, ny: 15 });
+  const [result, setResult] = useState(null);
+  const [tIndex, setTIndex] = useState(0);
+  const [bench, setBench] = useState(null);
+  const [gridLog, setGridLog] = useState(true);
+  const [wf, setWf] = useState(null);
+  const [source, setSource] = useState("workflow");
+  const [pick, setPick] = useState([0, 0]);
+  const [screen, setScreen] = useState({ factor: 2, floor: 1 });
+  const [overrides, setOverrides] = useState({});
+  const [view, setView] = useState(viewFromHash);
+  const [progress, setProgress] = useState(null);
+  const [runError, setRunError] = useState("");
+  const [about, setAbout] = useState(false);
+  const [copy, setCopy] = useState(null);
+  const [install, setInstall] = useState(null);
+  const [example, setExample] = useState(null);
+  const [compare, setCompare] = useState([]);
+  // The pure fit: "" (each temperature), "heat" (heat fit, with a reference temperature) or "sites" (site energies).
+  const [tfit, setTfit] = useState("");
+  const [tref, setTref] = useState("");
+
+  useEffect(() => {
+    const started = createEngine(config, (text) => setRuntime({ ready: false, text }));
+    engine.current = started;
+    started.ready
+      .then((out) => setRuntime({ ready: true, text: "Ready", python: out.python, mode: out.mode }))
+      .catch((err) => setRuntime({ ready: false, failed: true, text: "Python did not load", detail: `Python did not load: ${err.message}\nDownload this file and open it in a web browser (Chrome, Edge, Firefox or Safari) with internet access. The page loads Python from ${config.pyodide}` }));
+    offerDesktopInstall((request) => setInstall(() => request));
+    const onHash = () => setView(viewFromHash());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, [config]);
+
+  const go = useCallback((id) => {
+    setView(id);
+    try {
+      if (window.location.hash !== "#" + id) window.history.replaceState(null, "", "#" + id);
+    } catch (err) {
+      /* no history in this frame */
+    }
+    window.scrollTo(0, 0);
+  }, []);
+
+  // Open a session whenever the tables or the area ratios change.
+  useEffect(() => {
+    if (!runtime.ready) return undefined;
+    setResult(null);
+    setBench(null);
+    setOverrides({});
+    if (!files.pure_1 || !files.pure_2) {
+      setSession(null);
+      setDataError("");
+      return undefined;
+    }
+    let live = true;
+    const ratios = areas.map(parseFloat);
+    engine.current
+      .call("open", { pure_1: files.pure_1, pure_2: files.pure_2, states: files.states || null, calibration: files.calibration || null, area_ratios: ratios.every((v) => v > 0) ? ratios : null, temperature_fit: tfit || false, reference_temperature: tfit === "heat" && tref ? Number(tref) : null })
+      .then((out) => {
+        if (!live) return;
+        const usable = out.catalog.filter((c) => !c.missing.length);
+        const names_ = new Set(usable.map((c) => c.workflow));
+        setSession(out);
+        setDataError("");
+        setSelected((previous) => {
+          const kept = [...previous].filter((k) => names_.has(k));
+          return new Set(kept.length ? kept : usable.filter((c) => !c.binary && !c.control).map((c) => c.workflow));
+        });
+        setGrid((g) => gridDefaults(out.info, g, g.temps));
+      })
+      .catch((err) => {
+        if (!live) return;
+        setSession(null);
+        setDataError(err.message);
+      });
+    return () => {
+      live = false;
+    };
+  }, [runtime.ready, files, areas, tfit, tref]);
+
+  const onFile = (key, text, name) => {
+    setFiles((f) => ({ ...f, [key]: text }));
+    setNames((n) => ({ ...n, [key]: name }));
+    setExample(null);
+    setTref("");
+  };
+  const onExample = (id) => {
+    const chosen = config.examples.find((e) => e.id === id) || config.examples[0];
+    setFiles({ ...chosen.files });
+    setNames(Object.fromEntries(Object.keys(chosen.files).map((k) => [k, "example"])));
+    setExample(chosen.id);
+    setTfit(chosen.temperature_fit === true ? "sites" : chosen.temperature_fit || "");
+    setTref("");
+  };
+  const onClear = () => {
+    setTref("");
+    setFiles({});
+    setNames({});
+    setSelected(new Set());
+    setExample(null);
+  };
+  const onGrid = (patch) => setGrid((g) => ("temps" in patch && session ? gridDefaults(session.info, g, patch.temps) : { ...g, ...patch }));
+
+  const busy = progress !== null;
+  const info = session && session.info;
+  const report = result ? result.reports[Math.min(tIndex, result.reports.length - 1)] : null;
+  const across = result && result.temperatures.length > 1 ? { ...result.across, temperatures: result.temperatures, reports: result.reports, index: Math.min(tIndex, result.reports.length - 1), onIndex: setTIndex } : null;
+  const canRun = runtime.ready && !!info && grid.temps.length > 0 && selected.size > 0 && !busy;
+  const runNote = !runtime.ready ? runtime.text : !info ? "Load both pure isotherms" : !info.temperatures.length ? "The pure files share no temperature" : !selected.size ? "Select a workflow" : "";
+
+  const run = async () => {
+    setRunError("");
+    let P;
+    let y;
+    try {
+      ({ P, y } = buildGrid(grid, info.state_pressures));
+    } catch (err) {
+      setRunError(err.message);
+      return;
+    }
+    const order = session.catalog.map((c) => c.workflow).filter((k) => selected.has(k));
+    const others = tfit ? grid.extra.split(/[\s,;]+/).filter(Boolean).map(Number) : [];
+    if (others.some((t) => !(t > 0))) {
+      setRunError("Give the other temperatures in K, with a comma between two values.");
+      return;
+    }
+    const all = [...new Set([...grid.temps.map(parseFloat), ...others])];
+    const onProgress = (stage) => (p) => setProgress({ fraction: p.total ? p.done / p.total : 0, label: p.label ? `${stage}: fitting ${p.label}` : stage });
+    setProgress({ fraction: 0, label: "Starting" });
+    try {
+      const next = await engine.current.call("analyze", { workflows: order, temperature: all, pressures: P, y1: y, stride: 2, screen: { ...screen, overrides: {} } }, onProgress("Surfaces"));
+      const scored = info.n_states ? await engine.current.call("benchmark", { workflows: order }, onProgress("Binary states")) : null;
+      setOverrides({});
+      setResult(next);
+      setTIndex(0);
+      setBench(scored);
+      setGridLog(grid.log);
+      setPick([Math.floor(P.length / 2), Math.floor(y.length / 2)]);
+      setWf((previous) => (previous && order.includes(previous) ? previous : next.across.representative || next.reports[0].representative || order[0]));
+      go("screen");
+    } catch (err) {
+      setRunError(err.message);
+    }
+    setProgress(null);
+  };
+
+  const rescreen = async (nextScreen, nextOverrides) => {
+    setScreen(nextScreen);
+    setOverrides(nextOverrides);
+    try {
+      setResult(await engine.current.call("report", { ...nextScreen, overrides: nextOverrides }));
+    } catch (err) {
+      setRunError(err.message);
+    }
+  };
+
+  const save = async (filename, text) => {
+    const leftover = await saveText(filename, text);
+    if (leftover) setCopy({ filename, text: leftover });
+  };
+  const download = async (filename, method, args) => {
+    try {
+      const out = await engine.current.call(method, args);
+      await save(filename, out.text);
+    } catch (err) {
+      setCopy({ filename: "Request failed", text: err.message });
+    }
+  };
+
+  const names2 = info ? [info.labels.component_1, info.labels.component_2] : ["1", "2"];
+  const row = report && wf ? report.table.find((t) => t.workflow === wf) : null;
+  const entry = session && wf ? session.catalog.find((c) => c.workflow === wf) : null;
+  const ranked = bench && wf ? bench.ranking.find((r) => r.workflow === wf) : null;
+  const nRanked = bench ? bench.ranking.filter((r) => r.in_common_group).length : 0;
+  const stepWorkflow = (d) => {
+    const list = report.workflows;
+    setWf(list[(list.indexOf(wf) + d + list.length) % list.length]);
+  };
+  const refs = useMemo(() => {
+    if (!bench || !report) return [];
+    const seen = new Map();
+    for (const r of bench.rows || []) if (Math.abs(r.T_K - report.temperature) < 1e-5 && !seen.has(r.state_id)) seen.set(r.state_id, r);
+    return [...seen.values()];
+  }, [bench, report]);
+  const screenArgs = { ...screen, overrides };
+  const needRun = <Empty title="No results yet">Load two pure isotherms on the Data view and press Run.</Empty>;
+
+  return (
+    <>
+      <header className="top">
+        <div className="top-inner">
+          <div className="brand-row">
+            <span className="brand">
+              <Mark size={50} />
+              <span className="brand-name">
+                <b>Mix</b>
+                <b>Iso</b>
+                <span>Bench</span>
+              </span>
+              <span className="brand-sub">workbench</span>
+            </span>
+            <span className="brand-tools">
+              <span className="runtime" id="runtime" data-state={runtime.failed ? "failed" : busy ? "busy" : runtime.ready ? "ready" : "loading"} data-mode={runtime.mode || ""}>
+                <i />
+                {busy ? "Calculating" : runtime.text}
+              </span>
+              {install ? <button type="button" className="text-button" onClick={install}>Install as app</button> : null}
+              <button type="button" className="text-button" id="help-open" onClick={() => setAbout(true)}>Help</button>
+            </span>
+          </div>
+          {runtime.failed ? <p className="error">{runtime.detail}</p> : null}
+          {row ? (
+            <>
+              <div className="select-row">
+                <label className="picker">
+                  <span className="visually-hidden">Workflow</span>
+                  <select id="workflow" value={wf} onChange={(e) => setWf(e.target.value)}>
+                    {report.table.map((t) => (
+                      <option key={t.workflow} value={t.workflow}>{(t.admitted ? "" : "× ") + t.workflow}</option>
+                    ))}
+                  </select>
+                </label>
+                {across ? (
+                  <span id="temperature">
+                    <Segmented label="Temperature" value={across.index} onChange={setTIndex} options={across.temperatures.map((t, i) => ({ value: i, label: `${t} K${across.reports[i].measured ? "" : " (fit)"}` }))} />
+                  </span>
+                ) : null}
+              </div>
+              <div className="identity">
+                <div className="identity-text">
+                  <h1 className="wf-name" id="wf-name">{wf}</h1>
+                  <p className="wf-sub">
+                    {entry ? `${shortForm(entry.form)}: ${entry.fit}` : ""}
+                    <Tag kind={row.admitted ? "ok" : "out"}><Term id="screen">{row.admitted ? "admitted" : "excluded"}</Term></Tag>
+                    {screenReason(row) ? <span className="flag" id="wf-reason">{screenReason(row)}</span> : null}
+                    {entry && entry.binary ? <Tag>binary-calibrated</Tag> : null}
+                  </p>
+                </div>
+                <div className="stepper">
+                  <button type="button" aria-label="Previous workflow" onClick={() => stepWorkflow(-1)}>‹</button>
+                  <span className="stepper-count">{report.workflows.indexOf(wf) + 1} / {report.workflows.length}</span>
+                  <button type="button" aria-label="Next workflow" onClick={() => stepWorkflow(1)}>›</button>
+                </div>
+              </div>
+              <dl className="score">
+                <div>
+                  <dt><Term id="nrmse">Pure-fit NRMSE</Term></dt>
+                  <dd>{pct(row.nrmse_mean)}</dd>
+                </div>
+                <div>
+                  <dt><Term id="distance">Distance to consensus</Term></dt>
+                  <dd>{pct(row.distance)}</dd>
+                </div>
+                <div>
+                  <dt><Term id="mape">Mean APE</Term></dt>
+                  <dd>{ranked && ranked.in_common_group ? pct(ranked.mape.component_mean) : "–"}</dd>
+                </div>
+                <div>
+                  <dt><Term id="ranking">Rank</Term></dt>
+                  <dd>
+                    {ranked && ranked.mape_rank ? ranked.mape_rank : "–"}
+                    {ranked && ranked.mape_rank ? <small> of {nRanked}</small> : null}
+                  </dd>
+                </div>
+              </dl>
+            </>
+          ) : null}
+        </div>
+      </header>
+      <nav className="tabs-bar" aria-label="Views">
+        <div className="tabs-inner">
+          <div className="tabs" id="tabs">
+            {VIEWS.map(([id, label]) => (
+              <button key={id} type="button" data-view={id} className={view === id ? "is-on" : ""} onClick={() => go(id)}>{label}</button>
+            ))}
+          </div>
+        </div>
+      </nav>
+      <main className="content" id={"view-" + view}>
+        {view === "data" ? (
+          <DataView tfit={tfit} onTfit={setTfit} tref={tref} onTref={setTref} files={files} names={names} onFile={onFile} onSave={save} examples={config.examples} example={example} onExample={onExample} onClear={onClear} areas={areas} onAreas={setAreas} session={session} dataError={dataError} selected={selected} onSelect={setSelected} grid={grid} onGrid={onGrid} onRun={run} canRun={canRun} runNote={runNote} progress={progress} runError={runError} />
+        ) : !report ? (
+          needRun
+        ) : view === "screen" ? (
+          <ScreenView report={report} across={across} names={names2} wf={wf} onWorkflow={setWf} screen={screen} onScreen={(patch) => rescreen({ ...screen, ...patch }, overrides)} overrides={overrides} onOverride={(id, on) => rescreen(screen, { ...overrides, [id]: on })} onResetOverrides={() => rescreen(screen, {})} />
+        ) : view === "surface" ? (
+          <SurfaceView report={report} across={across} names={names2} wf={wf} source={source} onSource={setSource} pick={pick} onPick={setPick} refs={refs} gridLog={gridLog} onDownload={(every) => download(`surface_${source === "consensus" ? "consensus" : wf}_${every ? "all_temperatures" : report.temperature + "K"}.csv`, "surface_csv", { workflow: source === "consensus" ? null : wf, temperature: every ? null : report.temperature, screen: screenArgs })} />
+        ) : view === "diagrams" ? (
+          <DiagramsView report={report} names={names2} wf={wf} pick={pick} onPick={setPick} refs={refs} gridLog={gridLog} compare={compare} onCompare={setCompare} />
+        ) : view === "consensus" ? (
+          <ConsensusView
+            report={report}
+            across={across}
+            names={names2}
+            wf={wf}
+            onWorkflow={setWf}
+            gridLog={gridLog}
+            onOpenSurface={(target) => {
+              if (target === "consensus") setSource("consensus");
+              else {
+                setWf(target);
+                setSource("workflow");
+              }
+              go("surface");
+            }}
+            onDownloadStates={() => download("binary_states_to_measure.csv", "suggestions_csv", { suggestions: report.suggestions, temperature: report.temperature })}
+          />
+        ) : (
+          <RankingView report={report} bench={bench} names={names2} wf={wf} onWorkflow={setWf} onSave={save} />
+        )}
+      </main>
+      {about ? <About config={config} runtime={runtime} onClose={() => setAbout(false)} /> : null}
+      {copy ? (
+        <div className="sheet-backdrop" onClick={(e) => e.target === e.currentTarget && setCopy(null)}>
+          <div className="sheet" role="dialog" aria-modal="true" aria-label={copy.filename}>
+            <div className="sheet-head">
+              <h2>{copy.filename}</h2>
+              <button type="button" className="text-button" onClick={() => setCopy(null)}>Close</button>
+            </div>
+            <textarea className="copy-text" readOnly value={copy.text} />
+            <button type="button" className="button primary" onClick={() => navigator.clipboard.writeText(copy.text).catch(() => {})}>Copy</button>
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}

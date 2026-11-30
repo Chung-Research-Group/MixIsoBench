@@ -48,7 +48,10 @@ def _unary(kind, f, p):
 
 def _solve(residual, initial, types, limit, alternatives=()):
     bounds = {"q": (1e-12, 1e6), "b": (1e-12, 1e10), "s": (.1, 5.),
-              "t": (.1, 1.), "l": (min(1e-12, limit*1e-6), limit), "a": (1., 20.)}
+              "t": (.1, 1.), "l": (min(1e-12, limit*1e-6), limit), "a": (1., 20.),
+              # Fits with a temperature term (temperature.py): u = -dU/(R T_ref) of an affinity, and
+              # c = a capacity divided by the largest loading of the data.
+              "u": (.05, 80.), "c": (1e-3, 1e3)}
     lo, hi = np.log([bounds[k] for k in types]).T
     # Deterministic starts cover both affinity orderings and capacity partitions.
     rng = np.random.default_rng(603)

@@ -1,4 +1,9 @@
-<h1><img src="docs/assets/mixisobench-logo.png" alt="MixIsoBench" width="430"></h1>
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/mixisobench-logo-dark.svg">
+    <img src="docs/assets/mixisobench-logo.svg" alt="MixIsoBench" width="430">
+  </picture>
+</h1>
 
 Predict binary adsorption from two pure isotherms. Add independent mixture measurements or simulation results to see which models predict each component accurately over your operating range.
 
@@ -29,3 +34,15 @@ mixisobench predict --pure-1 examples/synthetic/pure_1.csv --pure-2 examples/syn
 ```
 
 Use `--workflow all` to select the catalogue. Supply independent binary observations when a model needs calibration. The comparison reports loading errors on shared evaluation conditions. With pure data alone you can compare predictions and identify extrapolation. [Input files and units](examples/synthetic/README.md) · [Local browser app](app/README.md)
+
+The pure and mixture tables can also be Adsorption Information Files (AIF). With `--temperature-fit heat`, each workflow is fitted at a reference temperature, and one heat of adsorption for each gas gives the other temperatures. These are the steps of HeatFit in [AIM](https://github.com/Chung-Research-Group/AIM). Each workflow then also predicts at a temperature without pure data. `mixisobench heat` writes the heat of each gas. `examples/calf20_co2_n2` has measured CO₂ and N₂ data for CALF-20. [Options of the pure fit](docs/workbench.md#views) · [Measured example](examples/calf20_co2_n2/README.md)
+
+## Use the workbench
+
+The workbench is a browser app for the same calculations. Load two pure isotherms, select workflows and it draws the loading surface of each gas over pressure and composition. It also screens the workflows, shows where the model forms disagree and, if you load binary reference loadings, ranks the workflows.
+
+```sh
+mixisobench app
+```
+
+The command writes `mixisobench-workbench.html` and opens it. The page runs this package in the browser with [Pyodide](https://pyodide.org), so your data stay on your computer. It needs network access to load the Python runtime. [Workbench guide](docs/workbench.md)
