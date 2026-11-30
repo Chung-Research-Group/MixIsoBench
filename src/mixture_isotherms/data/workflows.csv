@@ -1,0 +1,45 @@
+workflow,row,model_family,model_form,fit,binary_calibration,pure_input,assignment,source_urls
+EL_free,1,Langmuir-type forms,Extended Langmuir,Free q,false,Langmuir,none,https://doi.org/10.1021/ja01353a013;https://doi.org/10.1021/la981341h
+EL_common,2,Langmuir-type forms,Extended Langmuir,Common q,false,Langmuir,none,https://doi.org/10.1021/ja01353a013;https://doi.org/10.1021/la981341h
+LRC_free,3,Langmuir-type forms,Loading-ratio correlation (LRC),Free q and s,false,Sips q*(b*f)^s/(1+(b*f)^s),none,https://doi.org/10.1021/la981341h
+LRC_consistent,4,Langmuir-type forms,Loading-ratio correlation (LRC),Common q/s,false,Sips q*(b*f)^s/(1+(b*f)^s),none,https://doi.org/10.1021/la981341h
+Toth_common_exponent_free_q,5,Langmuir-type forms,Competitive Toth,"Common t, free q",false,Toth; shared exponent,none,https://doi.org/10.1021/la981341h
+Toth_consistent,6,Langmuir-type forms,Competitive Toth,Common t and q,false,Toth; shared exponent,none,https://doi.org/10.1021/la981341h
+DSL_free_aligned,7,Langmuir-type forms,Extended dual-site Langmuir (EDSL),"Free site q, aligned",false,DSL for both species,aligned,https://doi.org/10.1021/ie950291y;https://doi.org/10.1021/la104965w;https://doi.org/10.1007/s10450-018-00004-2
+DSL_free_crossed,8,Langmuir-type forms,Extended dual-site Langmuir (EDSL),"Free site q, crossed",false,DSL for both species,crossed,https://doi.org/10.1021/ie950291y;https://doi.org/10.1021/la104965w;https://doi.org/10.1007/s10450-018-00004-2
+DSL_common_aligned,9,Langmuir-type forms,Extended dual-site Langmuir (EDSL),"Shared site q, aligned",false,DSL for both species,aligned,https://doi.org/10.1021/ie950291y;https://doi.org/10.1021/la104965w;https://doi.org/10.1007/s10450-018-00004-2
+DSL_common_crossed,10,Langmuir-type forms,Extended dual-site Langmuir (EDSL),"Shared site q, crossed",false,DSL for both species,crossed,https://doi.org/10.1021/ie950291y;https://doi.org/10.1021/la104965w;https://doi.org/10.1007/s10450-018-00004-2
+DSL_common_EES,11,Langmuir-type forms,Extended dual-site Langmuir (EDSL),"Shared site q, EES",false,CO2 DSL; CH4 single Langmuir,EES: CH4 equal affinities on both CO2 sites,https://doi.org/10.1021/ie950291y;https://doi.org/10.1021/la104965w;https://doi.org/10.1007/s10450-018-00004-2
+LV2,12,Size-corrected explicit forms,LeVan–Vermeulen approximation,Langmuir inputs,false,independent Langmuir,none,https://doi.org/10.1021/j150622a009;https://doi.org/10.1007/s10450-024-00437-y
+dsEL_P1,13,Size-corrected explicit forms,Size-corrected extended Langmuir,P1 (capacity order),false,independent Langmuir,capacity-increasing filling order P1,https://doi.org/10.1007/s10450-018-9962-1;https://doi.org/10.1007/s10450-024-00437-y
+dsEL_P2,14,Size-corrected explicit forms,Size-corrected extended Langmuir,P2 (reverse order),false,independent Langmuir,reverse capacity order P2,https://doi.org/10.1007/s10450-018-9962-1;https://doi.org/10.1007/s10450-024-00437-y
+dsEL_arithmetic,15,Size-corrected explicit forms,Size-corrected extended Langmuir,Arithmetic mean,false,independent Langmuir,fixed one-half mean of P1 and P2,https://doi.org/10.1007/s10450-018-9962-1;https://doi.org/10.1007/s10450-024-00437-y
+dsEL_geometric,16,Size-corrected explicit forms,Size-corrected extended Langmuir,Geometric mean,false,L,none,https://doi.org/10.1021/acs.iecr.1c01657;https://doi.org/10.1007/s10450-024-00437-y
+SEI_DSL_aligned,17,Size-corrected explicit forms,Segregated explicit isotherm (SEI),"DSL inputs, aligned",false,DSL,aligned,https://doi.org/10.1080/00268976.2023.2183721;https://doi.org/10.1007/s10450-018-9962-1
+SEI_DSL_crossed,18,Size-corrected explicit forms,Segregated explicit isotherm (SEI),"DSL inputs, crossed",false,DSL,crossed,https://doi.org/10.1080/00268976.2023.2183721;https://doi.org/10.1007/s10450-018-9962-1
+VST_Wilson_original,19,Lattice and exchange models,"Vacancy solution theory (VST), Wilson",Free capacities,false,source VST unary limits,none,https://doi.org/10.1002/aic.690260113
+VST_Wilson_shared,20,Lattice and exchange models,"Vacancy solution theory (VST), Wilson",Common capacity,false,source VST unary limits,none,https://doi.org/10.1002/aic.690260113;https://doi.org/10.1007/s10450-026-00678-z
+VST_FH_original,21,Lattice and exchange models,"VST, Flory–Huggins",Free capacities,false,source VST unary limits,none,https://doi.org/10.1002/aic.690310214
+VST_FH_shared,22,Lattice and exchange models,"VST, Flory–Huggins",Common capacity,false,source VST unary limits,none,https://doi.org/10.1002/aic.690310214;https://doi.org/10.1007/s10450-026-00678-z
+multisite_Langmuir,23,Lattice and exchange models,Multisite Langmuir,"Joint fit, common M",false,noninteracting occupancy isotherms,no DSL pairing; fitted real occupancies,https://doi.org/10.1252/jcej.17.39;https://doi.org/10.1021/la981341h
+BET_free,24,Multilayer forms,Extended single-site BET,Free q,false,pressure-parameter BET q*b*f/[(1-ell*f)(1+(b-ell)*f)],none,https://doi.org/10.1016/S0021-9797(03)00332-1;https://doi.org/10.1021/acs.iecr.5c02627
+BET_common,25,Multilayer forms,Extended single-site BET,Common q,false,pressure-parameter BET q*b*f/[(1-ell*f)(1+(b-ell)*f)],none,https://doi.org/10.1016/S0021-9797(03)00332-1;https://doi.org/10.1021/acs.iecr.5c02627
+DBET_free_aligned,26,Multilayer forms,Extended dual-site BET (DSBET),"Free site q, aligned",false,DBET for both species,aligned,https://doi.org/10.1021/acs.iecr.5c02627
+DBET_free_crossed,27,Multilayer forms,Extended dual-site BET (DSBET),"Free site q, crossed",false,DBET for both species,crossed,https://doi.org/10.1021/acs.iecr.5c02627
+DBET_common_aligned,28,Multilayer forms,Extended dual-site BET (DSBET),"Shared site q, aligned",false,DBET for both species,aligned,https://doi.org/10.1021/acs.iecr.5c02627
+DBET_common_crossed,29,Multilayer forms,Extended dual-site BET (DSBET),"Shared site q, crossed",false,DBET for both species,crossed,https://doi.org/10.1021/acs.iecr.5c02627
+DBET_common_EES,30,Multilayer forms,Extended dual-site BET (DSBET),"Shared site q, EES",false,CO2 DBET; CH4 single Langmuir,EES: CH4 equal affinities on both CO2 sites,https://doi.org/10.1021/acs.iecr.5c02627
+IAST_L,31,Adsorbed solution theories,Ideal adsorbed solution theory (IAST),Langmuir input,false,L,none,https://doi.org/10.1002/aic.690110125
+IAST_DSL,32,Adsorbed solution theories,Ideal adsorbed solution theory (IAST),DSL input,false,DSL,none,https://doi.org/10.1002/aic.690110125
+IAST_S,33,Adsorbed solution theories,Ideal adsorbed solution theory (IAST),Sips input,false,S,none,https://doi.org/10.1002/aic.690110125
+IAST_T,34,Adsorbed solution theories,Ideal adsorbed solution theory (IAST),Toth input (t≤1),false,T,none,https://doi.org/10.1002/aic.690110125
+IAST_T_generalized,35,Adsorbed solution theories,Ideal adsorbed solution theory (IAST),Toth input (t≤5),false,T_generalized,none,https://doi.org/10.1002/aic.690110125
+IAST_tL,36,Adsorbed solution theories,Ideal adsorbed solution theory (IAST),tL input,false,independent thermodynamic Langmuir (tL) unary fits,none,https://doi.org/10.1002/aic.690110125;https://doi.org/10.1002/aic.16243;https://doi.org/10.1007/s10450-019-00185-4
+SIAST_DSL_aligned,37,Adsorbed solution theories,Segregated IAST (SIAST),"DSL inputs, aligned",false,DSL,aligned,https://doi.org/10.1002/aic.14058;https://doi.org/10.1080/00268976.2023.2183721
+SIAST_DSL_crossed,38,Adsorbed solution theories,Segregated IAST (SIAST),"DSL inputs, crossed",false,DSL,crossed,https://doi.org/10.1002/aic.14058;https://doi.org/10.1080/00268976.2023.2183721
+RAST_DSL,39,Adsorbed solution theories,Real adsorbed solution theory (RAST),DSL + binary fit,true,DSL,none,https://doi.org/10.1002/aic.690341114
+RAST_T,40,Adsorbed solution theories,Real adsorbed solution theory (RAST),Toth (t≤1) + binary fit,true,T,none,https://doi.org/10.1002/aic.690341114
+RAST_T_generalized,41,Adsorbed solution theories,Real adsorbed solution theory (RAST),Toth (t≤5) + binary fit,true,T_generalized,none,https://doi.org/10.1002/aic.690341114
+aNRTL_tL_predictive,42,Adsorbed solution theories,Adsorbed solution theory (AST-aNRTL),"tL, pure prediction",false,independent thermodynamic Langmuir (tL) unary fits,none,https://doi.org/10.1002/aic.16243
+Chen_gL_predictive,43,Local-composition models,Generalized Langmuir (gL),Pure prediction,false,published gL unary limit,none,https://doi.org/10.1002/aic.17663;https://doi.org/10.1021/acs.langmuir.4c02579
+Chen_gL,44,Local-composition models,Generalized Langmuir (gL),Binary calibration,true,published gL unary limit,none,https://doi.org/10.1002/aic.17663;https://doi.org/10.1021/acs.langmuir.4c02579

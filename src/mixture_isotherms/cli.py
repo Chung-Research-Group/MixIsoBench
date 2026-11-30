@@ -1,0 +1,429 @@
+"""Fit binary adsorption models to two pure isotherms and evaluate supplied states."""
+
+import argparse
+from bisect import bisect_left, bisect_right
+import csv
+from contextlib import contextmanager
+import math
+import sys
+from tempfile import NamedTemporaryFile
+from importlib import import_module
+from importlib.resources import files
+from pathlib import Path
+
+import numpy as np
+
+from .models import fit_pure, predict
+
+
+ROUTES = {
+    "DSL_free_aligned": ("dsl", "edsl_aligned"),
+    "DSL_free_crossed": ("dsl", "edsl_crossed"),
+    "IAST_L": ("langmuir", "iast"),
+    "IAST_DSL": ("dsl", "iast"),
+    "IAST_T": ("toth", "iast"),
+    "IAST_T_generalized": ("toth_wide", "iast"),
+    "IAST_tabulated": ("interpolated", "iast"),
+}
+CONTROL = "IAST_tabulated"
+CHEN = {"Chen_gL_predictive", "Chen_gL"}
+PROVIDER_MODULES = ("vacancy", "cohort", "activity")
+# Absolute tolerances for temperatures shared across input files and for detecting overlapping observations.
+T_TOL_K = 1e-5
+P_TOL_BAR = 1e-6
+Y_TOL = 1e-7
+QUANTITIES = ("q1", "q2", "q_total")
+REFERENCE = {q: f"{q}_ref_mol_kg" for q in QUANTITIES}
+STATE_FIELDS = ["state_id", "design_id", "step", "cell", "T_K", "P_bar_abs", "y1"]
+PREDICTION_FIELDS = [
+    *STATE_FIELDS, "material", "component_1", "component_2", "workflow", "scope",
+    "status", "detail", "n_binary_states_supplied", "area_ratio_1", "area_ratio_2", "outside_pure_range",
+    *(f"{q}_pred_mol_kg" for q in QUANTITIES),
+    *REFERENCE.values(), "total_reference_source",
+    *(f"{q}_{metric}" for q in QUANTITIES for metric in ("error_mol_kg", "abs_error_mol_kg", "abs_pct_error")),
+]
+
+
+def providers():
+    available = {}
+    for name in PROVIDER_MODULES:
+        module_name = f"{__package__}.{name}"
+        try:
+            mod = import_module(module_name)
+        except ModuleNotFoundError as exc:
+            if exc.name != module_name:
+                raise
+            continue
+        for key in mod.IDS:
+            if key in available or key in ROUTES:
+                raise RuntimeError(f"Duplicate workflow implementation: {key}")
+            available[key] = mod
+    return available
+
+
+def catalog(available=None):
+    if available is None:
+        available = providers()
+    with files("mixture_isotherms").joinpath("data/workflows.csv").open(encoding="utf-8-sig", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    for row in rows:
+        key = row["workflow"]
+        row["area_ratios_required"] = str(key in CHEN).lower()
+        if key in ROUTES or key in available:
+            row["user_data_status"] = (
+                "portable_binary_fit" if row["binary_calibration"].lower() == "true" else "portable_model_form"
+            )
+        elif row["binary_calibration"].lower() == "true":
+            row["user_data_status"] = "binary_calibration_not_implemented"
+        else:
+            row["user_data_status"] = "paper_replay_only"
+    rows.append({
+        "workflow": CONTROL, "row": "", "model_family": "Adsorbed solution theories",
+        "model_form": "Ideal adsorbed solution theory (IAST)", "fit": "Tabulated pure inputs",
+        "binary_calibration": "false", "area_ratios_required": "false", "user_data_status": "additional_control",
+    })
+    return {r["workflow"]: r for r in rows}
+
+
+def read_table(path, required):
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream)
+        names = reader.fieldnames or []
+        if len(names) != len(set(names)):
+            raise ValueError(f"{path}: duplicate CSV column names")
+        missing = set(required) - set(names)
+        if missing:
+            raise ValueError(f"{path}: missing columns {', '.join(sorted(missing))}")
+        rows = []
+        for row in reader:
+            if None in row:
+                raise ValueError(f"{path}:{reader.line_num}: unexpected extra data columns")
+            rows.append((reader.line_num, {k: (v or "").strip() for k, v in row.items()}))
+    if not rows:
+        raise ValueError(f"{path}: no data rows")
+    return rows
+
+
+def number(row, name, path, line, *, low=0.0, positive=False, high=None):
+    try:
+        value = float(row.get(name, ""))
+    except ValueError:
+        raise ValueError(f"{path}:{line}: {name} must be numeric") from None
+    if not math.isfinite(value) or value < low or (positive and value <= low) or (high is not None and value > high):
+        raise ValueError(f"{path}:{line}: {name} out of range ({value})")
+    return value
+
+
+def pure_input(path):
+    rows = read_table(path, ("T_K", "f_bar", "q_mol_kg"))
+    curves = {}
+    for line, row in rows:
+        temp = number(row, "T_K", path, line, positive=True)
+        fugacity = number(row, "f_bar", path, line)
+        loading = number(row, "q_mol_kg", path, line)
+        f, q = curves.setdefault(temp, ([], []))
+        f.append(fugacity)
+        q.append(loading)
+    labels = {}
+    for field in ("material", "component"):
+        unique = {row[field] for _, row in rows if row.get(field)}
+        if len(unique) > 1:
+            raise ValueError(f"{path}: use one {field} per pure isotherm file")
+        labels[field] = next(iter(unique), "")
+    return curves, labels
+
+
+def states_input(path, labels):
+    rows = []
+    for line, row in read_table(path, ("T_K", "P_bar_abs", "y1")):
+        for field in ("material", "component_1", "component_2"):
+            value = row.get(field, "")
+            if value and labels[field] and labels[field] != value:
+                raise ValueError(f"{path}:{line}: {field} differs between inputs")
+            if value:
+                labels[field] = value
+        state = {k: row.get(k, "") for k in STATE_FIELDS}
+        state["state_id"] = state["state_id"] or str(len(rows) + 1)
+        state["T_K"] = number(row, "T_K", path, line, positive=True)
+        state["P_bar_abs"] = number(row, "P_bar_abs", path, line)
+        state["y1"] = number(row, "y1", path, line, high=1.0)
+        for key in REFERENCE.values():
+            if row.get(key):
+                state[key] = number(row, key, path, line)
+        if REFERENCE["q_total"] in state:
+            state["total_reference_source"] = "provided"
+        elif REFERENCE["q1"] in state and REFERENCE["q2"] in state:
+            state[REFERENCE["q_total"]] = state[REFERENCE["q1"]] + state[REFERENCE["q2"]]
+            state["total_reference_source"] = "sum_of_components"
+        rows.append(state)
+    return rows
+
+
+def matching_temperature(temps, target):
+    matches = [t for t in temps if abs(t-target) <= T_TOL_K]
+    if len(matches) > 1:
+        raise ValueError(f"More than one input temperature is within {T_TOL_K} K of {target}")
+    return matches[0] if matches else None
+
+
+def read_calibration(path, labels, states):
+    if path is None:
+        return {}
+    rows = states_input(path, labels)
+    by_temp = {}
+    for row in rows:
+        keys = [REFERENCE["q1"], REFERENCE["q2"]]
+        if not all(k in row for k in keys):
+            raise ValueError(f"{path}: calibration state {row['state_id']} needs both q1_ref_mol_kg and q2_ref_mol_kg")
+        t, p, y = row["T_K"], row["P_bar_abs"], row["y1"]
+        if not (0.0 < y < 1.0 and p > 0):
+            raise ValueError(f"{path}: calibration state {row['state_id']} must be a binary mixture at positive pressure")
+        by_temp.setdefault(t, []).append((p, y, row[keys[0]], row[keys[1]]))
+
+    # Look up candidate matches by temperature and pressure before comparing composition.
+    indexed = {}
+    for temp, group in by_temp.items():
+        data = sorted(group)
+        indexed[temp] = ([r[0] for r in data], data)
+    for state in states:
+        t, p, y = state["T_K"], state["P_bar_abs"], state["y1"]
+        for temp, (pressures, points) in indexed.items():
+            if abs(t-temp) > T_TOL_K:
+                continue
+            first = bisect_left(pressures, p-P_TOL_BAR)
+            last = bisect_right(pressures, p+P_TOL_BAR)
+            if any(abs(y-pt[1]) <= Y_TOL for pt in points[first:last]):
+                raise ValueError(f"Calibration overlaps evaluation state {state['state_id']} at T={t} K, P={p} bar, y1={y}; supply disjoint state files.")
+    pairs = {}
+    for temp, group in by_temp.items():
+        pair_f = np.asarray([[p*y, p*(1-y)] for p,y,_,_ in group], dtype=float)
+        pair_q = np.asarray([[qa,qb] for _,_,qa,qb in group], dtype=float)
+        pairs[temp] = pair_f, pair_q
+    return pairs
+
+
+def select_workflows(requested, registry, has_calibration=False):
+    if not requested:
+        allowed = {"portable_model_form", "additional_control"}
+        if has_calibration:
+            allowed.add("portable_binary_fit")
+        return [k for k, r in registry.items() if r["user_data_status"] in allowed]
+    if requested == ["all"]:
+        return [k for k in registry if k != CONTROL]
+    unknown = [v for v in requested if v not in registry]
+    if unknown:
+        raise ValueError(f"Unknown workflow(s) {', '.join(unknown)}. Use 'mixture-isotherms workflows' to list IDs; use 'all' by itself.")
+    return list(dict.fromkeys(requested))
+
+
+def evaluate(curves, labels, states, workflows, registry, available, calibration, area_ratios):
+    unary = {}
+    trained = {}
+
+    def train(key, temps, calibration_t):
+        if key not in ROUTES:
+            pure = tuple(tuple(np.asarray(v, dtype=float) for v in curve[t]) for curve, t in zip(curves, temps))
+            binary = calibration[calibration_t] if calibration_t is not None else None
+            if key in CHEN:
+                return available[key].train(key, pure, calibration=binary, area_ratios=area_ratios)
+            return available[key].train(key, pure, calibration=binary)
+        method, route = ROUTES[key]
+        if (method, temps) not in unary:
+            unary[method, temps] = [fit_pure(method, *curve[t]) for curve, t in zip(curves, temps)]
+        fitted = unary[method, temps]
+        return lambda f: predict(route, fitted, f)
+
+    for state in states:
+        for workflow in workflows:
+            scope = registry[workflow]["user_data_status"]
+            row = {**state, **labels, "workflow": workflow, "scope": scope, "n_binary_states_supplied": 0}
+            if workflow not in ROUTES and workflow not in available:
+                row["status"] = scope
+                row["detail"] = "No fresh-data fitting implementation for this workflow."
+                yield row
+                continue
+            temp = row["T_K"]
+            temps = tuple(matching_temperature(curve, temp) for curve in curves)
+            if None in temps:
+                row["status"] = "missing_pure_temperature"
+                row["detail"] = "Both pure isotherms must be supplied at the requested temperature."
+                yield row
+                continue
+            if workflow in CHEN and area_ratios is None:
+                row["status"] = "requires_area_ratios"
+                row["detail"] = "Supply --area-ratios R1 R2 (molecular areas relative to vacancy)."
+                if scope == "portable_binary_fit" and matching_temperature(calibration, temp) is None:
+                    row["detail"] += " This workflow also needs separate binary calibration data at this temperature."
+                yield row
+                continue
+            if workflow in CHEN:
+                row["area_ratio_1"], row["area_ratio_2"] = area_ratios
+            calibration_t = None
+            if scope == "portable_binary_fit":
+                calibration_t = matching_temperature(calibration, temp)
+                if calibration_t is None:
+                    row["status"] = "missing_binary_calibration"
+                    row["detail"] = "Supply separate binary calibration data for this temperature."
+                    yield row
+                    continue
+                row["n_binary_states_supplied"] = len(calibration[calibration_t][0])
+            fit_key = workflow, temps, calibration_t
+            if fit_key not in trained:
+                try:
+                    trained[fit_key] = train(workflow, temps, calibration_t)
+                except (ValueError, RuntimeError, ArithmeticError, np.linalg.LinAlgError) as exc:
+                    trained[fit_key] = str(exc) or "Fit failed"
+            fitted = trained[fit_key]
+            if isinstance(fitted, str):
+                row.update(status="fit_failed", detail=fitted)
+                yield row
+                continue
+            p, y = row["P_bar_abs"], row["y1"]
+            try:
+                q1, q2, outside = fitted(np.asarray([p*y, p*(1-y)]))
+            except (ValueError, RuntimeError, ArithmeticError, np.linalg.LinAlgError) as exc:
+                row.update(status="prediction_failed", detail=str(exc))
+                yield row
+                continue
+            if (math.isfinite(q1) and q1 < 0) or (math.isfinite(q2) and q2 < 0):
+                row.update(status="prediction_failed", detail="Model returned a negative absolute uptake.")
+                yield row
+                continue
+            row["outside_pure_range"] = str(bool(outside)).lower()
+            if not (math.isfinite(q1) and math.isfinite(q2)):
+                row["status"] = "outside_pure_range" if outside else "prediction_failed"
+                row["detail"] = "No finite mixture uptake available."
+                yield row
+                continue
+            row["status"] = "extrapolated" if outside else "ok"
+            for key, val in zip(QUANTITIES, (q1, q2, q1+q2)):
+                row[f"{key}_pred_mol_kg"] = val
+                if REFERENCE[key] in row:
+                    ref = row[REFERENCE[key]]
+                    diff = val-ref
+                    row[f"{key}_error_mol_kg"] = diff
+                    row[f"{key}_abs_error_mol_kg"] = abs(diff)
+                    if ref > 0:
+                        row[f"{key}_abs_pct_error"] = 100*abs(diff)/ref
+            yield row
+
+
+SUMMARY_FIELDS = ["workflow", "quantity", "n_states", "n_predicted", "n_extrapolated", "n_reference",
+                  "n_mae", "mae_mol_kg", "n_mape", "mape_pct"]
+
+
+def update_scores(scores, row):
+    for key in QUANTITIES:
+        score = scores[row["workflow"], key]
+        score["n_states"] += 1
+        score["n_predicted"] += f"{key}_pred_mol_kg" in row
+        score["n_extrapolated"] += row["status"] == "extrapolated"
+        score["n_reference"] += REFERENCE[key] in row
+        if row["status"] == "ok" and REFERENCE[key] in row:
+            score["n_mae"] += 1
+            score["mae_mol_kg"] += row[f"{key}_abs_error_mol_kg"]
+            if f"{key}_abs_pct_error" in row:
+                score["n_mape"] += 1
+                score["mape_pct"] += row[f"{key}_abs_pct_error"]
+
+
+@contextmanager
+def output_file(path):
+    # Leave an existing result intact if a scientific fit or an interrupted run aborts the table.
+    stream = NamedTemporaryFile(mode="w", dir=path.parent, encoding="utf-8", newline="", delete=False)
+    temporary = Path(stream.name)
+    try:
+        with stream:
+            yield stream
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def write_rows(stream, fields, rows):
+    writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore", lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+
+
+def prediction_rows(path):
+    with path.open(encoding="utf-8", newline="") as stream:
+        yield from csv.DictReader(stream)
+
+
+def run_predictions(args):
+    pure1, label1 = pure_input(args.pure_1)
+    pure2, label2 = pure_input(args.pure_2)
+    if label1["material"] and label2["material"] and label1["material"] != label2["material"]:
+        raise ValueError("The pure files specify different materials")
+    if label1["component"] and label1["component"] == label2["component"]:
+        raise ValueError("The two pure files specify the same component")
+    labels = {"material": label1["material"] or label2["material"],
+              "component_1": label1["component"], "component_2": label2["component"]}
+    states = states_input(args.states, labels)
+    input_paths = [p.resolve() for p in (args.pure_1, args.pure_2, args.states, args.calibration) if p]
+    output_paths = [p.resolve() for p in (args.output, args.summary, args.comparison) if p]
+    if set(input_paths).intersection(output_paths) or len(set(output_paths)) != len(output_paths):
+        raise ValueError("Output paths must differ from input files and from each other")
+    if args.area_ratios is not None and not all(math.isfinite(v) and v > 0 for v in args.area_ratios):
+        raise ValueError("--area-ratios requires two positive finite dimensionless ratios")
+    available = providers()
+    registry = catalog(available)
+    workflows = select_workflows(args.workflow, registry, args.calibration is not None)
+    if args.calibration and not any(registry[k]["user_data_status"] == "portable_binary_fit" for k in workflows):
+        raise ValueError("The selected workflows do not use binary calibration; omit --calibration or include a calibrated workflow")
+    calibration = read_calibration(args.calibration, labels, states)
+    labels["component_1"] = labels["component_1"] or "1"
+    labels["component_2"] = labels["component_2"] or "2"
+    if labels["component_1"] == labels["component_2"]:
+        raise ValueError("The two components must be different")
+    scores = {(wf, key): {**dict.fromkeys(SUMMARY_FIELDS, 0), "workflow": wf, "quantity": key}
+              for wf in workflows for key in QUANTITIES}
+    rows = evaluate((pure1, pure2), labels, states, workflows, registry, available, calibration, args.area_ratios)
+    with output_file(args.output) as out:
+        writer = csv.DictWriter(out, fieldnames=PREDICTION_FIELDS, extrasaction="ignore", lineterminator="\n")
+        writer.writeheader()
+        for row in rows:
+            writer.writerow(row)
+            if args.summary:
+                update_scores(scores, row)
+    if args.summary:
+        for score in scores.values():
+            for qty, count in (("mae_mol_kg", "n_mae"), ("mape_pct", "n_mape")):
+                score[qty] = score[qty] / score[count] if score[count] else ""
+        with output_file(args.summary) as out:
+            write_rows(out, SUMMARY_FIELDS, scores.values())
+    if args.comparison:
+        from .comparison import common_summary
+
+        fields, records = common_summary(lambda: prediction_rows(args.output), workflows)
+        with output_file(args.comparison) as out:
+            write_rows(out, fields, records)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="mixisobench", description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("workflows", help="Print paper workflow IDs and fresh-data implementation status (CSV)")
+    command = sub.add_parser("predict", help="Predict binary absolute uptake from pure isotherms under the ideal-gas assumption")
+    for n in ("pure-1", "pure-2", "states", "output"):
+        command.add_argument("--"+n, type=Path, required=True)
+    command.add_argument("--area-ratios", nargs=2, metavar=("R1", "R2"), type=float, help="Component 1 and 2 molecular areas divided by vacancy area (dimensionless; Chen generalized Langmuir only)")
+    command.add_argument("--calibration", type=Path, help="Independent binary fitting states with both component loadings; must be disjoint from --states")
+    command.add_argument("--summary", type=Path, help="Write MAE and MAPE on individually supported validation rows")
+    command.add_argument("--comparison", type=Path, help="Compare supported workflows on the same held-out conditions")
+    command.add_argument("--workflow", action="append", help="Repeat with the desired workflow IDs, or use all for the 44 manuscript entries. Default: available pure-data forms and tabulated IAST; with --calibration, include available binary fits.")
+    args = parser.parse_args(argv)
+    try:
+        if args.command == "workflows":
+            fields = ["workflow", "row", "model_family", "model_form", "fit", "binary_calibration", "area_ratios_required", "user_data_status"]
+            write_rows(sys.stdout, fields, catalog().values())
+        else:
+            run_predictions(args)
+    except (ValueError, OSError) as exc:
+        parser.exit(2, f"{parser.prog}: {exc}\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

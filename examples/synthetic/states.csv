@@ -1,0 +1,5 @@
+material,state_id,design_id,step,cell,T_K,P_bar_abs,y1
+synthetic,A-1,illustration,adsorption,1,300,2.8,0.12
+synthetic,A-2,illustration,adsorption,2,300,2.7,0.035
+synthetic,D-1,illustration,depressurization,1,300,0.35,0.40
+synthetic,missing-T,illustration,adsorption,1,310,2.8,0.12
