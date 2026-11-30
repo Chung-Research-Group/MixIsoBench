@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import __version__, aif
+from . import __version__, aif, temperature
 from .models import fit_pure, predict
 
 
@@ -252,11 +252,16 @@ def select_workflows(requested, registry, has_calibration=False):
     return list(dict.fromkeys(requested))
 
 
-def evaluate(curves, labels, states, workflows, registry, available, calibration, area_ratios, cache=None):
+def evaluate(curves, labels, states, workflows, registry, available, calibration, area_ratios, cache=None,
+             temperature_fit=False):
     """Yield one prediction row per state and workflow.
 
     Pass the same dict as cache in later calls to reuse the fitted models. It is
     valid only for the same pure data, calibration data and area ratios.
+
+    With temperature_fit, the workflows in temperature.IDS fit their pure isotherms at all
+    temperatures with b(T) = b0 exp(-dU/(R T)). They then give a prediction at each temperature,
+    also at a temperature without pure data. The other workflows do not change.
     """
     if cache is None:
         cache = {}
@@ -286,8 +291,9 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
                 yield row
                 continue
             temp = row["T_K"]
+            by_temperature = temperature_fit and workflow in temperature.IDS
             temps = tuple(matching_temperature(curve, temp) for curve in curves)
-            if None in temps:
+            if None in temps and not by_temperature:
                 row["status"] = "missing_pure_temperature"
                 row["detail"] = "Both pure isotherms must be supplied at the requested temperature."
                 yield row
@@ -310,10 +316,11 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
                     yield row
                     continue
                 row["n_binary_states_supplied"] = len(calibration[calibration_t][0])
-            fit_key = workflow, temps, calibration_t
+            fit_key = (workflow, "temperature") if by_temperature else (workflow, temps, calibration_t)
             if fit_key not in trained:
                 try:
-                    trained[fit_key] = train(workflow, temps, calibration_t)
+                    trained[fit_key] = (temperature.train(workflow, curves) if by_temperature
+                                        else train(workflow, temps, calibration_t))
                 except (ValueError, RuntimeError, ArithmeticError, np.linalg.LinAlgError) as exc:
                     trained[fit_key] = str(exc) or "Fit failed"
             fitted = trained[fit_key]
@@ -321,6 +328,10 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
                 row.update(status="fit_failed", detail=fitted)
                 yield row
                 continue
+            if by_temperature:
+                row["detail"] = ("temperature fit" if None not in temps
+                                 else "temperature fit; no pure data at this temperature")
+                fitted = fitted.at(temp)
             p, y = row["P_bar_abs"], row["y1"]
             try:
                 q1, q2, outside = fitted(np.asarray([p*y, p*(1-y)]))
@@ -428,7 +439,8 @@ def run_predictions(args):
         raise ValueError("The two components must be different")
     scores = {(wf, key): {**dict.fromkeys(SUMMARY_FIELDS, 0), "workflow": wf, "quantity": key}
               for wf in workflows for key in QUANTITIES}
-    rows = evaluate((pure1, pure2), labels, states, workflows, registry, available, calibration, args.area_ratios)
+    rows = evaluate((pure1, pure2), labels, states, workflows, registry, available, calibration, args.area_ratios,
+                    temperature_fit=args.temperature_fit)
     with output_file(args.output) as out:
         writer = csv.DictWriter(out, fieldnames=PREDICTION_FIELDS, extrasaction="ignore", lineterminator="\n")
         writer.writeheader()
@@ -461,6 +473,9 @@ def main(argv=None):
     for n in ("pure-1", "pure-2", "states", "output"):
         command.add_argument("--"+n, type=Path, required=True)
     command.add_argument("--area-ratios", nargs=2, metavar=("R1", "R2"), type=float, help="Component 1 and 2 molecular areas divided by vacancy area (dimensionless; Chen generalized Langmuir only)")
+    command.add_argument("--temperature-fit", action="store_true",
+                         help="Fit the Langmuir and dual-site Langmuir pure isotherms at all temperatures with "
+                              "b(T) = b0 exp(-dU/(R T)). These workflows then also predict at a temperature without pure data")
     command.add_argument("--calibration", type=Path, help="Independent binary fitting states with both component loadings; must be disjoint from --states")
     command.add_argument("--summary", type=Path, help="Write MAE and MAPE on individually supported validation rows")
     command.add_argument("--comparison", type=Path, help="Compare supported workflows on the same held-out conditions")

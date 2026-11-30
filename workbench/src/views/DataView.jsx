@@ -52,7 +52,7 @@ function Slot({ slot, value, converted, name, onFile }) {
   );
 }
 
-export default function DataView({ files, names, onFile, onSave, examples, example, onExample, onClear, areas, onAreas, session, dataError, selected, onSelect, grid, onGrid, onRun, canRun, runNote, progress, runError }) {
+export default function DataView({ tfit, onTfit, files, names, onFile, onSave, examples, example, onExample, onClear, areas, onAreas, session, dataError, selected, onSelect, grid, onGrid, onRun, canRun, runNote, progress, runError }) {
   const info = session && session.info;
   const [choice, setChoice] = useState(examples[0].id);
   const [axes, setAxes] = useState("lin");
@@ -94,8 +94,6 @@ export default function DataView({ files, names, onFile, onSave, examples, examp
           <button type="button" className="button" id="load-example" onClick={() => onExample(choice)}>Load example</button>
           <button type="button" className="button" id="clear" onClick={onClear}>Clear</button>
           <button type="button" className="text-button" id="formats-open" onClick={() => setFormats(true)}>Table formats</button>
-          <NumberField label="Area ratio R1" value={areas[0]} min={0} onCommit={(v) => onAreas([v, areas[1]])} width={92} />
-          <NumberField label="R2 (Chen gL only)" value={areas[1]} min={0} onCommit={(v) => onAreas([areas[0], v])} width={92} />
         </div>
         {loaded ? (
           <p className="list-caption" id="example-note">
@@ -165,7 +163,7 @@ export default function DataView({ files, names, onFile, onSave, examples, examp
               <button type="button" className="button" onClick={() => preset("none")}>None</button>
               <span className="list-caption" id="wf-count" style={{ margin: 0 }}>{selected.size} selected</span>
             </div>
-            <p className="footnote" style={{ margin: "0 0 4px" }}>Point at an ID for its model form and fit. Greyed IDs need binary calibration or area ratios.</p>
+            <p className="footnote" style={{ margin: "0 0 4px" }}>Point at an ID for its model form and fit. Greyed IDs need more input: see below the list.</p>
             {[...families].map(([family, items]) => (
               <div className="family" key={family}>
                 <div className="family-head">
@@ -181,12 +179,33 @@ export default function DataView({ files, names, onFile, onSave, examples, examp
                         <code>{c.workflow}</code>
                         {c.binary ? <Tag>binary</Tag> : null}
                         {c.areas ? <Tag>areas</Tag> : null}
+                        {tfit && c.temperature ? <Tag kind="rep">ΔU</Tag> : null}
                       </span>
                     </label>
                   ))}
                 </div>
               </div>
             ))}
+            <div className="needs" id="needs">
+              <div>
+                <Tag>binary</Tag>
+                <span>
+                  These workflows fit an interaction parameter to measured binary loadings. Load a <b>Binary calibration</b> table. Its states must not be in the Binary states table.
+                </span>
+              </div>
+              <div>
+                <Tag>areas</Tag>
+                <span>
+                  The Chen generalized Langmuir workflows need two area ratios. R1 is the surface area that one adsorbed molecule of {info ? info.labels.component_1 : "gas 1"} covers, divided by the area of one vacant site. R2 is the same for {info ? info.labels.component_2 : "gas 2"}. The ratios have no unit. The page has no values for a gas: give the values for your adsorbent, or use 1 and 1 for molecules that cover one site each.{" "}
+                  <a href="https://doi.org/10.1002/aic.17663" target="_blank" rel="noopener noreferrer">Hamid et al., AIChE J. 68 (2022) e17663</a>
+                </span>
+              </div>
+              <div className="view-controls" style={{ margin: "2px 0 0" }}>
+                <NumberField label={`R1, ${info ? info.labels.component_1 : "gas 1"}`} value={areas[0]} min={0} onCommit={(v) => onAreas([v, areas[1]])} width={92} />
+                <NumberField label={`R2, ${info ? info.labels.component_2 : "gas 2"}`} value={areas[1]} min={0} onCommit={(v) => onAreas([areas[0], v])} width={92} />
+                <button type="button" className="button" id="equal-areas" onClick={() => onAreas(["1", "1"])}>1 and 1</button>
+              </div>
+            </div>
           </>
         ) : (
           <p className="list-caption">Load both pure isotherms.</p>
@@ -195,6 +214,23 @@ export default function DataView({ files, names, onFile, onSave, examples, examp
 
       <section>
         <h2 className="row-title">3. Grid</h2>
+        <div className="view-controls">
+          <div className="field">
+            <span>Pure fit</span>
+            <Segmented label="Pure fit" value={tfit ? "t" : "each"} onChange={(v) => onTfit(v === "t")} options={[{ value: "each", label: "Each temperature" }, { value: "t", label: "exp(−ΔU/RT)" }]} />
+          </div>
+          {tfit ? (
+            <label className="field">
+              <span>Other temperatures (K)</span>
+              <input type="text" id="other-T" value={grid.extra} placeholder="295.15, 343.15" onChange={(e) => onGrid({ extra: e.target.value })} style={{ width: 190 }} />
+            </label>
+          ) : null}
+        </div>
+        {tfit ? (
+          <p className="footnote" id="tfit-note" style={{ margin: "0 0 8px" }}>
+            The Langmuir and dual-site Langmuir workflows (tag ΔU) fit all temperatures of a gas with b(T) = b0 exp(−ΔU/RT) and constant capacities. They also give results at the other temperatures. The remaining workflows fit each temperature and have no result at a temperature without pure data.
+          </p>
+        ) : null}
         <div className="view-controls">
           <div className="field">
             <span>T (K)</span>

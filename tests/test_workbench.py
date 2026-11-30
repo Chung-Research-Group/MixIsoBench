@@ -33,7 +33,8 @@ class WorkbenchPage(unittest.TestCase):
             self.assertEqual(text, (ROOT / "src" / name).read_text(encoding="utf-8"), name)
         self.assertIn("mixture_isotherms/data/workflows.csv", config["package"])
         self.assertEqual(config["examples"], examples())
-        self.assertEqual([entry["id"] for entry in config["examples"]], ["calf20-co2-n2", "synthetic"])
+        self.assertEqual([entry["id"] for entry in config["examples"]], ["calf20-co2-n2", "calf20-co2-n2-22c", "synthetic"])
+        self.assertEqual([entry["temperature_fit"] for entry in config["examples"]], [False, True, False])
         for entry in config["examples"]:
             self.assertTrue({"pure_1", "pure_2"} <= set(entry["files"]), entry["id"])
             self.assertTrue(entry["title"] and entry["note"], entry["id"])
@@ -69,6 +70,23 @@ class WorkbenchPage(unittest.TestCase):
         # IAST needs the pure N2 isotherm far above the measured pressures: every state is an extrapolation.
         self.assertFalse(ranking["IAST_DSL"]["in_common_group"])
         self.assertEqual(ranking["IAST_DSL"]["n_extrapolated"], 7)
+
+    def test_measured_example_at_its_temperature(self):
+        # The binary states at 22 C have no pure isotherm. Only the workflows with a temperature term predict them.
+        from mixture_isotherms.web import Session
+        entry = examples()[1]
+        self.assertTrue(entry["temperature_fit"])
+        tables = entry["files"]
+        plain = Session(tables["pure_1"], tables["pure_2"], states=tables["states"])
+        self.assertEqual({row["status"] for row in plain.benchmark(["dsEL_P2", "EL_free"])["rows"]}, {"missing_pure_temperature"})
+        session = Session(tables["pure_1"], tables["pure_2"], states=tables["states"], temperature_fit=True)
+        scored = session.benchmark(["dsEL_P2", "EL_free", "Toth_consistent"])
+        ranking = {row["workflow"]: row for row in scored["ranking"]}
+        self.assertEqual(ranking["dsEL_P2"]["n_supported"], 7)
+        self.assertLess(ranking["dsEL_P2"]["mape"]["q1"], 6)
+        self.assertEqual(ranking["Toth_consistent"]["n_supported"], 0)
+        energy = session._energy("EL_free")
+        self.assertTrue(-45 < energy[0][0] < -30 and -30 < energy[1][0] < -12)        # CO2 and N2, kJ/mol
 
     def test_pyodide_url_can_point_to_a_mirror(self):
         self.assertEqual(config_of(build_workbench("https://example.org/pyodide"))["pyodide"],

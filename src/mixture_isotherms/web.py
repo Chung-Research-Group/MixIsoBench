@@ -20,7 +20,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import __version__, aif, cli
+from . import __version__, aif, cli, temperature as temperature_fits
 from .comparison import common_summary
 
 
@@ -73,7 +73,10 @@ def _drain(steps):
 class Session:
     """Two pure isotherms, optional binary states and calibration, and the fits made from them."""
 
-    def __init__(self, pure_1, pure_2, *, states=None, calibration=None, area_ratios=None):
+    def __init__(self, pure_1, pure_2, *, states=None, calibration=None, area_ratios=None, temperature_fit=False):
+        # With temperature_fit, the Langmuir and dual-site Langmuir workflows fit their pure isotherms at all
+        # temperatures with b(T) = b0 exp(-dU/(R T)). They then also predict at a temperature without pure data.
+        self.temperature_fit = bool(temperature_fit)
         # A table is CSV text or AIF text. A pure table can also be a list of texts, one for each temperature.
         # ``converted`` keeps the CSV text of each table that was not CSV; ``notes`` says what the reader changed.
         self.converted, self.notes = {}, {}
@@ -161,7 +164,7 @@ class Session:
             isotherms.append(listed)
         return _plain({
             "version": __version__, "labels": self.labels, "temperatures": temps, "pure": pure,
-            "isotherms": isotherms, "notes": self.notes,
+            "isotherms": isotherms, "notes": self.notes, "temperature_fit": self.temperature_fit,
             "n_states": len(self.states),
             "state_temperatures": sorted({s["T_K"] for s in self.states}),
             "state_pressures": sorted({s["P_bar_abs"] for s in self.states}),
@@ -185,6 +188,7 @@ class Session:
             rows.append({
                 "workflow": key, "row": row["row"], "family": row["model_family"], "form": row["model_form"],
                 "fit": row["fit"], "binary": binary, "areas": areas, "control": key == cli.CONTROL,
+                "temperature": key in temperature_fits.IDS,
                 "sources": [u for u in row.get("source_urls", "").split(";") if u], "missing": missing,
             })
         return rows
@@ -202,7 +206,8 @@ class Session:
         total = len(states) * len(workflows)
         rows = []
         stream = cli.evaluate(self.curves, self.labels, states, workflows, self.registry, self.available,
-                              self.calibration, self.area_ratios, cache=self._cache)
+                              self.calibration, self.area_ratios, cache=self._cache,
+                              temperature_fit=self.temperature_fit)
         for index in range(total):
             if progress is not None and (index < len(workflows) or index % 64 == 0):
                 # The first state fits each workflow, so name the workflow before the fit starts.
@@ -293,7 +298,8 @@ class Session:
                 or np.any(y1 < 0) or np.any(y1 > 1) or np.any(np.diff(y1) <= 0)):
             raise ValueError("The grid needs increasing positive pressures and increasing y1 between 0 and 1")
         for value in temperatures:
-            self.pure_data(value)                                   # raises if a temperature has no pure data
+            if not (self.temperature_fit and math.isfinite(value) and value > 0):
+                self.pure_data(value)                               # raises if a temperature has no pure data
         self._analyses, self._analysis = {}, None
         done = {}
         for n, value in enumerate(temperatures):
@@ -306,7 +312,29 @@ class Session:
         self._analyses, self._analysis = done, done[temperatures[0]]
 
     def _analyze_one(self, workflows, temperature, pressures, y1, stride, n_curve, progress):
-        data = self.pure_data(temperature)
+        measured = all(cli.matching_temperature(curve, temperature) is not None for curve in self.curves)
+        if measured:
+            data = self.pure_data(temperature)
+            reference = [(np.full(len(f), float(temperature)), f, q) for f, q in data]
+            ranges = [(f[0], f[-1]) for f, _ in data]
+        else:
+            # A temperature without pure data (temperature fit). The pure-fit error then uses the pure data of
+            # all temperatures of each gas. The curves use the fugacity range that these temperatures share.
+            data, reference, ranges = [], [], []
+            for curve in self.curves:
+                parts = []
+                for t in sorted(curve):
+                    f, q = (np.asarray(v, dtype=float) for v in curve[t])
+                    keep = f > 0
+                    order = np.argsort(f[keep], kind="stable")
+                    parts.append((t, f[keep][order], q[keep][order]))
+                reference.append((np.concatenate([np.full(len(f), t) for t, f, _ in parts]),
+                                  np.concatenate([f for _, f, _ in parts]), np.concatenate([q for _, _, q in parts])))
+                lo, hi = max(f[0] for _, f, _ in parts), min(f[-1] for _, f, _ in parts)
+                if not hi > lo:
+                    lo, hi = min(f[0] for _, f, _ in parts), max(f[-1] for _, f, _ in parts)
+                ranges.append((lo, hi))
+                data.append((np.array([]), np.array([])))
         states = []
         for i, pressure in enumerate(pressures):
             for j, y in enumerate(y1):
@@ -319,11 +347,11 @@ class Session:
             for which, (g1, g2) in enumerate(((f1 * up, f2), (f1 * down, f2), (f1, f2 * up), (f1, f2 * down))):
                 states.append(self._grid_state(temperature, f"j:{i}:{j}:{which}", g1 + g2, g1 / (g1 + g2)))
         curve_f = []
-        for c, (f, _) in enumerate(data):
-            grid = np.geomspace(f[0], f[-1], n_curve)
+        for c, (at, f, _) in enumerate(reference):
+            grid = np.geomspace(*ranges[c], n_curve)
             curve_f.append(grid)
             limit = 1.0 if c == 0 else 0.0
-            states += [self._grid_state(temperature, f"p:{c}:{k}", v, limit) for k, v in enumerate(f)]
+            states += [self._grid_state(at[k], f"p:{c}:{k}", v, limit) for k, v in enumerate(f)]
             states += [self._grid_state(temperature, f"c:{c}:{k}", v, limit) for k, v in enumerate(grid)]
         workflows, rows = yield from self._evaluate_steps(workflows, states, progress)
 
@@ -332,7 +360,7 @@ class Session:
         status = np.full(shape, FAILED, dtype=int)
         detail = {}
         perturbed = np.full((len(workflows), len(pressures), len(y1), 4, 2), np.nan)   # [..., state, component]
-        pure_at_data = [np.full((len(workflows), len(f)), np.nan) for f, _ in data]
+        pure_at_data = [np.full((len(workflows), len(f)), np.nan) for _, f, _ in reference]
         pure_curve = [np.full((len(workflows), n_curve), np.nan) for _ in data]
         index = {wf: n for n, wf in enumerate(workflows)}
         codes = {"ok": OK, "extrapolated": EXTRAPOLATED, "outside_pure_range": NO_PREDICTION}
@@ -357,10 +385,18 @@ class Session:
                     detail[row["workflow"]] = f"{row['status']}: {row.get('detail', '')}".strip(": ")
 
         nrmse = np.full((len(workflows), 2), np.nan)
-        for c, (_, loading) in enumerate(data):
+        for c, (_, _, loading) in enumerate(reference):
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore", RuntimeWarning)
                 nrmse[:, c] = 100 * np.sqrt(np.mean((pure_at_data[c] - loading) ** 2, axis=1)) / loading.max()
+
+        if not measured:
+            # The reference points are at the measured temperatures, where each workflow has a fit. Only a
+            # workflow with a temperature term has a pure-fit error at this temperature.
+            for w, workflow in enumerate(workflows):
+                if workflow not in temperature_fits.IDS:
+                    nrmse[w] = np.nan
+                    pure_curve[0][w] = pure_curve[1][w] = np.nan
 
         # Response matrix J_ij = dn_i/dln f_j by central differences; test its symmetric part.
         negative = np.zeros(shape, dtype=bool)
@@ -377,7 +413,8 @@ class Session:
         return {
             "temperature": float(temperature), "workflows": workflows, "P": pressures, "y1": y1, "q": q,
             "status": status, "detail": detail, "nrmse": nrmse, "negative": negative, "checked": checked,
-            "data": data, "curve_f": curve_f, "pure_curve": pure_curve, "pure_at_data": pure_at_data,
+            "data": data, "curve_f": curve_f, "pure_curve": pure_curve, "measured": measured,
+            "pure_at_data": pure_at_data if measured else [np.empty((len(workflows), 0)) for _ in data],
         }
 
     def _select(self, temperature=None):
@@ -420,8 +457,14 @@ class Session:
                 "n_extrapolated": int(np.isin(a["status"][w], (EXTRAPOLATED, NO_PREDICTION)).sum()),
                 "n_negative": int(a["negative"][w].sum()), "n_checked": int(a["checked"][w].sum()),
                 "reasons": reasons, "admitted": admitted, "overridden": wf in overrides,
+                "energy": self._energy(wf),
             })
         return table, limit, best
+
+    def _energy(self, workflow):
+        """dU in kJ/mol of each gas and site, for a workflow that was fitted with a temperature term."""
+        model = self._cache.get("trained", {}).get((workflow, "temperature"))
+        return model.delta_u() if isinstance(model, temperature_fits.TemperatureModel) else None
 
     def report(self, *, temperature=None, factor=2.0, floor=1.0, overrides=None, n_suggest=6):
         """Screen the analyzed workflows at one temperature and summarize the admitted ones.
@@ -475,6 +518,7 @@ class Session:
         finite = combined[np.isfinite(combined)]
         return _plain({
             "temperature": a["temperature"], "workflows": a["workflows"], "P": a["P"], "y1": a["y1"],
+            "measured": a["measured"], "temperature_fit": self.temperature_fit,
             "q1": a["q"][0], "q2": a["q"][1], "status": a["status"], "negative": a["negative"],
             "table": table, "limit": limit, "best_nrmse": best, "factor": factor, "floor": floor,
             "forms": {form: [table[n]["workflow"] for n in members] for form, members in forms.items()},
@@ -604,7 +648,8 @@ def _steps(method, args, progress):
     global _session
     if method == "open":
         _session = Session(args["pure_1"], args["pure_2"], states=args.get("states"),
-                           calibration=args.get("calibration"), area_ratios=args.get("area_ratios"))
+                           calibration=args.get("calibration"), area_ratios=args.get("area_ratios"),
+                           temperature_fit=bool(args.get("temperature_fit")))
         return {"info": _session.info(), "catalog": _session.catalog(), "converted": _session.converted}
     if _session is None:
         raise ValueError("Load both pure isotherms first")

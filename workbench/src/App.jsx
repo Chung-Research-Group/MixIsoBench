@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createEngine, offerDesktopInstall, saveText } from "./engine.js";
-import { pct, shortForm } from "./format.js";
+import { pct, screenReason, shortForm } from "./format.js";
 import Mark from "./Mark.jsx";
 import { Empty, Segmented, Tag } from "./ui.jsx";
 import About from "./views/About.jsx";
@@ -77,7 +77,7 @@ export default function App({ config }) {
   const [session, setSession] = useState(null);
   const [dataError, setDataError] = useState("");
   const [selected, setSelected] = useState(() => new Set());
-  const [grid, setGrid] = useState({ temps: [], pmin: "", pmax: "", np: 17, log: true, ymin: 0.05, ymax: 0.95, ny: 15 });
+  const [grid, setGrid] = useState({ temps: [], extra: "", pmin: "", pmax: "", np: 17, log: true, ymin: 0.05, ymax: 0.95, ny: 15 });
   const [result, setResult] = useState(null);
   const [tIndex, setTIndex] = useState(0);
   const [bench, setBench] = useState(null);
@@ -95,6 +95,7 @@ export default function App({ config }) {
   const [install, setInstall] = useState(null);
   const [example, setExample] = useState(null);
   const [compare, setCompare] = useState([]);
+  const [tfit, setTfit] = useState(false);
 
   useEffect(() => {
     const started = createEngine(config, (text) => setRuntime({ ready: false, text }));
@@ -132,7 +133,7 @@ export default function App({ config }) {
     let live = true;
     const ratios = areas.map(parseFloat);
     engine.current
-      .call("open", { pure_1: files.pure_1, pure_2: files.pure_2, states: files.states || null, calibration: files.calibration || null, area_ratios: ratios.every((v) => v > 0) ? ratios : null })
+      .call("open", { pure_1: files.pure_1, pure_2: files.pure_2, states: files.states || null, calibration: files.calibration || null, area_ratios: ratios.every((v) => v > 0) ? ratios : null, temperature_fit: tfit })
       .then((out) => {
         if (!live) return;
         const usable = out.catalog.filter((c) => !c.missing.length);
@@ -153,7 +154,7 @@ export default function App({ config }) {
     return () => {
       live = false;
     };
-  }, [runtime.ready, files, areas]);
+  }, [runtime.ready, files, areas, tfit]);
 
   const onFile = (key, text, name) => {
     setFiles((f) => ({ ...f, [key]: text }));
@@ -165,6 +166,7 @@ export default function App({ config }) {
     setFiles({ ...chosen.files });
     setNames(Object.fromEntries(Object.keys(chosen.files).map((k) => [k, "example"])));
     setExample(chosen.id);
+    setTfit(!!chosen.temperature_fit);
   };
   const onClear = () => {
     setFiles({});
@@ -192,10 +194,16 @@ export default function App({ config }) {
       return;
     }
     const order = session.catalog.map((c) => c.workflow).filter((k) => selected.has(k));
+    const others = tfit ? grid.extra.split(/[\s,;]+/).filter(Boolean).map(Number) : [];
+    if (others.some((t) => !(t > 0))) {
+      setRunError("Give the other temperatures in K, with a comma between two values.");
+      return;
+    }
+    const all = [...new Set([...grid.temps.map(parseFloat), ...others])];
     const onProgress = (stage) => (p) => setProgress({ fraction: p.total ? p.done / p.total : 0, label: p.label ? `${stage}: fitting ${p.label}` : stage });
     setProgress({ fraction: 0, label: "Starting" });
     try {
-      const next = await engine.current.call("analyze", { workflows: order, temperature: grid.temps.map(parseFloat), pressures: P, y1: y, stride: 2, screen: { ...screen, overrides: {} } }, onProgress("Surfaces"));
+      const next = await engine.current.call("analyze", { workflows: order, temperature: all, pressures: P, y1: y, stride: 2, screen: { ...screen, overrides: {} } }, onProgress("Surfaces"));
       const scored = info.n_states ? await engine.current.call("benchmark", { workflows: order }, onProgress("Binary states")) : null;
       setOverrides({});
       setResult(next);
@@ -289,7 +297,7 @@ export default function App({ config }) {
                 </label>
                 {across ? (
                   <span id="temperature">
-                    <Segmented label="Temperature" value={across.index} onChange={setTIndex} options={across.temperatures.map((t, i) => ({ value: i, label: `${t} K` }))} />
+                    <Segmented label="Temperature" value={across.index} onChange={setTIndex} options={across.temperatures.map((t, i) => ({ value: i, label: `${t} K${across.reports[i].measured ? "" : " (fit)"}` }))} />
                   </span>
                 ) : null}
               </div>
@@ -299,6 +307,7 @@ export default function App({ config }) {
                   <p className="wf-sub">
                     {entry ? `${shortForm(entry.form)}: ${entry.fit}` : ""}
                     <Tag kind={row.admitted ? "ok" : "out"}>{row.admitted ? "admitted" : "excluded"}</Tag>
+                    {screenReason(row) ? <span className="flag" id="wf-reason">{screenReason(row)}</span> : null}
                     {entry && entry.binary ? <Tag>binary-calibrated</Tag> : null}
                   </p>
                 </div>
@@ -344,7 +353,7 @@ export default function App({ config }) {
       </nav>
       <main className="content" id={"view-" + view}>
         {view === "data" ? (
-          <DataView files={files} names={names} onFile={onFile} onSave={save} examples={config.examples} example={example} onExample={onExample} onClear={onClear} areas={areas} onAreas={setAreas} session={session} dataError={dataError} selected={selected} onSelect={setSelected} grid={grid} onGrid={onGrid} onRun={run} canRun={canRun} runNote={runNote} progress={progress} runError={runError} />
+          <DataView tfit={tfit} onTfit={setTfit} files={files} names={names} onFile={onFile} onSave={save} examples={config.examples} example={example} onExample={onExample} onClear={onClear} areas={areas} onAreas={setAreas} session={session} dataError={dataError} selected={selected} onSelect={setSelected} grid={grid} onGrid={onGrid} onRun={run} canRun={canRun} runNote={runNote} progress={progress} runError={runError} />
         ) : !report ? (
           needRun
         ) : view === "screen" ? (

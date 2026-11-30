@@ -15,6 +15,7 @@ Component 1 is CO2 and component 2 is N2. The adsorbent is structured CALF-20: C
 | `pure_1.csv` | CO2, volumetric, 25, 30, 40, 50, 60, 80 and 100 °C, to 1.14 bar, 468 points | Fig.2b, Fig.2c |
 | `pure_2.csv` | N2, volumetric, 25, 30, 40, 60 and 80 °C, to 1.14 bar, 128 points | Fig.2a, Fig.2c |
 | `validation.csv` | Seven binary states at 0.97 bar with the loadings of the two gases, from column breakthrough | Fig.7 |
+| `validation_22C.csv` | The same states at their measured temperature, 295.15 K | Fig.7 |
 | `pure_1_gravimetric.csv` | CO2, gravimetric, 30, 40, 60, 80 and 100 °C, to 6 bar, 80 points | Fig.2b |
 | `pure_2_gravimetric.csv` | N2, gravimetric, 30, 50, 60, 80 and 100 °C, to 6 bar, 80 points | Fig.2a |
 
@@ -39,6 +40,10 @@ This table shows the size of the difference. It compares the single-component br
 | N2 | −9.3% to +3.4% | +4.5% to +6% |
 
 The two methods agree to approximately 3% for CO2 and 10% for N2. The effect of 3 K is of the same size. Do not use these data to separate workflows whose errors differ by less than these values. The N2 loadings come from desorption experiments and have the larger uncertainty.
+
+`validation_22C.csv` has the states at 295.15 K. Use it with the pure fit that has a temperature term (`--temperature-fit`, or **Pure fit: exp(−ΔU/RT)** in the workbench). Only the 18 workflows with a Langmuir or dual-site Langmuir pure isotherm then give predictions.
+
+The N2 isotherms are almost linear to 1.14 bar. Thus the data do not fix the saturation capacity of N2, and the fit at each temperature and the fit with a temperature term give different values. The N2 loading in the mixture changes with this value in the workflows that use it. A ranking that depends on the N2 loading is thus not reliable.
 
 ## Use the tables
 

@@ -12,6 +12,7 @@ The script needs openpyxl. It changes units and layout only:
   - the fugacity of a pure gas is its pressure (ideal gas, 6 bar or less).
 It leaves out the rows that MixIsoBench cannot read: zero pressure, and four negative N2 loadings at 80 C.
 The binary states get the temperature of the 25 C pure isotherms. README.md gives the reason.
+validation_22C.csv has the same states at 295.15 K, for a fit with a temperature term.
 """
 import csv
 import re
@@ -23,6 +24,7 @@ import openpyxl
 MATERIAL = "structured CALF-20"
 HEAD = re.compile(r"^\s*([Pq])\s+(CO2|N2)\s+(\d+)C\s*\[(bar|mmol/g)\]\s*$")
 BINARY_T_K = 298.15          # label of the pure isotherms that the binary states use; measured at about 22 C
+MEASURED_T_K = 295.15        # temperature of the breakthrough experiments, for a fit with a temperature term
 BINARY_P_BAR = 0.97
 
 
@@ -68,7 +70,7 @@ def write_pure(path, gas, curves):
     return dropped
 
 
-def write_binary(path, book):
+def write_binary(path, book, temperature=BINARY_T_K):
     rows = [list(r) for r in book["Fig.7"].iter_rows(values_only=True)]
     head = next(n for n, r in enumerate(rows) if r and isinstance(r[0], str) and r[0].strip() == "yCO2")
     points = sorted((float(r[0]), float(r[1]), float(r[2])) for r in rows[head + 1:] if r and r[0] is not None)
@@ -77,7 +79,7 @@ def write_binary(path, book):
         writer.writerow(["material", "component_1", "component_2", "state_id", "T_K", "P_bar_abs", "y1",
                          "q1_ref_mol_kg", "q2_ref_mol_kg"])
         for y, q1, q2 in points:
-            writer.writerow([MATERIAL, "CO2", "N2", f"dcb-{round(100 * y):02d}", f"{BINARY_T_K:.2f}", BINARY_P_BAR,
+            writer.writerow([MATERIAL, "CO2", "N2", f"dcb-{round(100 * y):02d}", f"{temperature:.2f}", BINARY_P_BAR,
                              f"{y:.10g}", f"{q1:.10g}", f"{q2:.10g}"])
     return len(points)
 
@@ -93,6 +95,8 @@ def main():
             print(f"pure_{number}{suffix}.csv: {gas}, {kind}, {sorted(curves)} C, "
                   f"{sum(map(len, curves.values())) - dropped} rows, {dropped} left out")
     print(f"validation.csv: {write_binary(out / 'validation.csv', book)} binary states")
+    count = write_binary(out / "validation_22C.csv", book, MEASURED_T_K)
+    print(f"validation_22C.csv: {count} binary states at {MEASURED_T_K} K")
 
 
 if __name__ == "__main__":

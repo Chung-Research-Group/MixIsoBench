@@ -1,19 +1,8 @@
 import { useState } from "react";
 import LineChart from "../charts/LineChart.jsx";
 import { COLORS } from "../charts/scales.js";
-import { pct, shortForm } from "../format.js";
+import { pct, screenReason, shortForm } from "../format.js";
 import { NumberField, Segmented, Tag } from "../ui.jsx";
-
-// Short reason codes keep the table compact; the full sentence is the row tooltip.
-function flags(row) {
-  const out = [];
-  if (!row.reasons.length) return out;
-  if (row.n_failed) out.push(`no prediction ${row.n_failed}/${row.n_states}`);
-  if (row.n_negative) out.push(`negative eigenvalue ${row.n_negative}/${row.n_checked}`);
-  if (row.reasons.some((r) => r.includes("NRMSE"))) out.push("pure fit");
-  if (!out.length) out.push(row.reasons[0]);
-  return out;
-}
 
 export default function ScreenView({ report, across, names, wf, onWorkflow, screen, onScreen, overrides, onOverride, onResetOverrides }) {
   const [log, setLog] = useState(true);
@@ -43,6 +32,7 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
               <th className="num">NRMSE {names[1]}</th>
               <th className="num">Outside pure range</th>
               {across ? <th className="num">Temperatures passed</th> : null}
+              {report.temperature_fit ? <th>ΔU (kJ/mol)</th> : null}
               <th>Screen</th>
             </tr>
           </thead>
@@ -60,18 +50,21 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
                 <td className="num">{pct(t.nrmse[1])}</td>
                 <td className="num">{t.n_extrapolated} / {t.n_states}</td>
                 {across ? <td className="num">{passed[t.workflow]} / {across.temperatures.length}</td> : null}
+                {report.temperature_fit ? <td className="energy">{t.energy ? t.energy.map((sites, c) => `${names[c]} ${sites.map((v) => v.toFixed(1)).join(", ")}`).join("; ") : "–"}</td> : null}
                 <td>
-                  <Tag kind={t.admitted ? "ok" : "out"}>{t.admitted ? "admitted" : "excluded"}{t.overridden ? ", manual" : ""}</Tag>
-                  {flags(t).map((f) => (
-                    <span className="flag" key={f}>{f}</span>
-                  ))}
+                  <Tag kind={t.admitted ? "ok" : "out"}>{t.admitted ? "admitted" : "excluded"}</Tag>
+                  {screenReason(t) ? <span className="flag">{screenReason(t)}</span> : null}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="footnote">Admitted: a prediction at every grid state, no negative eigenvalue of the response matrix, and pure-fit NRMSE within the limit.</p>
+      <p className="footnote">
+        Admitted: a prediction at every grid state, no negative eigenvalue of the response matrix, and pure-fit NRMSE within the limit.
+        {report.temperature_fit ? " ΔU: the energy of each site in b(T) = b0 exp(−ΔU/RT)." : ""}
+        {report.measured ? "" : " This temperature has no pure data. The NRMSE compares the fit with the pure data of all temperatures."}
+      </p>
 
       <div className="view-controls" style={{ marginTop: 18 }}>
         <h2 className="row-title" style={{ margin: 0 }}>Pure-component limit of {wf}</h2>

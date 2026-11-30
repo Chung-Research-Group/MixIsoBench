@@ -11,10 +11,10 @@ function edges(values, log) {
 }
 
 // z[i][j] over x[i] (horizontal) and y[j] (vertical). blank(i, j): no value. hatch(i, j): flagged state.
-export default function HeatMap({ title, x, y, z, xlog, xlabel, ylabel, stops, zmax, unit = "", blank, hatch, pick, onPick, onHover, marks = [], height = 310 }) {
+export default function HeatMap({ title, x, y, z, xlog, xlabel, ylabel, stops, zmax, unit = "", blank, hatch, pick, onPick, onHover, marks = [], height = 330 }) {
   const [ref, W] = useWidth();
   const id = useId().replace(/:/g, "");
-  const m = { l: 56, r: 66, t: 8, b: 42 };
+  const m = { l: 66, r: 72, t: 10, b: 50 };
   const w = W - m.l - m.r;
   const h = height - m.t - m.b;
   const ex = edges(x, xlog);
@@ -77,25 +77,25 @@ export default function HeatMap({ title, x, y, z, xlog, xlabel, ylabel, stops, z
           ) : null}
           {xTicks.map((t) => (
             <g key={"x" + t}>
-              <line x1={X(t)} x2={X(t)} y1={h} y2={h + 4} stroke={COLORS.rule} />
-              <text x={X(t)} y={h + 16} textAnchor="middle">{tickText(t)}</text>
+              <line x1={X(t)} x2={X(t)} y1={h} y2={h + 5} stroke={COLORS.ink} />
+              <text x={X(t)} y={h + 18} textAnchor="middle">{tickText(t)}</text>
             </g>
           ))}
           {yTicks.map((t) => (
             <g key={"y" + t}>
-              <line x1={-4} x2={0} y1={Y(t)} y2={Y(t)} stroke={COLORS.rule} />
-              <text x={-7} y={Y(t) + 3.5} textAnchor="end">{tickText(t)}</text>
+              <line x1={-5} x2={0} y1={Y(t)} y2={Y(t)} stroke={COLORS.ink} />
+              <text x={-8} y={Y(t) + 4.2} textAnchor="end">{tickText(t)}</text>
             </g>
           ))}
-          <rect width={w} height={h} fill="none" stroke={COLORS.rule} />
-          <text x={w / 2} y={h + 34} textAnchor="middle" className="axis-label">{xlabel}</text>
-          <text transform={`translate(-42,${h / 2}) rotate(-90)`} textAnchor="middle" className="axis-label">{ylabel}</text>
+          <rect width={w} height={h} fill="none" stroke={COLORS.ink} strokeWidth={1.2} />
+          <text x={w / 2} y={h + 40} textAnchor="middle" className="axis-label">{xlabel}</text>
+          <text transform={`translate(-50,${h / 2}) rotate(-90)`} textAnchor="middle" className="axis-label">{ylabel}</text>
           <g transform={`translate(${w + 14},0)`}>
-            <rect width={12} height={h} fill={`url(#${id}g)`} stroke={COLORS.rule} />
+            <rect width={12} height={h} fill={`url(#${id}g)`} stroke={COLORS.ink} />
             {ticksLinear(0, top, 4).map((t) => (
               <g key={t} transform={`translate(0,${h - (t / top) * h})`}>
-                <line x1={12} x2={16} stroke={COLORS.rule} />
-                <text x={19} y={3.5}>{tickText(t) + unit}</text>
+                <line x1={12} x2={17} stroke={COLORS.ink} />
+                <text x={20} y={4.2}>{tickText(t) + unit}</text>
               </g>
             ))}
           </g>

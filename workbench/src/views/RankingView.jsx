@@ -1,7 +1,7 @@
 import { useState } from "react";
 import LineChart from "../charts/LineChart.jsx";
 import { COLORS } from "../charts/scales.js";
-import { fin, num, pct } from "../format.js";
+import { fin, num, pct, screenReason } from "../format.js";
 import { Empty, Segmented, Tag } from "../ui.jsx";
 
 export default function RankingView({ report, bench, names, wf, onWorkflow, onSave }) {
@@ -40,7 +40,7 @@ export default function RankingView({ report, bench, names, wf, onWorkflow, onSa
               <th className="num">{names[1]}</th>
               <th className="num">Total</th>
               <th className="num">States</th>
-              <th>Screen</th>
+              <th>Screen at {report.temperature} K</th>
             </tr>
           </thead>
           <tbody>
@@ -58,14 +58,19 @@ export default function RankingView({ report, bench, names, wf, onWorkflow, onSa
                   <td className="num">{show(r[metric].q2)}</td>
                   <td className="num">{show(r[metric].q_total)}</td>
                   <td className="num">{r.n_supported} / {r.n_states}</td>
-                  <td>{s ? <Tag kind={s.admitted ? "ok" : "out"}>{s.admitted ? "admitted" : "excluded"}</Tag> : null}</td>
+                  <td>
+                    {s ? <Tag kind={s.admitted ? "ok" : "out"}>{s.admitted ? "admitted" : "excluded"}</Tag> : null}
+                    {s && screenReason(s) ? <span className="flag">{screenReason(s)}</span> : null}
+                  </td>
                 </tr>
               );
             })}
           </tbody>
         </table>
       </div>
-      <p className="footnote">Ranked by the mean of the two component errors on the states that every compared workflow supports.</p>
+      <p className="footnote">
+        Ranked by the mean of the two component errors on the states that every compared workflow supports. Screen: the result of the Screen view at {report.temperature} K, which uses the pure data only. A workflow is excluded if it has no prediction at a grid state, a negative eigenvalue of the response matrix, or a pure-fit NRMSE above the limit. Change the limits on the Screen view.
+      </p>
 
       <h2 className="row-title" style={{ marginTop: 18 }}>{wf}: predicted against reference</h2>
       <div className="cols2">

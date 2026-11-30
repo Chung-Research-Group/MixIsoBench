@@ -1,7 +1,7 @@
 import { useState } from "react";
 import HeatMap from "../charts/HeatMap.jsx";
 import { STOPS } from "../charts/scales.js";
-import { fin, num, pct } from "../format.js";
+import { fin, num, pct, screenReason } from "../format.js";
 import { Segmented, Tag } from "../ui.jsx";
 
 export default function ConsensusView({ report, across, names, wf, onWorkflow, gridLog, onOpenSurface, onDownloadStates }) {
@@ -118,6 +118,7 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
                     <td className="num">{pct(t.distance)}</td>
                     <td>
                       {t.workflow === r.representative ? <Tag kind="rep">representative</Tag> : <Tag kind={t.admitted ? "ok" : "out"}>{t.admitted ? "admitted" : "excluded"}</Tag>}
+                      {screenReason(t) ? <span className="flag">{screenReason(t)}</span> : null}
                     </td>
                   </tr>
                 ))}

@@ -27,6 +27,7 @@ export function pythonConfig() {
       source: entry.source,
       url: entry.url,
       note: entry.note,
+      temperature_fit: Boolean(entry.temperature_fit),
       files: Object.fromEntries(Object.entries(entry.files).map(([key, name]) => [key, read("app", "example", entry.folder, name)])),
     })),
   };

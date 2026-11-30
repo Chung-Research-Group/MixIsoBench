@@ -1,0 +1,8 @@
+material,component_1,component_2,state_id,T_K,P_bar_abs,y1,q1_ref_mol_kg,q2_ref_mol_kg
+structured CALF-20,CO2,N2,dcb-05,295.15,0.97,0.05,1.514,0.17745
+structured CALF-20,CO2,N2,dcb-15,295.15,0.97,0.15,2.1,0.145
+structured CALF-20,CO2,N2,dcb-30,295.15,0.97,0.3,2.3916,0.1
+structured CALF-20,CO2,N2,dcb-40,295.15,0.97,0.4,2.52,0.0788
+structured CALF-20,CO2,N2,dcb-50,295.15,0.97,0.5,2.672,0.06
+structured CALF-20,CO2,N2,dcb-70,295.15,0.97,0.7,2.8,0.0391
+structured CALF-20,CO2,N2,dcb-80,295.15,0.97,0.8,2.9,0.028

@@ -27,13 +27,15 @@ def package_sources():
 
 
 def examples():
-    """The bundled examples, in the order of the page: id, title, source, url, note, and the tables as text."""
+    """The bundled examples, in the order of the page: id, title, source, url, note, the tables as text,
+    and whether the example uses the pure fit with a temperature term."""
     folder = files("mixture_isotherms").joinpath("app", "example")
     listed = []
     for entry in json.loads(folder.joinpath("examples.json").read_text(encoding="utf-8")):
         tables = {key: folder.joinpath(entry["folder"], name).read_text(encoding="utf-8")
                   for key, name in entry["files"].items()}
-        listed.append({**{key: entry[key] for key in ("id", "title", "source", "url", "note")}, "files": tables})
+        listed.append({**{key: entry[key] for key in ("id", "title", "source", "url", "note")}, "files": tables,
+                       "temperature_fit": bool(entry.get("temperature_fit"))})
     return listed
 
 
