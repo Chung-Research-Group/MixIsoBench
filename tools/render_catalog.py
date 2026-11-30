@@ -23,6 +23,11 @@ DISPLAY = {
     "RAST_T_generalized": "Real adsorbed solution theory (RAST), damped Wilson",
     "RAST_DSL_mNRTL": "RAST (modified NRTL)",
     "RAST_DSL_SPD": "RAST (Talu SPD)",
+    "RAST_DSL_ABC": "RAST (Siperstein–Myers ABC)",
+    "RAST_T_Sochard_NRTL": "RAST (ordinary NRTL)",
+    "RAST_T_Sochard_UNIQUAC": "RAST (UNIQUAC)",
+    "RAST_DSL_vanLaar": "RAST (damped van Laar)",
+    "RAST_DSL_SPD_aNRTL": "RAST (spreading-pressure-dependent aNRTL)",
     "dsEL_geometric": "Size-corrected extended Langmuir (geometric mean)",
     "AHEL_uniform": "Heterogeneous extended Langmuir (AHEL, uniform energies)",
     "MREL": "Multiregion extended Langmuir (MREL)",
@@ -40,6 +45,12 @@ NOTES = """## Reading the provenance
 - **Control.** `IAST_tabulated` interpolates measured or simulated pure loadings and uses the [IAST mixture rule (1965)](https://doi.org/10.1002/aic.690110125). Select it separately. [Interpolation implementation, Simon et al. (2016)](https://doi.org/10.1016/j.cpc.2015.11.016)
 
 ## Using the workflows
+
+Sochard's NRTL and UNIQUAC fits use ordinary, composition-dependent activities and separate binary adsorption data. UNIQUAC requires dimensionless molecular volume and surface parameters in component order (`--uniquac-volume R1 R2 --uniquac-surface Q1 Q2`). These equations may retain nonideal activity coefficients at vanishing total loading. [Sochard et al.](https://doi.org/10.1002/aic.12220)
+
+The gBET example, Sochard residual checks and VEMC fitting equations are documented separately. [Generalized BET](gbet.md), [composition-dependent RAST](sochard.md), [virial excess mixing coefficients](vemc.md)
+
+For generalized BET supply `--gbet-input` with the temperature-specific first-layer parameters and dew points at the evaluated gas compositions. For `RAST_DSL_SPD_aNRTL` supply the independent reference vacancy capacity using `--vacancy-capacity` (mol/kg). ABC and damped van Laar use binary calibration at the evaluation temperature. [Original models and applicability](literature-coverage.md)
 
 Supply two pure isotherms at one temperature, component fugacities in bar and absolute loadings in mol/kg. RAST and calibrated generalized Langmuir also need separate binary data. Both generalized Langmuir variants require molecular area ratios, and CAMT needs the shared site capacity. The [CSV registry](../src/mixture_isotherms/data/workflows.csv) lists inputs, calibration, fitting choices and sources by ID.
 

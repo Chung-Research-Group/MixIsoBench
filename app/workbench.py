@@ -23,19 +23,21 @@ INPUT_LABELS = {
 }
 
 
-def calculate(inputs, workflows, ratios, site_capacity=None):
+def calculate(inputs, workflows, ratios, site_capacity=None, vacancy_capacity=None, uniquac_volume=None, uniquac_surface=None):
     """Call the same entry point used by the CLI and return its unmodified CSV output."""
     with TemporaryDirectory(prefix="mixisobench-") as tmp:
         folder = Path(tmp)
         paths = {}
         for key, content in inputs.items():
             if content is not None:
-                paths[key] = folder / f"{key}.csv"
+                paths[key] = folder / ("gbet.json" if key == "gbet" else f"{key}.csv")
                 paths[key].write_bytes(content)
         output, comparison = folder / "predictions.csv", folder / "comparison.csv"
         run_predictions(Namespace(pure_1=paths["pure_1"], pure_2=paths["pure_2"],
                                   states=paths["states"], calibration=paths.get("calibration"),
                                   workflow=workflows, area_ratios=ratios, site_capacity=site_capacity,
+                                  vacancy_capacity=vacancy_capacity, gbet_input=paths.get("gbet"),
+                                  uniquac_volume=uniquac_volume, uniquac_surface=uniquac_surface,
                                   output=output, summary=None, comparison=comparison))
         return output.read_bytes(), comparison.read_bytes()
 
@@ -119,6 +121,9 @@ def main():
                 "Binary fit": row["binary_calibration"] == "true",
                 "Area ratios": row["area_ratios_required"] == "true",
                 "Site capacity": row.get("site_capacity_required") == "true",
+                "Vacancy capacity": row.get("vacancy_capacity_required") == "true",
+                "Dew state": row.get("vle_required") == "true",
+                "UNIQUAC volume and surface": row.get("uniquac_structure_required") == "true",
             })
         st.dataframe(catalog_rows, hide_index=True, column_config={
             "Source": st.column_config.LinkColumn("Source", display_text="Paper"),
@@ -128,13 +133,23 @@ def main():
         ratio_text = st.text_input("Molecular-area ratios for the Chen models",
                                    help="Enter two positive dimensionless values in component order, separated by a space. Leave empty if unknown.")
     capacity_text = ""
+    vacancy_text = ""
+    volume_text = surface_text = ""
+    if "RAST_T_Sochard_UNIQUAC" in selected:
+        volume_text = st.text_input("UNIQUAC volume parameters (r₁ r₂)", help="Dimensionless values in gas component order.")
+        surface_text = st.text_input("UNIQUAC surface parameters (q₁ q₂)", help="Dimensionless values in gas component order.")
+    if "gBET_VLE" in selected:
+        upload = st.file_uploader("gBET parameters and vapor–liquid dew points", type="json", key="gbet")
+        inputs["gbet"] = upload.getvalue() if upload is not None else None
+    if "RAST_DSL_SPD_aNRTL" in selected:
+        vacancy_text = st.text_input("Reference capacity of the empty surface (mol/kg)", help="Used to set the spreading-pressure scale in SPD-aNRTL.")
     if "CAMT_GM" in selected:
         capacity_text = st.text_input("Shared site capacity for CAMT (mol/kg)",
                                       help="Use the molar inventory of singly occupied adsorption sites accessible to both gases.")
     calibration_needed = any(registry[key]["binary_calibration"].lower() == "true" for key in selected)
     if not calibration_needed:
         inputs["calibration"] = None
-    signature = (source, tuple(selected), ratio_text, capacity_text,
+    signature = (source, tuple(selected), ratio_text, capacity_text, vacancy_text, volume_text, surface_text,
                  tuple(sha256(value).digest() if value is not None else None for value in inputs.values()))
     if st.button("Calculate predictions", type="primary", disabled=not selected):
         if any(inputs[key] is None for key in ("pure_1", "pure_2", "states")):
@@ -145,7 +160,10 @@ def main():
             if ratios is not None and len(ratios) != 2:
                 raise ValueError("Enter two molecular-area ratios.")
             with st.spinner("Fitting and evaluating the selected models…"):
-                result = calculate(inputs, selected, ratios, float(capacity_text) if capacity_text.strip() else None)
+                result = calculate(inputs, selected, ratios, float(capacity_text) if capacity_text.strip() else None,
+                                   float(vacancy_text) if vacancy_text.strip() else None,
+                                   [float(v) for v in volume_text.split()] or None,
+                                   [float(v) for v in surface_text.split()] or None)
         except (ValueError, OSError) as exc:
             st.error(str(exc))
             return

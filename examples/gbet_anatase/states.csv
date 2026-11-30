@@ -1,0 +1,4 @@
+material,state_id,T_K,P_bar_abs,y1
+anatase,binary_010,78.2,0.10,0.502
+anatase,binary_020,78.2,0.20,0.502
+anatase,binary_030,78.2,0.30,0.502

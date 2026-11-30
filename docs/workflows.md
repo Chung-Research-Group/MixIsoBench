@@ -1,6 +1,6 @@
 # Binary adsorption models
 
-53 workflows in 6 families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
+60 workflows in 6 families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
 
 ![Six views of an adsorbed mixture: competition for sites, unequal molecular footprints, occupation of a lattice, growth of successive layers, mixing in an adsorbed solution, and the neighbours around an adsorbed molecule.](assets/model-families.svg)
 
@@ -40,6 +40,7 @@
 | Model | Formulation source | Workflow IDs |
 | --- | --- | --- |
 | Extended single-site BET | [Gritti & Guiochon (2003)](https://doi.org/10.1016/S0021-9797(03)00332-1) | `BET_free`, `BET_common` |
+| Generalized BET (gBET) | [Hamid & Chen (2024)](https://doi.org/10.1021/acs.iecr.4c00666) | `gBET_VLE` |
 | Extended dual-site BET (DSBET) | [Wilkins et al. (2025)](https://doi.org/10.1021/acs.iecr.5c02627) | `DBET_free_aligned`, `DBET_free_crossed`, `DBET_common_aligned`, `DBET_common_crossed`, `DBET_common_EES` |
 
 ## Adsorbed solution theories
@@ -50,9 +51,15 @@
 | RAST (Talu SPD) | [Talu & Zwiebel (1986)](https://doi.org/10.1002/aic.690320805) | `RAST_DSL_SPD` |
 | Heterogeneous ideal adsorbed solution (HIAS) | [Valenzuela, Myers, Talu & Zwiebel (1988)](https://doi.org/10.1002/aic.690340306) | `HIAS_binomial` |
 | Real adsorbed solution theory (RAST), damped Wilson | [Talu & Myers (1988)](https://doi.org/10.1002/aic.690341114) | `RAST_DSL`, `RAST_T`, `RAST_T_generalized` |
+| RAST (Siperstein–Myers ABC) | [Siperstein & Myers (2001)](https://doi.org/10.1002/aic.690470520) | `RAST_DSL_ABC` |
+| Virial excess mixing coefficient model (VEMC) | [Qi & LeVan (2005)](https://doi.org/10.1021/ie049110v) | `VEMC_T` |
+| RAST (UNIQUAC) | [Sochard et al. (2010)](https://doi.org/10.1002/aic.12220) | `RAST_T_Sochard_UNIQUAC` |
+| RAST (ordinary NRTL) | [Sochard et al. (2010)](https://doi.org/10.1002/aic.12220) | `RAST_T_Sochard_NRTL` |
 | Segregated IAST (SIAST) | [Swisher, Lin, Kim & Smit (2013)](https://doi.org/10.1002/aic.14058) | `SIAST_DSL_aligned`, `SIAST_DSL_crossed` |
 | Adsorbed solution theory (AST-aNRTL) | [Tun & Chen (2020)](https://doi.org/10.1002/aic.16243) | `aNRTL_tL_predictive` |
+| RAST (damped van Laar) | [Luberti et al. (2021)](https://doi.org/10.1007/s10450-021-00324-w) | `RAST_DSL_vanLaar` |
 | RAST (modified NRTL) | [Yancey et al. (2022)](https://doi.org/10.1021/acs.langmuir.2c01491) | `RAST_DSL_mNRTL` |
+| RAST (spreading-pressure-dependent aNRTL) | [Vyawahare et al. (2023)](https://doi.org/10.1007/s10450-023-00414-x) | `RAST_DSL_SPD_aNRTL` |
 
 ## Local-composition models
 
@@ -68,6 +75,12 @@
 - **Control.** `IAST_tabulated` interpolates measured or simulated pure loadings and uses the [IAST mixture rule (1965)](https://doi.org/10.1002/aic.690110125). Select it separately. [Interpolation implementation, Simon et al. (2016)](https://doi.org/10.1016/j.cpc.2015.11.016)
 
 ## Using the workflows
+
+Sochard's NRTL and UNIQUAC fits use ordinary, composition-dependent activities and separate binary adsorption data. UNIQUAC requires dimensionless molecular volume and surface parameters in component order (`--uniquac-volume R1 R2 --uniquac-surface Q1 Q2`). These equations may retain nonideal activity coefficients at vanishing total loading. [Sochard et al.](https://doi.org/10.1002/aic.12220)
+
+The gBET example, Sochard residual checks and VEMC fitting equations are documented separately. [Generalized BET](gbet.md), [composition-dependent RAST](sochard.md), [virial excess mixing coefficients](vemc.md)
+
+For generalized BET supply `--gbet-input` with the temperature-specific first-layer parameters and dew points at the evaluated gas compositions. For `RAST_DSL_SPD_aNRTL` supply the independent reference vacancy capacity using `--vacancy-capacity` (mol/kg). ABC and damped van Laar use binary calibration at the evaluation temperature. [Original models and applicability](literature-coverage.md)
 
 Supply two pure isotherms at one temperature, component fugacities in bar and absolute loadings in mol/kg. RAST and calibrated generalized Langmuir also need separate binary data. Both generalized Langmuir variants require molecular area ratios, and CAMT needs the shared site capacity. The [CSV registry](../src/mixture_isotherms/data/workflows.csv) lists inputs, calibration, fitting choices and sources by ID.
 

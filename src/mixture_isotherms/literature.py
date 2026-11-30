@@ -1,9 +1,13 @@
 """Published mixture adsorption models outside the original 44 workflows."""
 
-IDS = {"IAST_JS", "RAST_DSL_mNRTL", "RAST_DSL_SPD", "MREL", "MR_MSL", "VSM_aNRTL", "CAMT_GM"}
+REFERENCE_RAST = {"RAST_DSL_ABC", "RAST_DSL_SPD_aNRTL", "RAST_DSL_vanLaar"}
+IDS = {"IAST_JS", "RAST_DSL_mNRTL", "RAST_DSL_SPD", "MREL", "MR_MSL", "VSM_aNRTL", "CAMT_GM"} | REFERENCE_RAST
 
 
 def train(workflow, pure, calibration=None, *, site_capacity=None):
+    if workflow in REFERENCE_RAST:
+        from .rast_reference import train as train_reference
+        return train_reference(workflow, pure, calibration, site_capacity=site_capacity)
     if workflow == "VSM_aNRTL":
         from .vsm_anrtl import train as train_vsm
         return train_vsm(workflow, pure, calibration=calibration)

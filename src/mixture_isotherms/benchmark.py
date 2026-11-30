@@ -1,4 +1,4 @@
-"""Rank the v162 benchmark and check its archived predictions without refitting."""
+"""Rank versioned adsorption benchmark scores and check archived predictions without refitting."""
 
 import argparse
 import csv
@@ -20,10 +20,11 @@ SCORE_FIELDS = ("grid_n", "css_n", "grid_MAE_molkg", "css_MAE_molkg",
                 "grid_MAPE_pct", "css_MAPE_pct")
 
 
-def workflow_registry(extended=False, sensitivity=False):
-    """Select the exact numbered models scored in the 44-, 46- or 51-workflow archive."""
-    last_row = 51 if sensitivity else 46 if extended else 44
-    return {key: row for key, row in numbered_workflows().items() if int(row["row"]) <= last_row}
+def workflow_registry(extended=False, sensitivity=False, activity=False):
+    """Select the workflows evaluated over the same grid and bed conditions."""
+    last_row = 51 if sensitivity or activity else 46 if extended else 44
+    extras = {"RAST_DSL_ABC", "RAST_DSL_vanLaar"} if activity else set()
+    return {key: row for key, row in numbered_workflows().items() if int(row["row"]) <= last_row or key in extras}
 
 
 def read_scores(path, registry):
@@ -34,6 +35,8 @@ def read_scores(path, registry):
             member = "extension-analysis/grid_css_scores_46.csv" if "IAST_JS" in registry else archive.SCORES
             if "MREL" in registry:
                 member = "additional-models/component_scores.csv"
+            if "RAST_DSL_ABC" in registry:
+                member = "activity-models/component_scores_53.csv"
             content = archive.member_bytes(zipped, member, 1024 * 1024)
     else:
         with path.open("rb") as source:
@@ -133,6 +136,7 @@ def main(argv=None):
     rank.add_argument("--material", choices=MATERIALS, help="default: both")
     rank.add_argument("--extended", action="store_true", help="Use the 46 loading workflows in v164 Supplementary Data 1 or a 46-workflow score CSV")
     rank.add_argument("--include-sensitivity", action="store_true", help="Include the additional pure-input models with complete grid and bed scores in the v165 archive")
+    rank.add_argument("--include-activity", action="store_true", help="Use all 53 workflows with grid and bed scores in the v173 archive")
     rank.add_argument("--group", choices=("all", "pure", "binary"), default="all")
     rank.add_argument("--grid-metric", choices=METRICS, default="mape")
     rank.add_argument("--bed-metric", choices=METRICS, default="mae")
@@ -147,7 +151,8 @@ def main(argv=None):
     verify = sub.add_parser("verify", help="recompute all grid and bed scores and check sample counts")
     verify.add_argument("input", type=Path, help="v162 Supplementary Data 1 ZIP")
     args = parser.parse_args(argv)
-    registry = workflow_registry(getattr(args, "extended", False), getattr(args, "include_sensitivity", False))
+    registry = workflow_registry(getattr(args, "extended", False), getattr(args, "include_sensitivity", False),
+                                 getattr(args, "include_activity", False))
     try:
         output = getattr(args, "output", None)
         if output is not None and output.resolve() == args.input.resolve():

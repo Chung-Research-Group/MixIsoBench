@@ -43,6 +43,16 @@ class PaperBenchmarkTests(unittest.TestCase):
         self.assertEqual(primary - legacy, {"IAST_JS", "RAST_DSL_mNRTL"})
         self.assertEqual(tested - primary, {"MREL", "AHEL_uniform", "HIAS_binomial", "MR_MSL", "VSM_aNRTL"})
         self.assertTrue({"CAMT_GM", "RAST_DSL_SPD", "IAST_tabulated"}.isdisjoint(tested))
+        self.assertEqual(set(b.workflow_registry(activity=True)) - tested, {"RAST_DSL_ABC", "RAST_DSL_vanLaar"})
+
+    def test_activity_archive_uses_validated_source_rows(self):
+        self.registry = b.workflow_registry(activity=True)
+        path = self.folder / "scores.zip"
+        with ZipFile(path, "w") as zipped:
+            zipped.writestr("activity-models/component_scores_53.csv", self.synthetic_csv())
+        records = b.read_scores(path, self.registry)
+        self.assertEqual(len(records), 212)
+        self.assertEqual(len(b.rank_workflows(records, self.registry, "GIS")), 53)
 
     def test_registry_and_equal_gas_weight(self):
         self.assertEqual(len(self.registry), 44)

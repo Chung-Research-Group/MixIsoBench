@@ -1,0 +1,20 @@
+{
+  "material": "anatase",
+  "components": ["O2", "N2"],
+  "isotherms": [{
+    "T_K": 78.2,
+    "parameters": {
+      "capacity_phi_mol_kg": 0.13046,
+      "area_ratios": [1.09625, 1.01920],
+      "affinity_bar_inv": [2972.28, 11485.05],
+      "tau_phi": [-2.38, -5.78],
+      "tau12": 1.77
+    },
+    "dew_points": [{
+      "y1": 0.502,
+      "dew_pressure_bar": 0.410,
+      "liquid_mole_fractions": [0.830, 0.170],
+      "eta": 1.17
+    }]
+  }]
+}

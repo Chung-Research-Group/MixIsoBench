@@ -1,14 +1,14 @@
 # Reproducing the paper benchmark
 
-The CO₂/CH₄ study compares 51 workflows for AFG and GIS at the same equilibrium grid and column conditions. The tabulated IAST control has its own pure-fugacity coverage. Talu SPD predicts adsorbed composition, and the shared site capacity required by CAMT was unavailable. [Model catalogue](workflows.md)
+The CO₂/CH₄ study compares 53 workflows over the same operating grid and column conditions. Other models have separate tests or require additional physical inputs. For instance, gBET requires a dew state and the Talu SPD workflow predicts adsorbed composition on one calibrated isobar. [Model catalogue](workflows.md)
 
-Supply the manuscript’s Supplementary Data 1 ZIP. The following command compares all 51 for an archive from v165 or later.
+Supply the manuscript’s v173 Supplementary Data 1 ZIP. This command reads the component scores, checks their eligibility counts and ranks the workflows using your selected grid and bed metrics.
 
 ```sh
-python -m mixture_isotherms.benchmark rank supplementary-data-1.zip --include-sensitivity --output paper_ranks.csv
+python -m mixture_isotherms.benchmark rank supplementary-data-1.zip --include-activity --output paper_ranks.csv
 ```
 
-The grid selection uses mean absolute percentage error. The bed comparison uses mean absolute error in mol/kg. Both give the two component means equal weight. Earlier archive comparisons remain available with the default rank command (44 workflows) and `--extended` (46 workflows).
+The grid selection uses mean absolute percentage error. The bed comparison uses mean absolute error in mol/kg. Both give the two component means equal weight. Earlier archive comparisons remain available with the default rank command (44 workflows), `--extended` (46) and `--include-sensitivity` (51).
 
 | Task | Command |
 | --- | --- |
