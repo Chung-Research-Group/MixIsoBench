@@ -62,7 +62,7 @@ The [machine-readable registry](src/mixture_isotherms/data/workflows.csv) gives 
 
 The CLI assumes ideal-gas partial fugacities, absolute component uptake in mol/kg and one pair of pure isotherms per evaluation temperature. Gas 1 in the pure file corresponds to `y1` and `q1_ref_mol_kg` throughout. The generalized Langmuir workflows also require molecular footprint ratios. `--workflow all` reports the status of every workflow, including missing inputs or a fit that failed. [CLI and calibration examples](examples/synthetic/README.md)
 
-An optional archive reader can rescore saved model predictions from a separately supplied companion dataset. All input data distributed in this repository are synthetic. [Archive format and reproduction commands](docs/paper-benchmark.md)
+An optional archive reader can rescore saved model predictions from a separately supplied companion dataset. The input data in `examples/synthetic` are synthetic. The input data in `examples/calf20_co2_n2` are measured data from the paper that its README cites. [Archive format and reproduction commands](docs/paper-benchmark.md)
 
 ## Run the tests
 

@@ -27,7 +27,7 @@ where = ["src"]
 version = {attr = "mixture_isotherms.__version__"}
 
 [tool.setuptools.package-data]
-mixture_isotherms = ["data/*.csv", "app/*.html", "app/example/*.csv", "app/licenses/*.txt"]
+mixture_isotherms = ["data/*.csv", "app/*.html", "app/example/*.json", "app/example/*/*.csv", "app/licenses/*.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

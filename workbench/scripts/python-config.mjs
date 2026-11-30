@@ -21,11 +21,13 @@ export function pythonConfig() {
     pyodide: pick("PYODIDE_URL"),
     repository: pick("REPOSITORY"),
     package: files,
-    example: {
-      pure_1: read("app", "example", "pure_1.csv"),
-      pure_2: read("app", "example", "pure_2.csv"),
-      states: read("app", "example", "validation.csv"),
-      calibration: read("app", "example", "calibration.csv"),
-    },
+    examples: JSON.parse(read("app", "example", "examples.json")).map((entry) => ({
+      id: entry.id,
+      title: entry.title,
+      source: entry.source,
+      url: entry.url,
+      note: entry.note,
+      files: Object.fromEntries(Object.entries(entry.files).map(([key, name]) => [key, read("app", "example", entry.folder, name)])),
+    })),
   };
 }

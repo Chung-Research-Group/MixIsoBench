@@ -8,7 +8,7 @@ from pathlib import Path
 
 from mixture_isotherms import __version__
 from mixture_isotherms.cli import main
-from mixture_isotherms.workbench import EXAMPLE, PYODIDE_URL, build_workbench
+from mixture_isotherms.workbench import PYODIDE_URL, build_workbench, examples
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "src" / "mixture_isotherms"
@@ -32,12 +32,36 @@ class WorkbenchPage(unittest.TestCase):
         for name, text in config["package"].items():
             self.assertEqual(text, (ROOT / "src" / name).read_text(encoding="utf-8"), name)
         self.assertIn("mixture_isotherms/data/workflows.csv", config["package"])
-        self.assertEqual(set(config["example"]), set(EXAMPLE))
+        self.assertEqual(config["examples"], examples())
+        self.assertEqual([entry["id"] for entry in config["examples"]], ["calf20-co2-n2", "synthetic"])
+        for entry in config["examples"]:
+            self.assertTrue({"pure_1", "pure_2"} <= set(entry["files"]), entry["id"])
+            self.assertTrue(entry["title"] and entry["note"], entry["id"])
 
-    def test_bundled_example_equals_the_documented_example(self):
-        for name in EXAMPLE.values():
-            self.assertEqual((PACKAGE / "app" / "example" / name).read_bytes(),
-                             (ROOT / "examples" / "synthetic" / name).read_bytes(), name)
+    def test_bundled_examples_equal_the_documented_examples(self):
+        listed = json.loads((PACKAGE / "app" / "example" / "examples.json").read_text(encoding="utf-8"))
+        for entry in listed:
+            for name in entry["files"].values():
+                self.assertEqual((PACKAGE / "app" / "example" / entry["folder"] / name).read_bytes(),
+                                 (ROOT / "examples" / entry["folder"] / name).read_bytes(), f"{entry['folder']}/{name}")
+
+    def test_measured_example_runs(self):
+        from mixture_isotherms.web import Session
+        tables = examples()[0]["files"]
+        session = Session(tables["pure_1"], tables["pure_2"], states=tables["states"])
+        self.assertEqual(session.temperatures(), [298.15, 303.15, 313.15, 333.15, 353.15])
+        self.assertEqual(session.labels["material"], "structured CALF-20")
+        scored = session.benchmark(["dsEL_P2", "DSL_common_EES", "IAST_DSL"])
+        ranking = {row["workflow"]: row for row in scored["ranking"]}
+        self.assertEqual(ranking["dsEL_P2"]["n_supported"], 7)
+        # CO2 is predicted within a few percent. The weakly adsorbed N2 decides the ranking.
+        self.assertLess(ranking["dsEL_P2"]["mape"]["q1"], 5)
+        self.assertLess(ranking["DSL_common_EES"]["mape"]["q1"], 5)
+        self.assertLess(ranking["dsEL_P2"]["mape"]["q2"], 15)
+        self.assertGreater(ranking["DSL_common_EES"]["mape"]["q2"], 30)
+        # IAST needs the pure N2 isotherm far above the measured pressures: every state is an extrapolation.
+        self.assertFalse(ranking["IAST_DSL"]["in_common_group"])
+        self.assertEqual(ranking["IAST_DSL"]["n_extrapolated"], 7)
 
     def test_pyodide_url_can_point_to_a_mirror(self):
         self.assertEqual(config_of(build_workbench("https://example.org/pyodide"))["pyodide"],

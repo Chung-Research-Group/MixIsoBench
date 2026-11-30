@@ -1,0 +1,20 @@
+[
+  {
+    "id": "calf20-co2-n2",
+    "title": "CALF-20: CO2 and N2 (measured)",
+    "folder": "calf20_co2_n2",
+    "files": {"pure_1": "pure_1.csv", "pure_2": "pure_2.csv", "states": "validation.csv"},
+    "source": "T. T. T. Nguyen, J.-B. Lin, G. K. H. Shimizu, A. Rajendran, Chem. Eng. J. 442 (2022) 136263",
+    "url": "https://doi.org/10.1016/j.cej.2022.136263",
+    "note": "Measured data. Pure isotherms: volumetric, 25 to 80 °C, structured CALF-20 with 20 wt% binder. Binary states: column breakthrough at 0.97 bar and about 22 °C, compared here with the 25 °C pure isotherms."
+  },
+  {
+    "id": "synthetic",
+    "title": "Synthetic: CO2 and CH4",
+    "folder": "synthetic",
+    "files": {"pure_1": "pure_1.csv", "pure_2": "pure_2.csv", "states": "validation.csv", "calibration": "calibration.csv"},
+    "source": "",
+    "url": "",
+    "note": "Synthetic data from a two-site Langmuir equation at 300 K. Use it to check the software and the units."
+  }
+]

@@ -1,0 +1,120 @@
+import LineChart from "../charts/LineChart.jsx";
+import { COLORS } from "../charts/scales.js";
+import { fin, num } from "../format.js";
+
+const STYLES = [
+  { color: "#7a3ec8", dash: "8 4" },
+  { color: "#c2410c", dash: "2 4" },
+  { color: "#0b7285", dash: "10 3 2 3" },
+  { color: "#a61e4d", dash: "5 2" },
+];
+const fraction = (q1, q2) => (fin(q1) && fin(q2) && q1 + q2 > 0 ? q1 / (q1 + q2) : NaN);
+const selectivity = (q1, q2, y) => (fin(q1) && fin(q2) && q1 > 0 && q2 > 0 && y > 0 && y < 1 ? q1 / q2 / (y / (1 - y)) : NaN);
+
+// Reduced spreading pressure of a pure gas, psi = integral of q d ln f, in mol/kg.
+// Below the first point the isotherm is taken as linear, so the integral to that point is its loading.
+function spreading(f, q) {
+  const out = [];
+  let sum = fin(q[0]) ? q[0] : NaN;
+  out.push(sum);
+  for (let k = 1; k < f.length; k += 1) {
+    sum += 0.5 * (q[k] + q[k - 1]) * Math.log(f[k] / f[k - 1]);
+    out.push(sum);
+  }
+  return out;
+}
+
+export default function DiagramsView({ report, names, wf, pick, onPick, refs, gridLog, compare, onCompare }) {
+  const r = report;
+  const [pi, pj] = pick;
+  const w = r.workflows.indexOf(wf);
+  const step = Math.abs(Math.log(r.P[Math.min(pi + 1, r.P.length - 1)] / r.P[Math.max(pi - 1, 0)])) / 4;
+  const near = (list, i) => list.filter((s) => Math.abs(Math.log(s.P_bar_abs / r.P[i])) <= Math.abs(Math.log(r.P[Math.min(i + 1, r.P.length - 1)] / r.P[Math.max(i - 1, 0)])) / 4);
+  const both = refs.filter((s) => fin(s.q1_ref_mol_kg) && fin(s.q2_ref_mol_kg));
+  const here = both.filter((s) => Math.abs(Math.log(s.P_bar_abs / r.P[pi])) <= step);
+  const dy = (r.y1[1] - r.y1[0]) / 2;
+  const shown = compare.filter((k) => r.workflows.includes(k) && k !== wf);
+
+  // One line for each source: the selected workflow, the consensus and the workflows to compare.
+  const sources = [
+    { label: wf, color: COLORS.c1, width: 2.6, q: [r.q1[w], r.q2[w]] },
+    { label: "Consensus", color: COLORS.ink, dash: "5 4", width: 1.8, q: [r.consensus.q1, r.consensus.q2] },
+    ...shown.map((k, n) => ({ label: k, ...STYLES[n % STYLES.length], width: 1.9, q: [r.q1[r.workflows.indexOf(k)], r.q2[r.workflows.indexOf(k)]] })),
+  ];
+  const line = (source, x, y) => ({ label: source.label, color: source.color, dash: source.dash, width: source.width, x, y });
+  const alongY = (fn) => sources.map((s) => line(s, r.y1, r.y1.map((y, j) => fn(s.q[0][pi][j], s.q[1][pi][j], y))));
+  const alongP = (fn) => sources.map((s) => line(s, r.P, r.P.map((_, i) => fn(s.q[0][i][pj], s.q[1][i][pj], r.y1[pj]))));
+  const points = (list, x, y) => (list.length ? [{ label: "Reference", color: COLORS.ref, points: true, x: list.map(x), y: list.map(y) }] : []);
+  const atY = both.filter((s) => Math.abs(s.y1 - r.y1[pj]) <= dy);
+  const rest = r.workflows.filter((k) => k !== wf && !shown.includes(k));
+  const psi = r.pure.map((p) => spreading(p.curve_f, p.curve[w]));
+
+  return (
+    <div className="view">
+      <div className="view-controls">
+        <label className="field">
+          <span>Pressure</span>
+          <select id="diagram-pressure" value={pi} onChange={(e) => onPick([parseInt(e.target.value, 10), pj])}>
+            {r.P.map((p, i) => (
+              <option key={i} value={i}>{num(p)} bar{near(both, i).length ? " (binary states)" : ""}</option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          <span>Compare with</span>
+          <select id="diagram-compare" value="" disabled={shown.length >= STYLES.length} onChange={(e) => e.target.value && onCompare([...shown, e.target.value])}>
+            <option value="">Add a workflow</option>
+            {rest.map((k) => (
+              <option key={k} value={k}>{k}</option>
+            ))}
+          </select>
+        </label>
+        {shown.map((k) => (
+          <button key={k} type="button" className="button" title="Remove" onClick={() => onCompare(shown.filter((v) => v !== k))}>{k} ×</button>
+        ))}
+      </div>
+
+      <div className="cols2" id="diagrams">
+        <LineChart
+          title={`Adsorbed-phase composition at ${num(r.P[pi])} bar`}
+          xlabel={`Gas mole fraction of ${names[0]}, y1`}
+          ylabel={`Adsorbed mole fraction of ${names[0]}, x1`}
+          xdomain={[0, 1]}
+          ydomain={[0, 1]}
+          legendAt="br"
+          series={[{ color: COLORS.rule, width: 1, x: [0, 1], y: [0, 1], legend: false }, ...alongY((q1, q2) => fraction(q1, q2)), ...points(here, (s) => s.y1, (s) => fraction(s.q1_ref_mol_kg, s.q2_ref_mol_kg))]}
+        />
+        <LineChart
+          title={`Selectivity at ${num(r.P[pi])} bar`}
+          xlabel={`Gas mole fraction of ${names[0]}, y1`}
+          ylabel={`Selectivity, (x1/x2) / (y1/y2)`}
+          xdomain={[0, 1]}
+          ylog
+          legendAt="bl"
+          series={[...alongY(selectivity), ...points(here, (s) => s.y1, (s) => selectivity(s.q1_ref_mol_kg, s.q2_ref_mol_kg, s.y1))]}
+        />
+        <LineChart
+          title={`Selectivity at y1 = ${num(r.y1[pj])}`}
+          xlabel="Total pressure (bar)"
+          ylabel={`Selectivity, (x1/x2) / (y1/y2)`}
+          xlog={gridLog}
+          ylog
+          legendAt="bl"
+          series={[...alongP(selectivity), ...points(atY, (s) => s.P_bar_abs, (s) => selectivity(s.q1_ref_mol_kg, s.q2_ref_mol_kg, s.y1))]}
+        />
+        <LineChart
+          title={`Spreading pressure of the pure gases, ${wf}`}
+          xlabel="Fugacity (bar)"
+          ylabel="Spreading pressure, ψ (mol/kg)"
+          xlog
+          ylog
+          legendAt="br"
+          series={r.pure.map((p, c) => ({ label: names[c], color: c ? COLORS.c2 : COLORS.c1, width: 2.4, x: p.curve_f, y: psi[c] }))}
+        />
+      </div>
+      <p className="footnote">
+        x1 = q1 / (q1 + q2). Rings: binary states near this pressure or composition. ψ is the integral of q d ln f over the pure-component limit of the workflow, linear below the first data point. Ideal adsorbed solution theory needs both pure gases at the same ψ.
+      </p>
+    </div>
+  );
+}

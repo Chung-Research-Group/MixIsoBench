@@ -104,7 +104,8 @@ class Session:
         self.available = cli.providers()
         self.registry = cli.catalog(self.available)
         self._cache = {}
-        self._analysis = None
+        self._analyses = {}      # temperature (K) -> analysis
+        self._analysis = None    # the analysis at the first temperature of the last run
 
     # ------------------------------------------------------------------ inputs
 
@@ -135,6 +136,7 @@ class Session:
             "version": __version__, "labels": self.labels, "temperatures": temps, "pure": pure,
             "n_states": len(self.states),
             "state_temperatures": sorted({s["T_K"] for s in self.states}),
+            "state_pressures": sorted({s["P_bar_abs"] for s in self.states}),
             "references": references,
             "calibration": {str(t): len(pairs[0]) for t, pairs in self.calibration.items()},
             "area_ratios": self.area_ratios,
@@ -239,17 +241,22 @@ class Session:
         return {"state_id": name, "T_K": float(temperature), "P_bar_abs": float(pressure), "y1": float(y1)}
 
     def analyze(self, workflows, temperature, pressures, y1, *, stride=2, n_curve=60, progress=None):
-        """Fit the workflows and evaluate them on a (pressure, composition) grid at one temperature.
+        """Fit the workflows and evaluate them on a (pressure, composition) grid.
 
-        Returns nothing. Results are kept for ``report``. For each workflow this stores the
-        loading surfaces of both gases, the pure-component limits at the pure data and on a
-        dense fugacity grid, and the sign test of the response matrix dn_i/dln f_j on every
-        ``stride``-th node.
+        ``temperature`` is one temperature or a list of temperatures (K). Each temperature has
+        its own fits, as in the command line tool, and uses the same grid. Returns nothing.
+        Results are kept for ``report`` and ``reports``. For each workflow and temperature this
+        stores the loading surfaces of both gases, the pure-component limits at the pure data
+        and on a dense fugacity grid, and the sign test of the response matrix dn_i/dln f_j on
+        every ``stride``-th node.
         """
         _drain(self._analyze_steps(workflows, temperature, pressures, y1, stride=stride, n_curve=n_curve,
                                    progress=progress))
 
     def _analyze_steps(self, workflows, temperature, pressures, y1, *, stride=2, n_curve=60, progress=None):
+        temperatures = list(dict.fromkeys(float(t) for t in np.atleast_1d(temperature)))
+        if not temperatures:
+            raise ValueError("Give one temperature or more")
         pressures = np.asarray(pressures, dtype=float)
         y1 = np.asarray(y1, dtype=float)
         if (pressures.ndim != 1 or y1.ndim != 1 or len(pressures) < 2 or len(y1) < 2
@@ -257,6 +264,20 @@ class Session:
                 or np.any(pressures <= 0) or np.any(np.diff(pressures) <= 0)
                 or np.any(y1 < 0) or np.any(y1 > 1) or np.any(np.diff(y1) <= 0)):
             raise ValueError("The grid needs increasing positive pressures and increasing y1 between 0 and 1")
+        for value in temperatures:
+            self.pure_data(value)                                   # raises if a temperature has no pure data
+        self._analyses, self._analysis = {}, None
+        done = {}
+        for n, value in enumerate(temperatures):
+            note = progress
+            if progress is not None and len(temperatures) > 1:
+                def note(part, whole, label, n=n, value=value):
+                    fraction = (n + (part / whole if whole else 0.0)) / len(temperatures)
+                    progress(round(1000 * fraction), 1000, f"{label} at {value:g} K" if label else "")
+            done[value] = yield from self._analyze_one(workflows, value, pressures, y1, stride, n_curve, note)
+        self._analyses, self._analysis = done, done[temperatures[0]]
+
+    def _analyze_one(self, workflows, temperature, pressures, y1, stride, n_curve, progress):
         data = self.pure_data(temperature)
         states = []
         for i, pressure in enumerate(pressures):
@@ -325,14 +346,23 @@ class Session:
                 lowest = np.linalg.eigvalsh(sym[w])[0]
                 checked[w, i, j] = True
                 negative[w, i, j] = lowest < -_EIGEN_TOL * np.abs(jac[w]).max()
-        self._analysis = {
+        return {
             "temperature": float(temperature), "workflows": workflows, "P": pressures, "y1": y1, "q": q,
             "status": status, "detail": detail, "nrmse": nrmse, "negative": negative, "checked": checked,
             "data": data, "curve_f": curve_f, "pure_curve": pure_curve, "pure_at_data": pure_at_data,
         }
 
-    def _admit(self, factor, floor, overrides):
-        a = self._analysis
+    def _select(self, temperature=None):
+        if not self._analyses:
+            raise ValueError("Run the analysis first")
+        if temperature is None:
+            return self._analysis
+        for value, analysis in self._analyses.items():
+            if abs(value - float(temperature)) <= cli.T_TOL_K:
+                return analysis
+        raise ValueError(f"The analysis has no temperature {temperature} K")
+
+    def _admit(self, a, factor, floor, overrides):
         fit = np.nanmean(a["nrmse"], axis=1)
         runnable = [w for w, wf in enumerate(a["workflows"]) if np.isfinite(fit[w])]
         best = float(np.min(fit[runnable])) if runnable else math.nan
@@ -365,8 +395,10 @@ class Session:
             })
         return table, limit, best
 
-    def report(self, *, factor=2.0, floor=1.0, overrides=None, n_suggest=6):
-        """Screen the analyzed workflows and summarize the admitted ones.
+    def report(self, *, temperature=None, factor=2.0, floor=1.0, overrides=None, n_suggest=6):
+        """Screen the analyzed workflows at one temperature and summarize the admitted ones.
+
+        Without ``temperature`` this is the first temperature of the last analysis.
 
         A workflow passes the screen if it predicts every grid state, its response matrix has
         no negative eigenvalue on the tested states, and its mean pure-fit NRMSE is at most
@@ -375,10 +407,8 @@ class Session:
         median over the admitted workflows of each form, so that a form with many variants has
         one vote. Agreement between forms is not evidence of accuracy.
         """
-        if self._analysis is None:
-            raise ValueError("Run the analysis first")
-        a = self._analysis
-        table, limit, best = self._admit(float(factor), float(floor), dict(overrides or {}))
+        a = self._select(temperature)
+        table, limit, best = self._admit(a, float(factor), float(floor), dict(overrides or {}))
         admitted = [n for n, row in enumerate(table) if row["admitted"]]
         forms = {}
         for n in admitted:
@@ -425,14 +455,46 @@ class Session:
             "representative": representative,
             "spread_summary": ({"median": float(np.median(finite)), "max": float(finite.max()),
                                 "fraction_below_5": float((finite < 5).mean())} if finite.size else None),
-            "suggestions": self._suggest(combined, low, high, n_suggest),
+            "suggestions": self._suggest(a, combined, low, high, n_suggest),
             "pure": [{"f": f, "q": loading, "curve_f": a["curve_f"][c], "curve": a["pure_curve"][c],
                       "at_data": a["pure_at_data"][c]} for c, (f, loading) in enumerate(a["data"])],
         })
 
-    def _suggest(self, spread, low, high, count):
+    def reports(self, *, factor=2.0, floor=1.0, overrides=None, n_suggest=6):
+        """The report at each analyzed temperature, and the screen across the temperatures.
+
+        A process uses one model over its temperature range. ``across`` therefore lists, for each
+        workflow, the temperatures at which it passes the screen and its mean distance to the
+        consensus. ``across["representative"]`` is the workflow that passes at every temperature
+        and is closest to the consensus on average.
+        """
+        if not self._analyses:
+            raise ValueError("Run the analysis first")
+        temperatures = sorted(self._analyses)
+        each = [self.report(temperature=t, factor=factor, floor=floor, overrides=overrides, n_suggest=n_suggest)
+                for t in temperatures]
+        rows = []
+        for w, workflow in enumerate(each[0]["workflows"]):
+            entries = [report["table"][w] for report in each]
+            distances = [entry["distance"] for entry in entries]
+            complete = all(d is not None for d in distances) and all(entry["coverage"] >= 0.95 for entry in entries)
+            rows.append({
+                "workflow": workflow, "admitted": [entry["admitted"] for entry in entries],
+                "n_admitted": sum(entry["admitted"] for entry in entries), "distance": distances,
+                "distance_mean": sum(distances) / len(distances) if complete else None,
+            })
+        everywhere = [row for row in rows if row["n_admitted"] == len(temperatures)]
+        candidates = [row for row in everywhere if row["distance_mean"] is not None]
+        return {
+            "temperatures": temperatures, "reports": each,
+            "across": {
+                "workflows": rows, "n_everywhere": len(everywhere),
+                "representative": min(candidates, key=lambda row: row["distance_mean"])["workflow"] if candidates else None,
+            },
+        }
+
+    def _suggest(self, a, spread, low, high, count):
         """Grid states where the admitted forms disagree most, spread over the composition axis."""
-        a = self._analysis
         n_p, n_y = spread.shape
         ranked = sorted(((spread[i, j], i, j) for i in range(n_p) for j in range(n_y)
                          if np.isfinite(spread[i, j]) and 0 < a["y1"][j] < 1), reverse=True)
@@ -459,37 +521,42 @@ class Session:
                  "q1_range": [low[0, i, j], high[0, i, j]], "q2_range": [low[1, i, j], high[1, i, j]]}
                 for value, i, j in chosen[:count]]
 
-    def surface_csv(self, workflow=None, *, factor=2.0, floor=1.0, overrides=None):
-        """One workflow's surface, or the consensus surface if no workflow is named, as CSV text."""
-        report = self.report(factor=factor, floor=floor, overrides=overrides, n_suggest=0)
+    def surface_csv(self, workflow=None, *, temperature=None, factor=2.0, floor=1.0, overrides=None):
+        """One workflow's surface, or the consensus surface if no workflow is named, as CSV text.
+
+        Without ``temperature`` the table has the rows of every analyzed temperature.
+        """
+        self._select(temperature)
+        temperatures = sorted(self._analyses) if temperature is None else [temperature]
         fields = ["material", "component_1", "component_2", "T_K", "P_bar_abs", "y1", "f1_bar", "f2_bar",
                   "source", "q1_mol_kg", "q2_mol_kg", "status"]
         names = {OK: "ok", EXTRAPOLATED: "extrapolated", NO_PREDICTION: "outside_pure_range", FAILED: "unavailable"}
-        if workflow is None:
-            q1, q2 = report["consensus"]["q1"], report["consensus"]["q2"]
-            source, status = "consensus", None
-        else:
-            if workflow not in report["workflows"]:
-                raise ValueError(f"{workflow} is not part of the analysis")
-            w = report["workflows"].index(workflow)
-            q1, q2, status, source = report["q1"][w], report["q2"][w], report["status"][w], workflow
         rows = []
-        for i, pressure in enumerate(report["P"]):
-            for j, y in enumerate(report["y1"]):
-                rows.append({**self.labels, "T_K": report["temperature"], "P_bar_abs": pressure, "y1": y,
-                             "f1_bar": pressure * y, "f2_bar": pressure * (1 - y), "source": source,
-                             "q1_mol_kg": "" if q1[i][j] is None else q1[i][j],
-                             "q2_mol_kg": "" if q2[i][j] is None else q2[i][j],
-                             "status": "" if status is None else names[status[i][j]]})
+        for value in temperatures:
+            report = self.report(temperature=value, factor=factor, floor=floor, overrides=overrides, n_suggest=0)
+            if workflow is None:
+                q1, q2 = report["consensus"]["q1"], report["consensus"]["q2"]
+                source, status = "consensus", None
+            else:
+                if workflow not in report["workflows"]:
+                    raise ValueError(f"{workflow} is not part of the analysis")
+                w = report["workflows"].index(workflow)
+                q1, q2, status, source = report["q1"][w], report["q2"][w], report["status"][w], workflow
+            for i, pressure in enumerate(report["P"]):
+                for j, y in enumerate(report["y1"]):
+                    rows.append({**self.labels, "T_K": report["temperature"], "P_bar_abs": pressure, "y1": y,
+                                 "f1_bar": pressure * y, "f2_bar": pressure * (1 - y), "source": source,
+                                 "q1_mol_kg": "" if q1[i][j] is None else q1[i][j],
+                                 "q2_mol_kg": "" if q2[i][j] is None else q2[i][j],
+                                 "status": "" if status is None else names[status[i][j]]})
         return _csv_text(fields, rows)
 
-    def suggestions_csv(self, suggestions):
+    def suggestions_csv(self, suggestions, *, temperature=None):
         """A states table for the suggested conditions, with empty reference columns to fill in."""
-        if self._analysis is None:
-            raise ValueError("Run the analysis first")
+        analysis = self._select(temperature)
         fields = ["material", "component_1", "component_2", "state_id", "T_K", "P_bar_abs", "y1",
                   "f1_bar", "f2_bar", "q1_ref_mol_kg", "q2_ref_mol_kg"]
-        rows = [{**self.labels, "state_id": f"binary-{n}", "T_K": self._analysis["temperature"],
+        rows = [{**self.labels, "state_id": f"binary-{n}", "T_K": analysis["temperature"],
                  "P_bar_abs": s["P"], "y1": s["y1"], "f1_bar": s["P"] * s["y1"], "f2_bar": s["P"] * (1 - s["y1"])}
                 for n, s in enumerate(suggestions, 1)]
         return _csv_text(fields, rows)
@@ -518,13 +585,14 @@ def _steps(method, args, progress):
     if method == "analyze":
         yield from _session._analyze_steps(args["workflows"], args["temperature"], args["pressures"], args["y1"],
                                            stride=int(args.get("stride", 2)), progress=progress)
-        return _session.report(**args.get("screen", {}))
+        return _session.reports(**args.get("screen", {}))
     if method == "report":
-        return _session.report(**args)
+        return _session.reports(**args)
     if method == "surface_csv":
-        return {"text": _session.surface_csv(args.get("workflow"), **args.get("screen", {}))}
+        return {"text": _session.surface_csv(args.get("workflow"), temperature=args.get("temperature"),
+                                             **args.get("screen", {}))}
     if method == "suggestions_csv":
-        return {"text": _session.suggestions_csv(args["suggestions"])}
+        return {"text": _session.suggestions_csv(args["suggestions"], temperature=args.get("temperature"))}
     raise ValueError(f"Unknown method {method}")
 
 

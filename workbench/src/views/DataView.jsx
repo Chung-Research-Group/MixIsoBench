@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { shortForm } from "../format.js";
 import { NumberField, Tag } from "../ui.jsx";
 
@@ -31,8 +32,10 @@ function Slot({ slot, text, name, onFile }) {
   );
 }
 
-export default function DataView({ files, names, onFile, onExample, onClear, areas, onAreas, session, dataError, selected, onSelect, grid, onGrid, onRun, canRun, runNote, progress, runError }) {
+export default function DataView({ files, names, onFile, examples, example, onExample, onClear, areas, onAreas, session, dataError, selected, onSelect, grid, onGrid, onRun, canRun, runNote, progress, runError }) {
   const info = session && session.info;
+  const [choice, setChoice] = useState(examples[0].id);
+  const loaded = examples.find((e) => e.id === example);
   const catalog = session ? session.catalog : [];
   const families = new Map();
   for (const c of catalog) {
@@ -57,11 +60,30 @@ export default function DataView({ files, names, onFile, onExample, onClear, are
           ))}
         </div>
         <div className="view-controls" style={{ marginTop: 10 }}>
-          <button type="button" className="button" id="load-example" onClick={onExample}>Load example</button>
-          <button type="button" className="button" onClick={onClear}>Clear</button>
+          <label className="field">
+            <span>Example</span>
+            <select id="example-choice" value={choice} onChange={(e) => setChoice(e.target.value)}>
+              {examples.map((e) => (
+                <option key={e.id} value={e.id}>{e.title}</option>
+              ))}
+            </select>
+          </label>
+          <button type="button" className="button" id="load-example" onClick={() => onExample(choice)}>Load example</button>
+          <button type="button" className="button" id="clear" onClick={onClear}>Clear</button>
           <NumberField label="Area ratio R1" value={areas[0]} min={0} onCommit={(v) => onAreas([v, areas[1]])} width={92} />
           <NumberField label="R2 (Chen gL only)" value={areas[1]} min={0} onCommit={(v) => onAreas([areas[0], v])} width={92} />
         </div>
+        {loaded ? (
+          <p className="list-caption" id="example-note">
+            {loaded.note}
+            {loaded.source ? (
+              <>
+                {" "}Source:{" "}
+                <a href={loaded.url} target="_blank" rel="noopener noreferrer">{loaded.source}</a>.
+              </>
+            ) : null}
+          </p>
+        ) : null}
         {dataError ? <p className="error" id="data-error">{dataError}</p> : null}
         {info ? (
           <p className="list-caption" id="data-summary">
@@ -114,14 +136,17 @@ export default function DataView({ files, names, onFile, onExample, onClear, are
       <section>
         <h2 className="row-title">3. Grid</h2>
         <div className="view-controls">
-          <label className="field">
+          <div className="field">
             <span>T (K)</span>
-            <select id="grid-T" value={grid.T} onChange={(e) => onGrid({ T: e.target.value })}>
-              {(info ? info.temperatures : []).map((t) => (
-                <option key={t} value={t}>{t}</option>
-              ))}
-            </select>
-          </label>
+            <div className="segmented" id="grid-T" role="group" aria-label="Temperatures">
+              {(info ? info.temperatures.map(String) : []).map((t) => {
+                const on = grid.temps.includes(t);
+                return (
+                  <button key={t} type="button" className={on ? "is-on" : ""} aria-pressed={on} onClick={() => (on && grid.temps.length === 1 ? null : onGrid({ temps: on ? grid.temps.filter((v) => v !== t) : [...grid.temps, t] }))}>{t}</button>
+                );
+              })}
+            </div>
+          </div>
           <NumberField label="P min (bar)" value={grid.pmin} min={0} onCommit={(v) => onGrid({ pmin: v })} />
           <NumberField label="P max (bar)" value={grid.pmax} min={0} onCommit={(v) => onGrid({ pmax: v })} />
           <NumberField label="Pressures" value={grid.np} min={3} max={41} step={1} onCommit={(v) => onGrid({ np: v })} width={80} />
@@ -138,7 +163,7 @@ export default function DataView({ files, names, onFile, onExample, onClear, are
         </div>
         <div className="view-controls">
           <button type="button" className="button primary" id="run" disabled={!canRun} onClick={onRun}>Run</button>
-          <span className="list-caption" id="run-note" style={{ margin: 0 }}>{progress ? progress.label : runNote}</span>
+          <span className="list-caption" id="run-note" style={{ margin: 0 }}>{progress ? progress.label : runNote || (grid.temps.length > 1 ? `${grid.temps.length} temperatures, ${selected.size} workflows each` : "")}</span>
         </div>
         {progress ? (
           <div className="progress"><i style={{ width: `${Math.round(100 * progress.fraction)}%` }} /></div>

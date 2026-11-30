@@ -13,8 +13,6 @@ from . import __version__
 
 PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v0.29.5/full/"
 REPOSITORY = "https://github.com/Chung-Research-Group/MixIsoBench"
-EXAMPLE = {"pure_1": "pure_1.csv", "pure_2": "pure_2.csv", "states": "validation.csv",
-           "calibration": "calibration.csv"}
 _PLACEHOLDER = "__MIXISOBENCH_CONFIG__"
 
 
@@ -28,6 +26,17 @@ def package_sources():
     return sources
 
 
+def examples():
+    """The bundled examples, in the order of the page: id, title, source, url, note, and the tables as text."""
+    folder = files("mixture_isotherms").joinpath("app", "example")
+    listed = []
+    for entry in json.loads(folder.joinpath("examples.json").read_text(encoding="utf-8")):
+        tables = {key: folder.joinpath(entry["folder"], name).read_text(encoding="utf-8")
+                  for key, name in entry["files"].items()}
+        listed.append({**{key: entry[key] for key in ("id", "title", "source", "url", "note")}, "files": tables})
+    return listed
+
+
 def build_workbench(pyodide_url=None):
     """Return the workbench page as text."""
     url = pyodide_url or PYODIDE_URL
@@ -39,7 +48,7 @@ def build_workbench(pyodide_url=None):
         raise ValueError("The workbench template must contain the configuration placeholder once")
     config = {
         "version": __version__, "pyodide": url, "repository": REPOSITORY, "package": package_sources(),
-        "example": {key: app.joinpath("example", name).read_text(encoding="utf-8") for key, name in EXAMPLE.items()},
+        "examples": examples(),
     }
     # Keep the JSON inert inside a script element.
     return template.replace(_PLACEHOLDER, json.dumps(config, ensure_ascii=False).replace("<", "\\u003c"))

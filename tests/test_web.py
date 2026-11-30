@@ -18,6 +18,22 @@ def read(name):
     return (EXAMPLE / name).read_text(encoding="utf-8")
 
 
+def pure_tables(temperatures):
+    """Synthetic pure isotherms of two gases at several temperatures: two Langmuir sites, van 't Hoff affinities."""
+    sites = {"CO2": ((1.0, 6.0, 30e3), (0.7, 0.14, 20e3)), "CH4": ((1.0, 1.15, 18e3), (0.7, 0.055, 12e3))}
+    fugacity = np.geomspace(1e-3, 10.0, 18)
+    texts = []
+    for gas, parts in sites.items():
+        lines = ["material,component,T_K,f_bar,q_mol_kg"]
+        for temperature in temperatures:
+            loading = sum(q * (b * np.exp(h / 8.314462618 * (1 / temperature - 1 / 300.0))) * fugacity
+                          / (1 + (b * np.exp(h / 8.314462618 * (1 / temperature - 1 / 300.0))) * fugacity)
+                          for q, b, h in parts)
+            lines += [f"test,{gas},{temperature},{f:.10g},{q:.10g}" for f, q in zip(fugacity, loading)]
+        texts.append("\n".join(lines) + "\n")
+    return texts
+
+
 class WorkbenchDriver(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -52,6 +68,8 @@ class WorkbenchDriver(unittest.TestCase):
         self.assertEqual(info["temperatures"], [300.0])
         self.assertEqual(info["labels"]["component_1"], "CO2")
         self.assertEqual(info["references"], {"q1": 3, "q2": 2, "q_total": 3})
+        self.assertEqual(info["state_pressures"], sorted({1.0, 2.0, 3.0, 5.0} & set(info["state_pressures"])))
+        self.assertEqual(len(info["state_pressures"]), len({s["P_bar_abs"] for s in self.session.states}))
         catalog = {row["workflow"]: row for row in self.session.catalog()}
         self.assertEqual(len(catalog), 45)
         self.assertEqual(catalog["RAST_T"]["missing"], ["binary calibration"])
@@ -153,6 +171,55 @@ class WorkbenchDriver(unittest.TestCase):
         self.assertEqual(table["IAST_DSL"]["n_negative"], 0)
         self.assertEqual(report["representative"], "IAST_DSL")
 
+    def test_several_temperatures(self):
+        temperatures = [280.0, 300.0, 320.0]
+        session = Session(*pure_tables(temperatures))
+        self.assertEqual(session.temperatures(), temperatures)
+        workflows = ["EL_free", "DSL_free_aligned", "IAST_L", "IAST_DSL", "BET_free"]
+        seen = []
+        session.analyze(workflows, [320.0, 280.0, 300.0, 280.0], self.pressures, self.y1,
+                        progress=lambda done, total, label: seen.append((done, total, label)))
+        self.assertEqual(seen[0], (0, 1000, "EL_free at 320 K"))
+        self.assertEqual(seen[-1][:2], (1000, 1000))
+        self.assertTrue(all(a[0] <= b[0] for a, b in zip(seen, seen[1:])))
+        out = session.reports(floor=1.0)
+        self.assertEqual(out["temperatures"], temperatures)
+        self.assertEqual([r["temperature"] for r in out["reports"]], temperatures)
+        self.assertEqual(session.report()["temperature"], 320.0)          # the first temperature of the call
+        self.assertEqual(session.report(temperature=300.0), out["reports"][1])
+        # One state, three temperatures. The loading of the strongly adsorbed gas and the total loading decrease
+        # with temperature. The loading of the weakly adsorbed gas can increase, because the other gas leaves sites.
+        w = workflows.index("DSL_free_aligned")
+        first = [r["q1"][w][2][2] for r in out["reports"]]
+        total = [r["q1"][w][2][2] + r["q2"][w][2][2] for r in out["reports"]]
+        for values in (first, total):
+            self.assertGreater(values[0], values[1])
+            self.assertGreater(values[1], values[2])
+        # Each temperature has its own fits: the aligned dual-site form generated the data, so it fits all three.
+        for r in out["reports"]:
+            self.assertLess(r["table"][w]["nrmse_mean"], 0.05)
+        across = out["across"]
+        self.assertEqual([row["workflow"] for row in across["workflows"]], workflows)
+        row = across["workflows"][w]
+        self.assertEqual(row["admitted"], [True, True, True])
+        self.assertEqual(row["n_admitted"], 3)
+        self.assertAlmostEqual(row["distance_mean"], sum(row["distance"]) / 3)
+        self.assertEqual(across["n_everywhere"], sum(r["n_admitted"] == 3 for r in across["workflows"]))
+        self.assertIn(across["representative"], [r["workflow"] for r in across["workflows"] if r["n_admitted"] == 3])
+        single = [r for r in across["workflows"] if r["workflow"] == "EL_free"][0]
+        self.assertEqual(single["admitted"], [False, False, False])       # one Langmuir site cannot fit two
+        # Exports
+        n = len(self.pressures) * len(self.y1)
+        self.assertEqual(len(session.surface_csv("IAST_DSL").splitlines()), 1 + 3 * n)
+        table = session.surface_csv("IAST_DSL", temperature=300.0).splitlines()
+        self.assertEqual(len(table), 1 + n)
+        self.assertTrue(all(",300.0," in line for line in table[1:]))
+        self.assertIn(",280.0,", session.suggestions_csv(out["reports"][0]["suggestions"], temperature=280.0))
+        with self.assertRaisesRegex(ValueError, "no temperature 290"):
+            session.report(temperature=290.0)
+        with self.assertRaisesRegex(ValueError, "290"):
+            session.analyze(workflows, [280.0, 290.0], self.pressures, self.y1)
+
     def test_input_errors(self):
         with self.assertRaisesRegex(ValueError, r"^pure_2\.csv: missing columns"):
             Session(read("pure_1.csv"), "T_K,f_bar\n300,1\n")
@@ -172,7 +239,9 @@ class WorkbenchDriver(unittest.TestCase):
         result = json.loads(web.call("analyze", json.dumps({
             "workflows": ["IAST_L", "RAST_DSL"], "temperature": 300, "pressures": [0.1, 1.0, 3.0],
             "y1": [0.2, 0.5, 0.8], "screen": {"floor": 10}}), lambda done, total, label: seen.append((done, total, label))))
-        self.assertEqual(result["workflows"], ["IAST_L", "RAST_DSL"])
+        self.assertEqual(result["temperatures"], [300.0])
+        self.assertEqual(result["reports"][0]["workflows"], ["IAST_L", "RAST_DSL"])
+        self.assertEqual(json.loads(web.call("report", json.dumps({"floor": 10}))), result)
         self.assertEqual(seen[0][2], "IAST_L")
         self.assertEqual(seen[-1][0], seen[-1][1])
         self.assertIn("text", json.loads(web.call("surface_csv", json.dumps({"workflow": "RAST_DSL"}))))
@@ -196,7 +265,7 @@ class WorkbenchDriver(unittest.TestCase):
 
         web.call("open", opened)
         whole = [json.loads(web.call("analyze", analysis)), json.loads(web.call("benchmark", scored))]
-        self.assertEqual(whole[0]["workflows"], ["IAST_L", "DSL_common_EES", "EL_free"])
+        self.assertEqual(whole[0]["reports"][0]["workflows"], ["IAST_L", "DSL_common_EES", "EL_free"])
         self.assertEqual(len(whole[1]["ranking"]), 2)
         seen = []
         self.assertEqual(sliced("open", opened)[1], 1)

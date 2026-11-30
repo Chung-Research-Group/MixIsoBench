@@ -7,7 +7,7 @@ import { Segmented } from "../ui.jsx";
 
 const STATUS = ["", "outside pure range", "no prediction", "no prediction"];
 
-export default function SurfaceView({ report, names, wf, source, onSource, pick, onPick, refs, gridLog, onDownload }) {
+export default function SurfaceView({ report, across, names, wf, source, onSource, pick, onPick, refs, gridLog, onDownload }) {
   const [hover, setHover] = useState(null);
   const r = report;
   const w = r.workflows.indexOf(wf);
@@ -48,11 +48,29 @@ export default function SurfaceView({ report, names, wf, source, onSource, pick,
     );
   };
 
+  // Loading at the selected state against temperature. Each temperature has its own fits.
+  const against = (c) => {
+    const key = c ? "q2" : "q1";
+    const T = across.temperatures;
+    const at = (k) => across.reports.map((rep) => rep[key][k][pi][pj]);
+    const everywhere = across.workflows.filter((row) => row.n_admitted === T.length).map((row) => r.workflows.indexOf(row.workflow));
+    const series = everywhere.map((k) => ({ color: COLORS.faint, width: 1, x: T, y: at(k), legend: false }));
+    const cons_ = across.reports.map((rep) => rep.consensus[key][pi][pj]);
+    series.push({ label: "Consensus", color: COLORS.ink, dash: "5 4", width: 1.8, x: T, y: cons_ });
+    series.push({ color: COLORS.ink, points: true, x: T, y: cons_, legend: false });
+    if (!consensus) {
+      series.push({ label: wf, color: c ? COLORS.c2 : COLORS.c1, width: 2.6, x: T, y: at(w) });
+      series.push({ color: c ? COLORS.c2 : COLORS.c1, points: true, x: T, y: at(w), legend: false });
+    }
+    return <LineChart key={"T" + c} title={names[c]} xlabel="Temperature (K)" ylabel="Loading (mol/kg)" legendAt="tr" series={series} />;
+  };
+
   return (
     <div className="view">
       <div className="view-controls">
         <Segmented label="Source" value={source} onChange={onSource} options={[{ value: "workflow", label: wf }, { value: "consensus", label: "Consensus" }]} />
-        <button type="button" className="button" onClick={onDownload}>Download CSV</button>
+        <button type="button" className="button" onClick={() => onDownload(false)}>Download CSV</button>
+        {across ? <button type="button" className="button" onClick={() => onDownload(true)}>CSV, all temperatures</button> : null}
       </div>
       <div className="cols2" id="surface-maps">
         {[0, 1].map((c) => (
@@ -99,6 +117,17 @@ export default function SurfaceView({ report, names, wf, source, onSource, pick,
         {section(1, "y")}
       </div>
       <p className="footnote">Grey lines: admitted workflows.</p>
+      {across ? (
+        <>
+          <h2 className="row-title" id="temperature-title" style={{ marginTop: 18 }}>
+            Against temperature at {num(r.P[pi])} bar, y1 = {num(r.y1[pj])}
+          </h2>
+          <div className="cols2" id="temperature-charts">
+            {[0, 1].map((c) => against(c))}
+          </div>
+          <p className="footnote">Each temperature has its own fits. Grey lines: workflows admitted at every temperature. There is no interpolation between temperatures.</p>
+        </>
+      ) : null}
     </div>
   );
 }

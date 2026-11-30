@@ -35,7 +35,7 @@ GitHub Pages for a private repository needs a paid GitHub plan. The test workflo
 
 ## Input tables
 
-All tables are CSV files. They use the formats of the command line tool. See the [synthetic example](../examples/synthetic/README.md).
+All tables are CSV files. They use the formats of the command line tool. See the [measured CALF-20 example](../examples/calf20_co2_n2/README.md) and the [synthetic example](../examples/synthetic/README.md).
 
 | Table | Columns | Use |
 | --- | --- | --- |
@@ -46,13 +46,22 @@ All tables are CSV files. They use the formats of the command line tool. See the
 
 Fugacity and pressure are in bar. Loading is absolute uptake in mol/kg. `y1` is the gas-phase mole fraction of component 1. The two area ratios are necessary only for the Chen generalized Langmuir workflows.
 
-**Load example** loads the tables of `examples/synthetic`.
+**Load example** loads the tables of the example that you select:
+
+| Example | Tables | Source |
+| --- | --- | --- |
+| CALF-20: CO2 and N2 (measured) | `examples/calf20_co2_n2` | Nguyen et al., Chem. Eng. J. 442 (2022) 136263 |
+| Synthetic: CO2 and CH4 | `examples/synthetic` | A two-site Langmuir equation |
+
+A pure file can contain more than one temperature. The workbench uses the temperatures that the two pure files share.
 
 ## Views
 
 After a run, the top of the page shows the selected workflow with its pure-fit NRMSE, its distance to the consensus and, if binary reference loadings are loaded, its error and rank. Select a workflow in the list at the top, with the arrow buttons, or in a table row.
 
-**Data.** Load the tables, select the workflows and set the grid of total pressure and composition at one temperature. Point at a workflow ID to see its model form and fit. **Run** fits the workflows, calculates the surfaces and, if binary states are loaded, scores them.
+**Data.** Load the tables, select the workflows, select the temperatures and set the grid of total pressure and composition. Point at a workflow ID to see its model form and fit. **Run** fits the workflows, calculates the surfaces and, if binary states are loaded, scores them. Each temperature has its own fits, thus the time of a run increases with the number of temperatures. The default pressure range is the range that the two pure isotherms cover at each selected temperature. If the binary states have six pressures or fewer, the grid also contains these pressures.
+
+**Temperature.** If the run has more than one temperature, a switch at the top selects the temperature of all views.
 
 **Screen.** The screen removes workflows that cannot be correct for these data. A workflow is admitted if it obeys all three conditions:
 
@@ -60,11 +69,20 @@ After a run, the top of the page shows the selected workflow with its pure-fit N
 - Its response matrix has no negative eigenvalue at the tested states.
 - Its mean pure-fit NRMSE is not more than the larger of *factor* × best NRMSE and *floor*. The defaults are 2 and 1%.
 
-You can change the two limits. You can also include or exclude a workflow with its check box. The two charts show the pure-component limit of the selected workflow with the pure data.
+You can change the two limits. You can also include or exclude a workflow with its check box. The two charts show the pure-component limit of the selected workflow with the pure data. If the run has more than one temperature, the table shows at how many temperatures each workflow passes.
 
-**Surface.** The two maps show the loading of each gas as a function of total pressure and composition. Select the workflow or the consensus as the source. Click a map to move the cross-sections: loading as a function of pressure at one composition, and loading as a function of composition at one pressure. **Download CSV** writes the grid with the two loadings and the partial fugacities.
+**Surface.** The two maps show the loading of each gas as a function of total pressure and composition. Select the workflow or the consensus as the source. Click a map to move the cross-sections: loading as a function of pressure at one composition, and loading as a function of composition at one pressure. **Download CSV** writes the grid with the two loadings and the partial fugacities. If the run has more than one temperature, two more charts show the loading at the selected state as a function of temperature, and a second button writes the grids of all temperatures to one file.
 
-**Consensus.** The consensus surface is the median over model forms. Each form first takes the median of its admitted workflows. Thus a form with many variants has one vote. The representative is the admitted workflow nearest to the consensus surface. The view also shows the spread between the forms and the grid states with the largest spread.
+**Diagrams.** The view shows four charts at the selected temperature for the selected workflow, the consensus and a maximum of four workflows that you add:
+
+- The adsorbed-phase mole fraction x1 = q1 / (q1 + q2) as a function of the gas-phase mole fraction y1 at one pressure.
+- The selectivity (x1/x2) / (y1/y2) as a function of y1 at one pressure.
+- The selectivity as a function of total pressure at one composition.
+- The spreading pressure of each pure gas, ψ = ∫ q d ln f, as a function of fugacity. The integral uses the pure-component limit of the selected workflow. Below the first pure data point, the isotherm is linear.
+
+Rings show the binary reference loadings near the selected pressure or composition.
+
+**Consensus.** The consensus surface is the median over model forms. Each form first takes the median of its admitted workflows. Thus a form with many variants has one vote. The representative is the admitted workflow nearest to the consensus surface. The view also shows the spread between the forms and the grid states with the largest spread. If the run has more than one temperature, a table gives the result at each temperature. A process uses one model in its full temperature range. Thus the view also gives the number of workflows that pass the screen at each temperature and, of these, the workflow nearest to the consensus on average.
 
 **Ranking.** If the binary states have reference loadings, this view ranks the workflows on the states that all compared workflows support. It gives the MAPE and the MAE of each gas and of the total loading. The three downloads are the same tables as the output files of `mixisobench predict`.
 
@@ -93,7 +111,8 @@ A process calculation with each candidate workflow is the final test of a select
 
 ## Limits
 
-- The workbench calculates binary mixtures at one temperature for each run.
+- The workbench calculates binary mixtures.
+- Each temperature has its own fits. The workbench does not interpolate between temperatures. To get a different temperature, supply pure isotherms at that temperature.
 - Gas-phase fugacities are ideal: f1 = y1 P and f2 = (1 − y1) P.
 - The grid has a maximum of 41 pressures and 41 compositions.
 - The EES and generalized Langmuir workflows use component 1 and component 2 differently. Their predictions change if you exchange the two pure files.

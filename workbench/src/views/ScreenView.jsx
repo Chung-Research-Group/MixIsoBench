@@ -15,11 +15,12 @@ function flags(row) {
   return out;
 }
 
-export default function ScreenView({ report, names, wf, onWorkflow, screen, onScreen, overrides, onOverride, onResetOverrides }) {
+export default function ScreenView({ report, across, names, wf, onWorkflow, screen, onScreen, overrides, onOverride, onResetOverrides }) {
   const [log, setLog] = useState(true);
   const admitted = report.table.filter((t) => t.admitted).length;
   const current = report.table.find((t) => t.workflow === wf);
   const w = report.workflows.indexOf(wf);
+  const passed = across ? Object.fromEntries(across.workflows.map((row) => [row.workflow, row.n_admitted])) : null;
   return (
     <div className="view">
       <div className="view-controls">
@@ -41,6 +42,7 @@ export default function ScreenView({ report, names, wf, onWorkflow, screen, onSc
               <th className="num">NRMSE {names[0]}</th>
               <th className="num">NRMSE {names[1]}</th>
               <th className="num">Outside pure range</th>
+              {across ? <th className="num">Temperatures passed</th> : null}
               <th>Screen</th>
             </tr>
           </thead>
@@ -57,6 +59,7 @@ export default function ScreenView({ report, names, wf, onWorkflow, screen, onSc
                 <td className="num">{pct(t.nrmse[0])}</td>
                 <td className="num">{pct(t.nrmse[1])}</td>
                 <td className="num">{t.n_extrapolated} / {t.n_states}</td>
+                {across ? <td className="num">{passed[t.workflow]} / {across.temperatures.length}</td> : null}
                 <td>
                   <Tag kind={t.admitted ? "ok" : "out"}>{t.admitted ? "admitted" : "excluded"}{t.overridden ? ", manual" : ""}</Tag>
                   {flags(t).map((f) => (

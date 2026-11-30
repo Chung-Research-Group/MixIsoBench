@@ -4,7 +4,7 @@ import { STOPS } from "../charts/scales.js";
 import { fin, num, pct } from "../format.js";
 import { Segmented, Tag } from "../ui.jsx";
 
-export default function ConsensusView({ report, names, wf, onWorkflow, gridLog, onOpenSurface, onDownloadStates }) {
+export default function ConsensusView({ report, across, names, wf, onWorkflow, gridLog, onOpenSurface, onDownloadStates }) {
   const [which, setWhich] = useState("spread");
   const r = report;
   const sum = r.spread_summary;
@@ -41,6 +41,50 @@ export default function ConsensusView({ report, names, wf, onWorkflow, gridLog, 
         <button type="button" className="button" onClick={() => onOpenSurface("consensus")}>Consensus surface</button>
         {rep ? <button type="button" className="button" onClick={() => onOpenSurface(rep.workflow)}>{rep.workflow} surface</button> : null}
       </div>
+      {across ? (
+        <>
+          <h2 className="row-title">Across temperatures</h2>
+          <p className="list-caption" id="across-note">
+            {across.n_everywhere} of {across.workflows.length} workflows pass the screen at every temperature.
+            {across.representative ? (
+              <>
+                {" "}Closest to the consensus on average:{" "}
+                <button type="button" className="text-button" onClick={() => onWorkflow(across.representative)}>{across.representative}</button>
+              </>
+            ) : null}
+          </p>
+          <div className="table-wrap">
+            <table className="grid-table" id="across-table">
+              <thead>
+                <tr>
+                  <th className="num">T (K)</th>
+                  <th className="num">Admitted</th>
+                  <th>Representative</th>
+                  <th className="num">Median spread</th>
+                  <th className="num">Largest spread</th>
+                  <th className="num">{wf}: distance</th>
+                </tr>
+              </thead>
+              <tbody>
+                {across.reports.map((rep_, i) => {
+                  const mine = rep_.table.find((t) => t.workflow === wf);
+                  return (
+                    <tr key={rep_.temperature} className={i === across.index ? "is-current" : ""} onClick={() => across.onIndex(i)}>
+                      <td className="num">{rep_.temperature}</td>
+                      <td className="num">{rep_.table.filter((t) => t.admitted).length}</td>
+                      <td><span className="wf-label">{rep_.representative || "–"}</span></td>
+                      <td className="num">{rep_.spread_summary ? pct(rep_.spread_summary.median, 1) : "–"}</td>
+                      <td className="num">{rep_.spread_summary ? pct(rep_.spread_summary.max, 1) : "–"}</td>
+                      <td className="num">{mine ? pct(mine.distance) : "–"}{mine && !mine.admitted ? " (excluded)" : ""}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p className="footnote">A process uses one model over its temperature range. Select a workflow that passes at every temperature.</p>
+        </>
+      ) : null}
 
       <div className="cols2">
         <div>
