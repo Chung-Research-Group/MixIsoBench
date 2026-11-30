@@ -51,6 +51,13 @@ class WorkbenchPage(unittest.TestCase):
         session = Session(tables["pure_1"], tables["pure_2"], states=tables["states"])
         self.assertEqual(session.temperatures(), [298.15, 303.15, 313.15, 333.15, 353.15])
         self.assertEqual(session.labels["material"], "structured CALF-20")
+        shown = session.info()["isotherms"]
+        self.assertEqual([[iso["T"] for iso in gas] for gas in shown],
+                         [[298.15, 303.15, 313.15, 323.15, 333.15, 353.15, 373.15], [298.15, 303.15, 313.15, 333.15, 353.15]])
+        self.assertEqual([iso["T"] for iso in shown[0] if not iso["shared"]], [323.15, 373.15])
+        self.assertTrue(all(iso["shared"] for iso in shown[1]))
+        self.assertEqual(sum(len(iso["f"]) for iso in shown[0]), 468)
+        self.assertEqual(sum(len(iso["f"]) for iso in shown[1]), 128)
         scored = session.benchmark(["dsEL_P2", "DSL_common_EES", "IAST_DSL"])
         ranking = {row["workflow"]: row for row in scored["ranking"]}
         self.assertEqual(ranking["dsEL_P2"]["n_supported"], 7)

@@ -132,8 +132,20 @@ class Session:
         pure = []
         for t in temps:
             pure.append([{"f": f, "q": q} for f, q in self.pure_data(t)])
+        # Each loaded isotherm, also at a temperature that only one file has, for the charts of the input.
+        isotherms = []
+        for c, curve in enumerate(self.curves):
+            listed = []
+            for t in sorted(curve):
+                f, q = (np.asarray(v, dtype=float) for v in curve[t])
+                keep = f > 0
+                order = np.argsort(f[keep], kind="stable")
+                listed.append({"T": t, "f": f[keep][order], "q": q[keep][order],
+                               "shared": cli.matching_temperature(self.curves[1 - c], t) is not None})
+            isotherms.append(listed)
         return _plain({
             "version": __version__, "labels": self.labels, "temperatures": temps, "pure": pure,
+            "isotherms": isotherms,
             "n_states": len(self.states),
             "state_temperatures": sorted({s["T_K"] for s in self.states}),
             "state_pressures": sorted({s["P_bar_abs"] for s in self.states}),

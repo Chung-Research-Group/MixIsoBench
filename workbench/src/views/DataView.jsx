@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { shortForm } from "../format.js";
-import { NumberField, Tag } from "../ui.jsx";
+import LineChart from "../charts/LineChart.jsx";
+import { NumberField, Segmented, Tag } from "../ui.jsx";
+
+// Color of the isotherm at position i of n, from blue (lowest temperature) through purple to red.
+const tone = (i, n) => `hsl(${Math.round(215 + (n > 1 ? (155 * i) / (n - 1) : 0)) % 360} 68% 42%)`;
 
 const SLOTS = [
   { key: "pure_1", title: "Pure isotherm 1", required: true, columns: "T_K, f_bar, q_mol_kg" },
@@ -35,6 +39,7 @@ function Slot({ slot, text, name, onFile }) {
 export default function DataView({ files, names, onFile, examples, example, onExample, onClear, areas, onAreas, session, dataError, selected, onSelect, grid, onGrid, onRun, canRun, runNote, progress, runError }) {
   const info = session && session.info;
   const [choice, setChoice] = useState(examples[0].id);
+  const [axes, setAxes] = useState("lin");
   const loaded = examples.find((e) => e.id === example);
   const catalog = session ? session.catalog : [];
   const families = new Map();
@@ -92,6 +97,32 @@ export default function DataView({ files, names, onFile, examples, example, onEx
             {info.n_states ? `, ${info.n_states} binary states` : ""}
             {Object.keys(info.calibration).length ? `, ${Object.values(info.calibration).reduce((a, b) => a + b, 0)} calibration states` : ""}
           </p>
+        ) : null}
+        {info && info.isotherms ? (
+          <>
+            <div className="view-controls" style={{ marginTop: 14 }}>
+              <h3 className="row-title" style={{ margin: 0 }}>Pure isotherms</h3>
+              <Segmented small label="Axes" value={axes} onChange={setAxes} options={[{ value: "lin", label: "Linear" }, { value: "log", label: "Log" }]} />
+            </div>
+            <div className="cols2" id="pure-isotherms">
+              {info.isotherms.map((curves, c) => (
+                <LineChart
+                  key={c}
+                  title={`${c ? info.labels.component_2 : info.labels.component_1}, ${curves.reduce((n, iso) => n + iso.f.length, 0)} points`}
+                  xlabel="Fugacity (bar)"
+                  ylabel="Loading (mol/kg)"
+                  xlog={axes === "log"}
+                  ylog={axes === "log"}
+                  legendAt="below"
+                  series={curves.flatMap((iso, i) => [
+                    { color: tone(i, curves.length), width: 1.1, dash: iso.shared ? undefined : "3 3", x: iso.f, y: iso.q, legend: false },
+                    { label: `${iso.T} K${iso.shared ? "" : " (one gas only)"}`, color: tone(i, curves.length), points: true, r: 2.3, x: iso.f, y: iso.q },
+                  ])}
+                />
+              ))}
+            </div>
+            {info.isotherms.some((curves) => curves.some((iso) => !iso.shared)) ? <p className="footnote">Dashed: only one file has this temperature. A run does not use it.</p> : null}
+          </>
         ) : null}
       </section>
 

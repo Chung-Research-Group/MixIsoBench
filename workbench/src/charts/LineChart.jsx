@@ -2,7 +2,7 @@ import { useId } from "react";
 import { fin } from "../format.js";
 import { COLORS, scaler, tickText, ticksLinear, ticksLog, useWidth } from "./scales.js";
 
-// series: [{label, color, x, y, width, dash, opacity, points, legend}]
+// series: [{label, color, x, y, width, dash, opacity, points, r, legend}]
 export default function LineChart({ title, series, xlabel, ylabel, xlog, ylog, xdomain, ydomain, height = 270, legendAt = "tl", empty }) {
   const [ref, W] = useWidth();
   const clip = useId().replace(/:/g, "");
@@ -14,6 +14,8 @@ export default function LineChart({ title, series, xlabel, ylabel, xlog, ylog, x
   const ys = [];
   for (const s of series) s.x.forEach((x, i) => ok(x, s.y[i]) && (xs.push(x), ys.push(s.y[i])));
 
+  const keys = series.filter((s) => s.label && s.legend !== false);
+  const below = legendAt === "below";
   let body = <p className="chart-empty">{empty || "No values"}</p>;
   if (xs.length) {
     let xd = xdomain || [Math.min(...xs), Math.max(...xs)];
@@ -26,7 +28,6 @@ export default function LineChart({ title, series, xlabel, ylabel, xlog, ylog, x
     const inside = (v, size) => v >= -0.5 && v <= size + 0.5;
     const yTicks = (ylog ? ticksLog(yd[0], yd[1]) : ticksLinear(yd[0], yd[1])).filter((t) => inside(Y(t), h));
     const xTicks = (xlog ? ticksLog(xd[0], xd[1]) : ticksLinear(xd[0], xd[1], 6)).filter((t) => inside(X(t), w));
-    const keys = series.filter((s) => s.label && s.legend !== false);
     const lw = 34 + Math.max(0, ...keys.map((s) => s.label.length)) * 6.3;
     const lh = 8 + keys.length * 16;
     const lx = legendAt.endsWith("r") ? w - lw - 6 : 8;
@@ -59,7 +60,7 @@ export default function LineChart({ title, series, xlabel, ylabel, xlog, ylog, x
             {series.map((s, k) => {
               if (s.points)
                 return s.x.map((x, i) =>
-                  ok(x, s.y[i]) ? <circle key={k + "-" + i} cx={X(x)} cy={Y(s.y[i])} r={4} fill="#fff" stroke={s.color} strokeWidth={2} /> : null,
+                  ok(x, s.y[i]) ? <circle key={k + "-" + i} cx={X(x)} cy={Y(s.y[i])} r={s.r || 4} fill="#fff" stroke={s.color} strokeWidth={s.r ? 1.3 : 2} /> : null,
                 );
               let d = "";
               let pen = false;
@@ -76,7 +77,7 @@ export default function LineChart({ title, series, xlabel, ylabel, xlog, ylog, x
               ) : null;
             })}
           </g>
-          {keys.length ? (
+          {keys.length && !below ? (
             <g transform={`translate(${lx},${ly})`} className="legend">
               <rect width={lw} height={lh} fill="#fff" fillOpacity={0.92} stroke={COLORS.rule} rx={3} />
               {keys.map((s, i) => (
@@ -99,6 +100,18 @@ export default function LineChart({ title, series, xlabel, ylabel, xlog, ylog, x
     <figure className="chart-block">
       {title ? <figcaption>{title}</figcaption> : null}
       <div ref={ref}>{body}</div>
+      {below && keys.length && xs.length ? (
+        <div className="chart-legend">
+          {keys.map((s) => (
+            <span key={s.label}>
+              <svg width="26" height="10" aria-hidden="true">
+                {s.points ? <circle cx="13" cy="5" r="3.2" fill="#fff" stroke={s.color} strokeWidth="1.6" /> : <line x1="2" x2="24" y1="5" y2="5" stroke={s.color} strokeWidth={s.width || 2} strokeDasharray={s.dash} />}
+              </svg>
+              {s.label}
+            </span>
+          ))}
+        </div>
+      ) : null}
     </figure>
   );
 }
