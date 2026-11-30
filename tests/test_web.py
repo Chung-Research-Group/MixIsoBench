@@ -1,0 +1,184 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+
+from mixture_isotherms import web
+from mixture_isotherms.cli import main
+from mixture_isotherms.web import FAILED, Session
+
+EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "synthetic"
+WORKFLOWS = ["EL_free", "DSL_free_aligned", "DSL_free_crossed", "IAST_L", "IAST_DSL", "SIAST_DSL_aligned"]
+
+
+def read(name):
+    return (EXAMPLE / name).read_text(encoding="utf-8")
+
+
+class WorkbenchDriver(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.session = Session(read("pure_1.csv"), read("pure_2.csv"), states=read("validation.csv"))
+        cls.pressures = np.geomspace(0.05, 5.0, 5)
+        cls.y1 = np.linspace(0.1, 0.9, 5)
+        cls.session.analyze(WORKFLOWS, 300.0, cls.pressures, cls.y1)
+        cls.report = cls.session.report()
+
+    def test_benchmark_tables_equal_the_cli_files(self):
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+            args = ["predict", "--pure-1", str(EXAMPLE / "pure_1.csv"), "--pure-2", str(EXAMPLE / "pure_2.csv"),
+                    "--states", str(EXAMPLE / "validation.csv"), "--output", str(folder / "predictions.csv"),
+                    "--summary", str(folder / "scores.csv"), "--comparison", str(folder / "comparison.csv")]
+            for workflow in WORKFLOWS:
+                args += ["--workflow", workflow]
+            self.assertEqual(main(args), 0)
+            result = self.session.benchmark(WORKFLOWS)
+            for name in ("predictions", "scores", "comparison"):
+                with self.subTest(table=name):
+                    self.assertEqual(result[f"{name}_csv"], (folder / f"{name}.csv").read_text(encoding="utf-8"))
+        ranked = {r["workflow"]: r for r in result["ranking"]}
+        self.assertEqual(set(ranked), set(WORKFLOWS))
+        # The synthetic reference follows aligned-site competition.
+        self.assertLess(ranked["DSL_free_aligned"]["mape"]["component_mean"], 1e-4)
+        self.assertGreater(ranked["DSL_free_crossed"]["mape_rank"], ranked["DSL_free_aligned"]["mape_rank"])
+        json.dumps(result, allow_nan=False)
+
+    def test_info_and_catalog(self):
+        info = self.session.info()
+        self.assertEqual(info["temperatures"], [300.0])
+        self.assertEqual(info["labels"]["component_1"], "CO2")
+        self.assertEqual(info["references"], {"q1": 3, "q2": 2, "q_total": 3})
+        catalog = {row["workflow"]: row for row in self.session.catalog()}
+        self.assertEqual(len(catalog), 45)
+        self.assertEqual(catalog["RAST_T"]["missing"], ["binary calibration"])
+        self.assertEqual(catalog["Chen_gL"]["missing"], ["binary calibration", "area ratios"])
+        self.assertEqual(catalog["IAST_L"]["missing"], [])
+
+    def test_surfaces_and_pure_limits(self):
+        report = self.report
+        json.dumps(report, allow_nan=False)
+        self.assertEqual(report["workflows"], WORKFLOWS)
+        q1 = np.array(report["q1"], dtype=float)
+        self.assertEqual(q1.shape, (len(WORKFLOWS), 5, 5))
+        self.assertTrue(np.isfinite(q1).all() and (q1 > 0).all())
+        # A surface node equals the CLI prediction at that state.
+        aligned = WORKFLOWS.index("DSL_free_aligned")
+        _, rows = self.session.evaluate(["DSL_free_aligned"], [
+            {"state_id": "x", "T_K": 300.0, "P_bar_abs": float(self.pressures[3]), "y1": float(self.y1[1])}])
+        self.assertAlmostEqual(q1[aligned, 3, 1], rows[0]["q1_pred_mol_kg"], places=12)
+        table = {row["workflow"]: row for row in report["table"]}
+        self.assertLess(table["DSL_free_aligned"]["nrmse_mean"], 1e-4)       # the data are a dual-site Langmuir
+        self.assertGreater(table["EL_free"]["nrmse_mean"], 2.0)
+        pure = report["pure"][0]
+        self.assertEqual(len(pure["curve"][aligned]), len(pure["curve_f"]))
+        np.testing.assert_allclose(pure["at_data"][aligned], pure["q"], rtol=1e-6)
+
+    def test_screen_and_consensus(self):
+        report = self.report
+        table = {row["workflow"]: row for row in report["table"]}
+        self.assertFalse(table["EL_free"]["admitted"])
+        self.assertIn("NRMSE", table["EL_free"]["reasons"][0])
+        self.assertFalse(table["IAST_L"]["admitted"])
+        admitted = [wf for wf, row in table.items() if row["admitted"]]
+        self.assertEqual(admitted, ["DSL_free_aligned", "DSL_free_crossed", "IAST_DSL", "SIAST_DSL_aligned"])
+        # One vote per model form: EDSL (two workflows), IAST and SIAST.
+        self.assertEqual({form: len(members) for form, members in report["forms"].items()},
+                         {"Extended dual-site Langmuir (EDSL)": 2, "Ideal adsorbed solution theory (IAST)": 1,
+                          "Segregated IAST (SIAST)": 1})
+        consensus = np.array(report["consensus"]["q1"])
+        low, high = np.array(report["consensus"]["low"])[0], np.array(report["consensus"]["high"])[0]
+        self.assertTrue(((consensus >= low - 1e-12) & (consensus <= high + 1e-12)).all())
+        self.assertIn(report["representative"], admitted)
+        self.assertEqual(table[report["representative"]]["distance"],
+                         min(table[wf]["distance"] for wf in admitted))
+        self.assertTrue((np.array(report["consensus"]["spread"]) >= 0).all())
+        suggestions = report["suggestions"]
+        self.assertEqual(len(suggestions), 6)
+        self.assertEqual(len({(s["P"], s["y1"]) for s in suggestions}), 6)
+        self.assertGreaterEqual(len({s["y1"] for s in suggestions}), 3)       # spread over composition
+
+    def test_manual_choice_and_limit_change_the_admitted_set(self):
+        wide = self.session.report(floor=10.0)
+        self.assertTrue(all(row["admitted"] for row in wide["table"]))
+        forced = self.session.report(overrides={"EL_free": True, "IAST_DSL": False})
+        table = {row["workflow"]: row for row in forced["table"]}
+        self.assertTrue(table["EL_free"]["admitted"] and table["EL_free"]["overridden"])
+        self.assertFalse(table["IAST_DSL"]["admitted"])
+        self.assertIn("Extended Langmuir", forced["forms"])
+
+    def test_exports(self):
+        lines = self.session.surface_csv().strip().splitlines()
+        self.assertEqual(lines[0], "material,component_1,component_2,T_K,P_bar_abs,y1,f1_bar,f2_bar,source,"
+                                   "q1_mol_kg,q2_mol_kg,status")
+        self.assertEqual(len(lines), 1 + 25)
+        self.assertIn(",consensus,", lines[1])
+        one = self.session.surface_csv("IAST_DSL").strip().splitlines()
+        self.assertTrue(one[1].endswith(",ok"))
+        with self.assertRaises(ValueError):
+            self.session.surface_csv("LV2")
+        states = self.session.suggestions_csv(self.report["suggestions"]).strip().splitlines()
+        self.assertEqual(states[0].split(",")[-2:], ["q1_ref_mol_kg", "q2_ref_mol_kg"])
+        # The table loads as a states file once the references are filled in.
+        filled = "\n".join([states[0]] + [line[:-2] + ",0.5,0.1" for line in states[1:]]) + "\n"
+        again = Session(read("pure_1.csv"), read("pure_2.csv"), states=filled)
+        self.assertEqual(again.info()["references"]["q2"], 6)
+
+    def test_unstable_or_failing_workflow_is_excluded(self):
+        session = Session(read("pure_1.csv"), read("pure_2.csv"))
+
+        def decreasing(key, pure, calibration=None):      # loading falls as its own fugacity rises
+            return lambda f: (1.0 / (1.0 + f[0]) if f[0] > 0 else 0.0, f[1] / (1.0 + f[1]), False)
+
+        def failing(key, pure, calibration=None):
+            def predict(f):
+                if f[0] > 1.0:
+                    raise ValueError("no solution")
+                return f[0] / (1 + f[0]), f[1] / (1 + f[1]), False
+            return predict
+
+        session.available = {**session.available, "EL_free": SimpleNamespace(train=decreasing),
+                             "EL_common": SimpleNamespace(train=failing)}
+        session.analyze(["EL_free", "EL_common", "IAST_DSL"], 300.0, self.pressures, self.y1)
+        report = session.report(floor=1e6)
+        table = {row["workflow"]: row for row in report["table"]}
+        self.assertGreater(table["EL_free"]["n_negative"], 0)
+        self.assertIn("negative eigenvalue", "; ".join(table["EL_free"]["reasons"]))
+        self.assertGreater(table["EL_common"]["n_failed"], 0)
+        self.assertIn("no valid prediction", table["EL_common"]["reasons"][0])
+        self.assertTrue((np.array(report["status"])[1] == FAILED).any())
+        self.assertEqual(table["IAST_DSL"]["n_negative"], 0)
+        self.assertEqual(report["representative"], "IAST_DSL")
+
+    def test_input_errors(self):
+        with self.assertRaisesRegex(ValueError, r"^pure_2\.csv: missing columns"):
+            Session(read("pure_1.csv"), "T_K,f_bar\n300,1\n")
+        with self.assertRaisesRegex(ValueError, "Area ratios"):
+            Session(read("pure_1.csv"), read("pure_2.csv"), area_ratios=(1.0, -1.0))
+        with self.assertRaisesRegex(ValueError, "grid"):
+            self.session.analyze(WORKFLOWS, 300.0, [1.0, 0.5], [0.1, 0.9])
+        with self.assertRaisesRegex(ValueError, "310"):
+            self.session.analyze(WORKFLOWS, 310.0, [0.5, 1.0], [0.1, 0.9])
+
+    def test_json_bridge(self):
+        opened = json.loads(web.call("open", json.dumps({"pure_1": read("pure_1.csv"), "pure_2": read("pure_2.csv"),
+                                                         "calibration": read("calibration.csv")})))
+        self.assertEqual(opened["info"]["calibration"], {"300.0": 10})
+        self.assertEqual(json.loads(web.call("report")), {"error": "Run the analysis first"})
+        seen = []
+        result = json.loads(web.call("analyze", json.dumps({
+            "workflows": ["IAST_L", "RAST_DSL"], "temperature": 300, "pressures": [0.1, 1.0, 3.0],
+            "y1": [0.2, 0.5, 0.8], "screen": {"floor": 10}}), lambda done, total, label: seen.append((done, total, label))))
+        self.assertEqual(result["workflows"], ["IAST_L", "RAST_DSL"])
+        self.assertEqual(seen[0][2], "IAST_L")
+        self.assertEqual(seen[-1][0], seen[-1][1])
+        self.assertIn("text", json.loads(web.call("surface_csv", json.dumps({"workflow": "RAST_DSL"}))))
+        self.assertIn("error", json.loads(web.call("open", json.dumps({"pure_1": "x", "pure_2": "y"}))))
+        self.assertIn("error", json.loads(web.call("nothing")))
+
+
+if __name__ == "__main__":
+    unittest.main()

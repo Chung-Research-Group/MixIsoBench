@@ -1,0 +1,507 @@
+"""In-memory driver for the browser workbench.
+
+CSV text in, plain Python objects out. The same code runs under CPython and
+under Pyodide, where the workbench calls it from a web worker. Fitting and
+prediction are those of the command line interface: the driver reads the
+tables with the CLI readers and evaluates them with ``cli.evaluate``.
+
+Units follow the CLI: fugacity and pressure in bar, absolute loading in mol/kg.
+"""
+
+import csv
+import io
+import math
+import tempfile
+import warnings
+from pathlib import Path
+
+import numpy as np
+
+from . import __version__, cli
+from .comparison import common_summary
+
+
+# Status codes of a surface node.
+OK, EXTRAPOLATED, NO_PREDICTION, FAILED = 0, 1, 2, 3
+# Forward step in ln(f) for the response matrix, and the relative tolerance of its eigenvalue test.
+_STEP = 1e-4
+_EIGEN_TOL = 1e-6
+
+
+def _plain(value):
+    """Convert arrays and non-finite numbers to JSON-safe lists and None."""
+    if isinstance(value, dict):
+        return {str(k): _plain(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_plain(v) for v in value]
+    if isinstance(value, np.ndarray):
+        return _plain(value.tolist())
+    if isinstance(value, (np.floating, float)):
+        value = float(value)
+        return value if math.isfinite(value) else None
+    if isinstance(value, np.integer):
+        return int(value)
+    if isinstance(value, np.bool_):
+        return bool(value)
+    return value
+
+
+def _csv_text(fields, rows):
+    stream = io.StringIO()
+    cli.write_rows(stream, fields, rows)
+    return stream.getvalue()
+
+
+def _number(row, key):
+    value = row.get(key)
+    return float(value) if value not in (None, "") else math.nan
+
+
+class Session:
+    """Two pure isotherms, optional binary states and calibration, and the fits made from them."""
+
+    def __init__(self, pure_1, pure_2, *, states=None, calibration=None, area_ratios=None):
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+
+            def table(name, text):
+                path = folder / name
+                path.write_text(text, encoding="utf-8", newline="")
+                return path
+
+            try:
+                curves, labels = cli.read_pure_pair(table("pure_1.csv", pure_1), table("pure_2.csv", pure_2))
+                rows = cli.states_input(table("states.csv", states), labels) if states and states.strip() else []
+                binary = cli.read_calibration(
+                    table("calibration.csv", calibration) if calibration and calibration.strip() else None,
+                    labels, rows)
+            except (ValueError, OSError) as exc:
+                # Name the table without the temporary folder.
+                raise ValueError(str(exc).replace(str(folder) + "/", "").replace(str(folder) + "\\", "")) from None
+        labels["component_1"] = labels["component_1"] or "1"
+        labels["component_2"] = labels["component_2"] or "2"
+        if labels["component_1"] == labels["component_2"]:
+            raise ValueError("The two components must be different")
+        if area_ratios is not None:
+            area_ratios = tuple(float(v) for v in area_ratios)
+            if len(area_ratios) != 2 or not all(math.isfinite(v) and v > 0 for v in area_ratios):
+                raise ValueError("Area ratios must be two positive finite dimensionless numbers")
+        self.curves, self.labels, self.states = curves, labels, rows
+        self.calibration, self.area_ratios = binary, area_ratios
+        self.available = cli.providers()
+        self.registry = cli.catalog(self.available)
+        self._cache = {}
+        self._analysis = None
+
+    # ------------------------------------------------------------------ inputs
+
+    def temperatures(self):
+        """Temperatures (K) at which both pure isotherms are supplied."""
+        return sorted(t for t in self.curves[0] if cli.matching_temperature(self.curves[1], t) is not None)
+
+    def pure_data(self, temperature):
+        """Positive-fugacity pure data of both gases at one temperature, sorted by fugacity."""
+        data = []
+        for curve in self.curves:
+            t = cli.matching_temperature(curve, temperature)
+            if t is None:
+                raise ValueError(f"Both pure isotherms must be supplied at {temperature} K")
+            f, q = (np.asarray(v, dtype=float) for v in curve[t])
+            keep = f > 0
+            order = np.argsort(f[keep], kind="stable")
+            data.append((f[keep][order], q[keep][order]))
+        return data
+
+    def info(self):
+        references = {q: sum(cli.REFERENCE[q] in s for s in self.states) for q in cli.QUANTITIES}
+        temps = self.temperatures()
+        pure = []
+        for t in temps:
+            pure.append([{"f": f, "q": q} for f, q in self.pure_data(t)])
+        return _plain({
+            "version": __version__, "labels": self.labels, "temperatures": temps, "pure": pure,
+            "n_states": len(self.states),
+            "state_temperatures": sorted({s["T_K"] for s in self.states}),
+            "references": references,
+            "calibration": {str(t): len(pairs[0]) for t, pairs in self.calibration.items()},
+            "area_ratios": self.area_ratios,
+            "default_workflows": cli.select_workflows(None, self.registry, bool(self.calibration)),
+        })
+
+    def catalog(self):
+        """The workflow registry in order, with what each entry needs from this session."""
+        rows = []
+        for key, row in self.registry.items():
+            binary = row["binary_calibration"].lower() == "true"
+            areas = row["area_ratios_required"] == "true"
+            missing = []
+            if binary and not self.calibration:
+                missing.append("binary calibration")
+            if areas and self.area_ratios is None:
+                missing.append("area ratios")
+            rows.append({
+                "workflow": key, "row": row["row"], "family": row["model_family"], "form": row["model_form"],
+                "fit": row["fit"], "binary": binary, "areas": areas, "control": key == cli.CONTROL,
+                "sources": [u for u in row.get("source_urls", "").split(";") if u], "missing": missing,
+            })
+        return rows
+
+    # -------------------------------------------------------------- evaluation
+
+    def evaluate(self, workflows, states, progress=None):
+        """Prediction rows in state-major order, as written by ``mixisobench predict``."""
+        workflows = cli.select_workflows(list(workflows), self.registry)
+        states = list(states)
+        total = len(states) * len(workflows)
+        rows = []
+        stream = cli.evaluate(self.curves, self.labels, states, workflows, self.registry, self.available,
+                              self.calibration, self.area_ratios, cache=self._cache)
+        for index in range(total):
+            if progress is not None and (index < len(workflows) or index % 64 == 0):
+                # The first state fits each workflow, so name the workflow before the fit starts.
+                progress(index, total, workflows[index % len(workflows)] if index < len(workflows) else "")
+            rows.append(next(stream))
+        if progress is not None:
+            progress(total, total, "")
+        return workflows, rows
+
+    def benchmark(self, workflows=None, progress=None):
+        """Score the supplied states. The three tables equal the CLI output files."""
+        if not self.states:
+            raise ValueError("Load a states table to run a benchmark")
+        if not workflows:
+            workflows = cli.select_workflows(None, self.registry, bool(self.calibration))
+        workflows, rows = self.evaluate(workflows, self.states, progress)
+        predictions = _csv_text(cli.PREDICTION_FIELDS, rows)
+        scores = {(wf, key): {**dict.fromkeys(cli.SUMMARY_FIELDS, 0), "workflow": wf, "quantity": key}
+                  for wf in workflows for key in cli.QUANTITIES}
+        for row in rows:
+            cli.update_scores(scores, row)
+        for score in scores.values():
+            for quantity, count in (("mae_mol_kg", "n_mae"), ("mape_pct", "n_mape")):
+                score[quantity] = score[quantity] / score[count] if score[count] else ""
+        fields, records = common_summary(lambda: csv.DictReader(io.StringIO(predictions)), workflows)
+        ranking = {}
+        for record in records:
+            entry = ranking.setdefault(record["workflow"], {
+                "workflow": record["workflow"], "in_common_group": bool(record["in_common_group"]),
+                "excluded_reason": record["excluded_reason"], "n_common": record["n_common_supported"],
+                "n_states": record["n_states"], "n_supported": record["n_workflow_supported"],
+                "n_extrapolated": record["n_workflow_extrapolated"],
+                "n_unavailable": (record["n_workflow_outside_without_prediction"]
+                                  + record["n_workflow_other_unavailable"]),
+                "mae": {}, "mape": {}, "n": {}})
+            quantity = record["quantity"]
+            entry["mae"][quantity] = record["mae_mol_kg"] if record["mae_mol_kg"] != "" else None
+            entry["mape"][quantity] = record["mape_pct"] if record["mape_pct"] != "" else None
+            entry["n"][quantity] = record["n_mae"]
+            if quantity == "component_mean":
+                entry["mae_rank"] = record["mae_rank"] or None
+                entry["mape_rank"] = record["mape_rank"] or None
+        keep = ("state_id", "T_K", "P_bar_abs", "y1", "workflow", "status", "detail",
+                *(f"{q}_pred_mol_kg" for q in cli.QUANTITIES), *cli.REFERENCE.values(),
+                *(f"{q}_abs_pct_error" for q in cli.QUANTITIES), *(f"{q}_error_mol_kg" for q in cli.QUANTITIES))
+        return _plain({
+            "workflows": workflows,
+            "predictions_csv": predictions,
+            "scores_csv": _csv_text(cli.SUMMARY_FIELDS, scores.values()),
+            "comparison_csv": _csv_text(fields, records),
+            # Per-state detail is for the plots. Large process tables keep to the three CSV texts.
+            "rows": [{k: row[k] for k in keep if k in row} for row in rows] if len(rows) <= 40000 else [],
+            "rows_omitted": len(rows) > 40000,
+            "ranking": list(ranking.values()),
+        })
+
+    # ------------------------------------------------------- pure-data analysis
+
+    def _grid_state(self, temperature, name, pressure, y1):
+        return {"state_id": name, "T_K": float(temperature), "P_bar_abs": float(pressure), "y1": float(y1)}
+
+    def analyze(self, workflows, temperature, pressures, y1, *, stride=2, n_curve=60, progress=None):
+        """Fit the workflows and evaluate them on a (pressure, composition) grid at one temperature.
+
+        Returns nothing. Results are kept for ``report``. For each workflow this stores the
+        loading surfaces of both gases, the pure-component limits at the pure data and on a
+        dense fugacity grid, and the response matrix dn_i/dln f_j on every ``stride``-th node.
+        """
+        pressures = np.asarray(pressures, dtype=float)
+        y1 = np.asarray(y1, dtype=float)
+        if (pressures.ndim != 1 or y1.ndim != 1 or len(pressures) < 2 or len(y1) < 2
+                or not np.isfinite(pressures).all() or not np.isfinite(y1).all()
+                or np.any(pressures <= 0) or np.any(np.diff(pressures) <= 0)
+                or np.any(y1 < 0) or np.any(y1 > 1) or np.any(np.diff(y1) <= 0)):
+            raise ValueError("The grid needs increasing positive pressures and increasing y1 between 0 and 1")
+        data = self.pure_data(temperature)
+        states = []
+        for i, pressure in enumerate(pressures):
+            for j, y in enumerate(y1):
+                states.append(self._grid_state(temperature, f"s:{i}:{j}", pressure, y))
+        nodes = [(i, j) for i in range(0, len(pressures), stride) for j in range(0, len(y1), stride)
+                 if 0 < y1[j] < 1]
+        for i, j in nodes:
+            f1, f2 = pressures[i] * y1[j], pressures[i] * (1 - y1[j])
+            for which, (g1, g2) in enumerate(((f1 * math.exp(_STEP), f2), (f1, f2 * math.exp(_STEP)))):
+                states.append(self._grid_state(temperature, f"j:{i}:{j}:{which}", g1 + g2, g1 / (g1 + g2)))
+        curve_f = []
+        for c, (f, _) in enumerate(data):
+            grid = np.geomspace(f[0], f[-1], n_curve)
+            curve_f.append(grid)
+            limit = 1.0 if c == 0 else 0.0
+            states += [self._grid_state(temperature, f"p:{c}:{k}", v, limit) for k, v in enumerate(f)]
+            states += [self._grid_state(temperature, f"c:{c}:{k}", v, limit) for k, v in enumerate(grid)]
+        workflows, rows = self.evaluate(workflows, states, progress)
+
+        shape = (len(workflows), len(pressures), len(y1))
+        q = np.full((2, *shape), np.nan)
+        status = np.full(shape, FAILED, dtype=int)
+        detail = {}
+        perturbed = np.full((len(workflows), len(pressures), len(y1), 2, 2), np.nan)   # [..., which, component]
+        pure_at_data = [np.full((len(workflows), len(f)), np.nan) for f, _ in data]
+        pure_curve = [np.full((len(workflows), n_curve), np.nan) for _ in data]
+        index = {wf: n for n, wf in enumerate(workflows)}
+        codes = {"ok": OK, "extrapolated": EXTRAPOLATED, "outside_pure_range": NO_PREDICTION}
+        for row in rows:
+            w = index[row["workflow"]]
+            kind, *where = row["state_id"].split(":")
+            q1, q2 = _number(row, "q1_pred_mol_kg"), _number(row, "q2_pred_mol_kg")
+            if kind == "s":
+                i, j = map(int, where)
+                q[0, w, i, j], q[1, w, i, j] = q1, q2
+                status[w, i, j] = codes.get(row["status"], FAILED)
+                if status[w, i, j] == FAILED and row["workflow"] not in detail:
+                    detail[row["workflow"]] = f"{row['status']}: {row.get('detail', '')}".strip(": ")
+            elif kind == "j":
+                i, j, which = map(int, where)
+                perturbed[w, i, j, which] = q1, q2
+            else:
+                c, k = map(int, where)
+                target = pure_at_data if kind == "p" else pure_curve
+                target[c][w, k] = q1 if c == 0 else q2
+                if kind == "p" and row["status"] not in codes and row["workflow"] not in detail:
+                    detail[row["workflow"]] = f"{row['status']}: {row.get('detail', '')}".strip(": ")
+
+        nrmse = np.full((len(workflows), 2), np.nan)
+        for c, (_, loading) in enumerate(data):
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", RuntimeWarning)
+                nrmse[:, c] = 100 * np.sqrt(np.mean((pure_at_data[c] - loading) ** 2, axis=1)) / loading.max()
+
+        # Response matrix J_ij = dn_i/dln f_j by forward differences; test its symmetric part.
+        negative = np.zeros(shape, dtype=bool)
+        checked = np.zeros(shape, dtype=bool)
+        for i, j in nodes:
+            base = q[:, :, i, j].T                                     # workflow x component
+            jac = (perturbed[:, i, j] - base[:, None, :]) / _STEP      # workflow x which(f_j) x component(n_i)
+            jac = np.swapaxes(jac, 1, 2)                               # workflow x i x j
+            finite = np.isfinite(jac).all(axis=(1, 2))
+            sym = 0.5 * (jac + np.swapaxes(jac, 1, 2))
+            for w in np.flatnonzero(finite):
+                lowest = np.linalg.eigvalsh(sym[w])[0]
+                checked[w, i, j] = True
+                negative[w, i, j] = lowest < -_EIGEN_TOL * np.abs(jac[w]).max()
+        self._analysis = {
+            "temperature": float(temperature), "workflows": workflows, "P": pressures, "y1": y1, "q": q,
+            "status": status, "detail": detail, "nrmse": nrmse, "negative": negative, "checked": checked,
+            "data": data, "curve_f": curve_f, "pure_curve": pure_curve, "pure_at_data": pure_at_data,
+        }
+
+    def _admit(self, factor, floor, overrides):
+        a = self._analysis
+        fit = np.nanmean(a["nrmse"], axis=1)
+        runnable = [w for w, wf in enumerate(a["workflows"]) if np.isfinite(fit[w])]
+        best = float(np.min(fit[runnable])) if runnable else math.nan
+        limit = max(factor * best, floor) if runnable else math.nan
+        table = []
+        for w, wf in enumerate(a["workflows"]):
+            n = a["status"][w].size
+            failed = int((a["status"][w] == FAILED).sum())
+            reasons = []
+            if not np.isfinite(fit[w]):
+                reasons.append(a["detail"].get(wf, "no pure-component limit"))
+            else:
+                if failed:
+                    reasons.append(f"no valid prediction at {failed} of {n} states"
+                                   + (f" ({a['detail'][wf]})" if wf in a["detail"] else ""))
+                if a["negative"][w].any():
+                    reasons.append(f"negative eigenvalue at {int(a['negative'][w].sum())} of "
+                                   f"{int(a['checked'][w].sum())} tested states")
+                if fit[w] > limit:
+                    reasons.append(f"pure-fit NRMSE {fit[w]:.2f}% above the limit {limit:.2f}%")
+            admitted = not reasons
+            if wf in overrides:
+                admitted = bool(overrides[wf])
+            table.append({
+                "workflow": wf, "form": self.registry[wf]["model_form"], "family": self.registry[wf]["model_family"],
+                "nrmse": a["nrmse"][w], "nrmse_mean": fit[w], "n_states": n, "n_failed": failed,
+                "n_extrapolated": int(np.isin(a["status"][w], (EXTRAPOLATED, NO_PREDICTION)).sum()),
+                "n_negative": int(a["negative"][w].sum()), "n_checked": int(a["checked"][w].sum()),
+                "reasons": reasons, "admitted": admitted, "overridden": wf in overrides,
+            })
+        return table, limit, best
+
+    def report(self, *, factor=2.0, floor=1.0, overrides=None, n_suggest=6):
+        """Screen the analyzed workflows and summarize the admitted ones.
+
+        A workflow passes the screen if it predicts every grid state, its response matrix has
+        no negative eigenvalue on the tested states, and its mean pure-fit NRMSE is at most
+        max(factor x best NRMSE, floor in percent). ``overrides`` maps workflow IDs to True or
+        False and takes precedence. The consensus surface is the median over model forms of the
+        median over the admitted workflows of each form, so that a form with many variants has
+        one vote. Agreement between forms is not evidence of accuracy.
+        """
+        if self._analysis is None:
+            raise ValueError("Run the analysis first")
+        a = self._analysis
+        table, limit, best = self._admit(float(factor), float(floor), dict(overrides or {}))
+        admitted = [n for n, row in enumerate(table) if row["admitted"]]
+        forms = {}
+        for n in admitted:
+            forms.setdefault(table[n]["form"], []).append(n)
+        shape = a["q"].shape[2:]
+        consensus = np.full((2, *shape), np.nan)
+        spread = np.full((2, *shape), np.nan)
+        low = np.full((2, *shape), np.nan)
+        high = np.full((2, *shape), np.nan)
+        distance = np.full(len(table), np.nan)
+        coverage = np.zeros(len(table))
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            if forms:
+                by_form = np.stack([np.nanmedian(a["q"][:, members], axis=1) for members in forms.values()], axis=1)
+                consensus = np.nanmedian(by_form, axis=1)
+                low, high = np.nanpercentile(by_form, [16, 84], axis=1)
+                spread = 100 * (high - low) / (2 * consensus)
+            valid = np.isfinite(consensus).all(axis=0) & (consensus > 0).all(axis=0)
+            if valid.any():
+                relative = 100 * np.abs(a["q"] - consensus[:, None]) / consensus[:, None]
+                mean_rel = relative.mean(axis=0)                       # workflow x P x y
+                for w in range(len(table)):
+                    use = valid & np.isfinite(mean_rel[w])
+                    coverage[w] = use.sum() / valid.sum()
+                    if use.any():
+                        distance[w] = mean_rel[w][use].mean()
+        combined = np.nanmean(spread, axis=0) if forms else np.full(shape, np.nan)
+        representative = None
+        candidates = [n for n in admitted if coverage[n] >= 0.95 and np.isfinite(distance[n])]
+        if candidates:
+            representative = table[min(candidates, key=lambda n: distance[n])]["workflow"]
+        for n, row in enumerate(table):
+            row["distance"], row["coverage"] = distance[n], coverage[n]
+
+        finite = combined[np.isfinite(combined)]
+        return _plain({
+            "temperature": a["temperature"], "workflows": a["workflows"], "P": a["P"], "y1": a["y1"],
+            "q1": a["q"][0], "q2": a["q"][1], "status": a["status"], "negative": a["negative"],
+            "table": table, "limit": limit, "best_nrmse": best, "factor": factor, "floor": floor,
+            "forms": {form: [table[n]["workflow"] for n in members] for form, members in forms.items()},
+            "consensus": {"q1": consensus[0], "q2": consensus[1], "low": low, "high": high,
+                          "spread": combined, "spread_1": spread[0], "spread_2": spread[1]},
+            "representative": representative,
+            "spread_summary": ({"median": float(np.median(finite)), "max": float(finite.max()),
+                                "fraction_below_5": float((finite < 5).mean())} if finite.size else None),
+            "suggestions": self._suggest(combined, low, high, n_suggest),
+            "pure": [{"f": f, "q": loading, "curve_f": a["curve_f"][c], "curve": a["pure_curve"][c],
+                      "at_data": a["pure_at_data"][c]} for c, (f, loading) in enumerate(a["data"])],
+        })
+
+    def _suggest(self, spread, low, high, count):
+        """Grid states where the admitted forms disagree most, spread over the composition axis."""
+        a = self._analysis
+        n_p, n_y = spread.shape
+        ranked = sorted(((spread[i, j], i, j) for i in range(n_p) for j in range(n_y)
+                         if np.isfinite(spread[i, j]) and 0 < a["y1"][j] < 1), reverse=True)
+        if not ranked or count <= 0:
+            return []
+        chosen = []
+
+        def far(i, j):
+            return all(max(abs(i - a_), abs(j - b_)) >= 2 for _, a_, b_ in chosen)
+
+        bands = np.array_split(np.arange(n_y), min(3, count, n_y))
+        for band in bands:                       # one state in each composition band first
+            for value, i, j in ranked:
+                if j in band and far(i, j):
+                    chosen.append((value, i, j))
+                    break
+        for value, i, j in ranked:               # then by spread, keeping states apart
+            if len(chosen) >= count:
+                break
+            if far(i, j):
+                chosen.append((value, i, j))
+        chosen.sort(reverse=True)
+        return [{"P": a["P"][i], "y1": a["y1"][j], "spread": value,
+                 "q1_range": [low[0, i, j], high[0, i, j]], "q2_range": [low[1, i, j], high[1, i, j]]}
+                for value, i, j in chosen[:count]]
+
+    def surface_csv(self, workflow=None, *, factor=2.0, floor=1.0, overrides=None):
+        """One workflow's surface, or the consensus surface if no workflow is named, as CSV text."""
+        report = self.report(factor=factor, floor=floor, overrides=overrides, n_suggest=0)
+        fields = ["material", "component_1", "component_2", "T_K", "P_bar_abs", "y1", "f1_bar", "f2_bar",
+                  "source", "q1_mol_kg", "q2_mol_kg", "status"]
+        names = {OK: "ok", EXTRAPOLATED: "extrapolated", NO_PREDICTION: "outside_pure_range", FAILED: "unavailable"}
+        if workflow is None:
+            q1, q2 = report["consensus"]["q1"], report["consensus"]["q2"]
+            source, status = "consensus", None
+        else:
+            if workflow not in report["workflows"]:
+                raise ValueError(f"{workflow} is not part of the analysis")
+            w = report["workflows"].index(workflow)
+            q1, q2, status, source = report["q1"][w], report["q2"][w], report["status"][w], workflow
+        rows = []
+        for i, pressure in enumerate(report["P"]):
+            for j, y in enumerate(report["y1"]):
+                rows.append({**self.labels, "T_K": report["temperature"], "P_bar_abs": pressure, "y1": y,
+                             "f1_bar": pressure * y, "f2_bar": pressure * (1 - y), "source": source,
+                             "q1_mol_kg": "" if q1[i][j] is None else q1[i][j],
+                             "q2_mol_kg": "" if q2[i][j] is None else q2[i][j],
+                             "status": "" if status is None else names[status[i][j]]})
+        return _csv_text(fields, rows)
+
+    def suggestions_csv(self, suggestions):
+        """A states table for the suggested conditions, with empty reference columns to fill in."""
+        if self._analysis is None:
+            raise ValueError("Run the analysis first")
+        fields = ["material", "component_1", "component_2", "state_id", "T_K", "P_bar_abs", "y1",
+                  "f1_bar", "f2_bar", "q1_ref_mol_kg", "q2_ref_mol_kg"]
+        rows = [{**self.labels, "state_id": f"binary-{n}", "T_K": self._analysis["temperature"],
+                 "P_bar_abs": s["P"], "y1": s["y1"], "f1_bar": s["P"] * s["y1"], "f2_bar": s["P"] * (1 - s["y1"])}
+                for n, s in enumerate(suggestions, 1)]
+        return _csv_text(fields, rows)
+
+
+# ------------------------------------------------------------------ worker bridge
+
+_session = None
+
+
+def call(method, payload="{}", progress=None):
+    """JSON bridge for the workbench worker: one session per page, text in and text out.
+
+    Input errors come back as {"error": message}. Other exceptions propagate.
+    """
+    import json
+
+    global _session
+    args = json.loads(payload) if payload else {}
+    try:
+        if method == "open":
+            _session = Session(args["pure_1"], args["pure_2"], states=args.get("states"),
+                               calibration=args.get("calibration"), area_ratios=args.get("area_ratios"))
+            return json.dumps({"info": _session.info(), "catalog": _session.catalog()})
+        if _session is None:
+            raise ValueError("Load both pure isotherms first")
+        if method == "benchmark":
+            return json.dumps(_session.benchmark(args.get("workflows"), progress))
+        if method == "analyze":
+            _session.analyze(args["workflows"], args["temperature"], args["pressures"], args["y1"],
+                             stride=int(args.get("stride", 2)), progress=progress)
+            return json.dumps(_session.report(**args.get("screen", {})))
+        if method == "report":
+            return json.dumps(_session.report(**args))
+        if method == "surface_csv":
+            return json.dumps({"text": _session.surface_csv(args.get("workflow"), **args.get("screen", {}))})
+        if method == "suggestions_csv":
+            return json.dumps({"text": _session.suggestions_csv(args["suggestions"])})
+        raise ValueError(f"Unknown method {method}")
+    except (ValueError, RuntimeError, ArithmeticError, np.linalg.LinAlgError, KeyError) as exc:
+        return json.dumps({"error": str(exc) or type(exc).__name__})

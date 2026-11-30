@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MixIsoBench workbench</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Crect width=%22512%22 height=%22512%22 rx=%22115%22 fill=%22%230D1B2E%22/%3E%3Cpath d=%22M108,108 V404 H416%22 fill=%22none%22 stroke=%22%23F2F5F9%22 stroke-width=%2232%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M151,361 159,352 167,343 175,336 184,330 192,324 200,318 208,314 216,309 224,305 232,302 240,298 249,295 257,292 265,290 273,287 281,285 289,283 297,281 306,279 314,277 322,275 330,274 338,272 346,271 354,269 362,268 371,267 379,266 387,265 395,264 395,264%22 fill=%22none%22 stroke=%22%23FFC02E%22 stroke-width=%2242%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M151,361 159,326 167,300 175,280 184,264 192,251 200,240 208,231 216,224 224,217 232,211 240,206 249,201 257,197 265,193 273,190 281,187 289,184 297,182 306,179 314,177 322,175 330,174 338,172 346,170 354,169 362,167 371,166 379,165 387,164 395,163 395,163%22 fill=%22none%22 stroke=%22%232F9BF0%22 stroke-width=%2242%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--page:#f4f6f9;--surface:#fff;--ink:#0d1b2e;--ink-2:#4a5768;--ink-3:#7b8696;--rule:#dfe4ea;--rule-2:#c6cdd6;
+--c1:#1f7fd6;--c2:#c47a00;--ref:#12a46f;--accent:#12a46f;--warn:#b4530a;--bad:#c0353f;--focus:#1c54d6;--current:#edf2f8;
+--sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--ink)}
+body{font-family:var(--sans);font-size:14.5px;line-height:1.45;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+a{color:var(--focus)}
+.top{background:var(--surface);border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:5}
+.top-inner{max-width:1200px;margin:0 auto;padding:10px 16px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand svg{width:40px;height:40px;color:var(--ink)}
+.brand-name{font-size:21px;letter-spacing:-.02em;line-height:1}
+.brand-name b{font-weight:800}.brand-name b:first-child{color:var(--accent)}.brand-name span{font-weight:500}
+.brand-sub{font-size:12.5px;color:var(--ink-2);margin-top:3px}
+.runtime{font-size:12.5px;color:var(--ink-2);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--rule-2)}.dot.on{background:var(--accent)}.dot.busy{background:#e0a100;animation:pulse 1s infinite}.dot.bad{background:var(--bad)}
+@keyframes pulse{50%{opacity:.35}}
+.picker{display:flex;align-items:center;gap:6px;font-size:13px}.picker[hidden]{display:none}
+.picker select{max-width:290px;padding:5px 8px;border:1px solid var(--rule-2);border-radius:7px;background:#fff}
+.icon-btn{border:1px solid var(--rule-2);background:#fff;border-radius:7px;padding:4px 9px;cursor:pointer}
+.icon-btn:hover,.btn:hover{border-color:var(--ink-3)}
+.tabs{max-width:1200px;margin:0 auto;padding:6px 16px 0;display:flex;gap:2px;overflow-x:auto}
+.tab{border:0;background:none;padding:9px 13px 10px;cursor:pointer;color:var(--ink-2);border-bottom:2.5px solid transparent;font-weight:500;white-space:nowrap}
+.tab.is-on{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.tab .count{font-size:11.5px;color:var(--ink-3);margin-left:4px}
+main{max-width:1200px;margin:0 auto;padding:16px 16px 60px}
+.view{display:none}.view.is-on{display:block}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.card h2{font-size:15.5px;margin:0 0 4px;letter-spacing:-.01em}
+.card h3{font-size:13.5px;margin:14px 0 6px}
+.lead{color:var(--ink-2);margin:0 0 12px;max-width:900px}
+.note{font-size:13px;color:var(--ink-2)}
+.warnbox{background:#fff8ec;border:1px solid #f0d9ae;border-radius:9px;padding:9px 12px;font-size:13.5px;color:#5c3d06;margin:10px 0}
+.errbox{background:#fdf0f1;border:1px solid #f1c2c6;border-radius:9px;padding:9px 12px;font-size:13.5px;color:#7d1f27;margin:10px 0;white-space:pre-wrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media(max-width:760px){.cols2{grid-template-columns:minmax(0,1fr)}}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.slot{border:1.5px dashed var(--rule-2);border-radius:10px;padding:10px 12px;background:#fbfcfd}
+.slot.has{border-style:solid;border-color:#b9dccd;background:#f3fbf7}
+.slot-title{font-weight:600;font-size:13.5px}.slot-req{font-weight:500;color:var(--ink-3);font-size:12px;margin-left:5px}
+.slot-cols{font-family:var(--mono);font-size:11.5px;color:var(--ink-2);margin:3px 0 7px;word-break:break-word}
+.slot-file{font-size:12.5px;color:var(--ink-2);margin-top:6px;min-height:18px}
+.slot input[type=file]{font-size:12.5px;max-width:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end}
+.field{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--ink-2)}
+.field input,.field select{padding:6px 8px;border:1px solid var(--rule-2);border-radius:7px;background:#fff;color:var(--ink);font-size:14px;width:118px}
+.field select{width:auto;min-width:118px}
+.btn{border:1px solid var(--rule-2);background:#fff;border-radius:8px;padding:7px 13px;cursor:pointer;font-weight:500}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600;padding:9px 18px}
+.btn.primary:disabled{background:#9aa5b3;border-color:#9aa5b3;cursor:not-allowed}
+.btn.small{padding:3px 9px;font-size:12.5px}
+.progress{height:6px;background:var(--rule);border-radius:4px;overflow:hidden;margin-top:10px;display:none}
+.progress.on{display:block}.progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .15s}
+.progress-label{font-size:12.5px;color:var(--ink-2);margin-top:5px;min-height:18px}
+.fam{margin-top:12px}.fam-head{display:flex;align-items:baseline;gap:10px;border-bottom:1px solid var(--rule);padding-bottom:3px;margin-bottom:5px}
+.fam-name{font-weight:600;font-size:13.5px}.fam-count{font-size:12px;color:var(--ink-3)}
+.linkish{border:0;background:none;color:var(--focus);cursor:pointer;padding:0;font-size:12.5px}
+.wf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:1px 16px}
+.wf{display:flex;gap:7px;align-items:baseline;padding:2px 0;font-size:13px}
+.wf.off{color:var(--ink-3)}
+.wf code,.id{font-family:var(--mono);font-size:12.5px}
+.wf small{color:var(--ink-2)}
+.tag{display:inline-block;font-size:11px;border:1px solid var(--rule-2);border-radius:5px;padding:0 5px;margin-left:5px;color:var(--ink-2);background:#fff;white-space:nowrap}
+.tag.ok{border-color:#a9d8c4;color:#0b6e4a;background:#f0faf5}.tag.out{border-color:#ecc5c8;color:#8c2530;background:#fdf3f4}.tag.rep{border-color:#9cc3ee;color:#0f518f;background:#eff6fd}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font-weight:600;text-align:left;color:var(--ink-2);font-size:12px;border-bottom:1px solid var(--rule-2);padding:6px 8px;white-space:nowrap;position:sticky;top:0;background:var(--surface)}
+td{padding:5px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+td.num,th.num{text-align:right}
+tr.pick{cursor:pointer}tr.pick:hover td{background:#f7f9fb}tr.is-current td{background:var(--current)}
+.table-wrap{overflow:auto;max-height:520px;border:1px solid var(--rule);border-radius:9px}
+.reason{color:var(--ink-2);font-size:12px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0 4px}
+.fact{border:1px solid var(--rule);border-radius:10px;padding:9px 12px}
+.fact b{display:block;font-size:19px;letter-spacing:-.01em;line-height:1.25;word-break:break-word}
+.fact span{font-size:12px;color:var(--ink-2)}
+.chart{min-height:120px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart-title{font-weight:600;font-size:13px;margin:0 0 2px}
+.axis text{font-size:11px;fill:var(--ink-2)}.axis-label{font-size:11.5px;fill:var(--ink-2)}
+.empty{color:var(--ink-3);font-size:13px;padding:26px 8px;text-align:center}
+.seg{display:inline-flex;border:1px solid var(--rule-2);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:5px 11px;cursor:pointer;font-size:13px}
+.seg button.is-on{background:var(--ink);color:#fff}
+#tip{position:fixed;pointer-events:none;background:#101c2c;color:#fff;font-size:12px;padding:6px 9px;border-radius:7px;z-index:20;display:none;white-space:pre;line-height:1.4;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+dialog{border:1px solid var(--rule-2);border-radius:12px;padding:16px;max-width:760px;width:92vw}
+dialog textarea{width:100%;height:300px;font-family:var(--mono);font-size:12px}
+dt{font-weight:600;margin-top:10px}dd{margin:2px 0 0;color:var(--ink-2)}
+.foot{font-size:12px;color:var(--ink-3);margin-top:18px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <svg viewBox="0 0 512 512" aria-hidden="true"><path d="M64,58V448H466" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><path d="M99.0,413.0 108.3,401.9 117.7,392.0 127.0,383.0 136.4,374.9 145.7,367.6 155.1,360.8 164.4,354.7 173.8,349.0 183.1,343.7 192.5,338.9 201.8,334.4 211.2,330.2 220.5,326.2 229.9,322.6 239.2,319.1 248.6,315.9 257.9,312.8 267.2,310.0 276.6,307.2 285.9,304.7 295.3,302.2 304.6,299.9 314.0,297.7 323.3,295.6 332.7,293.6 342.0,291.8 351.4,289.9 360.7,288.2 370.1,286.6 379.4,285.0 388.8,283.5 398.1,282.0 407.5,280.6 416.8,279.2 426.2,278.0 435.5,276.7" fill="none" stroke="#FFC02E" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/><path d="M99.0,413.0 108.3,371.2 117.7,338.8 127.0,312.9 136.4,291.8 145.7,274.2 155.1,259.3 164.4,246.6 173.8,235.6 183.1,225.9 192.5,217.4 201.8,209.9 211.2,203.1 220.5,197.0 229.9,191.5 239.2,186.5 248.6,182.0 257.9,177.8 267.2,174.0 276.6,170.4 285.9,167.1 295.3,164.1 304.6,161.2 314.0,158.6 323.3,156.1 332.7,153.8 342.0,151.6 351.4,149.6 360.7,147.6 370.1,145.8 379.4,144.1 388.8,142.4 398.1,140.9 407.5,139.4 416.8,138.0 426.2,136.7 435.5,135.4" fill="none" stroke="#2F9BF0" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/><circle cx="220.1" cy="326.4" r="24" fill="#fff" stroke="#12A46F" stroke-width="13"/><circle cx="327.8" cy="294.7" r="24" fill="#fff" stroke="#12A46F" stroke-width="13"/><circle cx="435.5" cy="276.7" r="24" fill="#fff" stroke="#12A46F" stroke-width="13"/><circle cx="220.1" cy="197.3" r="24" fill="#fff" stroke="#12A46F" stroke-width="13"/><circle cx="327.8" cy="155.0" r="24" fill="#fff" stroke="#12A46F" stroke-width="13"/><circle cx="435.5" cy="135.4" r="24" fill="#fff" stroke="#12A46F" stroke-width="13"/></svg>
+      <div><div class="brand-name"><b>Mix</b><b>Iso</b><span>Bench</span></div><div class="brand-sub">Mixture adsorption workbench</div></div>
+    </div>
+    <div class="picker" id="picker" hidden>
+      <span>Workflow</span>
+      <button class="icon-btn" id="wf-prev" aria-label="Previous workflow">&#8249;</button>
+      <select id="wf-select" aria-label="Workflow"></select>
+      <button class="icon-btn" id="wf-next" aria-label="Next workflow">&#8250;</button>
+    </div>
+    <div class="runtime"><span class="dot busy" id="rt-dot"></span><span id="rt-text">Starting</span></div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Views"></nav>
+</header>
+<main>
+  <section class="view" id="view-data">
+    <div class="card">
+      <h2>1. Data</h2>
+      <p class="lead">Two pure-component isotherms at the same temperature are enough to predict binary loadings. Binary reference loadings are optional and enable the ranking. The calculation runs in this browser tab. No data leave your computer.</p>
+      <div class="grid4" id="slots"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="load-example">Load synthetic example</button>
+        <button class="btn" id="clear-data">Clear</button>
+        <label class="field">Area ratio R1 (Chen gL)<input id="r1" type="number" min="0" step="any" placeholder="optional"></label>
+        <label class="field">Area ratio R2<input id="r2" type="number" min="0" step="any" placeholder="optional"></label>
+      </div>
+      <div id="data-msg"></div>
+    </div>
+    <div class="card">
+      <h2>2. Workflows</h2>
+      <p class="lead">A workflow is a pure-isotherm fit, a mixing rule and, where needed, a binary calibration. Workflows that need inputs you have not supplied are greyed out.</p>
+      <div class="row">
+        <button class="btn small" data-preset="pure">Pure-data workflows</button>
+        <button class="btn small" data-preset="all">All available</button>
+        <button class="btn small" data-preset="none">None</button>
+        <span class="note" id="wf-count"></span>
+      </div>
+      <div id="wf-list"><div class="empty">Load both pure isotherms to list the workflows.</div></div>
+    </div>
+    <div class="card">
+      <h2>3. Conditions</h2>
+      <p class="lead">The surface is evaluated on a grid of total pressure and gas-phase mole fraction of component 1 at one temperature.</p>
+      <div class="row">
+        <label class="field">Temperature (K)<select id="g-T"></select></label>
+        <label class="field">P min (bar)<input id="g-pmin" type="number" min="0" step="any"></label>
+        <label class="field">P max (bar)<input id="g-pmax" type="number" min="0" step="any"></label>
+        <label class="field">Pressures<input id="g-np" type="number" min="3" max="41" step="1" value="17"></label>
+        <label class="field">Spacing<select id="g-log"><option value="log">Logarithmic</option><option value="lin">Linear</option></select></label>
+        <label class="field">y1 min<input id="g-ymin" type="number" min="0" max="1" step="any" value="0.05"></label>
+        <label class="field">y1 max<input id="g-ymax" type="number" min="0" max="1" step="any" value="0.95"></label>
+        <label class="field">Compositions<input id="g-ny" type="number" min="3" max="41" step="1" value="15"></label>
+      </div>
+      <div class="row" style="margin-top:14px"><button class="btn primary" id="run" disabled>Run</button><span class="note" id="run-note"></span></div>
+      <div class="progress" id="progress"><i></i></div><div class="progress-label" id="progress-label"></div>
+      <div id="run-msg"></div>
+    </div>
+  </section>
+  <section class="view" id="view-screen"></section>
+  <section class="view" id="view-surface"></section>
+  <section class="view" id="view-consensus"></section>
+  <section class="view" id="view-ranking"></section>
+  <section class="view" id="view-about"></section>
+  <div class="foot" id="foot"></div>
+</main>
+<div id="tip"></div>
+<dialog id="copy-dialog"><h2 id="copy-title" style="margin-top:0;font-size:15px"></h2><p class="note" id="copy-note"></p><textarea id="copy-text" readonly></textarea><div class="row" style="margin-top:10px"><button class="btn primary" id="copy-btn">Copy</button><button class="btn" id="copy-close">Close</button></div></dialog>
+
+<script id="mixisobench-config" type="application/json">__MIXISOBENCH_CONFIG__</script>
+<script id="worker-src" type="text/plain">
+let py = null, pyCall = null;
+function post(id, body) { self.postMessage(Object.assign({ id }, body)); }
+async function boot(args, id) {
+  const note = (label) => post(id, { progress: { done: 0, total: 0, label } });
+  note("Loading the Python runtime");
+  importScripts(args.pyodide + "pyodide.js");
+  py = await loadPyodide({ indexURL: args.pyodide });
+  note("Loading numpy and scipy");
+  await py.loadPackage(["numpy", "scipy"]);
+  note("Loading MixIsoBench");
+  for (const name of Object.keys(args.files)) {
+    const path = "/mixisobench/" + name;
+    py.FS.mkdirTree(path.slice(0, path.lastIndexOf("/")));
+    py.FS.writeFile(path, args.files[name]);
+  }
+  py.runPython('import sys\nsys.path.insert(0, "/mixisobench")\nfrom mixture_isotherms import web as _web');
+  pyCall = py.runPython("_web.call");
+  return { python: py.runPython("sys.version.split()[0]"), version: py.runPython("_web.__version__") };
+}
+self.onmessage = async (event) => {
+  const { id, method, args } = event.data;
+  try {
+    if (method === "boot") { post(id, { result: await boot(args, id) }); return; }
+    const progress = (done, total, label) => post(id, { progress: { done, total, label } });
+    const text = pyCall(method, JSON.stringify(args || {}), progress);
+    const result = JSON.parse(text);
+    if (result && result.error) post(id, { error: result.error }); else post(id, { result });
+  } catch (err) {
+    post(id, { error: String((err && err.message) || err) });
+  }
+};
+</script>
+<script>
+"use strict";
+const CONFIG = JSON.parse(document.getElementById("mixisobench-config").textContent);
+const $ = (s, root = document) => root.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") node.className = v; else if (k === "text") node.textContent = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v); else if (k === "html") node.innerHTML = v;
+    else node.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) node.append(kid);
+  return node;
+}
+function sv(tag, attrs, ...kids) {
+  const node = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (v != null) { if (k === "text") node.textContent = v; else node.setAttribute(k, v); }
+  for (const kid of kids.flat()) if (kid != null) node.append(kid);
+  return node;
+}
+const fin = (v) => v != null && Number.isFinite(v);
+function num(v, digits = 3) {
+  if (!fin(v)) return "–";
+  if (v === 0) return "0";
+  const a = Math.abs(v);
+  return a >= 1e4 || a < 1e-3 ? v.toExponential(digits - 1) : String(+v.toPrecision(digits));
+}
+const pct = (v, d = 2) => (fin(v) ? (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(d)) + "%" : "–");
+
+/* ---------------------------------------------------------------- worker */
+const worker = new Worker(URL.createObjectURL(new Blob([$("#worker-src").textContent], { type: "text/javascript" })));
+let seq = 0;
+const pending = new Map();
+worker.onmessage = (event) => {
+  const m = event.data, p = pending.get(m.id);
+  if (!p) return;
+  if (m.progress) { if (p.onProgress) p.onProgress(m.progress); return; }
+  pending.delete(m.id);
+  if (m.error) p.reject(new Error(m.error)); else p.resolve(m.result);
+};
+worker.onerror = (event) => { setRuntime("bad", "The Python runtime failed to start: " + (event.message || "worker error")); };
+function rpc(method, args, onProgress) {
+  return new Promise((resolve, reject) => { const id = ++seq; pending.set(id, { resolve, reject, onProgress }); worker.postMessage({ id, method, args }); });
+}
+
+/* ----------------------------------------------------------------- state */
+const SLOTS = [
+  { key: "pure_1", title: "Pure isotherm, component 1", req: "required", cols: "T_K, f_bar, q_mol_kg [, material, component]" },
+  { key: "pure_2", title: "Pure isotherm, component 2", req: "required", cols: "T_K, f_bar, q_mol_kg [, material, component]" },
+  { key: "states", title: "Binary states", req: "optional", cols: "T_K, P_bar_abs, y1 [, q1_ref_mol_kg, q2_ref_mol_kg, q_total_ref_mol_kg]" },
+  { key: "calibration", title: "Binary calibration", req: "optional", cols: "T_K, P_bar_abs, y1, q1_ref_mol_kg, q2_ref_mol_kg" },
+];
+const VIEWS = [["data", "Data"], ["screen", "Screen"], ["surface", "Surface"], ["consensus", "Consensus"], ["ranking", "Ranking"], ["about", "About"]];
+const state = { ready: false, busy: false, files: {}, names: {}, info: null, catalog: [], selected: new Set(), report: null, bench: null,
+  wf: null, source: "consensus", pick: null, screen: { factor: 2, floor: 1 }, overrides: {}, view: "data", fitLog: true, metric: "mape", spreadOf: "spread" };
+const C1 = "#1f7fd6", C2 = "#c47a00", REF = "#12a46f", INK = "#0d1b2e", FAINT = "#b8c2ce";
+const STOPS1 = [[247, 251, 255], [158, 202, 245], [47, 127, 214], [13, 43, 94]];
+const STOPS2 = [[255, 251, 240], [252, 214, 130], [214, 137, 16], [102, 55, 0]];
+const STOPS3 = [[250, 246, 250], [233, 178, 200], [199, 68, 110], [92, 15, 58]];
+const names = () => (state.info ? [state.info.labels.component_1, state.info.labels.component_2] : ["1", "2"]);
+
+function setRuntime(kind, text) { $("#rt-dot").className = "dot " + kind; $("#rt-text").textContent = text; }
+function message(host, kind, text) { host.replaceChildren(text ? el("div", { class: kind === "error" ? "errbox" : "warnbox", text }) : ""); }
+
+/* ---------------------------------------------------------------- charts */
+function ticksLin(lo, hi, n = 5) {
+  const span = hi - lo; if (!(span > 0)) return [lo];
+  const raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), e = raw / mag;
+  const step = mag * (e >= 7.5 ? 10 : e >= 3.5 ? 5 : e >= 1.5 ? 2 : 1), out = [];
+  for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + step * 1e-9; v += step) out.push(Math.abs(v) < step * 1e-9 ? 0 : v);
+  return out;
+}
+function ticksLog(lo, hi) {
+  let out = [];
+  for (let e = Math.ceil(Math.log10(lo) - 1e-9); e <= Math.floor(Math.log10(hi) + 1e-9); e++) out.push(Math.pow(10, e));
+  if (out.length < 2) { out = []; for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++) for (const m of [1, 2, 5]) { const v = m * Math.pow(10, e); if (v >= lo * 0.999 && v <= hi * 1.001) out.push(v); } }
+  return out;
+}
+const tickText = (v) => (v === 0 ? "0" : Math.abs(v) >= 1e4 || Math.abs(v) < 1e-3 ? v.toExponential(0).replace("e+", "e") : String(+v.toPrecision(3)));
+function scaler(domain, range, log) {
+  const a = log ? Math.log10(domain[0]) : domain[0], b = log ? Math.log10(domain[1]) : domain[1];
+  return (v) => range[0] + (((log ? Math.log10(v) : v) - a) / (b - a || 1)) * (range[1] - range[0]);
+}
+function colorAt(stops, t) {
+  t = Math.max(0, Math.min(1, t)) * (stops.length - 1);
+  const i = Math.min(stops.length - 2, Math.floor(t)), f = t - i;
+  return "rgb(" + stops[i].map((c, k) => Math.round(c + (stops[i + 1][k] - c) * f)).join(",") + ")";
+}
+const tip = $("#tip");
+function showTip(event, text) { tip.textContent = text; tip.style.display = "block"; const w = tip.offsetWidth; tip.style.left = Math.min(window.innerWidth - w - 8, event.clientX + 14) + "px"; tip.style.top = event.clientY + 14 + "px"; }
+function hideTip() { tip.style.display = "none"; }
+
+/* series: {label, color, x[], y[], width, dash, opacity, points, legend:false} */
+function lineChart(host, o) {
+  const W = Math.max(280, Math.floor(host.clientWidth || 440)), H = o.height || 270;
+  const m = { l: 56, r: 14, t: 8, b: 42 }, w = W - m.l - m.r, h = H - m.t - m.b;
+  const xs = [], ys = [];
+  for (const s of o.series) s.x.forEach((x, i) => { const y = s.y[i]; if (fin(x) && fin(y) && (!o.xlog || x > 0) && (!o.ylog || y > 0)) { xs.push(x); ys.push(y); } });
+  host.replaceChildren();
+  if (o.title) host.append(el("div", { class: "chart-title", text: o.title }));
+  if (!xs.length) { host.append(el("div", { class: "empty", text: o.empty || "No values to show." })); return; }
+  let xd = o.xdomain || [Math.min(...xs), Math.max(...xs)];
+  let yd = o.ydomain || [o.ylog ? Math.min(...ys) : Math.min(0, ...ys), Math.max(...ys)];
+  if (xd[0] === xd[1]) xd = o.xlog ? [xd[0] / 2, xd[1] * 2] : [xd[0] - 1, xd[1] + 1];
+  if (o.ylog) yd = [yd[0] / 1.3, yd[1] * 1.3]; else if (!o.ydomain) yd = [yd[0], yd[1] + (yd[1] - yd[0] || 1) * 0.07];
+  const X = scaler(xd, [0, w], o.xlog), Y = scaler(yd, [h, 0], o.ylog);
+  const root = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": (o.ylabel || "") + " against " + (o.xlabel || "") });
+  const g = sv("g", { transform: `translate(${m.l},${m.t})`, class: "axis" });
+  root.append(g);
+  for (const t of o.ylog ? ticksLog(yd[0], yd[1]) : ticksLin(yd[0], yd[1])) {
+    const y = Y(t); if (y < -0.5 || y > h + 0.5) continue;
+    g.append(sv("line", { x1: 0, x2: w, y1: y, y2: y, stroke: "#e9edf2" }), sv("text", { x: -7, y: y + 3.5, "text-anchor": "end", text: tickText(t) }));
+  }
+  for (const t of o.xlog ? ticksLog(xd[0], xd[1]) : ticksLin(xd[0], xd[1], 6)) {
+    const x = X(t); if (x < -0.5 || x > w + 0.5) continue;
+    g.append(sv("line", { x1: x, x2: x, y1: h, y2: h + 4, stroke: "#9aa5b3" }), sv("text", { x, y: h + 16, "text-anchor": "middle", text: tickText(t) }));
+  }
+  g.append(sv("path", { d: `M0,0V${h}H${w}`, fill: "none", stroke: "#9aa5b3" }));
+  g.append(sv("text", { x: w / 2, y: h + 34, "text-anchor": "middle", class: "axis-label", text: o.xlabel || "" }));
+  g.append(sv("text", { transform: `translate(${-42},${h / 2}) rotate(-90)`, "text-anchor": "middle", class: "axis-label", text: o.ylabel || "" }));
+  const clip = "clip" + Math.random().toString(36).slice(2);
+  root.append(sv("defs", {}, sv("clipPath", { id: clip }, sv("rect", { x: -2, y: -2, width: w + 4, height: h + 4 }))));
+  const plot = sv("g", { "clip-path": `url(#${clip})` }); g.append(plot);
+  for (const s of o.series) {
+    let d = "", pen = false;
+    s.x.forEach((x, i) => {
+      const y = s.y[i];
+      if (!(fin(x) && fin(y) && (!o.xlog || x > 0) && (!o.ylog || y > 0))) { pen = false; return; }
+      d += (pen ? "L" : "M") + X(x).toFixed(1) + "," + Y(y).toFixed(1); pen = true;
+      if (s.points) plot.append(sv("circle", { cx: X(x), cy: Y(y), r: s.r || 4, fill: s.fill || "#fff", stroke: s.color, "stroke-width": 2 }));
+    });
+    if (d && !s.points) plot.append(sv("path", { d, fill: "none", stroke: s.color, "stroke-width": s.width || 2, "stroke-dasharray": s.dash || null, opacity: s.opacity || 1, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+  }
+  const keys = o.series.filter((s) => s.label && s.legend !== false);
+  if (keys.length) {
+    const lw = 34 + Math.max(...keys.map((s) => s.label.length)) * 6.2, lh = 8 + keys.length * 16;
+    const lx = o.legendAt === "br" || o.legendAt === "tr" ? w - lw - 6 : 8, ly = o.legendAt === "br" || o.legendAt === "bl" ? h - lh - 6 : 6;
+    const lg = sv("g", { transform: `translate(${lx},${ly})` });
+    lg.append(sv("rect", { width: lw, height: lh, fill: "#fff", "fill-opacity": 0.92, stroke: "#9aa5b3", rx: 3 }));
+    keys.forEach((s, i) => {
+      const y = 12 + i * 16;
+      if (s.points) lg.append(sv("circle", { cx: 15, cy: y, r: 4, fill: s.fill || "#fff", stroke: s.color, "stroke-width": 2 }));
+      else lg.append(sv("line", { x1: 6, x2: 24, y1: y, y2: y, stroke: s.color, "stroke-width": s.width || 2, "stroke-dasharray": s.dash || null, opacity: s.opacity || 1 }));
+      lg.append(sv("text", { x: 30, y: y + 3.5, text: s.label }));
+    });
+    g.append(lg);
+  }
+  host.append(root);
+}
+
+/* o: x[], y[], z[i][j] (x-major), xlog, xlabel, ylabel, title, stops, zmax, unit, blank(i,j), hatch(i,j), pick, onPick, tipText(i,j), marks[{x,y}] */
+function heatMap(host, o) {
+  const W = Math.max(300, Math.floor(host.clientWidth || 460)), H = o.height || 310;
+  const m = { l: 56, r: 70, t: 8, b: 42 }, w = W - m.l - m.r, h = H - m.t - m.b;
+  const edges = (v, log) => {
+    const u = log ? v.map(Math.log10) : v.slice(), e = [u[0] - (u[1] - u[0]) / 2];
+    for (let i = 1; i < u.length; i++) e.push((u[i - 1] + u[i]) / 2);
+    e.push(u[u.length - 1] + (u[u.length - 1] - u[u.length - 2]) / 2);
+    return log ? e.map((t) => Math.pow(10, t)) : e;
+  };
+  const ex = edges(o.x, o.xlog), ey = edges(o.y, false);
+  const X = scaler([ex[0], ex[ex.length - 1]], [0, w], o.xlog), Y = scaler([ey[0], ey[ey.length - 1]], [h, 0], false);
+  let zmax = o.zmax;
+  if (!fin(zmax)) { zmax = 0; for (const r of o.z) for (const v of r) if (fin(v) && v > zmax) zmax = v; }
+  if (!(zmax > 0)) zmax = 1;
+  host.replaceChildren();
+  if (o.title) host.append(el("div", { class: "chart-title", text: o.title }));
+  const root = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": o.title || "Map" });
+  const hid = "h" + Math.random().toString(36).slice(2);
+  root.append(sv("defs", {}, sv("pattern", { id: hid, width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, sv("line", { x1: 0, y1: 0, x2: 0, y2: 6, stroke: "#101c2c", "stroke-width": 1.6 })),
+    sv("linearGradient", { id: hid + "g", x1: 0, y1: 1, x2: 0, y2: 0 }, o.stops.map((c, i) => sv("stop", { offset: i / (o.stops.length - 1), "stop-color": `rgb(${c.join(",")})` })))));
+  const g = sv("g", { transform: `translate(${m.l},${m.t})`, class: "axis" }); root.append(g);
+  for (let i = 0; i < o.x.length; i++) for (let j = 0; j < o.y.length; j++) {
+    const v = o.z[i][j], blank = !fin(v) || (o.blank && o.blank(i, j));
+    const x0 = X(ex[i]), x1 = X(ex[i + 1]), y1 = Y(ey[j]), y0 = Y(ey[j + 1]);
+    g.append(sv("rect", { x: x0, y: y0, width: x1 - x0 + 0.5, height: y1 - y0 + 0.5, fill: blank ? "#d9dee5" : colorAt(o.stops, v / zmax) }));
+    if (o.hatch && o.hatch(i, j)) g.append(sv("rect", { x: x0, y: y0, width: x1 - x0, height: y1 - y0, fill: `url(#${hid})`, opacity: 0.55 }));
+  }
+  for (const mk of o.marks || []) g.append(sv("circle", { cx: X(mk.x), cy: Y(mk.y), r: 5, fill: "#fff", stroke: REF, "stroke-width": 2.5 }));
+  if (o.pick) {
+    const [i, j] = o.pick;
+    g.append(sv("rect", { x: X(ex[i]), y: Y(ey[j + 1]), width: X(ex[i + 1]) - X(ex[i]), height: Y(ey[j]) - Y(ey[j + 1]), fill: "none", stroke: "#101c2c", "stroke-width": 2 }));
+  }
+  for (const t of o.xlog ? ticksLog(ex[0], ex[ex.length - 1]) : ticksLin(ex[0], ex[ex.length - 1], 6)) { const x = X(t); if (x < -0.5 || x > w + 0.5) continue; g.append(sv("line", { x1: x, x2: x, y1: h, y2: h + 4, stroke: "#9aa5b3" }), sv("text", { x, y: h + 16, "text-anchor": "middle", text: tickText(t) })); }
+  for (const t of ticksLin(ey[0], ey[ey.length - 1], 5)) { const y = Y(t); if (y < -0.5 || y > h + 0.5) continue; g.append(sv("line", { x1: -4, x2: 0, y1: y, y2: y, stroke: "#9aa5b3" }), sv("text", { x: -7, y: y + 3.5, "text-anchor": "end", text: tickText(t) })); }
+  g.append(sv("rect", { width: w, height: h, fill: "none", stroke: "#9aa5b3" }));
+  g.append(sv("text", { x: w / 2, y: h + 34, "text-anchor": "middle", class: "axis-label", text: o.xlabel }));
+  g.append(sv("text", { transform: `translate(${-42},${h / 2}) rotate(-90)`, "text-anchor": "middle", class: "axis-label", text: o.ylabel }));
+  const bar = sv("g", { transform: `translate(${w + 14},0)` });
+  bar.append(sv("rect", { width: 12, height: h, fill: `url(#${hid}g)`, stroke: "#9aa5b3" }));
+  for (const t of ticksLin(0, zmax, 4)) { const y = h - (t / zmax) * h; bar.append(sv("line", { x1: 12, x2: 16, y1: y, y2: y, stroke: "#9aa5b3" }), sv("text", { x: 19, y: y + 3.5, text: tickText(t) + (o.unit || "") })); }
+  g.append(bar);
+  const hit = sv("rect", { width: w, height: h, fill: "transparent", style: o.onPick ? "cursor:crosshair" : "" });
+  const cell = (event) => {
+    const box = hit.getBoundingClientRect(), px = ((event.clientX - box.left) / box.width) * w, py = ((event.clientY - box.top) / box.height) * h;
+    let i = 0, j = 0;
+    for (let k = 0; k < o.x.length; k++) if (px >= X(ex[k]) && px <= X(ex[k + 1])) i = k;
+    for (let k = 0; k < o.y.length; k++) if (py <= Y(ey[k]) && py >= Y(ey[k + 1])) j = k;
+    return [i, j];
+  };
+  hit.addEventListener("mousemove", (event) => { const [i, j] = cell(event); if (o.tipText) showTip(event, o.tipText(i, j)); });
+  hit.addEventListener("mouseleave", hideTip);
+  if (o.onPick) hit.addEventListener("click", (event) => o.onPick(...cell(event)));
+  g.append(hit);
+  host.append(root);
+}
+
+/* ------------------------------------------------------------- downloads */
+async function saveText(filename, text) {
+  try {
+    if (window.claude && window.claude.use) {
+      const downloads = await Promise.race([window.claude.use("downloads"), new Promise((r) => setTimeout(() => r(null), 2500))]);
+      if (downloads) { await downloads.save({ filename, data: text }); return; }
+    }
+  } catch (err) { /* fall through */ }
+  if (window.self !== window.top) {       // embedded pages cannot start a download: offer the text to copy
+    openDialog(filename, "This page cannot start a download here. Copy the table and paste it into a file.", text); return;
+  }
+  const a = el("a", { href: URL.createObjectURL(new Blob([text], { type: "text/csv" })), download: filename });
+  document.body.append(a); a.click(); a.remove();
+}
+$("#copy-btn").addEventListener("click", async () => { const t = $("#copy-text"); t.select(); try { await navigator.clipboard.writeText(t.value); $("#copy-btn").textContent = "Copied"; } catch (e) { document.execCommand("copy"); } });
+$("#copy-close").addEventListener("click", () => { $("#copy-btn").textContent = "Copy"; $("#copy-dialog").close(); });
+function openDialog(title, note, text) { $("#copy-title").textContent = title; $("#copy-note").textContent = note; $("#copy-text").value = text; $("#copy-dialog").showModal(); }
+const screenArgs = () => ({ factor: state.screen.factor, floor: state.screen.floor, overrides: state.overrides });
+
+/* ------------------------------------------------------------- data view */
+function renderSlots() {
+  $("#slots").replaceChildren(...SLOTS.map((s) => {
+    const text = state.files[s.key];
+    const rows = text ? text.trim().split(/\r?\n/).length - 1 : 0;
+    return el("div", { class: "slot" + (text ? " has" : "") },
+      el("div", { class: "slot-title" }, s.title, el("span", { class: "slot-req", text: s.req })),
+      el("div", { class: "slot-cols", text: s.cols }),
+      el("input", { type: "file", accept: ".csv,text/csv,text/plain", "aria-label": s.title, onchange: async (e) => { const f = e.target.files[0]; if (!f) return; state.files[s.key] = await f.text(); state.names[s.key] = f.name; renderSlots(); openSession(); } }),
+      el("div", { class: "slot-file", text: text ? `${state.names[s.key] || "loaded"}: ${rows} rows` : "" }));
+  }));
+}
+function areaRatios() { const a = parseFloat($("#r1").value), b = parseFloat($("#r2").value); return a > 0 && b > 0 ? [a, b] : null; }
+async function openSession() {
+  state.report = null; state.bench = null; state.overrides = {}; renderAll();
+  if (!state.ready || !state.files.pure_1 || !state.files.pure_2) { state.info = null; state.catalog = []; renderWorkflows(); updateRun(); return; }
+  try {
+    const keep = state.info ? new Set(state.selected) : null;
+    const out = await rpc("open", { pure_1: state.files.pure_1, pure_2: state.files.pure_2, states: state.files.states || null, calibration: state.files.calibration || null, area_ratios: areaRatios() });
+    state.info = out.info; state.catalog = out.catalog;
+    const usable = new Set(state.catalog.filter((c) => !c.missing.length).map((c) => c.workflow));
+    state.selected = keep ? new Set([...keep].filter((k) => usable.has(k))) : new Set(state.catalog.filter((c) => !c.missing.length && !c.binary && !c.control).map((c) => c.workflow));
+    const info = state.info, n = names();
+    message($("#data-msg"), "", "");
+    $("#data-msg").replaceChildren(el("p", { class: "note", style: "margin:10px 0 0" },
+      `${info.labels.material || "Material not named"}: ${n[0]} (component 1) and ${n[1]} (component 2). Pure data at ${info.temperatures.map((t) => t + " K").join(", ") || "no common temperature"}. ` +
+      (info.n_states ? `${info.n_states} binary states, ${info.references.q1} with a ${n[0]} reference and ${info.references.q2} with a ${n[1]} reference. ` : "No binary states. ") +
+      (Object.keys(info.calibration).length ? `Calibration: ${Object.values(info.calibration).reduce((a, b) => a + b, 0)} states.` : "")));
+    fillConditions();
+  } catch (err) { state.info = null; state.catalog = []; message($("#data-msg"), "error", err.message); }
+  renderWorkflows(); updateRun(); renderAll();
+}
+function fillConditions() {
+  const info = state.info, sel = $("#g-T"), old = sel.value;
+  sel.replaceChildren(...info.temperatures.map((t) => el("option", { value: t, text: t })));
+  if (info.temperatures.map(String).includes(old)) sel.value = old;
+  setPressureDefaults();
+}
+function setPressureDefaults() {
+  const info = state.info; if (!info || !info.temperatures.length) return;
+  const k = Math.max(0, info.temperatures.map(String).indexOf($("#g-T").value)), pure = info.pure[k];
+  const ymin = parseFloat($("#g-ymin").value) || 0.05, ymax = parseFloat($("#g-ymax").value) || 0.95;
+  let lo = Math.max(pure[0].f[0] / Math.max(ymin, 1e-6), pure[1].f[0] / Math.max(1 - ymax, 1e-6)), hi = Math.min(pure[0].f[pure[0].f.length - 1], pure[1].f[pure[1].f.length - 1]);
+  if (!(hi > lo)) { lo = Math.min(pure[0].f[0], pure[1].f[0]); hi = Math.max(pure[0].f[pure[0].f.length - 1], pure[1].f[pure[1].f.length - 1]); }
+  $("#g-pmin").value = +lo.toPrecision(4); $("#g-pmax").value = +hi.toPrecision(4);
+}
+$("#g-T").addEventListener("change", setPressureDefaults);
+function renderWorkflows() {
+  const host = $("#wf-list");
+  if (!state.catalog.length) { host.replaceChildren(el("div", { class: "empty", text: "Load both pure isotherms to list the workflows." })); $("#wf-count").textContent = ""; return; }
+  const families = new Map();
+  for (const c of state.catalog) { const f = c.control ? "Additional control" : c.family; if (!families.has(f)) families.set(f, []); families.get(f).push(c); }
+  host.replaceChildren(...[...families].map(([family, items]) => {
+    const toggle = (on) => { for (const c of items) if (!c.missing.length) on ? state.selected.add(c.workflow) : state.selected.delete(c.workflow); renderWorkflows(); updateRun(); };
+    return el("div", { class: "fam" },
+      el("div", { class: "fam-head" }, el("span", { class: "fam-name", text: family }), el("span", { class: "fam-count", text: `${items.length} workflow${items.length > 1 ? "s" : ""}` }),
+        el("button", { class: "linkish", text: "all", onclick: () => toggle(true) }), el("button", { class: "linkish", text: "none", onclick: () => toggle(false) })),
+      el("div", { class: "wf-grid" }, items.map((c) => el("label", { class: "wf" + (c.missing.length ? " off" : ""), title: c.missing.length ? "Needs " + c.missing.join(" and ") : c.form },
+        el("input", { type: "checkbox", checked: state.selected.has(c.workflow), disabled: c.missing.length > 0, onchange: (e) => { e.target.checked ? state.selected.add(c.workflow) : state.selected.delete(c.workflow); updateRun(); } }),
+        el("span", {}, el("code", { text: c.workflow }), " ", el("small", { text: c.form.replace(/ \(.*\)$/, "") + ": " + c.fit }),
+          c.binary ? el("span", { class: "tag", text: "binary" }) : null, c.areas ? el("span", { class: "tag", text: "areas" }) : null)))));
+  }));
+  updateRun();
+}
+document.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () => {
+  const p = b.dataset.preset, ok = state.catalog.filter((c) => !c.missing.length);
+  state.selected = new Set(p === "none" ? [] : ok.filter((c) => p === "all" || (!c.binary && !c.control)).map((c) => c.workflow));
+  renderWorkflows();
+}));
+function updateRun() {
+  const n = state.selected.size;
+  $("#wf-count").textContent = state.catalog.length ? `${n} selected` : "";
+  $("#run").disabled = !(state.ready && state.info && state.info.temperatures.length && n > 0 && !state.busy);
+  $("#run-note").textContent = !state.ready ? "Waiting for the Python runtime." : !state.info ? "Load both pure isotherms." : !state.info.temperatures.length ? "The two pure files share no temperature." : n ? (state.info.n_states ? "Fits the workflows, builds the surfaces and scores the binary states." : "Fits the workflows and builds the surfaces.") : "Select at least one workflow.";
+}
+function readGrid() {
+  const v = (id) => parseFloat($(id).value), n = (id) => Math.max(3, Math.min(41, Math.round(v(id)) || 3));
+  const pmin = v("#g-pmin"), pmax = v("#g-pmax"), ymin = v("#g-ymin"), ymax = v("#g-ymax"), np = n("#g-np"), ny = n("#g-ny");
+  if (!(pmin > 0 && pmax > pmin)) throw new Error("Give a positive pressure range with P max above P min.");
+  if (!(ymin >= 0 && ymax <= 1 && ymax > ymin)) throw new Error("Give a composition range between 0 and 1 with y1 max above y1 min.");
+  const log = $("#g-log").value === "log", P = [], y = [];
+  for (let i = 0; i < np; i++) { const t = i / (np - 1); P.push(log ? Math.exp(Math.log(pmin) + t * (Math.log(pmax) - Math.log(pmin))) : pmin + t * (pmax - pmin)); }
+  for (let j = 0; j < ny; j++) y.push(ymin + (j / (ny - 1)) * (ymax - ymin));
+  return { P, y, log };
+}
+async function run() {
+  message($("#run-msg"), "", "");
+  let grid; try { grid = readGrid(); } catch (err) { message($("#run-msg"), "error", err.message); return; }
+  const order = state.catalog.map((c) => c.workflow).filter((k) => state.selected.has(k));
+  const bar = $("#progress"), label = $("#progress-label");
+  const onProgress = (stage) => (p) => { bar.firstElementChild.style.width = (p.total ? (100 * p.done) / p.total : 0) + "%"; label.textContent = stage + (p.label ? ": fitting " + p.label : p.total ? `: ${p.done} of ${p.total} evaluations` : ""); };
+  state.busy = true; updateRun(); bar.classList.add("on"); setRuntime("busy", "Calculating");
+  try {
+    state.gridLog = grid.log; state.overrides = {};
+    state.report = await rpc("analyze", { workflows: order, temperature: parseFloat($("#g-T").value), pressures: grid.P, y1: grid.y, stride: 2, screen: screenArgs() }, onProgress("Surfaces"));
+    state.bench = state.info.n_states ? await rpc("benchmark", { workflows: order }, onProgress("Binary states")) : null;
+    state.pick = [Math.floor(grid.P.length / 2), Math.floor(grid.y.length / 2)];
+    if (!state.wf || !order.includes(state.wf)) state.wf = state.report.representative || order[0];
+    state.source = "consensus";
+    label.textContent = "Done."; go("screen");
+  } catch (err) { message($("#run-msg"), "error", err.message); label.textContent = ""; }
+  state.busy = false; bar.classList.remove("on"); setRuntime("on", "Ready"); updateRun(); renderAll();
+}
+$("#run").addEventListener("click", run);
+$("#load-example").addEventListener("click", () => { for (const k of Object.keys(CONFIG.example)) { state.files[k] = CONFIG.example[k]; state.names[k] = "synthetic example"; } renderSlots(); openSession(); });
+$("#clear-data").addEventListener("click", () => { state.files = {}; state.names = {}; state.info = null; state.selected = new Set(); message($("#data-msg"), "", ""); renderSlots(); openSession(); });
+$("#r1").addEventListener("change", openSession); $("#r2").addEventListener("change", openSession);
+
+/* ------------------------------------------------------- shared helpers */
+function needRun(host, what) { host.replaceChildren(el("div", { class: "card" }, el("h2", { text: what }), el("div", { class: "empty", text: "Load the pure isotherms on the Data view and press Run." }))); }
+const rowOf = (wf) => state.report.table.find((r) => r.workflow === wf);
+const indexOf = (wf) => state.report.workflows.indexOf(wf);
+async function rescreen() { try { state.report = await rpc("report", screenArgs()); } catch (err) { /* keep the previous report */ } renderAll(); }
+function setWorkflow(wf) { state.wf = wf; if (state.source !== "consensus") state.source = wf; renderAll(); }
+function syncPicker() {
+  const show = !!state.report; $("#picker").hidden = !show; if (!show) return;
+  const sel = $("#wf-select");
+  sel.replaceChildren(...state.report.table.map((r) => el("option", { value: r.workflow, text: (r.admitted ? "" : "× ") + r.workflow })));
+  sel.value = state.wf;
+}
+$("#wf-select").addEventListener("change", (e) => setWorkflow(e.target.value));
+function step(d) { if (!state.report) return; const w = state.report.workflows, i = (w.indexOf(state.wf) + d + w.length) % w.length; setWorkflow(w[i]); }
+$("#wf-prev").addEventListener("click", () => step(-1)); $("#wf-next").addEventListener("click", () => step(1));
+
+/* ----------------------------------------------------------- screen view */
+function renderScreen() {
+  const host = $("#view-screen"); if (!state.report) return needRun(host, "Screen");
+  const r = state.report, n = names(), nAdmit = r.table.filter((t) => t.admitted).length;
+  const control = (label, key, stepv) => el("label", { class: "field" }, label, el("input", { type: "number", min: 0, step: stepv, value: state.screen[key], onchange: (e) => { const v = parseFloat(e.target.value); if (v >= 0) { state.screen[key] = v; rescreen(); } } }));
+  const table = el("table", {}, el("thead", {}, el("tr", {}, ["Use", "Workflow", "Model form", `NRMSE ${n[0]}`, `NRMSE ${n[1]}`, "Outside pure range", "No prediction", "Negative eigenvalue", "Screen"].map((h, i) => el("th", { class: i >= 3 && i <= 7 ? "num" : "", text: h })))),
+    el("tbody", {}, r.table.map((t) => el("tr", { class: "pick" + (t.workflow === state.wf ? " is-current" : ""), onclick: (e) => { if (e.target.tagName !== "INPUT") setWorkflow(t.workflow); } },
+      el("td", {}, el("input", { type: "checkbox", checked: t.admitted, "aria-label": "Use " + t.workflow, onchange: (e) => { state.overrides[t.workflow] = e.target.checked; rescreen(); } })),
+      el("td", {}, el("span", { class: "id", text: t.workflow })), el("td", { text: t.form.replace(/ \(.*\)$/, "") }),
+      el("td", { class: "num", text: pct(t.nrmse[0]) }), el("td", { class: "num", text: pct(t.nrmse[1]) }),
+      el("td", { class: "num", text: `${t.n_extrapolated} / ${t.n_states}` }), el("td", { class: "num", text: t.n_failed }), el("td", { class: "num", text: `${t.n_negative} / ${t.n_checked}` }),
+      el("td", {}, el("span", { class: "tag " + (t.admitted ? "ok" : "out"), text: (t.admitted ? "admitted" : "excluded") + (t.overridden ? " (manual)" : "") }), t.reasons.length ? el("div", { class: "reason", text: t.reasons.join("; ") }) : null)))));
+  const cur = rowOf(state.wf), w = indexOf(state.wf);
+  const fits = el("div", { class: "cols2" });
+  host.replaceChildren(
+    el("div", { class: "card" }, el("h2", { text: "Screen" }),
+      el("p", { class: "lead", text: `A workflow is admitted if it predicts every grid state, its response matrix has no negative eigenvalue, and its mean pure-fit NRMSE is at most the larger of ${state.screen.factor} times the best NRMSE and ${state.screen.floor}%. The screen removes workflows that cannot be right. It does not show which admitted workflow is the most accurate.` }),
+      el("div", { class: "row" }, control("NRMSE factor", "factor", 0.5), control("NRMSE floor (%)", "floor", 0.25),
+        el("span", { class: "note", text: `${nAdmit} of ${r.table.length} workflows admitted. Limit ${pct(r.limit)}; best ${pct(r.best_nrmse)}.` }),
+        Object.keys(state.overrides).length ? el("button", { class: "btn small", text: "Reset manual choices", onclick: () => { state.overrides = {}; rescreen(); } }) : null),
+      el("div", { class: "table-wrap", style: "margin-top:12px" }, table)),
+    el("div", { class: "card" }, el("h2", { text: `Pure-component limit of ${state.wf}` }),
+      el("p", { class: "lead", text: "Points are the pure data. The line is the workflow evaluated with the other gas absent. Shared-parameter workflows fit both gases together, so their pure fits can differ from independent fits." }),
+      el("div", { class: "row", style: "margin-bottom:8px" }, el("div", { class: "seg" }, ["Log", "Linear"].map((t, i) => el("button", { class: state.fitLog === (i === 0) ? "is-on" : "", text: t, onclick: () => { state.fitLog = i === 0; renderScreen(); } })))),
+      fits));
+  const fitBoxes = r.pure.map(() => el("div", { class: "chart" })); fits.append(...fitBoxes);
+  r.pure.forEach((p, c) => {
+    const box = fitBoxes[c];
+    lineChart(box, { title: `${n[c]}: NRMSE ${pct(cur.nrmse[c])}`, xlabel: "Fugacity (bar)", ylabel: "Loading (mol/kg)", xlog: state.fitLog, ylog: state.fitLog, legendAt: "br",
+      series: [{ label: "Workflow", color: c ? C2 : C1, x: p.curve_f, y: p.curve[w], width: 2.4 }, { label: "Pure data", color: REF, x: p.f, y: p.q, points: true }] });
+  });
+}
+
+/* ---------------------------------------------------------- surface view */
+function sourceData() {
+  const r = state.report;
+  if (state.source === "consensus") return { label: "Consensus", q: [r.consensus.q1, r.consensus.q2], status: null, negative: null };
+  const w = indexOf(state.source);
+  return { label: state.source, q: [r.q1[w], r.q2[w]], status: r.status[w], negative: r.negative[w] };
+}
+function refStates() {
+  if (!state.bench) return [];
+  const seen = new Map(), T = state.report.temperature;
+  for (const row of state.bench.rows || []) if (Math.abs(row.T_K - T) < 1e-5 && !seen.has(row.state_id)) seen.set(row.state_id, row);
+  return [...seen.values()];
+}
+function renderSurface() {
+  const host = $("#view-surface"); if (!state.report) return needRun(host, "Surface");
+  const r = state.report, n = names(), src = sourceData(), log = state.gridLog !== false;
+  const [pi, pj] = state.pick || [0, 0];
+  const refs = refStates();
+  const pick = el("select", { "aria-label": "Surface source", onchange: (e) => { state.source = e.target.value; if (e.target.value !== "consensus") state.wf = e.target.value; renderAll(); } },
+    el("option", { value: "consensus", text: "Consensus of the admitted model forms" }), r.table.map((t) => el("option", { value: t.workflow, text: (t.admitted ? "" : "× ") + t.workflow })));
+  pick.value = state.source;
+  const maps = el("div", { class: "cols2" }), slices = el("div", { class: "cols2" });
+  const mapBoxes = [0, 1].map(() => el("div", { class: "chart" })), sliceBoxes = [0, 1, 2, 3].map(() => el("div", { class: "chart" }));
+  maps.append(...mapBoxes); slices.append(...sliceBoxes);
+  const statusName = ["inside the pure-data range", "outside the pure-data range", "no prediction: outside the pure-data range", "no valid prediction"];
+  host.replaceChildren(
+    el("div", { class: "card" }, el("h2", { text: `Loading surfaces at ${r.temperature} K` }),
+      el("p", { class: "lead", text: "Equilibrium loading of each gas over total pressure and gas-phase composition. Click a map to move the cross-sections. Grey: no prediction. Hatched: negative eigenvalue of the response matrix." }),
+      el("div", { class: "row", style: "margin-bottom:10px" }, el("label", { class: "field" }, "Source", pick),
+        el("button", { class: "btn", text: "Download surface CSV", onclick: async () => { try { const out = await rpc("surface_csv", { workflow: state.source === "consensus" ? null : state.source, screen: screenArgs() }); saveText(`surface_${state.source}_${r.temperature}K.csv`, out.text); } catch (err) { alertBox(err.message); } } }),
+        state.source === "consensus" ? el("span", { class: "note", text: `Median over ${Object.keys(r.forms).length} model forms (${r.table.filter((t) => t.admitted).length} admitted workflows).` }) : el("span", { class: "tag " + (rowOf(state.source).admitted ? "ok" : "out"), text: rowOf(state.source).admitted ? "admitted" : "excluded by the screen" })),
+      maps),
+    el("div", { class: "card" }, el("h2", { text: `Cross-sections at y1 = ${num(r.y1[pj])} and P = ${num(r.P[pi])} bar` }),
+      el("p", { class: "lead", text: (state.source === "consensus" ? "Dashed line: consensus. Grey: the admitted workflows." : `Bold line: ${src.label}. Dashed: consensus. Grey: the admitted workflows.`) + (refs.length ? " Green points: binary reference loadings near this section." : "") }),
+      slices));
+  [0, 1].forEach((c) => {
+    const box = mapBoxes[c];
+    heatMap(box, { title: `${n[c]} loading (mol/kg), ${src.label}`, x: r.P, y: r.y1, z: src.q[c], xlog: log, xlabel: "Total pressure (bar)", ylabel: `Gas mole fraction of ${n[0]}`, stops: c ? STOPS2 : STOPS1,
+      blank: src.status ? (i, j) => src.status[i][j] >= 2 : null, hatch: src.negative ? (i, j) => src.negative[i][j] : null, pick: state.pick,
+      marks: refs.map((s) => ({ x: s.P_bar_abs, y: s.y1 })).filter((s) => s.x >= r.P[0] * 0.999 && s.x <= r.P[r.P.length - 1] * 1.001 && s.y >= r.y1[0] - 1e-9 && s.y <= r.y1[r.y1.length - 1] + 1e-9),
+      onPick: (i, j) => { state.pick = [i, j]; renderSurface(); },
+      tipText: (i, j) => `P = ${num(r.P[i])} bar, y1 = ${num(r.y1[j])}\n${n[0]}: ${num(src.q[0][i][j], 4)} mol/kg\n${n[1]}: ${num(src.q[1][i][j], 4)} mol/kg` + (src.status ? "\n" + statusName[src.status[i][j]] : `\nspread ${pct(r.consensus.spread[i][j], 1)}`) });
+  });
+  const admitted = r.table.filter((t) => t.admitted).map((t) => indexOf(t.workflow));
+  const dy = (r.y1[1] - r.y1[0]) / 2, nearP = (p) => Math.abs(Math.log(p / r.P[pi])) <= Math.abs(Math.log(r.P[Math.min(pi + 1, r.P.length - 1)] / r.P[Math.max(pi - 1, 0)])) / 4;
+  const qAll = [r.q1, r.q2], cons = [r.consensus.q1, r.consensus.q2];
+  [0, 1].forEach((c) => {            // isotherm at the picked composition
+    const box = sliceBoxes[c];
+    const series = admitted.map((w) => ({ color: FAINT, width: 1, x: r.P, y: r.P.map((_, i) => qAll[c][w][i][pj]), legend: false }));
+    series.push({ label: "Consensus", color: INK, dash: "5 4", width: 1.8, x: r.P, y: r.P.map((_, i) => cons[c][i][pj]) });
+    if (state.source !== "consensus") series.push({ label: src.label, color: c ? C2 : C1, width: 2.6, x: r.P, y: r.P.map((_, i) => src.q[c][i][pj]) });
+    const pts = refs.filter((s) => Math.abs(s.y1 - r.y1[pj]) <= dy && fin(s[`q${c + 1}_ref_mol_kg`]));
+    if (pts.length) series.push({ label: "Reference", color: REF, points: true, x: pts.map((s) => s.P_bar_abs), y: pts.map((s) => s[`q${c + 1}_ref_mol_kg`]) });
+    lineChart(box, { title: `${n[c]} against pressure at y1 = ${num(r.y1[pj])}`, xlabel: "Total pressure (bar)", ylabel: "Loading (mol/kg)", xlog: log, legendAt: "tl", series });
+  });
+  [0, 1].forEach((c) => {            // composition curve at the picked pressure
+    const box = sliceBoxes[2 + c];
+    const series = admitted.map((w) => ({ color: FAINT, width: 1, x: r.y1, y: qAll[c][w][pi], legend: false }));
+    series.push({ label: "Consensus", color: INK, dash: "5 4", width: 1.8, x: r.y1, y: cons[c][pi] });
+    if (state.source !== "consensus") series.push({ label: src.label, color: c ? C2 : C1, width: 2.6, x: r.y1, y: src.q[c][pi] });
+    const pts = refs.filter((s) => nearP(s.P_bar_abs) && fin(s[`q${c + 1}_ref_mol_kg`]));
+    if (pts.length) series.push({ label: "Reference", color: REF, points: true, x: pts.map((s) => s.y1), y: pts.map((s) => s[`q${c + 1}_ref_mol_kg`]) });
+    lineChart(box, { title: `${n[c]} against composition at ${num(r.P[pi])} bar`, xlabel: `Gas mole fraction of ${n[0]}`, ylabel: "Loading (mol/kg)", legendAt: c ? "tr" : "tl", series });
+  });
+}
+function alertBox(text) { openDialog("Could not complete the request", "", text); }
+
+/* -------------------------------------------------------- consensus view */
+function renderConsensus() {
+  const host = $("#view-consensus"); if (!state.report) return needRun(host, "Consensus");
+  const r = state.report, n = names(), sum = r.spread_summary, nForms = Object.keys(r.forms).length, rep = r.representative ? rowOf(r.representative) : null;
+  const map = el("div", { class: "chart" });
+  const which = { spread: "Both gases", spread_1: n[0], spread_2: n[1] };
+  const ranked = [...r.table].filter((t) => fin(t.distance)).sort((a, b) => a.distance - b.distance);
+  const sug = r.suggestions;
+  host.replaceChildren(
+    el("div", { class: "card" }, el("h2", { text: "Consensus of the admitted model forms" }),
+      el("p", { class: "lead", text: "The consensus surface is the median over model forms. Each form first takes the median of its admitted workflows, so a form with many variants has one vote. The representative is the admitted workflow closest to that surface." }),
+      el("div", { class: "warnbox", text: "Agreement between models is not evidence of accuracy. Many forms share the ideal-solution assumption and can be wrong together. Use the consensus as a default that avoids outliers. Where the spread is large, pure data cannot decide between the forms and binary reference points are needed." }),
+      nForms < 3 ? el("div", { class: "warnbox", text: `Only ${nForms} model form${nForms === 1 ? "" : "s"} passed the screen. The consensus then says little. Relax the NRMSE limit on the Screen view or include more workflows.` }) : null,
+      el("div", { class: "facts" },
+        el("div", { class: "fact" }, el("b", { text: rep ? rep.workflow : "–" }), el("span", { text: rep ? `representative, ${pct(rep.distance)} from the consensus` : "no representative" })),
+        el("div", { class: "fact" }, el("b", { text: `${r.table.filter((t) => t.admitted).length} / ${nForms}` }), el("span", { text: "admitted workflows / model forms voting" })),
+        el("div", { class: "fact" }, el("b", { text: sum ? pct(sum.median, 1) : "–" }), el("span", { text: "median spread between forms" })),
+        el("div", { class: "fact" }, el("b", { text: sum ? pct(100 * sum.fraction_below_5, 0) : "–" }), el("span", { text: "of the grid with spread below 5%" }))),
+      rep ? el("div", { class: "row" }, el("button", { class: "btn", text: `Open ${rep.workflow} surface`, onclick: () => { state.wf = rep.workflow; state.source = rep.workflow; go("surface"); } }), el("button", { class: "btn", text: "Open consensus surface", onclick: () => { state.source = "consensus"; go("surface"); } })) : null),
+    el("div", { class: "cols2" },
+      el("div", { class: "card" }, el("h2", { text: "Spread between model forms" }),
+        el("p", { class: "lead", text: "Half the difference between the 84th and 16th percentile of the form medians, in percent of the consensus loading." }),
+        el("div", { class: "row", style: "margin-bottom:8px" }, el("div", { class: "seg" }, Object.entries(which).map(([k, t]) => el("button", { class: state.spreadOf === k ? "is-on" : "", text: t, onclick: () => { state.spreadOf = k; renderConsensus(); } })))),
+        map),
+      el("div", { class: "card" }, el("h2", { text: "Distance to the consensus" }),
+        el("p", { class: "lead", text: "Mean over the grid of the two component deviations from the consensus surface." }),
+        el("div", { class: "table-wrap", style: "max-height:330px" }, el("table", {}, el("thead", {}, el("tr", {}, el("th", { text: "Workflow" }), el("th", { class: "num", text: "Distance" }), el("th", { text: "Screen" }))),
+          el("tbody", {}, ranked.map((t) => el("tr", { class: "pick" + (t.workflow === state.wf ? " is-current" : ""), onclick: () => setWorkflow(t.workflow) }, el("td", {}, el("span", { class: "id", text: t.workflow }), t.workflow === r.representative ? el("span", { class: "tag rep", text: "representative" }) : null),
+            el("td", { class: "num", text: pct(t.distance) }), el("td", {}, el("span", { class: "tag " + (t.admitted ? "ok" : "out"), text: t.admitted ? "admitted" : "excluded" }))))))))),
+    el("div", { class: "card" }, el("h2", { text: "Where binary data would decide" }),
+      el("p", { class: "lead", text: "Grid states with the largest spread, spread over the composition range. A few reference loadings at such states, from molecular simulation or experiment, let the Ranking view order the workflows. Cover the pressures and compositions you intend to use: a ranking at one composition need not hold at another." }),
+      sug.length ? el("div", { class: "table-wrap", style: "max-height:none" }, el("table", {}, el("thead", {}, el("tr", {}, ["P (bar)", `y1 (${n[0]})`, `f ${n[0]} (bar)`, `f ${n[1]} (bar)`, "Spread", `${n[0]} range (mol/kg)`, `${n[1]} range (mol/kg)`].map((h) => el("th", { class: "num", text: h })))),
+        el("tbody", {}, sug.map((s) => el("tr", {}, [num(s.P), num(s.y1), num(s.P * s.y1), num(s.P * (1 - s.y1)), pct(s.spread, 1), `${num(s.q1_range[0])} to ${num(s.q1_range[1])}`, `${num(s.q2_range[0])} to ${num(s.q2_range[1])}`].map((t) => el("td", { class: "num", text: t }))))))) : el("div", { class: "empty", text: "No spread to rank." }),
+      sug.length ? el("div", { class: "row", style: "margin-top:10px" }, el("button", { class: "btn", text: "Download states table to fill in", onclick: async () => { try { const out = await rpc("suggestions_csv", { suggestions: sug }); saveText("binary_states_to_measure.csv", out.text); } catch (err) { alertBox(err.message); } } }),
+        el("span", { class: "note", text: "Fill in q1_ref_mol_kg and q2_ref_mol_kg, then load the file as Binary states." })) : null));
+  const z = r.consensus[state.spreadOf];
+  heatMap(map, { x: r.P, y: r.y1, z, xlog: state.gridLog !== false, xlabel: "Total pressure (bar)", ylabel: `Gas mole fraction of ${n[0]}`, stops: STOPS3, unit: "%", zmax: Math.min(100, Math.max(5, ...z.flat().filter(fin))),
+    marks: sug.map((s) => ({ x: s.P, y: s.y1 })), tipText: (i, j) => `P = ${num(r.P[i])} bar, y1 = ${num(r.y1[j])}\nspread ${pct(z[i][j], 1)}\n${n[0]}: ${num(r.consensus.low[0][i][j])} to ${num(r.consensus.high[0][i][j])}\n${n[1]}: ${num(r.consensus.low[1][i][j])} to ${num(r.consensus.high[1][i][j])}` });
+}
+
+/* ---------------------------------------------------------- ranking view */
+function renderRanking() {
+  const host = $("#view-ranking"), n = names();
+  if (!state.report) return needRun(host, "Ranking");
+  const b = state.bench, anyRef = b && b.ranking.some((r) => r.in_common_group);
+  if (!anyRef) {
+    host.replaceChildren(el("div", { class: "card" }, el("h2", { text: "Ranking" }),
+      el("p", { class: "lead", text: b ? "The binary states carry no reference loading that a workflow could be scored on. Add q1_ref_mol_kg and q2_ref_mol_kg columns." : "A ranking needs binary reference loadings. Load a Binary states table with q1_ref_mol_kg and q2_ref_mol_kg columns and press Run again." }),
+      el("p", { class: "note", text: "The Consensus view lists the conditions where reference loadings would separate the workflows most." })));
+    return;
+  }
+  const key = state.metric, rankKey = key + "_rank", unit = key === "mape" ? pct : (v) => num(v, 3);
+  const rows = [...b.ranking].sort((a, c) => (a[rankKey] || 1e9) - (c[rankKey] || 1e9));
+  const cur = (b.rows || []).filter((row) => row.workflow === state.wf);
+  const common = rows.find((r) => r.in_common_group);
+  const parity = el("div", { class: "cols2" });
+  const parityBoxes = [0, 1].map(() => el("div", { class: "chart" })); parity.append(...parityBoxes);
+  host.replaceChildren(
+    el("div", { class: "card" }, el("h2", { text: "Ranking on the binary reference states" }),
+      el("p", { class: "lead", text: `Workflows are compared on the ${common.n_common} state${common.n_common === 1 ? "" : "s"} that every compared workflow supports inside its pure-data range. The rank uses the mean of the two component errors. MAPE is the mean absolute percentage error; MAE is the mean absolute error in mol/kg.` }),
+      el("div", { class: "row", style: "margin-bottom:10px" }, el("div", { class: "seg" }, [["mape", "MAPE"], ["mae", "MAE"]].map(([k, t]) => el("button", { class: key === k ? "is-on" : "", text: t, onclick: () => { state.metric = k; renderRanking(); } }))),
+        [["predictions.csv", "predictions_csv"], ["scores.csv", "scores_csv"], ["comparison.csv", "comparison_csv"]].map(([name, field]) => el("button", { class: "btn small", text: "Download " + name, onclick: () => saveText(name, b[field]) })),
+        el("span", { class: "note", text: "The three tables equal the files written by mixisobench predict." })),
+      el("div", { class: "table-wrap" }, el("table", {}, el("thead", {}, el("tr", {}, ["Rank", "Workflow", "Mean", n[0], n[1], "Total", "Supported", "Outside range", "Unavailable", "Screen"].map((h, i) => el("th", { class: i === 0 || (i >= 2 && i <= 8) ? "num" : "", text: h })))),
+        el("tbody", {}, rows.map((r) => { const s = rowOf(r.workflow); return el("tr", { class: "pick" + (r.workflow === state.wf ? " is-current" : ""), onclick: () => setWorkflow(r.workflow) },
+          el("td", { class: "num", text: r[rankKey] || "–" }), el("td", {}, el("span", { class: "id", text: r.workflow }), r.workflow === state.report.representative ? el("span", { class: "tag rep", text: "consensus representative" }) : null, r.in_common_group ? null : el("div", { class: "reason", text: r.excluded_reason })),
+          el("td", { class: "num", text: unit(r[key].component_mean) }), el("td", { class: "num", text: unit(r[key].q1) }), el("td", { class: "num", text: unit(r[key].q2) }), el("td", { class: "num", text: unit(r[key].q_total) }),
+          el("td", { class: "num", text: `${r.n_supported} / ${r.n_states}` }), el("td", { class: "num", text: r.n_extrapolated }), el("td", { class: "num", text: r.n_unavailable }),
+          el("td", {}, s ? el("span", { class: "tag " + (s.admitted ? "ok" : "out"), text: s.admitted ? "admitted" : "excluded" }) : null)); }))))),
+    el("div", { class: "card" }, el("h2", { text: `${state.wf}: prediction against reference` }), parity,
+      el("h3", { text: "States" }),
+      el("div", { class: "table-wrap", style: "max-height:300px" }, el("table", {}, el("thead", {}, el("tr", {}, ["State", "T (K)", "P (bar)", "y1", `${n[0]} ref`, `${n[0]} pred`, "APE", `${n[1]} ref`, `${n[1]} pred`, "APE", "Status"].map((h, i) => el("th", { class: i > 0 && i < 10 ? "num" : "", text: h })))),
+        el("tbody", {}, cur.map((row) => el("tr", {}, el("td", { text: row.state_id }), [num(row.T_K, 5), num(row.P_bar_abs), num(row.y1), num(row.q1_ref_mol_kg, 4), num(row.q1_pred_mol_kg, 4), pct(row.q1_abs_pct_error), num(row.q2_ref_mol_kg, 4), num(row.q2_pred_mol_kg, 4), pct(row.q2_abs_pct_error)].map((t) => el("td", { class: "num", text: t })), el("td", { text: row.status.replace(/_/g, " ") }))))))));
+  [0, 1].forEach((c) => {
+    const box = parityBoxes[c];
+    const pts = cur.filter((row) => fin(row[`q${c + 1}_ref_mol_kg`]) && fin(row[`q${c + 1}_pred_mol_kg`]));
+    const hi = Math.max(1e-12, ...pts.map((row) => Math.max(row[`q${c + 1}_ref_mol_kg`], row[`q${c + 1}_pred_mol_kg`]))) * 1.08;
+    lineChart(box, { title: `${n[c]} (mol/kg)`, xlabel: "Reference loading", ylabel: "Predicted loading", xdomain: [0, hi], ydomain: [0, hi], height: 300, legendAt: "br", empty: "No scored state for this gas.",
+      series: [{ label: "Equal", color: "#9aa5b3", dash: "4 4", width: 1.4, x: [0, hi], y: [0, hi] }, { label: state.wf, color: c ? C2 : C1, points: true, x: pts.map((row) => row[`q${c + 1}_ref_mol_kg`]), y: pts.map((row) => row[`q${c + 1}_pred_mol_kg`]) }] });
+  });
+}
+
+/* ------------------------------------------------------------ about view */
+function renderAbout() {
+  const d = (t, text) => [el("dt", { text: t }), el("dd", { text })];
+  $("#view-about").replaceChildren(el("div", { class: "card" }, el("h2", { text: "About this workbench" }),
+    el("p", { class: "lead" }, "The workbench runs the MixIsoBench package in this browser tab with Pyodide. It fits the selected workflows to two pure-component isotherms, predicts binary loadings and, if binary reference loadings are supplied, scores the predictions. Fitting and scoring are the code of the command line tool ", el("code", { text: "mixisobench predict" }), ". Uploaded tables stay in the browser."),
+    el("dl", {},
+      d("Units", "Fugacity and pressure in bar, absolute loading in mol/kg of adsorbent, temperature in K. Gas-phase fugacities are ideal: f1 = y1 P and f2 = (1 - y1) P."),
+      d("Workflow", "A pure-isotherm fit, a mixing rule and, where needed, a binary calibration. The 44 workflows cover 17 model forms. Tabulated IAST is an additional control."),
+      d("Pure-fit NRMSE", "Root-mean-square deviation between the pure data and the workflow evaluated with the other gas absent, divided by the largest pure loading of that gas."),
+      d("Negative eigenvalue", "A state where the symmetric part of the response matrix dn_i/dln f_j has a negative eigenvalue. The matrix is estimated by forward differences on every second grid node."),
+      d("Outside pure range", "The prediction needs a pure-component fugacity outside the measured range of that gas, so the pure isotherm is extrapolated."),
+      d("Screen", "Workflows that fail to predict a grid state, show a negative eigenvalue or fit the pure data poorly are excluded from the consensus. The NRMSE limit is the larger of a factor times the best NRMSE and a floor. Both are adjustable, and each workflow can be included or excluded by hand."),
+      d("Consensus", "Median over model forms of the median over the admitted workflows of each form. It is a default that avoids outliers, not a prediction of the most accurate model."),
+      d("Spread", "Half the difference between the 84th and 16th percentile of the form medians, in percent of the consensus loading."),
+      d("Ranking", "Mean absolute percentage error and mean absolute error on the reference states that all compared workflows support. The rank uses the mean of the two component errors."),
+      d("Order of the components", "The EES workflows and the generalized Langmuir workflows treat component 1 and component 2 differently, so their predictions change when the two pure files are swapped.")),
+    el("p", { class: "note" }, `MixIsoBench ${CONFIG.version}. `, el("a", { href: CONFIG.repository, target: "_blank", rel: "noopener", text: "Source, workflow list and command line tool" }), ".")));
+}
+
+/* ----------------------------------------------------------------- shell */
+function renderTabs() {
+  const counts = { screen: state.report ? state.report.table.filter((t) => t.admitted).length + "/" + state.report.table.length : "", ranking: state.bench ? state.bench.ranking.filter((r) => r.in_common_group).length || "" : "" };
+  $("#tabs").replaceChildren(...VIEWS.map(([id, label]) => el("button", { class: "tab" + (state.view === id ? " is-on" : ""), onclick: () => go(id) }, label, counts[id] ? el("span", { class: "count", text: counts[id] }) : null)));
+}
+const RENDER = { data: () => {}, screen: renderScreen, surface: renderSurface, consensus: renderConsensus, ranking: renderRanking, about: renderAbout };
+function renderAll() {
+  hideTip(); renderTabs(); syncPicker();
+  for (const [id] of VIEWS) $("#view-" + id).classList.toggle("is-on", id === state.view);
+  RENDER[state.view]();
+}
+function go(id) { state.view = id; try { if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id); } catch (err) { /* no history here */ } renderAll(); window.scrollTo(0, 0); }
+window.addEventListener("hashchange", () => { const id = location.hash.slice(1); if (VIEWS.some(([v]) => v === id) && id !== state.view) { state.view = id; renderAll(); } });
+let resizeTimer = null;
+window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => RENDER[state.view](), 150); });
+
+renderSlots(); renderWorkflows(); renderAbout();
+{ const id = location.hash.slice(1); if (VIEWS.some(([v]) => v === id)) state.view = id; }
+renderAll();
+$("#foot").textContent = `MixIsoBench ${CONFIG.version}`;
+rpc("boot", { pyodide: new URL(CONFIG.pyodide, location.href).href, files: CONFIG.package }, (p) => setRuntime("busy", p.label))
+  .then((out) => { state.ready = true; setRuntime("on", "Ready"); $("#foot").textContent = `MixIsoBench ${out.version}, Python ${out.python} in the browser`; openSession(); })
+  .catch((err) => { setRuntime("bad", "The Python runtime did not load"); message($("#data-msg"), "error", "The Python runtime (Pyodide) could not be loaded: " + err.message + "\nThe workbench needs network access to " + CONFIG.pyodide + " on first use."); });
+</script>
+</body>
+</html>

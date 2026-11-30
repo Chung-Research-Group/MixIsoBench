@@ -1,0 +1,5 @@
+material,state_id,T_K,P_bar_abs,y1,q1_ref_mol_kg,q2_ref_mol_kg,q_total_ref_mol_kg
+synthetic,check-1,300,1,0.15,0.3265387707,0.3703531647,
+synthetic,check-2,300,2,0.35,0.6859913772,0.2660970376,
+synthetic,check-3,300,3,0.55,0.9189053935,,
+synthetic,check-4,300,1,0.2,,,0.7265021049

@@ -11,3 +11,6 @@ scores.csv
 comparison.csv
 *.zip
 *.tar.gz
+mixisobench-workbench.html
+_site/
+workbench/

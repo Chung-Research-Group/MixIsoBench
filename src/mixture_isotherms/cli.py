@@ -13,6 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
+from . import __version__
 from .models import fit_pure, predict
 
 
@@ -239,13 +240,20 @@ def select_workflows(requested, registry, has_calibration=False):
         return [k for k in registry if k != CONTROL]
     unknown = [v for v in requested if v not in registry]
     if unknown:
-        raise ValueError(f"Unknown workflow(s) {', '.join(unknown)}. Use 'mixture-isotherms workflows' to list IDs; use 'all' by itself.")
+        raise ValueError(f"Unknown workflow(s) {', '.join(unknown)}. Use 'mixisobench workflows' to list IDs; use 'all' by itself.")
     return list(dict.fromkeys(requested))
 
 
-def evaluate(curves, labels, states, workflows, registry, available, calibration, area_ratios):
-    unary = {}
-    trained = {}
+def evaluate(curves, labels, states, workflows, registry, available, calibration, area_ratios, cache=None):
+    """Yield one prediction row per state and workflow.
+
+    Pass the same dict as cache in later calls to reuse the fitted models. It is
+    valid only for the same pure data, calibration data and area ratios.
+    """
+    if cache is None:
+        cache = {}
+    unary = cache.setdefault("unary", {})
+    trained = cache.setdefault("trained", {})
 
     def train(key, temps, calibration_t):
         if key not in ROUTES:
@@ -378,15 +386,21 @@ def prediction_rows(path):
         yield from csv.DictReader(stream)
 
 
-def run_predictions(args):
-    pure1, label1 = pure_input(args.pure_1)
-    pure2, label2 = pure_input(args.pure_2)
+def read_pure_pair(path_1, path_2):
+    """Read both pure-isotherm files and return (curves, labels) in component order."""
+    pure1, label1 = pure_input(path_1)
+    pure2, label2 = pure_input(path_2)
     if label1["material"] and label2["material"] and label1["material"] != label2["material"]:
         raise ValueError("The pure files specify different materials")
     if label1["component"] and label1["component"] == label2["component"]:
         raise ValueError("The two pure files specify the same component")
     labels = {"material": label1["material"] or label2["material"],
               "component_1": label1["component"], "component_2": label2["component"]}
+    return (pure1, pure2), labels
+
+
+def run_predictions(args):
+    (pure1, pure2), labels = read_pure_pair(args.pure_1, args.pure_2)
     states = states_input(args.states, labels)
     input_paths = [p.resolve() for p in (args.pure_1, args.pure_2, args.states, args.calibration) if p]
     output_paths = [p.resolve() for p in (args.output, args.summary, args.comparison) if p]
@@ -430,6 +444,7 @@ def run_predictions(args):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="mixisobench", description=__doc__)
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
     workflows = sub.add_parser("workflows", help="List workflow IDs, model forms and fitting requirements")
     workflows.add_argument("--format", choices=("csv", "grouped"), default="csv",
@@ -442,6 +457,12 @@ def main(argv=None):
     command.add_argument("--summary", type=Path, help="Write MAE and MAPE on individually supported validation rows")
     command.add_argument("--comparison", type=Path, help="Compare supported workflows on the same held-out conditions")
     command.add_argument("--workflow", action="append", help="Repeat with the desired workflow IDs, or use all for the 44 manuscript entries. Default: available pure-data forms and tabulated IAST; with --calibration, include available binary fits.")
+    app = sub.add_parser("app", help="Write the browser workbench as one HTML file and open it")
+    app.add_argument("--output", type=Path, default=Path("mixisobench-workbench.html"),
+                     help="HTML file to write (default: mixisobench-workbench.html)")
+    app.add_argument("--no-open", action="store_true", help="Write the file without opening a browser")
+    app.add_argument("--pyodide-url", help="Base URL of a Pyodide distribution with numpy and scipy "
+                                           "(default: the pinned jsDelivr release)")
     args = parser.parse_args(argv)
     try:
         if args.command == "workflows":
@@ -451,6 +472,15 @@ def main(argv=None):
             else:
                 fields = ["workflow", "row", "model_family", "model_form", "fit", "binary_calibration", "area_ratios_required", "user_data_status"]
                 write_rows(sys.stdout, fields, registry.values())
+        elif args.command == "app":
+            from .workbench import write_workbench
+
+            path = write_workbench(args.output, pyodide_url=args.pyodide_url)
+            print(f"Wrote {path}", file=sys.stderr)
+            if not args.no_open:
+                import webbrowser
+
+                webbrowser.open(path.resolve().as_uri())
         else:
             run_predictions(args)
     except (ValueError, OSError) as exc:
