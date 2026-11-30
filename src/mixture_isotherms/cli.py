@@ -27,7 +27,7 @@ ROUTES = {
 }
 CONTROL = "IAST_tabulated"
 CHEN = {"Chen_gL_predictive", "Chen_gL"}
-PROVIDER_MODULES = ("vacancy", "cohort", "activity")
+PROVIDER_MODULES = ("vacancy", "cohort", "activity", "literature")
 # Absolute tolerances for temperatures shared across input files and for detecting overlapping observations.
 T_TOL_K = 1e-5
 P_TOL_BAR = 1e-6
@@ -39,7 +39,7 @@ PREDICTION_FIELDS = [
     *STATE_FIELDS, "material", "component_1", "component_2", "workflow", "scope",
     "status", "detail", "n_binary_states_supplied", "area_ratio_1", "area_ratio_2", "outside_pure_range",
     *(f"{q}_pred_mol_kg" for q in QUANTITIES),
-    *REFERENCE.values(), "total_reference_source",
+    *REFERENCE.values(), "total_reference_source", "x1_pred", "x2_pred",
     *(f"{q}_{metric}" for q in QUANTITIES for metric in ("error_mol_kg", "abs_error_mol_kg", "abs_pct_error")),
 ]
 
@@ -66,6 +66,8 @@ def catalog(available=None):
         available = providers()
     with files("mixture_isotherms").joinpath("data/workflows.csv").open(encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
+    with files("mixture_isotherms").joinpath("data/literature_workflows.csv").open(encoding="utf-8", newline="") as stream:
+        rows.extend(csv.DictReader(stream))
     for row in rows:
         key = row["workflow"]
         row["area_ratios_required"] = str(key in CHEN).lower()
@@ -88,11 +90,11 @@ def catalog(available=None):
 def write_grouped_catalog(stream, registry):
     families = {}
     for key, row in registry.items():
-        if key != CONTROL:
+        if row["row"]:
             forms = families.setdefault(row["model_family"], {})
             forms.setdefault(row["model_form"], []).append(row)
     form_count = sum(len(forms) for forms in families.values())
-    print(f"{form_count} model forms, {len(registry) - 1} benchmark workflows", file=stream)
+    print(f"{form_count} model forms, {sum(bool(r['row']) for r in registry.values())} benchmark workflows", file=stream)
     print("All workflows use two pure isotherms at the same temperature.", file=stream)
     print("[binary] also needs mixture loadings for calibration.", file=stream)
     print("[areas] also needs molecular areas relative to the vacancy area.", file=stream)
@@ -110,6 +112,11 @@ def write_grouped_catalog(stream, registry):
     control = registry[CONTROL]
     print("\nAdditional control (outside the benchmark count)", file=stream)
     print(f"    {control['workflow']}  |  {control['fit']}", file=stream)
+    print("\nAdditional literature workflows (Yancey et al., 2022)", file=stream)
+    for key, row in registry.items():
+        if not row["row"] and key != CONTROL:
+            calibration = "  [binary]" if row["binary_calibration"] == "true" else ""
+            print(f"    {key}  |  {row['fit']}{calibration}", file=stream)
 
 
 def read_table(path, required):
@@ -234,8 +241,10 @@ def select_workflows(requested, registry, has_calibration=False):
         allowed = {"portable_model_form", "additional_control"}
         if has_calibration:
             allowed.add("portable_binary_fit")
-        return [k for k, r in registry.items() if r["user_data_status"] in allowed]
+        return [k for k, r in registry.items() if (r["row"] or k == CONTROL) and r["user_data_status"] in allowed]
     if requested == ["all"]:
+        return [k for k, r in registry.items() if r["row"]]
+    if requested == ["extended"]:
         return [k for k in registry if k != CONTROL]
     unknown = [v for v in requested if v not in registry]
     if unknown:
@@ -247,10 +256,15 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
     unary = {}
     trained = {}
 
-    def train(key, temps, calibration_t):
+    def train(key, temps, calibration_t, isobar):
         if key not in ROUTES:
             pure = tuple(tuple(np.asarray(v, dtype=float) for v in curve[t]) for curve, t in zip(curves, temps))
             binary = calibration[calibration_t] if calibration_t is not None else None
+            if isobar is not None and binary is not None:
+                on_isobar = np.isclose(binary[0].sum(axis=1), isobar, rtol=1e-8, atol=0)
+                if not np.any(on_isobar):
+                    raise ValueError("SPD needs binary calibration at the evaluation pressure.")
+                binary = tuple(a[on_isobar] for a in binary)
             if key in CHEN:
                 return available[key].train(key, pure, calibration=binary, area_ratios=area_ratios)
             return available[key].train(key, pure, calibration=binary)
@@ -294,10 +308,14 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
                     yield row
                     continue
                 row["n_binary_states_supplied"] = len(calibration[calibration_t][0])
-            fit_key = workflow, temps, calibration_t
+            isobar = row["P_bar_abs"] if workflow == "RAST_DSL_SPD" else None
+            if isobar is not None and calibration_t is not None:
+                pressures = calibration[calibration_t][0].sum(axis=1)
+                row["n_binary_states_supplied"] = int(np.count_nonzero(np.isclose(pressures, isobar, rtol=1e-8, atol=0)))
+            fit_key = workflow, temps, calibration_t, isobar
             if fit_key not in trained:
                 try:
-                    trained[fit_key] = train(workflow, temps, calibration_t)
+                    trained[fit_key] = train(workflow, temps, calibration_t, isobar)
                 except (ValueError, RuntimeError, ArithmeticError, np.linalg.LinAlgError) as exc:
                     trained[fit_key] = str(exc) or "Fit failed"
             fitted = trained[fit_key]
@@ -307,7 +325,17 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
                 continue
             p, y = row["P_bar_abs"], row["y1"]
             try:
-                q1, q2, outside = fitted(np.asarray([p*y, p*(1-y)]))
+                fugacities = np.asarray([p*y, p*(1-y)])
+                if workflow == "RAST_DSL_SPD":
+                    x1, x2, outside = fitted.composition(fugacities)
+                    if not (0 <= x1 <= 1 and 0 <= x2 <= 1 and math.isclose(x1+x2, 1, abs_tol=1e-9)):
+                        raise ValueError("Invalid adsorbed-phase composition")
+                    row.update(status="composition_only", x1_pred=x1, x2_pred=x2,
+                               outside_pure_range=str(bool(outside)).lower(),
+                               detail="Talu SPD predicts adsorbed mole fractions at the calibrated pressure.")
+                    yield row
+                    continue
+                q1, q2, outside = fitted(fugacities)
             except (ValueError, RuntimeError, ArithmeticError, np.linalg.LinAlgError) as exc:
                 row.update(status="prediction_failed", detail=str(exc))
                 yield row
@@ -323,6 +351,8 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
                 yield row
                 continue
             row["status"] = "extrapolated" if outside else "ok"
+            if q1 + q2 > 0:
+                row.update(x1_pred=q1/(q1+q2), x2_pred=q2/(q1+q2))
             for key, val in zip(QUANTITIES, (q1, q2, q1+q2)):
                 row[f"{key}_pred_mol_kg"] = val
                 if REFERENCE[key] in row:
@@ -441,10 +471,12 @@ def main(argv=None):
     command.add_argument("--calibration", type=Path, help="Independent binary fitting states with both component loadings; must be disjoint from --states")
     command.add_argument("--summary", type=Path, help="Write MAE and MAPE on individually supported validation rows")
     command.add_argument("--comparison", type=Path, help="Compare supported workflows on the same held-out conditions")
-    command.add_argument("--workflow", action="append", help="Repeat with the desired workflow IDs, or use all for the 44 manuscript entries. Default: available pure-data forms and tabulated IAST; with --calibration, include available binary fits.")
+    command.add_argument("--workflow", action="append", help="Repeat workflow IDs. 'all' replays the 44 original selections. 'extended' selects those 44 and the three literature additions. Defaults use the original catalog and tabulated IAST.")
     args = parser.parse_args(argv)
     try:
         if args.command == "workflows":
+            if sys.platform == "win32" and sys.stdout is sys.__stdout__ and not sys.stdout.isatty():
+                sys.stdout.reconfigure(encoding="utf-8")
             registry = catalog()
             if args.format == "grouped":
                 write_grouped_catalog(sys.stdout, registry)

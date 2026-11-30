@@ -40,8 +40,9 @@ class CLIValidationTests(unittest.TestCase):
         with redirect_stdout(buffer):
             main(["workflows"])
         rows = list(csv.DictReader(io.StringIO(buffer.getvalue())))
-        self.assertEqual(len(rows), 45)
-        self.assertEqual(sum(r["binary_calibration"].lower() == "true" for r in rows), 4)
+        self.assertEqual(len(rows), 48)
+        self.assertEqual(sum(bool(r["row"]) for r in rows), 44)
+        self.assertEqual(sum(r["binary_calibration"].lower() == "true" for r in rows), 6)
         self.assertEqual(sum(r["user_data_status"] == "additional_control" for r in rows), 1)
 
     def test_grouped_catalog_matches_csv_and_labels_required_inputs(self):
@@ -69,7 +70,7 @@ class CLIValidationTests(unittest.TestCase):
             wf = row["workflow"]
             if not row["row"]:
                 self.assertNotIn(wf, labels)
-                self.assertEqual(grouped[control_start+1].strip(), f"{wf}  |  {row['fit']}")
+                self.assertTrue(any(line.strip().startswith(f"{wf}  |  {row['fit']}") for line in grouped[control_start+1:]))
                 continue
             i_family = paper.index(row["model_family"])
             i_form = paper.index("  " + row["model_form"])
@@ -79,6 +80,21 @@ class CLIValidationTests(unittest.TestCase):
             self.assertTrue(labels[wf].startswith(row["fit"]))
             self.assertEqual("[binary]" in labels[wf], row["binary_calibration"] == "true")
             self.assertEqual("[areas]" in labels[wf], row["area_ratios_required"] == "true")
+
+    def test_literature_selection_and_observables(self):
+        from mixture_isotherms.cli import catalog, select_workflows
+        registry = catalog()
+        self.assertEqual(len(select_workflows(["all"], registry)), 44)
+        self.assertEqual(len(select_workflows(["extended"], registry)), 47)
+        rows, _ = self.run_predict(EXAMPLE/"validation.csv", "--workflow", "IAST_JS",
+                                   "--workflow", "RAST_DSL_mNRTL", "--workflow", "RAST_DSL_SPD")
+        for row in rows:
+            if row["workflow"] == "IAST_JS":
+                self.assertIn(row["status"], {"ok", "extrapolated"})
+                self.assertAlmostEqual(float(row["x1_pred"])+float(row["x2_pred"]), 1.)
+            else:
+                self.assertEqual(row["status"], "missing_binary_calibration")
+                self.assertEqual(row["q1_pred_mol_kg"], "")
 
     def test_component_and_total_validation(self):
         rows, scores = self.run_predict(EXAMPLE/"validation.csv", "--workflow", "DSL_free_aligned")

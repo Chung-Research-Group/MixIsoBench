@@ -1,0 +1,4 @@
+workflow,row,model_family,model_form,fit,binary_calibration,source
+IAST_JS,,Adsorbed solution theories,Ideal adsorbed solution theory (IAST),Jensen-Seaton pure fits,false,https://doi.org/10.1021/acs.langmuir.2c01491
+RAST_DSL_mNRTL,,Adsorbed solution theories,Real adsorbed solution theory (RAST),DSL + spreading-pressure-modified NRTL,true,https://doi.org/10.1021/acs.langmuir.2c01491
+RAST_DSL_SPD,,Adsorbed solution theories,Real adsorbed solution theory (RAST),DSL + Talu SPD (adsorbed mole fractions),true,https://doi.org/10.1021/acs.langmuir.2c01491

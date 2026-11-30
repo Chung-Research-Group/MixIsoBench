@@ -95,3 +95,16 @@ Chen's generalized Langmuir (gL) model uses local-composition activity coefficie
 ## Additional control
 
 `IAST_tabulated` holds the IAST mixing rule fixed and uses piecewise linear interpolation of each pure loading against fugacity. Below the first positive observation the curve joins the origin linearly. If IAST requires a pure fugacity above the measured maximum for either gas, the code returns no prediction. Comparing this control with a fitted IAST workflow tests how much the choice of pure fit changes mixture predictions. Select the control explicitly to run it alongside numbered workflows. The `all` selector runs rows 1–44. [IAST with interpolated pure isotherms](https://doi.org/10.1016/j.cpc.2015.11.016)
+## Additional literature workflows
+
+Yancey et al. evaluated three pure isotherms under IAST and three activity models under RAST with DSL pure inputs. The original catalog includes IAST with DSL or Toth and DSL with spreading-pressure-modified Wilson. The following additional IDs complete the six model combinations in that study. The original mixture combined HFC-125 and HFC-32 on zeolite 5A at 298.15 K and 1 bar. [Original article, equations 1–3 and 31–37](https://doi.org/10.1021/acs.langmuir.2c01491)
+
+| CLI ID | Required input at each temperature | Prediction |
+| --- | --- | --- |
+| `IAST_JS` | Two pure isotherms. Fit Henry coefficient, capacity, compressibility and shape exponent for each component. | Absolute component loadings using IAST and the integrated Jensen–Seaton isotherms. |
+| `RAST_DSL_mNRTL` | Two pure DSL fits and separate binary calibration data. | Absolute component loadings using spreading-pressure-damped NRTL and the excess contribution to inverse total loading. |
+| `RAST_DSL_SPD` | Two pure DSL fits and a binary composition series on a single isobar. | Adsorbed mole fractions (`x1_pred`, `x2_pred`) on the calibrated isobar. The uptake and error columns are empty. |
+
+For a fresh-data fit, modified NRTL estimates two directional interactions and the damping coefficient from both component loadings. The CLI fixes the nonrandomness parameter at 0.20. SPD estimates four parameters from the measured adsorbed composition at four or more distinct interior gas compositions at the evaluation pressure. The fit also checks local identifiability. Supply separate calibration and evaluation CSV files.
+
+Using the printed Jensen–Seaton pure parameters, the largest selectivity difference from Table S6 over its ten mixed compositions is 0.18 (selectivity is dimensionless). The article fitted all three activity models to activity coefficients inferred from experiment. Its Table 4 contains calculated component uptakes for modified NRTL. With the printed parameters, our implementation follows the published equations and reproduces the three mixed-point adsorbed mole fractions within 0.001. Across those points the largest component-loading difference from Table 4 is 0.060 mol/kg. For SPD at a gas mole fraction of 0.75 HFC-125, the printed equations and parameters give a selectivity of 10.76 compared with the tabulated 10.46. The reasons for the residual differences are unresolved. The terms Talu SPD and modified Wilson refer to different activity models.

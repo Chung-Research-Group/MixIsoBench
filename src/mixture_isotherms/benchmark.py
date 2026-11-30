@@ -20,11 +20,16 @@ SCORE_FIELDS = ("grid_n", "css_n", "grid_MAE_molkg", "css_MAE_molkg",
                 "grid_MAPE_pct", "css_MAPE_pct")
 
 
-def workflow_registry():
+def workflow_registry(extended=False):
     """Return public workflow metadata keyed by the stable paper identifier."""
     resource = files("mixture_isotherms").joinpath("data", "workflows.csv")
     with resource.open("r", encoding="utf-8", newline="") as handle:
-        return {record["workflow"]: record for record in csv.DictReader(handle)}
+        rows = list(csv.DictReader(handle))
+    if extended:
+        resource = files("mixture_isotherms").joinpath("data", "literature_workflows.csv")
+        with resource.open(encoding="utf-8", newline="") as handle:
+            rows.extend(r for r in csv.DictReader(handle) if r["workflow"] != "RAST_DSL_SPD")
+    return {record["workflow"]: record for record in rows}
 
 
 def read_scores(path, registry):
@@ -32,7 +37,8 @@ def read_scores(path, registry):
     path = Path(path)
     if path.suffix.lower() == ".zip":
         with ZipFile(path) as zipped:
-            content = archive.member_bytes(zipped, archive.SCORES, 1024 * 1024)
+            member = "extension-analysis/grid_css_scores_46.csv" if "IAST_JS" in registry else archive.SCORES
+            content = archive.member_bytes(zipped, member, 1024 * 1024)
     else:
         with path.open("rb") as source:
             content = source.read(1024 * 1024 + 1)
@@ -98,7 +104,7 @@ def rank_workflows(records, registry, material, grid_metric="mape", bed_metric="
     grid, bed = means(grid_field), means(bed_field)
     grid_ranks, bed_ranks = _ranks(grid), _ranks(bed)
     rows = []
-    for wf in sorted(workflows, key=lambda key: (grid_ranks[key], int(registry[key]["row"]))):
+    for wf in sorted(workflows, key=lambda key: grid_ranks[key]):
         row = {"material": material, "workflow": wf,
                "binary_calibration": registry[wf]["binary_calibration"],
                "grid_rank": grid_ranks[wf], "bed_rank": bed_ranks[wf],
@@ -129,6 +135,7 @@ def main(argv=None):
     rank = sub.add_parser("rank", help="rank the 44 saved workflows on the grid and in the bed")
     rank.add_argument("input", type=Path, help="v162 Supplementary Data 1 ZIP or component-score CSV")
     rank.add_argument("--material", choices=MATERIALS, help="default: both")
+    rank.add_argument("--extended", action="store_true", help="Use the 46 loading workflows in v164 Supplementary Data 1 or a 46-workflow score CSV")
     rank.add_argument("--group", choices=("all", "pure", "binary"), default="all")
     rank.add_argument("--grid-metric", choices=METRICS, default="mape")
     rank.add_argument("--bed-metric", choices=METRICS, default="mae")
@@ -143,7 +150,7 @@ def main(argv=None):
     verify = sub.add_parser("verify", help="recompute all grid and bed scores and check sample counts")
     verify.add_argument("input", type=Path, help="v162 Supplementary Data 1 ZIP")
     args = parser.parse_args(argv)
-    registry = workflow_registry()
+    registry = workflow_registry(getattr(args, "extended", False))
     try:
         output = getattr(args, "output", None)
         if output is not None and output.resolve() == args.input.resolve():

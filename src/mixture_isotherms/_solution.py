@@ -207,6 +207,13 @@ class DampedWilsonRAST:
         kw=x[1]*(lam12/a)**2+x[0]*(lam21/b)**2
         return L,g,kw
 
+    def _liquid_activity(self, x):
+        """Return liquid log activities, reduced excess free energy and curvature."""
+        return self._wilson(x)
+
+    def _ideal_limit(self):
+        return np.all(self.parameters[:2] == 1.)
+
     def _equations(self,u,logf,full=False):
         z,logpsi=map(float,u)
         if not np.isfinite(u).all() or not -700<logpsi<700 or abs(z)>1400:
@@ -214,7 +221,7 @@ class DampedWilsonRAST:
         psi=math.exp(logpsi);c=self.parameters[2]
         e=math.exp(-c*psi);h=-math.expm1(-c*psi);hp=c*e;hpp=-c*c*e
         logx=np.array([-np.logaddexp(0.,-z),-np.logaddexp(0.,z)]);x=np.exp(logx)
-        L,g,kw=self._wilson(x);K=e+h*kw
+        L,g,kw=self._liquid_activity(x);K=e+h*kw
         logp=logf-logx-h*L
         vals=np.array([p.evaluate_log(v) for p,v in zip(self.pure,logp)])
         n0,slope,psis=vals.T
@@ -276,7 +283,7 @@ class DampedWilsonRAST:
     def _solve(self,f1,f2):
         f=np.array([f1,f2])
         ideal=self.ideal.state(f)
-        if np.count_nonzero(f)<2 or np.all(self.parameters[:2]==1.):
+        if np.count_nonzero(f)<2 or self._ideal_limit():
             return dict(ideal,log_gamma=np.zeros(2),equilibrium_log_residual=0.,
                         inverse_total_loading=np.inf if ideal['n'].sum()==0 else 1/ideal['n'].sum(),
                         inverse_total_loading_excess_term=0.,
