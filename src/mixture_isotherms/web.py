@@ -23,9 +23,10 @@ from .comparison import common_summary
 
 # Status codes of a surface node.
 OK, EXTRAPOLATED, NO_PREDICTION, FAILED = 0, 1, 2, 3
-# Forward step in ln(f) for the response matrix, and the relative tolerance of its eigenvalue test.
-_STEP = 1e-4
-_EIGEN_TOL = 1e-6
+# Half step in ln(f) of the central differences for the response matrix. An eigenvalue counts as
+# negative below -_EIGEN_TOL times the largest matrix element, which is above the difference error.
+_STEP = 1e-3
+_EIGEN_TOL = 1e-4
 
 
 def _plain(value):
@@ -222,7 +223,8 @@ class Session:
 
         Returns nothing. Results are kept for ``report``. For each workflow this stores the
         loading surfaces of both gases, the pure-component limits at the pure data and on a
-        dense fugacity grid, and the response matrix dn_i/dln f_j on every ``stride``-th node.
+        dense fugacity grid, and the sign test of the response matrix dn_i/dln f_j on every
+        ``stride``-th node.
         """
         pressures = np.asarray(pressures, dtype=float)
         y1 = np.asarray(y1, dtype=float)
@@ -240,7 +242,8 @@ class Session:
                  if 0 < y1[j] < 1]
         for i, j in nodes:
             f1, f2 = pressures[i] * y1[j], pressures[i] * (1 - y1[j])
-            for which, (g1, g2) in enumerate(((f1 * math.exp(_STEP), f2), (f1, f2 * math.exp(_STEP)))):
+            up, down = math.exp(_STEP), math.exp(-_STEP)
+            for which, (g1, g2) in enumerate(((f1 * up, f2), (f1 * down, f2), (f1, f2 * up), (f1, f2 * down))):
                 states.append(self._grid_state(temperature, f"j:{i}:{j}:{which}", g1 + g2, g1 / (g1 + g2)))
         curve_f = []
         for c, (f, _) in enumerate(data):
@@ -255,7 +258,7 @@ class Session:
         q = np.full((2, *shape), np.nan)
         status = np.full(shape, FAILED, dtype=int)
         detail = {}
-        perturbed = np.full((len(workflows), len(pressures), len(y1), 2, 2), np.nan)   # [..., which, component]
+        perturbed = np.full((len(workflows), len(pressures), len(y1), 4, 2), np.nan)   # [..., state, component]
         pure_at_data = [np.full((len(workflows), len(f)), np.nan) for f, _ in data]
         pure_curve = [np.full((len(workflows), n_curve), np.nan) for _ in data]
         index = {wf: n for n, wf in enumerate(workflows)}
@@ -286,13 +289,12 @@ class Session:
                 warnings.simplefilter("ignore", RuntimeWarning)
                 nrmse[:, c] = 100 * np.sqrt(np.mean((pure_at_data[c] - loading) ** 2, axis=1)) / loading.max()
 
-        # Response matrix J_ij = dn_i/dln f_j by forward differences; test its symmetric part.
+        # Response matrix J_ij = dn_i/dln f_j by central differences; test its symmetric part.
         negative = np.zeros(shape, dtype=bool)
         checked = np.zeros(shape, dtype=bool)
         for i, j in nodes:
-            base = q[:, :, i, j].T                                     # workflow x component
-            jac = (perturbed[:, i, j] - base[:, None, :]) / _STEP      # workflow x which(f_j) x component(n_i)
-            jac = np.swapaxes(jac, 1, 2)                               # workflow x i x j
+            moved = perturbed[:, i, j]                                 # workflow x (f1 up, f1 down, f2 up, f2 down) x n
+            jac = np.stack([moved[:, 0] - moved[:, 1], moved[:, 2] - moved[:, 3]], axis=2) / (2 * _STEP)   # [w, n_i, f_j]
             finite = np.isfinite(jac).all(axis=(1, 2))
             sym = 0.5 * (jac + np.swapaxes(jac, 1, 2))
             for w in np.flatnonzero(finite):

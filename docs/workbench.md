@@ -80,7 +80,7 @@ A process calculation with each candidate workflow is the final test of a select
 | Term | Definition |
 | --- | --- |
 | Pure-fit NRMSE | Root-mean-square deviation between the pure data and the workflow with the other gas absent, divided by the largest pure loading of that gas. |
-| Negative eigenvalue | The symmetric part of the response matrix ∂n_i/∂ln f_j has a negative eigenvalue. The page calculates the matrix by forward differences at each second grid node. |
+| Negative eigenvalue | The symmetric part of the response matrix ∂n_i/∂ln f_j has a negative eigenvalue. The page calculates the matrix by central differences at each second grid node. |
 | Outside pure range | The prediction uses a pure-component fugacity outside the measured range of that gas. |
 | Spread | Half the difference between the 84th and the 16th percentile of the form medians, as a percentage of the consensus loading. |
 | Distance | Mean over the grid of the two component deviations from the consensus surface. |

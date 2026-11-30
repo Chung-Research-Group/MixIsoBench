@@ -747,7 +747,7 @@ function renderAbout() {
       d("Units", "Fugacity and pressure in bar, absolute loading in mol/kg of adsorbent, temperature in K. Gas-phase fugacities are ideal: f1 = y1 P and f2 = (1 - y1) P."),
       d("Workflow", "A pure-isotherm fit, a mixing rule and, where needed, a binary calibration. The 44 workflows cover 17 model forms. Tabulated IAST is an additional control."),
       d("Pure-fit NRMSE", "Root-mean-square deviation between the pure data and the workflow evaluated with the other gas absent, divided by the largest pure loading of that gas."),
-      d("Negative eigenvalue", "A state where the symmetric part of the response matrix dn_i/dln f_j has a negative eigenvalue. The matrix is estimated by forward differences on every second grid node."),
+      d("Negative eigenvalue", "A state where the symmetric part of the response matrix dn_i/dln f_j has a negative eigenvalue. The matrix is estimated by central differences on every second grid node."),
       d("Outside pure range", "The prediction needs a pure-component fugacity outside the measured range of that gas, so the pure isotherm is extrapolated."),
       d("Screen", "Workflows that fail to predict a grid state, show a negative eigenvalue or fit the pure data poorly are excluded from the consensus. The NRMSE limit is the larger of a factor times the best NRMSE and a floor. Both are adjustable, and each workflow can be included or excluded by hand."),
       d("Consensus", "Median over model forms of the median over the admitted workflows of each form. It is a default that avoids outliers, not a prediction of the most accurate model."),
