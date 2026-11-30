@@ -19,8 +19,6 @@ The catalogue contains **60 workflows covering 25 model forms in six families**.
 | [Local-composition models](docs/workflows.md#local-composition-models) | [2022 Generalized Langmuir (gL)](https://doi.org/10.1002/aic.17663) | 2 |
 <!-- model-index:end -->
 
-The CO₂/CH₄ paper compares all 60 workflows over the full grid and at column step ends. Some models require other inputs. Generalized BET uses first-layer parameters and a vapor–liquid dew point at the gas composition. SPD-aNRTL RAST uses an independent reference vacancy capacity. Talu SPD predicts composition on a calibrated isobar. [Paper benchmark](docs/paper-benchmark.md)
-
 ## Run a comparison
 
 ```sh
