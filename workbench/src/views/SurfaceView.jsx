@@ -1,0 +1,104 @@
+import { useState } from "react";
+import HeatMap from "../charts/HeatMap.jsx";
+import LineChart from "../charts/LineChart.jsx";
+import { COLORS, STOPS } from "../charts/scales.js";
+import { fin, num, pct } from "../format.js";
+import { Segmented } from "../ui.jsx";
+
+const STATUS = ["", "outside pure range", "no prediction", "no prediction"];
+
+export default function SurfaceView({ report, names, wf, source, onSource, pick, onPick, refs, gridLog, onDownload }) {
+  const [hover, setHover] = useState(null);
+  const r = report;
+  const w = r.workflows.indexOf(wf);
+  const consensus = source === "consensus";
+  const q = consensus ? [r.consensus.q1, r.consensus.q2] : [r.q1[w], r.q2[w]];
+  const status = consensus ? null : r.status[w];
+  const negative = consensus ? null : r.negative[w];
+  const label = consensus ? "Consensus" : wf;
+  const [pi, pj] = pick;
+  const [hi, hj] = hover || pick;
+  const inGrid = refs.filter((s) => s.P_bar_abs >= r.P[0] * 0.999 && s.P_bar_abs <= r.P[r.P.length - 1] * 1.001 && s.y1 >= r.y1[0] - 1e-9 && s.y1 <= r.y1[r.y1.length - 1] + 1e-9);
+  const admitted = r.table.filter((t) => t.admitted).map((t) => r.workflows.indexOf(t.workflow));
+  const all = [r.q1, r.q2];
+  const cons = [r.consensus.q1, r.consensus.q2];
+  const dy = (r.y1[1] - r.y1[0]) / 2;
+  const step = Math.abs(Math.log(r.P[Math.min(pi + 1, r.P.length - 1)] / r.P[Math.max(pi - 1, 0)])) / 4;
+  const nearP = (p) => Math.abs(Math.log(p / r.P[pi])) <= step;
+
+  const section = (c, along) => {
+    const xs = along === "P" ? r.P : r.y1;
+    const at = (grid) => (along === "P" ? r.P.map((_, i) => grid[i][pj]) : grid[pi]);
+    const series = admitted.map((k) => ({ color: COLORS.faint, width: 1, x: xs, y: at(all[c][k]), legend: false }));
+    series.push({ label: "Consensus", color: COLORS.ink, dash: "5 4", width: 1.8, x: xs, y: at(cons[c]) });
+    if (!consensus) series.push({ label: wf, color: c ? COLORS.c2 : COLORS.c1, width: 2.6, x: xs, y: at(q[c]) });
+    const key = `q${c + 1}_ref_mol_kg`;
+    const pts = refs.filter((s) => fin(s[key]) && (along === "P" ? Math.abs(s.y1 - r.y1[pj]) <= dy : nearP(s.P_bar_abs)));
+    if (pts.length) series.push({ label: "Reference", color: COLORS.ref, points: true, x: pts.map((s) => (along === "P" ? s.P_bar_abs : s.y1)), y: pts.map((s) => s[key]) });
+    return (
+      <LineChart
+        key={c + along}
+        title={along === "P" ? `${names[c]} at y1 = ${num(r.y1[pj])}` : `${names[c]} at ${num(r.P[pi])} bar`}
+        xlabel={along === "P" ? "Total pressure (bar)" : `Gas mole fraction of ${names[0]}`}
+        ylabel="Loading (mol/kg)"
+        xlog={along === "P" && gridLog}
+        legendAt={along === "P" || c === 0 ? "tl" : "tr"}
+        series={series}
+      />
+    );
+  };
+
+  return (
+    <div className="view">
+      <div className="view-controls">
+        <Segmented label="Source" value={source} onChange={onSource} options={[{ value: "workflow", label: wf }, { value: "consensus", label: "Consensus" }]} />
+        <button type="button" className="button" onClick={onDownload}>Download CSV</button>
+      </div>
+      <div className="cols2" id="surface-maps">
+        {[0, 1].map((c) => (
+          <HeatMap
+            key={c}
+            title={`${names[c]} loading (mol/kg)`}
+            x={r.P}
+            y={r.y1}
+            z={q[c]}
+            xlog={gridLog}
+            xlabel="Total pressure (bar)"
+            ylabel={`Gas mole fraction of ${names[0]}`}
+            stops={c ? STOPS.c2 : STOPS.c1}
+            blank={status ? (i, j) => status[i][j] >= 2 : null}
+            hatch={negative ? (i, j) => negative[i][j] : null}
+            pick={pick}
+            onPick={onPick}
+            onHover={setHover}
+            marks={inGrid.map((s) => ({ x: s.P_bar_abs, y: s.y1 }))}
+          />
+        ))}
+      </div>
+      <div className="readout" id="surface-readout">
+        <div className="readout-head">
+          {label} at {num(r.P[hi])} bar, y1 = {num(r.y1[hj])}
+        </div>
+        <dl className="facts">
+          <div><dt>{names[0]}</dt><dd>{num(q[0][hi][hj], 4)} mol/kg</dd></div>
+          <div><dt>{names[1]}</dt><dd>{num(q[1][hi][hj], 4)} mol/kg</dd></div>
+          <div><dt>Spread between forms</dt><dd>{pct(r.consensus.spread[hi][hj], 1)}</dd></div>
+          {status && STATUS[status[hi][hj]] ? <div><dt>Status</dt><dd>{STATUS[status[hi][hj]]}</dd></div> : null}
+          {negative && negative[hi][hj] ? <div><dt>Flag</dt><dd>negative eigenvalue</dd></div> : null}
+        </dl>
+      </div>
+      <p className="footnote">Click a map to move the cross-sections. Grey: no prediction. Hatched: negative eigenvalue. Rings: binary states.</p>
+
+      <h2 className="row-title" id="section-title" style={{ marginTop: 18 }}>
+        Cross-sections at y1 = {num(r.y1[pj])} and {num(r.P[pi])} bar
+      </h2>
+      <div className="cols2">
+        {section(0, "P")}
+        {section(1, "P")}
+        {section(0, "y")}
+        {section(1, "y")}
+      </div>
+      <p className="footnote">Grey lines: admitted workflows.</p>
+    </div>
+  );
+}

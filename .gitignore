@@ -13,4 +13,5 @@ comparison.csv
 *.tar.gz
 mixisobench-workbench.html
 _site/
-workbench/
+node_modules/
+workbench/dist/

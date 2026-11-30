@@ -44,11 +44,13 @@ All tables are CSV files. They use the formats of the command line tool. See the
 
 Fugacity and pressure are in bar. Loading is absolute uptake in mol/kg. `y1` is the gas-phase mole fraction of component 1. The two area ratios are necessary only for the Chen generalized Langmuir workflows.
 
-**Load synthetic example** loads the tables of `examples/synthetic`.
+**Load example** loads the tables of `examples/synthetic`.
 
 ## Views
 
-**Data.** Load the tables, select the workflows and set the grid of total pressure and composition at one temperature. **Run** fits the workflows, calculates the surfaces and, if binary states are loaded, scores them.
+After a run, the top of the page shows the selected workflow with its pure-fit NRMSE, its distance to the consensus and, if binary reference loadings are loaded, its error and rank. Select a workflow in the list at the top, with the arrow buttons, or in a table row.
+
+**Data.** Load the tables, select the workflows and set the grid of total pressure and composition at one temperature. Point at a workflow ID to see its model form and fit. **Run** fits the workflows, calculates the surfaces and, if binary states are loaded, scores them.
 
 **Screen.** The screen removes workflows that cannot be correct for these data. A workflow is admitted if it obeys all three conditions:
 
@@ -56,13 +58,15 @@ Fugacity and pressure are in bar. Loading is absolute uptake in mol/kg. `y1` is 
 - Its response matrix has no negative eigenvalue at the tested states.
 - Its mean pure-fit NRMSE is not more than the larger of *factor* × best NRMSE and *floor*. The defaults are 2 and 1%.
 
-You can change the two limits. You can also include or exclude a workflow manually. Select a row to see the pure-component limit of that workflow with the pure data.
+You can change the two limits. You can also include or exclude a workflow with its check box. The two charts show the pure-component limit of the selected workflow with the pure data.
 
-**Surface.** The two maps show the loading of each gas as a function of total pressure and composition. Select the consensus or one workflow as the source. Click a map to move the cross-sections: loading as a function of pressure at one composition, and loading as a function of composition at one pressure. **Download surface CSV** writes the grid with the two loadings and the partial fugacities.
+**Surface.** The two maps show the loading of each gas as a function of total pressure and composition. Select the workflow or the consensus as the source. Click a map to move the cross-sections: loading as a function of pressure at one composition, and loading as a function of composition at one pressure. **Download CSV** writes the grid with the two loadings and the partial fugacities.
 
 **Consensus.** The consensus surface is the median over model forms. Each form first takes the median of its admitted workflows. Thus a form with many variants has one vote. The representative is the admitted workflow nearest to the consensus surface. The view also shows the spread between the forms and the grid states with the largest spread.
 
 **Ranking.** If the binary states have reference loadings, this view ranks the workflows on the states that all compared workflows support. It gives the MAPE and the MAE of each gas and of the total loading. The three downloads are the same tables as the output files of `mixisobench predict`.
+
+**About** gives the definitions.
 
 ## Select a workflow without binary data
 
@@ -110,3 +114,24 @@ report = session.report()
 print(report["representative"], report["spread_summary"])
 Path("surface.csv").write_text(session.surface_csv("IAST_DSL"))
 ```
+
+## Change the app
+
+The app is a React project in `workbench/`. It is built with Vite into one HTML file, `src/mixture_isotherms/app/workbench.html`. `mixisobench app` adds the package source to this file. Node.js 22 is necessary to change the app. It is not necessary to use the app.
+
+```sh
+cd workbench
+npm install
+npm run dev      # development server, uses the package source in ../src
+npm run build    # writes ../src/mixture_isotherms/app/workbench.html
+```
+
+Commit the built file together with the React source. The test workflow builds the app and fails if the committed file is not the same as the build.
+
+| Path | Content |
+| --- | --- |
+| `workbench/src/App.jsx` | State, top bar and views |
+| `workbench/src/views/` | One file for each view |
+| `workbench/src/charts/` | Line chart and map in SVG |
+| `workbench/src/worker.js`, `engine.js` | Python worker and the calls to it |
+| `src/mixture_isotherms/web.py` | Python driver that the worker calls |
