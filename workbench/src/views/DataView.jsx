@@ -124,6 +124,18 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
             <Slot key={slot.key} slot={slot} value={files[slot.key]} converted={session && session.converted ? session.converted[slot.key] : null} name={names[slot.key]} sample={!SLOTS.some((each) => files[each.key])} onFile={onFile} />
           ))}
         </div>
+        <details className="field">
+          <summary>Model-specific inputs</summary>
+          <div className="view-controls">
+            <NumberField label="CAMT site capacity (mol/kg)" min={0} value={files.site_capacity || ""} onCommit={(v) => onFile("site_capacity", v, "")} width={106} />
+            <label>Model parameters (JSON) <input type="file" accept=".json,application/json" onChange={async (e) => {
+              const file = e.target.files[0];
+              e.target.value = "";
+              if (file) onFile("model_inputs", await file.text(), file.name);
+            }} /></label>
+            {files.model_inputs && <button type="button" className="text-button" onClick={() => onFile("model_inputs", "", "")}>Remove {names.model_inputs}</button>}
+          </div>
+        </details>
         {dataError ? <p className="error" id="data-error">{dataError}</p> : null}
         {notes.length ? (
           <ul className="list-caption" id="read-notes">

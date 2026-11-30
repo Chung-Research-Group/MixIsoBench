@@ -1,10 +1,10 @@
 # Binary adsorption models
 
-60 workflows for 33 models in 6 families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
+66 workflows for 38 models in 7 families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
 
-A family is the framework that builds the mixture equilibrium: an explicit equation for competition on sites, an explicit equation with a correction for unequal capacities, a lattice or a solution with vacancies, successive layers, pure reference states at the spreading pressure of the mixture, or a Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites. A variant stays in the family of its parent equation. Three ingredients occur in more than one family. The registry gives them as attributes; see [Attributes across families](#attributes-across-families).
+A family is the framework that builds the mixture equilibrium: an explicit equation for competition on sites, an explicit equation with a correction for unequal capacities, a lattice or a solution with vacancies, successive layers, pure reference states at the spreading pressure of the mixture, a Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites, or pure gas pressures at equal uptake. A variant stays in the family of its parent equation. Three ingredients occur in more than one family. The registry gives them as attributes; see [Attributes across families](#attributes-across-families).
 
-![Six views of an adsorbed mixture: competition for sites, unequal molecular footprints, occupation of a lattice, growth of successive layers, mixing in an adsorbed solution, and the neighbours around an adsorbed molecule.](assets/model-families.svg)
+![Seven approaches to mixture adsorption: competition for sites, unequal molecular footprints, lattice occupancy, successive layers, adsorbed solutions, local composition, and pure-gas pressures at equal uptake.](assets/model-families.svg)
 
 ## Langmuir-type forms
 
@@ -16,6 +16,7 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | Heterogeneous extended Langmuir (AHEL, uniform energies) | [Kapoor, Ritter & Yang (1990)](https://doi.org/10.1021/la00093a022) | `AHEL_uniform` |
 | Extended dual-site Langmuir (EDSL) | [Mathias et al. (1996)](https://doi.org/10.1021/ie950291y) | `DSL_free_aligned`, `DSL_free_crossed`, `DSL_common_aligned`, `DSL_common_crossed`, `DSL_common_EES` |
 | Multiregion extended Langmuir (MREL) | [Bai & Yang (2001)](https://doi.org/10.1006/jcis.2001.7563) | `MREL` |
+| Extended Sips–Henry | [Dilipkumar, Shukla, Zhao & Farooq (2025)](https://doi.org/10.1016/j.ces.2025.121663) | `SipsHenry_dry` |
 
 ## Size-corrected explicit forms
 
@@ -30,11 +31,13 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 
 | Model | Formulation source | Workflow IDs |
 | --- | --- | --- |
+| Zeolite cage free-volume model | [Ruthven, Loughlin & Holborow (1973)](https://doi.org/10.1016/0009-2509(77)80004-3) | `Ruthven_cage` |
 | Vacancy solution theory (VST), Wilson | [Suwanayuen & Danner (1980)](https://doi.org/10.1002/aic.690260113) | `VST_Wilson_original`, `VST_Wilson_shared` |
+| Heterogeneous multisite occupancy | [Nitta, Kuro-Oka & Katayama (1984)](https://doi.org/10.1252/jcej.17.45) | `Nitta_heterogeneous` |
 | Multisite Langmuir | [Nitta et al. (1984)](https://doi.org/10.1252/jcej.17.39) | `multisite_Langmuir` |
 | VST, Flory–Huggins | [Cochran et al. (1985)](https://doi.org/10.1002/aic.690310214) | `VST_FH_original`, `VST_FH_shared` |
 | Multiregion multisite Langmuir (MR-MSL) | [Bai, Deng & Yang (2003)](https://doi.org/10.1021/la020838v) | `MR_MSL` |
-| Co-adsorption mean-field theory (CAMT) | [Kundu, Sillar & Sauer (2020)](https://doi.org/10.1039/C9SC03008E) | `CAMT_GM` |
+| Co-adsorption mean-field theory (CAMT) | [Kundu, Sillar & Sauer (2020)](https://doi.org/10.1039/C9SC03008E) | `CAMT_GM`, `CAMT_AM` |
 | Vacancy solution with adsorption NRTL (VSM–aNRTL) | [Santos, Reinehr, Borba & da Silva (2024)](https://doi.org/10.1016/j.seppur.2024.127000) | `VSM_aNRTL` |
 
 ## Multilayer forms
@@ -59,6 +62,7 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | RAST (ordinary NRTL) | [Sochard et al. (2010)](https://doi.org/10.1002/aic.12220) | `RAST_T_Sochard_NRTL` |
 | Segregated IAST (SIAST) | [Swisher, Lin, Kim & Smit (2013)](https://doi.org/10.1002/aic.14058) | `SIAST_DSL_aligned`, `SIAST_DSL_crossed` |
 | Adsorbed solution theory (AST-aNRTL) | [Tun & Chen (2020)](https://doi.org/10.1002/aic.16243) | `aNRTL_tL_predictive` |
+| RAST (three-suffix Margules) | [Krishna & van Baten (2020)](https://doi.org/10.1021/acsomega.0c04491) | `RAST_DSL_Margules3` |
 | RAST (damped van Laar) | [Luberti et al. (2021)](https://doi.org/10.1007/s10450-021-00324-w) | `RAST_DSL_vanLaar` |
 | RAST (modified NRTL) | [Yancey et al. (2022)](https://doi.org/10.1021/acs.langmuir.2c01491) | `RAST_DSL_mNRTL` |
 | RAST (spreading-pressure-dependent aNRTL) | [Vyawahare et al. (2023)](https://doi.org/10.1007/s10450-023-00414-x) | `RAST_DSL_SPD_aNRTL` |
@@ -68,6 +72,12 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | Model | Formulation source | Workflow IDs |
 | --- | --- | --- |
 | Generalized Langmuir (gL) | [Hamid, Vyawahare, Tun & Chen (2022)](https://doi.org/10.1002/aic.17663) | `Chen_gL_predictive`, `Chen_gL` |
+
+## Equal-loading correlations
+
+| Model | Formulation source | Workflow IDs |
+| --- | --- | --- |
+| Cook–Basmadjian correlation | [Cook & Basmadjian (1965)](https://doi.org/10.1002/cjce.5450430208) | `Cook_Basmadjian` |
 
 ## Attributes across families
 
@@ -80,12 +90,13 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | aNRTL | Adsorbed solution theories, Thermodynamic Langmuir models, Lattice and exchange models, Multilayer forms | `aNRTL_tL_predictive`, `Chen_gL_predictive`, `Chen_gL`, `VSM_aNRTL`, `gBET_VLE`, `RAST_DSL_SPD_aNRTL` |
 | mNRTL | Adsorbed solution theories | `RAST_DSL_mNRTL` |
 | SPD | Adsorbed solution theories | `RAST_DSL_SPD` |
-| mean-field | Lattice and exchange models | `CAMT_GM` |
+| mean-field | Lattice and exchange models | `CAMT_GM`, `CAMT_AM` |
 | ABC | Adsorbed solution theories | `RAST_DSL_ABC` |
 | van Laar | Adsorbed solution theories | `RAST_DSL_vanLaar` |
 | NRTL | Adsorbed solution theories | `RAST_T_Sochard_NRTL` |
 | UNIQUAC | Adsorbed solution theories | `RAST_T_Sochard_UNIQUAC` |
 | virial | Adsorbed solution theories | `VEMC_T` |
+| Margules | Adsorbed solution theories | `RAST_DSL_Margules3` |
 
 **`heterogeneity`.** An explicit description of a non-uniform surface in the mixture calculation. A pure isotherm with an exponent (Sips, Toth) or with two terms as the input of a solution theory does not count.
 
@@ -94,15 +105,17 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | two-site | Langmuir-type forms, Size-corrected explicit forms, Multilayer forms, Adsorbed solution theories | `DSL_free_aligned`, `DSL_free_crossed`, `DSL_common_aligned`, `DSL_common_crossed`, `DSL_common_EES`, `SEI_DSL_aligned`, `SEI_DSL_crossed`, `DBET_free_aligned`, `DBET_free_crossed`, `DBET_common_aligned`, `DBET_common_crossed`, `DBET_common_EES`, `SIAST_DSL_aligned`, `SIAST_DSL_crossed` |
 | regions | Langmuir-type forms, Lattice and exchange models | `MREL`, `MR_MSL` |
 | energy distribution | Langmuir-type forms, Adsorbed solution theories | `AHEL_uniform`, `HIAS_binomial` |
+| site types | Lattice and exchange models | `Nitta_heterogeneous` |
 
 **`size_effect`.** An explicit term or input for unequal molecular sizes or saturation capacities. The Flory–Huggins and UNIQUAC activity models also have size terms; these are in `nonideality`.
 
 | Value | Families | Workflow IDs |
 | --- | --- | --- |
 | capacity correction | Size-corrected explicit forms | `LV2`, `dsEL_P1`, `dsEL_P2`, `dsEL_arithmetic`, `dsEL_geometric`, `SEI_DSL_aligned`, `SEI_DSL_crossed` |
-| multisite | Lattice and exchange models | `multisite_Langmuir`, `MR_MSL` |
+| multisite | Lattice and exchange models | `multisite_Langmuir`, `MR_MSL`, `Nitta_heterogeneous` |
 | area ratio | Thermodynamic Langmuir models, Multilayer forms | `Chen_gL_predictive`, `Chen_gL`, `gBET_VLE` |
 | regions | Langmuir-type forms | `MREL` |
+| cage free volume | Lattice and exchange models | `Ruthven_cage` |
 
 ## Reading the provenance
 
@@ -112,6 +125,8 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 - **Control.** `IAST_tabulated` interpolates measured or simulated pure loadings and uses the [IAST mixture rule (1965)](https://doi.org/10.1002/aic.690110125). Select it separately. [Interpolation implementation, Simon et al. (2016)](https://doi.org/10.1016/j.cpc.2015.11.016)
 
 ## Using the workflows
+
+The [century review](literature/century.md) gives the data required by each new workflow, worked examples and the models that require separate measurements.
 
 Sochard's NRTL and UNIQUAC fits use ordinary, composition-dependent activities and separate binary adsorption data. UNIQUAC requires dimensionless molecular volume and surface parameters in component order (`--uniquac-volume R1 R2 --uniquac-surface Q1 Q2`). These equations may retain nonideal activity coefficients at vanishing total loading. [Sochard et al.](https://doi.org/10.1002/aic.12220)
 
@@ -124,5 +139,7 @@ Use `mixisobench workflows --format grouped` to browse the families or `mixisobe
 ## Model notes
 
 For dual-site BET, use the [Wilkins submodel and site-pairing guide](models/wilkins.md) to follow the authors' selection procedure.
+
+For the physical inputs to the heterogeneous Nitta and Ruthven cage models, see the [century review](literature/century.md).
 
 Equations, inputs and the check against the source for these models: [site and occupancy fits](models/site-models.md) · [multiregion Langmuir](models/multiregion.md) · [heterogeneous surfaces](models/heterogeneous-surfaces.md) · [CAMT and VSM–aNRTL](models/camt-vsm-anrtl.md) · [generalized BET](models/gbet.md) · [composition-dependent RAST](models/sochard.md) · [virial excess mixing coefficients](models/vemc.md)

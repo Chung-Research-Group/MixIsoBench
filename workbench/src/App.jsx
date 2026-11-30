@@ -138,8 +138,16 @@ export default function App({ config }) {
     }
     let live = true;
     const ratios = areas.map(parseFloat);
+    let modelInputs;
+    try {
+      modelInputs = files.model_inputs ? JSON.parse(files.model_inputs.replace(/^\uFEFF/, "")) : null;
+    } catch (err) {
+      setSession(null);
+      setDataError(`Model parameters: ${err.message}`);
+      return undefined;
+    }
     engine.current
-      .call("open", { pure_1: files.pure_1, pure_2: files.pure_2, states: files.states || null, calibration: files.calibration || null, area_ratios: ratios.every((v) => v > 0) ? ratios : null, temperature_fit: tfit || false, reference_temperature: tfit === "heat" && tref ? Number(tref) : null })
+      .call("open", { pure_1: files.pure_1, pure_2: files.pure_2, states: files.states || null, calibration: files.calibration || null, area_ratios: ratios.every((v) => v > 0) ? ratios : null, site_capacity: files.site_capacity || null, model_inputs: modelInputs, temperature_fit: tfit || false, reference_temperature: tfit === "heat" && tref ? Number(tref) : null })
       .then((out) => {
         if (!live) return;
         const usable = out.catalog.filter((c) => !c.missing.length);

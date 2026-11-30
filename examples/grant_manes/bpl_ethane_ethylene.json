@@ -1,0 +1,24 @@
+{
+  "temperature_K": 212.7,
+  "characteristic_curve": [[20.92, 370.3245], [251.04, 56.489]],
+  "components": [
+    {
+      "name": "ethane",
+      "critical_temperature_K": 305.322,
+      "normal_boiling_volume_cm3_mol": 55.02,
+      "saturation_fugacity_bar": 3.433272878,
+      "gas_partial_pressure_bar": 0.935742670291374,
+      "gas_fugacity_bar": 0.9094863762,
+      "saturated_volume_table": [[0.2, 52.328804], [0.5, 53.814552], [1, 55.260441], [1.5, 56.288975], [2, 57.126177], [3, 58.499662]]
+    },
+    {
+      "name": "ethylene",
+      "critical_temperature_K": 282.35,
+      "normal_boiling_volume_cm3_mol": 49.35,
+      "saturation_fugacity_bar": 6.552911569,
+      "gas_partial_pressure_bar": 0.436314031015626,
+      "gas_fugacity_bar": 0.4271607728,
+      "saturated_volume_table": [[0.2, 46.761940], [0.5, 48.095721], [1, 49.391622], [1.5, 50.311961], [2, 51.060075], [3, 52.285279]]
+    }
+  ]
+}

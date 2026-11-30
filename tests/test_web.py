@@ -71,12 +71,13 @@ class WorkbenchDriver(unittest.TestCase):
         self.assertEqual(info["state_pressures"], sorted({1.0, 2.0, 3.0, 5.0} & set(info["state_pressures"])))
         self.assertEqual(len(info["state_pressures"]), len({s["P_bar_abs"] for s in self.session.states}))
         catalog = {row["workflow"]: row for row in self.session.catalog()}
-        self.assertEqual(len(catalog), 61)
+        self.assertEqual(len(catalog), 67)
         self.assertEqual(catalog["RAST_T"]["missing"], ["binary calibration"])
         # Workflows whose other inputs only the command line tool takes.
         self.assertEqual(sorted(key for key, row in catalog.items() if row["other"]),
-                         ["CAMT_GM", "RAST_DSL_SPD", "RAST_DSL_SPD_aNRTL", "RAST_T_Sochard_UNIQUAC", "gBET_VLE"])
-        self.assertEqual(catalog["CAMT_GM"]["missing"], ["a site capacity"])
+                         ["RAST_DSL_SPD", "RAST_DSL_SPD_aNRTL", "RAST_T_Sochard_UNIQUAC", "gBET_VLE"])
+        self.assertEqual(catalog["Nitta_heterogeneous"]["missing"], ["temperature-specific model parameters"])
+        self.assertEqual(catalog["CAMT_GM"]["missing"], ["a shared site capacity"])
         self.assertFalse(catalog["IAST_L"]["other"])
         # Each workflow names the paper that first gave its mixture model.
         self.assertEqual(catalog["EL_free"]["origin"], {"url": "https://doi.org/10.1021/ja01353a013", "year": "1931",

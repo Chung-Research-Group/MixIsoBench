@@ -4,21 +4,22 @@ Predict binary adsorption from two pure isotherms. Add independent mixture measu
 
 ## Models
 
-The catalogue contains **60 workflows for 33 models in six families**. Each workflow specifies its pure inputs, mixing rule and any independent measurements it requires. [Workflows and original papers](docs/workflows.md) · [Literature survey](docs/literature/README.md) · [Workflow CSV](src/mixture_isotherms/data/workflows.csv)
+The catalogue contains **66 workflows for 38 models in seven families**. Each workflow specifies its pure inputs, mixing rule and any independent measurements it requires. [Workflows and original papers](docs/workflows.md) · [Literature survey](docs/literature/README.md) · [Workflow CSV](src/mixture_isotherms/data/workflows.csv)
 
 <!-- model-index:start -->
-![Six views of an adsorbed mixture: competition for sites, unequal molecular footprints, occupation of a lattice, growth of successive layers, mixing in an adsorbed solution, and the neighbours around an adsorbed molecule.](docs/assets/model-families.svg)
+![Seven approaches to mixture adsorption: competition for sites, unequal molecular footprints, lattice occupancy, successive layers, adsorbed solutions, local composition, and pure-gas pressures at equal uptake.](docs/assets/model-families.svg)
 
 | Family | Mixture equilibrium from | Models | Workflows | Examples |
 | --- | --- | ---: | ---: | --- |
-| [Langmuir-type forms](docs/workflows.md#langmuir-type-forms) | An explicit equation for competition on sites | 6 | 13 | Extended Langmuir, competitive Toth, dual-site Langmuir |
+| [Langmuir-type forms](docs/workflows.md#langmuir-type-forms) | An explicit equation for competition on sites | 7 | 14 | Extended Langmuir, competitive Toth, dual-site Langmuir |
 | [Size-corrected explicit forms](docs/workflows.md#size-corrected-explicit-forms) | An explicit equation with a correction for unequal capacities | 4 | 7 | LeVan–Vermeulen, segregated explicit isotherm |
-| [Lattice and exchange models](docs/workflows.md#lattice-and-exchange-models) | A lattice or a solution with vacancies | 6 | 8 | Vacancy solution theory, multisite Langmuir |
+| [Lattice and exchange models](docs/workflows.md#lattice-and-exchange-models) | A lattice or a solution with vacancies | 8 | 11 | Vacancy solution theory, multisite Langmuir |
 | [Multilayer forms](docs/workflows.md#multilayer-forms) | Successive layers | 3 | 8 | Extended BET, generalized BET |
-| [Adsorbed solution theories](docs/workflows.md#adsorbed-solution-theories) | Pure reference states at the spreading pressure of the mixture | 13 | 22 | IAST, RAST, segregated IAST |
+| [Adsorbed solution theories](docs/workflows.md#adsorbed-solution-theories) | Pure reference states at the spreading pressure of the mixture | 14 | 23 | IAST, RAST, segregated IAST |
 | [Thermodynamic Langmuir models](docs/workflows.md#thermodynamic-langmuir-models) | A Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites | 1 | 2 | Generalized Langmuir |
+| [Equal-loading correlations](docs/workflows.md#equal-loading-correlations) | Pure gas pressures at equal uptake | 1 | 1 | Cook–Basmadjian |
 
-Three ingredients occur in more than one family: non-ideal mixing (21 workflows), surface heterogeneity (18) and a size effect (13). [Attributes](docs/workflows.md#attributes-across-families)
+Three ingredients occur in more than one family: non-ideal mixing (23 workflows), surface heterogeneity (19) and a size effect (15). [Attributes](docs/workflows.md#attributes-across-families)
 <!-- model-index:end -->
 
 ## Run a comparison
@@ -31,6 +32,8 @@ mixisobench predict --pure-1 examples/synthetic/pure_1.csv --pure-2 examples/syn
 ```
 
 Use `--workflow all` to select the catalogue. Supply independent binary observations when a model needs calibration. The comparison reports loading errors on shared evaluation conditions. With pure data alone you can compare predictions and identify extrapolation. [Input files and units](examples/synthetic/README.md) · [AIF input files](docs/workbench.md#aif-files) · [Temperature fit and heat of adsorption](docs/workbench.md#temperature-fit) · [Measured CALF-20 example](examples/calf20_co2_n2/README.md)
+
+The package also includes three specialist calculators: [Grant–Manes for mixed vapours](docs/models/grant-manes.md), [Okazaki for wet activated carbon](docs/models/wet-carbon.md) and [CO₂ uptake on prehydrated 13X](docs/prehydrated-13x.md). Their guides give the additional measurements and input units.
 
 ## Use a browser app
 

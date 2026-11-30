@@ -12,9 +12,9 @@ REGISTRY = ROOT / "src/mixture_isotherms/data/workflows.csv"
 README = ROOT / "README.md"
 GUIDE = ROOT / "docs/workflows.md"
 FAMILY_FIGURE_ALT = (
-    "Six views of an adsorbed mixture: competition for sites, unequal molecular "
-    "footprints, occupation of a lattice, growth of successive layers, mixing in "
-    "an adsorbed solution, and the neighbours around an adsorbed molecule."
+    "Seven approaches to mixture adsorption: competition for sites, unequal molecular "
+    "footprints, lattice occupancy, successive layers, adsorbed solutions, local "
+    "composition, and pure-gas pressures at equal uptake."
 )
 
 # Separate variants within a model form when a different paper supplied the equation.
@@ -25,6 +25,7 @@ DISPLAY = {
     "RAST_DSL_mNRTL": "RAST (modified NRTL)",
     "RAST_DSL_SPD": "RAST (Talu SPD)",
     "RAST_DSL_ABC": "RAST (Siperstein–Myers ABC)",
+    "RAST_DSL_Margules3": "RAST (three-suffix Margules)",
     "RAST_T_Sochard_NRTL": "RAST (ordinary NRTL)",
     "RAST_T_Sochard_UNIQUAC": "RAST (UNIQUAC)",
     "RAST_DSL_vanLaar": "RAST (damped van Laar)",
@@ -34,12 +35,14 @@ DISPLAY = {
     "MREL": "Multiregion extended Langmuir (MREL)",
     "MR_MSL": "Multiregion multisite Langmuir (MR-MSL)",
     "CAMT_GM": "Co-adsorption mean-field theory (CAMT)",
+    "CAMT_AM": "Co-adsorption mean-field theory (CAMT)",
     "HIAS_binomial": "Heterogeneous ideal adsorbed solution (HIAS)",
     "VSM_aNRTL": "Vacancy solution with adsorption NRTL (VSM–aNRTL)",
 }
 
 # For each family: the framework that builds the mixture equilibrium, and examples for the README.
 FAMILY_NOTES = {
+    "Equal-loading correlations": ("pure gas pressures at equal uptake", "Cook–Basmadjian"),
     "Langmuir-type forms": ("an explicit equation for competition on sites",
                             "Extended Langmuir, competitive Toth, dual-site Langmuir"),
     "Size-corrected explicit forms": ("an explicit equation with a correction for unequal capacities",
@@ -73,6 +76,8 @@ NOTES = """## Reading the provenance
 
 ## Using the workflows
 
+The [century review](literature/century.md) gives the data required by each new workflow, worked examples and the models that require separate measurements.
+
 Sochard's NRTL and UNIQUAC fits use ordinary, composition-dependent activities and separate binary adsorption data. UNIQUAC requires dimensionless molecular volume and surface parameters in component order (`--uniquac-volume R1 R2 --uniquac-surface Q1 Q2`). These equations may retain nonideal activity coefficients at vanishing total loading. [Sochard et al.](https://doi.org/10.1002/aic.12220)
 
 For generalized BET supply `--gbet-input` with the temperature-specific first-layer parameters and dew points at the evaluated gas compositions. For `RAST_DSL_SPD_aNRTL` supply the independent reference vacancy capacity using `--vacancy-capacity` (mol/kg). ABC and damped van Laar use binary calibration at the evaluation temperature. [Literature survey](literature/README.md)
@@ -84,6 +89,8 @@ Use `mixisobench workflows --format grouped` to browse the families or `mixisobe
 ## Model notes
 
 For dual-site BET, use the [Wilkins submodel and site-pairing guide](models/wilkins.md) to follow the authors' selection procedure.
+
+For the physical inputs to the heterogeneous Nitta and Ruthven cage models, see the [century review](literature/century.md).
 
 Equations, inputs and the check against the source for these models: [site and occupancy fits](models/site-models.md) · [multiregion Langmuir](models/multiregion.md) · [heterogeneous surfaces](models/heterogeneous-surfaces.md) · [CAMT and VSM–aNRTL](models/camt-vsm-anrtl.md) · [generalized BET](models/gbet.md) · [composition-dependent RAST](models/sochard.md) · [virial excess mixing coefficients](models/vemc.md)
 """

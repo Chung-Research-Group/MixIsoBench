@@ -1,7 +1,7 @@
 """Co-adsorption mean-field theory (CAMT) for a common lattice of sites.
 
 Kundu, Sillar and Sauer, Chem. Sci. 11, 643–655 (2020),
-doi:10.1039/C9SC03008E, Eqs. 6, 8, 24 and 26. Each adsorbed molecule
+doi:10.1039/C9SC03008E, Eqs. 6, 8 and 24–26. Each adsorbed molecule
 occupies one site. A site capacity is needed to convert uptake to coverage.
 """
 from dataclasses import dataclass
@@ -20,21 +20,31 @@ class CAMT:
     lateral: tuple
     fit_ranges_bar: tuple
     anisotropy: float = 1.
+    mixing: str = "geometric"
 
     def __post_init__(self):
         k, lateral = np.asarray(self.affinity_bar_inv), np.asarray(self.lateral)
         windows = np.asarray(self.fit_ranges_bar)
         if (not np.isfinite(self.site_capacity) or self.site_capacity <= 0
                 or k.shape != (2,) or not np.isfinite(k).all() or np.any(k <= 0)
-                or lateral.shape != (2,) or not np.isfinite(lateral).all() or np.any(lateral < 0)
+                or lateral.shape != (2,) or not np.isfinite(lateral).all()
                 or not np.isfinite(self.anisotropy) or self.anisotropy < 0):
             raise ValueError("CAMT needs a positive shared site capacity and affinities, and "
-                             "nonnegative attractive lateral parameters and anisotropy factor.")
+                             "finite lateral parameters and a nonnegative anisotropy factor.")
         if (windows.shape != (2, 2) or not np.isfinite(windows).all()
                 or np.any(windows <= 0) or np.any(windows[:, 1] < windows[:, 0])):
             raise ValueError("Each gas needs positive ordered pure fugacity bounds.")
         interaction = np.diag(lateral.astype(float))
-        cross = self.anisotropy * np.sqrt(lateral[0]) * np.sqrt(lateral[1])
+        if self.mixing == "arithmetic":
+            if self.anisotropy != 1.:
+                raise ValueError("CMFfit-AM uses the unscaled arithmetic mean in Eq. 25.")
+            cross = lateral.mean()
+        elif self.mixing == "geometric":
+            if np.any(lateral < 0):
+                raise ValueError("The attractive CAMT geometric mean requires nonnegative lateral parameters.")
+            cross = self.anisotropy * np.sqrt(lateral[0]) * np.sqrt(lateral[1])
+        else:
+            raise ValueError("Choose arithmetic or geometric mean for CAMT.")
         interaction[0, 1] = interaction[1, 0] = cross
         # Positive spectral part bounds the destabilizing quadratic interaction.
         # For a common three-state lattice, the largest variance along any unit
@@ -78,7 +88,7 @@ class CAMT:
         return float(q[0]), float(q[1]), extra
 
 
-def train(pure, *, site_capacity, anisotropy=1.):
+def train(pure, *, site_capacity, anisotropy=1., mixing="geometric"):
     """Fit each unary Eq. 24 at one T (f in bar, q and site_capacity in mol/kg).
 
     Capacity is the number of moles of shared, singly occupied sites per
@@ -98,9 +108,9 @@ def train(pure, *, site_capacity, anisotropy=1.):
         rhs = np.log(theta) - np.log1p(-theta) - np.log(f)
         design = np.column_stack((np.ones_like(theta), theta))
         intercept, slope = np.linalg.lstsq(design, rhs, rcond=None)[0]
-        if slope < -1e-12:
+        if mixing == "geometric" and slope < -1e-12:
             raise ValueError("Pure fit implies repulsion; the attractive CAMT geometric mean is inapplicable.")
         k.append(float(np.exp(intercept)))
-        lateral.append(max(0., float(slope)))
+        lateral.append(max(0., float(slope)) if mixing == "geometric" else float(slope))
         windows.append((f[0], f[-1]))
-    return CAMT(float(site_capacity), tuple(k), tuple(lateral), tuple(windows), float(anisotropy))
+    return CAMT(float(site_capacity), tuple(k), tuple(lateral), tuple(windows), float(anisotropy), mixing)
