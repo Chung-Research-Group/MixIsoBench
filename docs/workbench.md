@@ -21,6 +21,8 @@ The command writes `mixisobench-workbench.html` and opens it in your browser. Th
 
 On the first start, the page downloads the Python runtime (about 35 MB) from jsDelivr. The browser keeps a copy for later starts. Use a web browser (Chrome, Edge, Firefox or Safari) with internet access. If a file viewer blocks the download or the web worker, download the file and open it in a web browser.
 
+The **Model-specific inputs** disclosure accepts a CAMT site capacity (mol/kg) and a JSON file of material-, component- and temperature-specific structural inputs. See the [century review](literature/century.md) for the numerical procedures and their input requirements.
+
 ### Publish the workbench with GitHub Pages
 
 The workflow `.github/workflows/pages.yml` builds the page and deploys it to GitHub Pages.

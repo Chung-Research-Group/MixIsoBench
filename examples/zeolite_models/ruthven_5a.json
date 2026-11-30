@@ -1,0 +1,20 @@
+{
+  "material": "5A pellets",
+  "components": [
+    "CO",
+    "N2"
+  ],
+  "conditions": [
+    {
+      "workflow": "Ruthven_cage",
+      "T_K": 145,
+      "parameters": {
+        "cage_density_mol_kg": 0.45,
+        "molecular_volume_fractions": [
+          0.07692307692307693,
+          0.07407407407407407
+        ]
+      }
+    }
+  ]
+}

@@ -6,14 +6,14 @@ from scipy.optimize import brentq
 
 from mixture_isotherms._solution import IASTModel, PureIsotherm
 from mixture_isotherms._thermodynamic_langmuir import ThermodynamicLangmuir
-from mixture_isotherms.rast_reference import ABCRAST, SPDaNRTLRAST, VanLaarRAST, fit_model
+from mixture_isotherms.rast_reference import ABCRAST, Margules3RAST, SPDaNRTLRAST, VanLaarRAST, fit_model
 
 
 class TestLiteratureRAST(unittest.TestCase):
     def setUp(self):
         self.pure = [PureIsotherm("L", [2.5, 2.]), PureIsotherm("L", [1.4, .5])]
         self.models = [ABCRAST(self.pure, -1.2, .8), SPDaNRTLRAST(self.pure, -2.4, 2.),
-                       VanLaarRAST(self.pure, -.7, -1.4, .4)]
+                       VanLaarRAST(self.pure, -.7, -1.4, .4), Margules3RAST(self.pure, -.7, -1.4, .4)]
 
     def test_gibbs_adsorption_and_reciprocity(self):
         # Independently differentiate the equilibrium grand potential and the
@@ -41,9 +41,11 @@ class TestLiteratureRAST(unittest.TestCase):
             np.testing.assert_allclose(model.state([1.e-10, 2.e-10])["log_gamma"], 0., atol=1.e-9)
         f = [.55, .8]
         for model in (ABCRAST(self.pure, 0., .2), SPDaNRTLRAST(self.pure, 0., 2.2),
-                      VanLaarRAST(self.pure, 0., 0., .2)):
+                      VanLaarRAST(self.pure, 0., 0., .2), Margules3RAST(self.pure, 0., 0., .2)):
             np.testing.assert_allclose(model(f), IASTModel(self.pure)(f), atol=1.e-12)
         np.testing.assert_allclose(VanLaarRAST(self.pure, -.8, -.8, .23)(f),
+                                   ABCRAST(self.pure, -.8, .23)(f), atol=1.e-12)
+        np.testing.assert_allclose(Margules3RAST(self.pure, -.8, -.8, .23)(f),
                                    ABCRAST(self.pure, -.8, .23)(f), atol=1.e-12)
         with self.assertRaises(ValueError):
             VanLaarRAST(self.pure, -.5, .4, .1)
@@ -75,6 +77,25 @@ class TestLiteratureRAST(unittest.TestCase):
         equimolar = abc.state([1.378*y_half, 1.378*(1-y_half)])
         self.assertAlmostEqual(equimolar["x"] @ equimolar["log_gamma"], -.161, delta=.003)
 
+    def test_published_water_ethanol_component_loadings(self):
+        # Krishna and van Baten, 10.1016/j.memsci.2024.122635, SI Table S5, Fig. S55d.
+        # Use the authors' dual-site Langmuir-Freundlich pure functions only for
+        # this reproduction, since the catalogue workflow uses fitted DSL inputs.
+        class DualSiteSips:
+            def __init__(self, params):
+                self.sites = [PureIsotherm("S", [q, 1e5*b**(1/nu), nu]) for q, b, nu in params]
+
+            def evaluate_log(self, logf):
+                return np.sum([site.evaluate_log(logf) for site in self.sites], axis=0)
+
+        water = DualSiteSips([(6.45, 2.776e-17, 4.3), (2.4, 1.300e-5, 1.06)])
+        ethanol = DualSiteSips([(1.6, 9.962e-3, .88), (1.2, 9.160e-5, .66)])
+        model = Margules3RAST([water, ethanol], -7.066, -1.858, .293)
+        predicted = model([.05, .05])  # DDR, 300 K, 10 kPa, equimolar gas
+        np.testing.assert_allclose(predicted, [1.21, 1.53], rtol=0, atol=.015)
+        reverse = Margules3RAST([ethanol, water], -1.858, -7.066, .293)
+        np.testing.assert_allclose(reverse([.05, .05])[::-1], predicted)
+
     def test_published_mordenite_activities(self):
         # Vyawahare et al. Table 1, Table S1 and Fig. 2c at 303.15 K.
         # Red lines at y1=.5, digitized from the 2034 x 606-pixel Fig. 2.
@@ -97,7 +118,7 @@ class TestLiteratureRAST(unittest.TestCase):
                                                   temperature_k=temp)
         self.assertEqual(anrtl.tau_infinity, -2.)
         f = np.array([[.05, .07], [.8, .12], [.4, .7], [1.2, 2.2], [2., .17]])
-        for key, model in zip(("RAST_DSL_ABC", "RAST_DSL_SPD_aNRTL", "RAST_DSL_vanLaar"),
+        for key, model in zip(("RAST_DSL_ABC", "RAST_DSL_SPD_aNRTL", "RAST_DSL_vanLaar", "RAST_DSL_Margules3"),
                               self.models):
             calibration = np.array([model(v) for v in f])
             fitted = fit_model(key, self.pure, (f, calibration), site_capacity=2.)

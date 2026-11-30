@@ -1,6 +1,7 @@
-"""Binary RAST with ABC (2001), modified van Laar (2021), or SPD-aNRTL (2023).
+"""Binary RAST with ABC, three-suffix Margules, modified van Laar or SPD-aNRTL.
 
 Thermodynamic equations: https://doi.org/10.1002/aic.690470520 (Eq. 24),
+https://doi.org/10.1021/acsomega.0c04491 (Eqs. 8–9),
 https://doi.org/10.1007/s10450-021-00324-w (Eqs. 20–23),
 https://doi.org/10.1007/s10450-023-00414-x (Eqs. 3–7 and 25), and
 https://doi.org/10.1021/acs.langmuir.4c02579 (Eqs. 9–14).
@@ -45,6 +46,33 @@ class ABCRAST(DampedWilsonRAST):
         partial_molar = np.array([x2*x2, x1*x1])
         return (strength*partial_molar, slope*partial_molar,
                 -self.c*slope*x1*x2, 1 - 2*x1*x2*strength)
+
+
+class Margules3RAST(DampedWilsonRAST):
+    """Krishna–van Baten Eqs. 8–9. A12 and A21 are dimensionless, C in kg/mol."""
+
+    def __init__(self, pure, a12, a21, c):
+        if not np.isfinite([a12, a21, c]).all() or c <= 0:
+            raise ValueError("Three-suffix Margules needs finite A12 and A21 and positive C.")
+        self.parameters = np.array([a12, a21, c], dtype=float)
+        self.parameters.setflags(write=False)
+        self.pure = tuple(pure)
+        self.ideal = IASTModel(self.pure)
+
+    def _ideal_limit(self):
+        return np.all(self.parameters[:2] == 0.)
+
+    def _liquid_activity(self, x):
+        a12, a21, _ = self.parameters
+        x1, x2 = x
+        difference = a21 - a12
+        strength = a12*x2 + a21*x1
+        excess = x1*x2*strength
+        activities = np.array([x2**2*(a12 + 2*difference*x1),
+                               x1**2*(a21 - 2*difference*x2)])
+        # Thermodynamic factor 1 + x1*x2*d²(gE/RT)/dx1² before pressure damping.
+        curvature = 1 + 2*x1*x2*((x2-x1)*difference - strength)
+        return activities, excess, curvature
 
 
 class SPDaNRTLRAST(DampedWilsonRAST):
@@ -129,7 +157,7 @@ def fit_model(workflow, pure_fits, calibration, *, site_capacity=None):
     ABC identifies only (A+B*T)/(R*T) and C at this temperature. SPD-aNRTL
     fits tau12 at saturation and fixes beta from the supplied capacity.
     """
-    if workflow not in {"RAST_DSL_ABC", "RAST_DSL_vanLaar", "RAST_DSL_SPD_aNRTL"}:
+    if workflow not in {"RAST_DSL_ABC", "RAST_DSL_vanLaar", "RAST_DSL_SPD_aNRTL", "RAST_DSL_Margules3"}:
         raise ValueError(f"Unknown RAST workflow {workflow!r}.")
     if calibration is None:
         raise ValueError("Supply separate binary calibration loadings.")
@@ -152,6 +180,13 @@ def fit_model(workflow, pure_fits, calibration, *, site_capacity=None):
 
         def make_model(v):
             return ABCRAST(pure_fits, v[0], math.exp(v[1]))
+    elif workflow == "RAST_DSL_Margules3":
+        log_c = -math.log(q.sum(axis=1).mean())
+        starts = [(0, 0, log_c), (-3, -.5, log_c), (-.5, -3, log_c), (1, -1, log_c), (-1, 1, log_c)]
+        bounds = [[-20, -20, math.log(.001)], [20, 20, math.log(1000)]]
+
+        def make_model(v):
+            return Margules3RAST(pure_fits, v[0], v[1], math.exp(v[2]))
     elif workflow == "RAST_DSL_vanLaar":
         # Signed geometric mean and log ratio cover both smooth sign branches
         # and include the exact ideal limit without a pole in composition.

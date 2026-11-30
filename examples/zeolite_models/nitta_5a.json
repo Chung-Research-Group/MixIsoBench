@@ -1,0 +1,40 @@
+{
+  "material": "5A",
+  "components": [
+    "O2",
+    "N2"
+  ],
+  "conditions": [
+    {
+      "workflow": "Nitta_heterogeneous",
+      "T_K": 144.2611111111111,
+      "parameters": {
+        "site_capacity_mol_kg": 7.84,
+        "site_fractions": [
+          0.67,
+          0.33
+        ],
+        "occupancies": [
+          [
+            1.375,
+            0
+          ],
+          [
+            0,
+            1.624
+          ]
+        ],
+        "energy_offsets_K": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            326.5
+          ]
+        ]
+      }
+    }
+  ]
+}

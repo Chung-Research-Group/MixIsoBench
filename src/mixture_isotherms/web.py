@@ -20,7 +20,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import __version__, aif, cli, heatfit, temperature as temperature_fits
+from . import __version__, aif, cli, heatfit, model_inputs as supplied, temperature as temperature_fits
 from .comparison import common_summary
 from .wilkins import select_dsbet
 
@@ -34,7 +34,7 @@ _EIGEN_TOL = 1e-4
 
 
 # Registry flags of inputs that the browser driver does not take, with their names.
-_OTHER_INPUTS = (("site_capacity_required", "a site capacity"), ("vacancy_capacity_required", "a vacancy capacity"),
+_OTHER_INPUTS = (("vacancy_capacity_required", "a vacancy capacity"),
                  ("vle_required", "dew states"), ("uniquac_structure_required", "UNIQUAC parameters"))
 
 
@@ -80,7 +80,7 @@ class Session:
     """Two pure isotherms, optional binary states and calibration, and the fits made from them."""
 
     def __init__(self, pure_1, pure_2, *, states=None, calibration=None, area_ratios=None, temperature_fit=False,
-                 reference_temperature=None, equal_weights=False):
+                 reference_temperature=None, equal_weights=False, site_capacity=None, model_inputs=None):
         # temperature_fit is False, "heat" or "sites" (True is "sites"); see cli.evaluate.
         # "heat": each workflow is fitted at the reference temperature, and one heat for each gas scales the
         # fugacity at the other temperatures (the steps of AIM HeatFit). "sites": the Langmuir and dual-site
@@ -121,6 +121,10 @@ class Session:
             except (ValueError, OSError) as exc:
                 # Name the table without the temporary folder.
                 raise ValueError(str(exc).replace(str(folder) + "/", "").replace(str(folder) + "\\", "")) from None
+        self.model_inputs = supplied.parse(model_inputs, labels, cli.T_TOL_K) if model_inputs is not None else {}
+        self.site_capacity = None if site_capacity is None else float(site_capacity)
+        if self.site_capacity is not None and (not math.isfinite(self.site_capacity) or self.site_capacity <= 0):
+            raise ValueError("Shared site capacity must be positive and finite (mol/kg).")
         labels["component_1"] = labels["component_1"] or "1"
         labels["component_2"] = labels["component_2"] or "2"
         if labels["component_1"] == labels["component_2"]:
@@ -205,6 +209,12 @@ class Session:
             other = [name for flag, name in _OTHER_INPUTS if row.get(flag) == "true"]
             if row.get("observable", "loadings") != "loadings":
                 other.append("a result as loadings (this workflow gives adsorbed compositions)")
+            if key in cli.CAMT and self.site_capacity is None:
+                missing.append("a shared site capacity")
+            if key in supplied.REQUIRED and key not in self.model_inputs:
+                missing.append("temperature-specific model parameters")
+            if key == "SipsHenry_dry" and cli.wet_components(self.labels):
+                missing.append("a dry mixture")
             missing += other
             rows.append({
                 "workflow": key, "row": row["row"], "family": row["model_family"], "form": row["model_form"],
@@ -230,7 +240,8 @@ class Session:
         total = len(states) * len(workflows)
         rows = []
         stream = cli.evaluate(self.curves, self.labels, states, workflows, self.registry, self.available,
-                              self.calibration, self.area_ratios, cache=self._cache,
+                              self.calibration, self.area_ratios, site_capacity=self.site_capacity,
+                              model_inputs=self.model_inputs, cache=self._cache,
                               temperature_fit=self.temperature_fit, reference_temperature=self.reference_temperature,
                               equal_weights=self.equal_weights)
         for index in range(total):
@@ -691,6 +702,7 @@ def _steps(method, args, progress):
     if method == "open":
         _session = Session(args["pure_1"], args["pure_2"], states=args.get("states"),
                            calibration=args.get("calibration"), area_ratios=args.get("area_ratios"),
+                           site_capacity=args.get("site_capacity"), model_inputs=args.get("model_inputs"),
                            temperature_fit=args.get("temperature_fit"),
                            reference_temperature=args.get("reference_temperature"),
                            equal_weights=bool(args.get("equal_weights")))

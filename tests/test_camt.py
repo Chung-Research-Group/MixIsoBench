@@ -30,6 +30,31 @@ def test_reported_mg_mof74_co2_ch4_selectivity():
         a, b, _ = pred(f)
         assert 9 * a / b == pytest.approx(plotted, abs=3.)  # Fig. 3, top right
         assert -rt * pred._interaction[0, 1] == pytest.approx(-1.11445 * factor, abs=.001)
+    am = camt.CAMT(1., k, lateral, ((.001, 10.),) * 2, mixing="arithmetic")
+    assert -rt * am._interaction[0, 1] == pytest.approx(-1.58)  # Table 2, kJ/mol
+    theta = np.array(am(f)[:2])
+    # Independent Eq. 6, including the vacancy fraction and arithmetic cross interaction.
+    expected_k = theta / ((1 - theta.sum()) * f) * np.exp(-am._interaction @ theta)
+    np.testing.assert_allclose(expected_k, k)
+
+
+def test_arithmetic_geometric_controls_share_the_unary_fit():
+    from mixture_isotherms.literature import train
+
+    theta = np.linspace(.05, .8, 10)
+    for lateral in ((.4, .4), (.1, 1.4)):
+        pure = [(theta / ((1-theta)*k*np.exp(l*theta)), 2*theta)
+                for k, l in zip((.7, 1.1), lateral)]
+        gm = train("CAMT_GM", pure, site_capacity=2.)
+        am = train("CAMT_AM", pure, site_capacity=2.)
+        for f in ([.3, 0], [0, .4]):
+            np.testing.assert_allclose(am(f)[:2], gm(f)[:2])
+        match = np.allclose(am([.3, .4])[:2], gm([.3, .4])[:2], atol=1e-6)
+        assert match == (lateral[0] == lateral[1])
+    pure[0] = (theta / ((1-theta)*.7*np.exp(-.5*theta)), 2*theta)
+    assert train("CAMT_AM", pure, site_capacity=2.).lateral[0] == pytest.approx(-.5)
+    with pytest.raises(ValueError, match="repulsion"):
+        train("CAMT_GM", pure, site_capacity=2.)
 
 
 def test_refuses_incompatible_site_counts_and_cooperative_branch():
