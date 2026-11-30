@@ -3,7 +3,7 @@ import HeatMap from "../charts/HeatMap.jsx";
 import LineChart from "../charts/LineChart.jsx";
 import { COLORS, STOPS } from "../charts/scales.js";
 import { fin, num, pct } from "../format.js";
-import { Segmented } from "../ui.jsx";
+import { Segmented, Term } from "../ui.jsx";
 
 const STATUS = ["", "outside pure range", "no prediction", "no prediction"];
 
@@ -70,6 +70,7 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
       <div className="view-controls">
         <Segmented label="Source" value={source} onChange={onSource} options={[{ value: "workflow", label: wf }, { value: "consensus", label: "Consensus" }]} />
         <button type="button" className="button" onClick={() => onDownload(false)}>Download CSV</button>
+        <span className="hint"><Term id="maps">How to read the maps</Term></span>
         {across ? <button type="button" className="button" onClick={() => onDownload(true)}>CSV, all temperatures</button> : null}
       </div>
       <div className="cols2" id="surface-maps">
@@ -100,12 +101,11 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
         <dl className="facts">
           <div><dt>{names[0]}</dt><dd>{num(q[0][hi][hj], 4)} mol/kg</dd></div>
           <div><dt>{names[1]}</dt><dd>{num(q[1][hi][hj], 4)} mol/kg</dd></div>
-          <div><dt>Spread between forms</dt><dd>{pct(r.consensus.spread[hi][hj], 1)}</dd></div>
+          <div><dt><Term id="spread">Spread between forms</Term></dt><dd>{pct(r.consensus.spread[hi][hj], 1)}</dd></div>
           {status && STATUS[status[hi][hj]] ? <div><dt>Status</dt><dd>{STATUS[status[hi][hj]]}</dd></div> : null}
           {negative && negative[hi][hj] ? <div><dt>Flag</dt><dd>negative eigenvalue</dd></div> : null}
         </dl>
       </div>
-      <p className="footnote">Click a map to move the cross-sections. Grey: no prediction. Hatched: negative eigenvalue. Rings: binary states.</p>
 
       <h2 className="row-title" id="section-title" style={{ marginTop: 18 }}>
         Cross-sections at y1 = {num(r.y1[pj])} and {num(r.P[pi])} bar
@@ -116,16 +116,14 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
         {section(0, "y")}
         {section(1, "y")}
       </div>
-      <p className="footnote">Grey lines: admitted workflows.</p>
       {across ? (
         <>
           <h2 className="row-title" id="temperature-title" style={{ marginTop: 18 }}>
-            Against temperature at {num(r.P[pi])} bar, y1 = {num(r.y1[pj])}
+            <Term id="against">Against temperature</Term> at {num(r.P[pi])} bar, y1 = {num(r.y1[pj])}
           </h2>
           <div className="cols2" id="temperature-charts">
             {[0, 1].map((c) => against(c))}
           </div>
-          <p className="footnote">Each temperature has its own fits. Grey lines: workflows admitted at every temperature. There is no interpolation between temperatures.</p>
         </>
       ) : null}
     </div>

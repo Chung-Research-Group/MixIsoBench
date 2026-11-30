@@ -104,7 +104,7 @@ Rings show the binary reference loadings near the selected pressure or compositi
 
 **Ranking.** If the binary states have reference loadings, this view ranks the workflows on the states that all compared workflows support. It gives the MAPE and the MAE of each gas and of the total loading. The three downloads are the same tables as the output files of `mixisobench predict`.
 
-**About** gives the definitions.
+**Help** lists the explanations of the page. A word with a dotted line opens its explanation when you click it. Click an *admitted* or *excluded* tag to see the reason for that workflow.
 
 ## Select a workflow without binary data
 

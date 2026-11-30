@@ -2,7 +2,7 @@ import { useState } from "react";
 import HeatMap from "../charts/HeatMap.jsx";
 import { STOPS } from "../charts/scales.js";
 import { fin, num, pct, screenReason } from "../format.js";
-import { Segmented, Tag } from "../ui.jsx";
+import { Segmented, Tag, Term } from "../ui.jsx";
 
 export default function ConsensusView({ report, across, names, wf, onWorkflow, gridLog, onOpenSurface, onDownloadStates }) {
   const [which, setWhich] = useState("spread");
@@ -17,15 +17,15 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
     <div className="view">
       <dl className="score" id="consensus-score">
         <div>
-          <dt>Representative</dt>
+          <dt><Term id="representative">Representative</Term></dt>
           <dd className="score-name">{rep ? rep.workflow : "–"}</dd>
         </div>
         <div>
-          <dt>Admitted / forms</dt>
+          <dt><Term id="consensus">Admitted / forms</Term></dt>
           <dd>{r.table.filter((t) => t.admitted).length} <small>/ {forms}</small></dd>
         </div>
         <div>
-          <dt>Median spread</dt>
+          <dt><Term id="spread">Median spread</Term></dt>
           <dd>{sum ? pct(sum.median, 1) : "–"}</dd>
         </div>
         <div>
@@ -34,7 +34,7 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
         </div>
       </dl>
       <p className="notice">
-        Agreement between models is not evidence of accuracy. Where the spread is large, pure data cannot decide. Get binary reference loadings there.
+        <Term id="consensus">Agreement between models is not evidence of accuracy.</Term>
         {forms < 3 ? ` Only ${forms} model form${forms === 1 ? "" : "s"} passed the screen.` : ""}
       </p>
       <div className="view-controls">
@@ -43,7 +43,7 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
       </div>
       {across ? (
         <>
-          <h2 className="row-title">Across temperatures</h2>
+          <h2 className="row-title"><Term id="passed">Across temperatures</Term></h2>
           <p className="list-caption" id="across-note">
             {across.n_everywhere} of {across.workflows.length} workflows pass the screen at every temperature.
             {across.representative ? (
@@ -82,14 +82,13 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
               </tbody>
             </table>
           </div>
-          <p className="footnote">A process uses one model over its temperature range. Select a workflow that passes at every temperature.</p>
         </>
       ) : null}
 
       <div className="cols2">
         <div>
           <div className="view-controls">
-            <h2 className="row-title" style={{ margin: 0 }}>Spread between forms</h2>
+            <h2 className="row-title" style={{ margin: 0 }}><Term id="spread">Spread between forms</Term></h2>
             <Segmented small label="Gas" value={which} onChange={setWhich} options={[{ value: "spread", label: "Both" }, { value: "spread_1", label: names[0] }, { value: "spread_2", label: names[1] }]} />
           </div>
           <HeatMap
@@ -106,7 +105,7 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
           />
         </div>
         <div>
-          <h2 className="row-title">Distance to consensus</h2>
+          <h2 className="row-title"><Term id="distance">Distance to consensus</Term></h2>
           <div className="table-wrap" style={{ maxHeight: 330 }}>
             <table className="grid-table" id="distance-table">
               <tbody>
@@ -117,8 +116,7 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
                     </td>
                     <td className="num">{pct(t.distance)}</td>
                     <td>
-                      {t.workflow === r.representative ? <Tag kind="rep">representative</Tag> : <Tag kind={t.admitted ? "ok" : "out"}>{t.admitted ? "admitted" : "excluded"}</Tag>}
-                      {screenReason(t) ? <span className="flag">{screenReason(t)}</span> : null}
+                      {t.workflow === r.representative ? <Tag kind="rep">representative</Tag> : <Tag kind={t.admitted ? "ok" : "out"}><Term id="screen" note={screenReason(t) ? `${t.workflow}: ${screenReason(t)}.` : ""}>{t.admitted ? "admitted" : "excluded"}</Term></Tag>}
                     </td>
                   </tr>
                 ))}
@@ -129,7 +127,7 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
       </div>
 
       <div className="view-controls" style={{ marginTop: 18 }}>
-        <h2 className="row-title" style={{ margin: 0 }}>States to measure</h2>
+        <h2 className="row-title" style={{ margin: 0 }}><Term id="measure">States to measure</Term></h2>
         {r.suggestions.length ? <button type="button" className="button" onClick={onDownloadStates}>Download table</button> : null}
       </div>
       {r.suggestions.length ? (
@@ -158,7 +156,6 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
           </table>
         </div>
       ) : null}
-      <p className="footnote">Rings on the map. Fill in q1_ref_mol_kg and q2_ref_mol_kg in the table and load it as Binary states. Cover the pressures and compositions you will use.</p>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { shortForm } from "../format.js";
 import LineChart from "../charts/LineChart.jsx";
-import { NumberField, Segmented, Tag } from "../ui.jsx";
+import { NumberField, Segmented, Tag, Term } from "../ui.jsx";
 import Formats, { TABLES } from "./Formats.jsx";
 
 // Color of the isotherm at position i of n, from blue (lowest temperature) through purple to red.
@@ -97,11 +97,11 @@ export default function DataView({ tfit, onTfit, files, names, onFile, onSave, e
         </div>
         {loaded ? (
           <p className="list-caption" id="example-note">
-            {loaded.note}
+            <Term id="example">About these data</Term>
             {loaded.source ? (
               <>
-                {" "}Source:{" "}
-                <a href={loaded.url} target="_blank" rel="noopener noreferrer">{loaded.source}</a>.
+                {" · "}
+                <a href={loaded.url} target="_blank" rel="noopener noreferrer">{loaded.source}</a>
               </>
             ) : null}
           </p>
@@ -129,6 +129,7 @@ export default function DataView({ tfit, onTfit, files, names, onFile, onSave, e
           <>
             <div className="view-controls" style={{ marginTop: 14 }}>
               <h3 className="row-title" style={{ margin: 0 }}>Pure isotherms</h3>
+              {info.isotherms.some((curves) => curves.some((iso) => !iso.shared)) ? <span className="hint"><Term id="dashed">Dashed line</Term></span> : null}
               <Segmented small label="Axes" value={axes} onChange={setAxes} options={[{ value: "lin", label: "Linear" }, { value: "log", label: "Log" }]} />
             </div>
             <div className="cols2" id="pure-isotherms">
@@ -143,12 +144,11 @@ export default function DataView({ tfit, onTfit, files, names, onFile, onSave, e
                   legendAt="below"
                   series={curves.flatMap((iso, i) => [
                     { color: tone(i, curves.length), width: 1.1, dash: iso.shared ? undefined : "3 3", x: iso.f, y: iso.q, legend: false },
-                    { label: `${iso.T} K${iso.shared ? "" : " (one gas only)"}`, color: tone(i, curves.length), points: true, r: 2.3, x: iso.f, y: iso.q },
+                    { label: `${iso.T} K${iso.shared ? "" : " (one file only)"}`, color: tone(i, curves.length), points: true, r: 2.3, x: iso.f, y: iso.q },
                   ])}
                 />
               ))}
             </div>
-            {info.isotherms.some((curves) => curves.some((iso) => !iso.shared)) ? <p className="footnote">Dashed: only one file has this temperature. A run does not use it.</p> : null}
           </>
         ) : null}
       </section>
@@ -163,7 +163,6 @@ export default function DataView({ tfit, onTfit, files, names, onFile, onSave, e
               <button type="button" className="button" onClick={() => preset("none")}>None</button>
               <span className="list-caption" id="wf-count" style={{ margin: 0 }}>{selected.size} selected</span>
             </div>
-            <p className="footnote" style={{ margin: "0 0 4px" }}>Point at an ID for its model form and fit. Greyed IDs need more input: see below the list.</p>
             {[...families].map(([family, items]) => (
               <div className="family" key={family}>
                 <div className="family-head">
@@ -177,34 +176,20 @@ export default function DataView({ tfit, onTfit, files, names, onFile, onSave, e
                       <input type="checkbox" checked={selected.has(c.workflow)} disabled={c.missing.length > 0} onChange={(e) => toggle([c.workflow], e.target.checked)} />
                       <span>
                         <code>{c.workflow}</code>
-                        {c.binary ? <Tag>binary</Tag> : null}
-                        {c.areas ? <Tag>areas</Tag> : null}
-                        {tfit && c.temperature ? <Tag kind="rep">ΔU</Tag> : null}
+                        {c.binary ? <Tag><Term id="binary">binary</Term></Tag> : null}
+                        {c.areas ? <Tag><Term id="areas">areas</Term></Tag> : null}
+                        {tfit && c.temperature ? <Tag kind="rep"><Term id="purefit">ΔU</Term></Tag> : null}
                       </span>
                     </label>
                   ))}
                 </div>
               </div>
             ))}
-            <div className="needs" id="needs">
-              <div>
-                <Tag>binary</Tag>
-                <span>
-                  These workflows fit an interaction parameter to measured binary loadings. Load a <b>Binary calibration</b> table. Its states must not be in the Binary states table.
-                </span>
-              </div>
-              <div>
-                <Tag>areas</Tag>
-                <span>
-                  The Chen generalized Langmuir workflows need two area ratios. R1 is the surface area that one adsorbed molecule of {info ? info.labels.component_1 : "gas 1"} covers, divided by the area of one vacant site. R2 is the same for {info ? info.labels.component_2 : "gas 2"}. The ratios have no unit. The page has no values for a gas: give the values for your adsorbent, or use 1 and 1 for molecules that cover one site each.{" "}
-                  <a href="https://doi.org/10.1002/aic.17663" target="_blank" rel="noopener noreferrer">Hamid et al., AIChE J. 68 (2022) e17663</a>
-                </span>
-              </div>
-              <div className="view-controls" style={{ margin: "2px 0 0" }}>
-                <NumberField label={`R1, ${info ? info.labels.component_1 : "gas 1"}`} value={areas[0]} min={0} onCommit={(v) => onAreas([v, areas[1]])} width={92} />
-                <NumberField label={`R2, ${info ? info.labels.component_2 : "gas 2"}`} value={areas[1]} min={0} onCommit={(v) => onAreas([areas[0], v])} width={92} />
-                <button type="button" className="button" id="equal-areas" onClick={() => onAreas(["1", "1"])}>1 and 1</button>
-              </div>
+            <div className="view-controls" id="needs" style={{ marginTop: 10 }}>
+              <span className="hint"><Term id="areas">Area ratios</Term></span>
+              <NumberField label={`R1, ${info ? info.labels.component_1 : "gas 1"}`} value={areas[0]} min={0} onCommit={(v) => onAreas([v, areas[1]])} width={92} />
+              <NumberField label={`R2, ${info ? info.labels.component_2 : "gas 2"}`} value={areas[1]} min={0} onCommit={(v) => onAreas([areas[0], v])} width={92} />
+              <button type="button" className="button" id="equal-areas" onClick={() => onAreas(["1", "1"])}>1 and 1</button>
             </div>
           </>
         ) : (
@@ -213,24 +198,19 @@ export default function DataView({ tfit, onTfit, files, names, onFile, onSave, e
       </section>
 
       <section>
-        <h2 className="row-title">3. Grid</h2>
+        <h2 className="row-title">3. <Term id="grid">Grid</Term></h2>
         <div className="view-controls">
           <div className="field">
-            <span>Pure fit</span>
+            <span><Term id="purefit">Pure fit</Term></span>
             <Segmented label="Pure fit" value={tfit ? "t" : "each"} onChange={(v) => onTfit(v === "t")} options={[{ value: "each", label: "Each temperature" }, { value: "t", label: "exp(−ΔU/RT)" }]} />
           </div>
           {tfit ? (
             <label className="field">
-              <span>Other temperatures (K)</span>
+              <span><Term id="othertemps">Other temperatures (K)</Term></span>
               <input type="text" id="other-T" value={grid.extra} placeholder="295.15, 343.15" onChange={(e) => onGrid({ extra: e.target.value })} style={{ width: 190 }} />
             </label>
           ) : null}
         </div>
-        {tfit ? (
-          <p className="footnote" id="tfit-note" style={{ margin: "0 0 8px" }}>
-            The Langmuir and dual-site Langmuir workflows (tag ΔU) fit all temperatures of a gas with b(T) = b0 exp(−ΔU/RT) and constant capacities. They also give results at the other temperatures. The remaining workflows fit each temperature and have no result at a temperature without pure data.
-          </p>
-        ) : null}
         <div className="view-controls">
           <div className="field">
             <span>T (K)</span>

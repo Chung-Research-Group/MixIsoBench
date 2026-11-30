@@ -1,6 +1,7 @@
 import LineChart from "../charts/LineChart.jsx";
 import { COLORS } from "../charts/scales.js";
 import { fin, num } from "../format.js";
+import { Term } from "../ui.jsx";
 
 const STYLES = [
   { color: "#1f4fd6", dash: "9 4" },
@@ -76,7 +77,7 @@ export default function DiagramsView({ report, names, wf, pick, onPick, refs, gr
 
       <div className="cols2" id="diagrams">
         <LineChart
-          title={`Adsorbed-phase composition at ${num(r.P[pi])} bar`}
+          title={<><Term id="composition">Adsorbed-phase composition</Term> at {num(r.P[pi])} bar</>}
           xlabel={`Gas mole fraction of ${names[0]}, y1`}
           ylabel={`Adsorbed mole fraction of ${names[0]}, x1`}
           xdomain={[0, 1]}
@@ -85,7 +86,7 @@ export default function DiagramsView({ report, names, wf, pick, onPick, refs, gr
           series={[{ color: "#7b8794", width: 1.1, x: [0, 1], y: [0, 1], legend: false }, ...alongY((q1, q2) => fraction(q1, q2)), ...points(here, (s) => s.y1, (s) => fraction(s.q1_ref_mol_kg, s.q2_ref_mol_kg))]}
         />
         <LineChart
-          title={`Selectivity at ${num(r.P[pi])} bar`}
+          title={<><Term id="selectivity">Selectivity</Term> at {num(r.P[pi])} bar</>}
           xlabel={`Gas mole fraction of ${names[0]}, y1`}
           ylabel={`Selectivity, (x1/x2) / (y1/y2)`}
           xdomain={[0, 1]}
@@ -94,7 +95,7 @@ export default function DiagramsView({ report, names, wf, pick, onPick, refs, gr
           series={[...alongY(selectivity), ...points(here, (s) => s.y1, (s) => selectivity(s.q1_ref_mol_kg, s.q2_ref_mol_kg, s.y1))]}
         />
         <LineChart
-          title={`Selectivity at y1 = ${num(r.y1[pj])}`}
+          title={<><Term id="selectivity">Selectivity</Term> at y1 = {num(r.y1[pj])}</>}
           xlabel="Total pressure (bar)"
           ylabel={`Selectivity, (x1/x2) / (y1/y2)`}
           xlog={gridLog}
@@ -103,7 +104,7 @@ export default function DiagramsView({ report, names, wf, pick, onPick, refs, gr
           series={[...alongP(selectivity), ...points(atY, (s) => s.P_bar_abs, (s) => selectivity(s.q1_ref_mol_kg, s.q2_ref_mol_kg, s.y1))]}
         />
         <LineChart
-          title={`Spreading pressure of the pure gases, ${wf}`}
+          title={<><Term id="spreading">Spreading pressure</Term> of the pure gases, {wf}</>}
           xlabel="Fugacity (bar)"
           ylabel="Spreading pressure, ψ (mol/kg)"
           xlog
@@ -112,9 +113,6 @@ export default function DiagramsView({ report, names, wf, pick, onPick, refs, gr
           series={r.pure.map((p, c) => ({ label: names[c], color: c ? COLORS.c2 : COLORS.c1, width: 2.4, x: p.curve_f, y: psi[c] }))}
         />
       </div>
-      <p className="footnote">
-        x1 = q1 / (q1 + q2). Rings: binary states near this pressure or composition. ψ is the integral of q d ln f over the pure-component limit of the workflow, linear below the first data point. Ideal adsorbed solution theory needs both pure gases at the same ψ.
-      </p>
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { useState } from "react";
 import LineChart from "../charts/LineChart.jsx";
 import { COLORS } from "../charts/scales.js";
 import { pct, screenReason, shortForm } from "../format.js";
-import { NumberField, Segmented, Tag } from "../ui.jsx";
+import { NumberField, Segmented, Tag, Term } from "../ui.jsx";
 
 export default function ScreenView({ report, across, names, wf, onWorkflow, screen, onScreen, overrides, onOverride, onResetOverrides }) {
   const [log, setLog] = useState(true);
@@ -13,8 +13,8 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
   return (
     <div className="view">
       <div className="view-controls">
-        <NumberField label="NRMSE factor" value={screen.factor} min={0} step={0.5} onCommit={(v) => parseFloat(v) >= 0 && onScreen({ factor: parseFloat(v) })} width={84} />
-        <NumberField label="NRMSE floor (%)" value={screen.floor} min={0} step={0.25} onCommit={(v) => parseFloat(v) >= 0 && onScreen({ floor: parseFloat(v) })} width={84} />
+        <NumberField label={<Term id="limit">NRMSE factor</Term>} value={screen.factor} min={0} step={0.5} onCommit={(v) => parseFloat(v) >= 0 && onScreen({ factor: parseFloat(v) })} width={84} />
+        <NumberField label={<Term id="limit">NRMSE floor (%)</Term>} value={screen.floor} min={0} step={0.25} onCommit={(v) => parseFloat(v) >= 0 && onScreen({ floor: parseFloat(v) })} width={84} />
         <span className="list-caption" id="screen-count" style={{ margin: 0 }}>
           {admitted} of {report.table.length} admitted, NRMSE limit {pct(report.limit)}
         </span>
@@ -28,12 +28,12 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
             <tr>
               <th>Use</th>
               <th>Workflow</th>
-              <th className="num">NRMSE {names[0]}</th>
-              <th className="num">NRMSE {names[1]}</th>
-              <th className="num">Outside pure range</th>
-              {across ? <th className="num">Temperatures passed</th> : null}
-              {report.temperature_fit ? <th>ΔU (kJ/mol)</th> : null}
-              <th>Screen</th>
+              <th className="num"><Term id="nrmse">NRMSE</Term> {names[0]}</th>
+              <th className="num"><Term id="nrmse">NRMSE</Term> {names[1]}</th>
+              <th className="num"><Term id="outside">Outside pure range</Term></th>
+              {across ? <th className="num"><Term id="passed">Temperatures passed</Term></th> : null}
+              {report.temperature_fit ? <th><Term id="energy">ΔU</Term> (kJ/mol)</th> : null}
+              <th><Term id="screen">Screen</Term></th>
             </tr>
           </thead>
           <tbody>
@@ -53,18 +53,13 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
                 {report.temperature_fit ? <td className="energy">{t.energy ? t.energy.map((sites, c) => `${names[c]} ${sites.map((v) => v.toFixed(1)).join(", ")}`).join("; ") : "–"}</td> : null}
                 <td>
                   <Tag kind={t.admitted ? "ok" : "out"}>{t.admitted ? "admitted" : "excluded"}</Tag>
-                  {screenReason(t) ? <span className="flag">{screenReason(t)}</span> : null}
+                  {screenReason(t) ? <span className="reason">{screenReason(t)}</span> : null}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="footnote">
-        Admitted: a prediction at every grid state, no negative eigenvalue of the response matrix, and pure-fit NRMSE within the limit.
-        {report.temperature_fit ? " ΔU: the energy of each site in b(T) = b0 exp(−ΔU/RT)." : ""}
-        {report.measured ? "" : " This temperature has no pure data. The NRMSE compares the fit with the pure data of all temperatures."}
-      </p>
 
       <div className="view-controls" style={{ marginTop: 18 }}>
         <h2 className="row-title" style={{ margin: 0 }}>Pure-component limit of {wf}</h2>

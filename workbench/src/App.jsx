@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createEngine, offerDesktopInstall, saveText } from "./engine.js";
 import { pct, screenReason, shortForm } from "./format.js";
 import Mark from "./Mark.jsx";
-import { Empty, Segmented, Tag } from "./ui.jsx";
+import { Empty, Segmented, Tag, Term } from "./ui.jsx";
 import About from "./views/About.jsx";
 import ConsensusView from "./views/ConsensusView.jsx";
 import DataView from "./views/DataView.jsx";
@@ -280,7 +280,7 @@ export default function App({ config }) {
                 {busy ? "Calculating" : runtime.text}
               </span>
               {install ? <button type="button" className="text-button" onClick={install}>Install as app</button> : null}
-              <button type="button" className="text-button" onClick={() => setAbout(true)}>About</button>
+              <button type="button" className="text-button" id="help-open" onClick={() => setAbout(true)}>Help</button>
             </span>
           </div>
           {runtime.failed ? <p className="error">{runtime.detail}</p> : null}
@@ -306,7 +306,7 @@ export default function App({ config }) {
                   <h1 className="wf-name" id="wf-name">{wf}</h1>
                   <p className="wf-sub">
                     {entry ? `${shortForm(entry.form)}: ${entry.fit}` : ""}
-                    <Tag kind={row.admitted ? "ok" : "out"}>{row.admitted ? "admitted" : "excluded"}</Tag>
+                    <Tag kind={row.admitted ? "ok" : "out"}><Term id="screen">{row.admitted ? "admitted" : "excluded"}</Term></Tag>
                     {screenReason(row) ? <span className="flag" id="wf-reason">{screenReason(row)}</span> : null}
                     {entry && entry.binary ? <Tag>binary-calibrated</Tag> : null}
                   </p>
@@ -319,19 +319,19 @@ export default function App({ config }) {
               </div>
               <dl className="score">
                 <div>
-                  <dt>Pure-fit NRMSE</dt>
+                  <dt><Term id="nrmse">Pure-fit NRMSE</Term></dt>
                   <dd>{pct(row.nrmse_mean)}</dd>
                 </div>
                 <div>
-                  <dt>Distance to consensus</dt>
+                  <dt><Term id="distance">Distance to consensus</Term></dt>
                   <dd>{pct(row.distance)}</dd>
                 </div>
                 <div>
-                  <dt>Mean APE</dt>
+                  <dt><Term id="mape">Mean APE</Term></dt>
                   <dd>{ranked && ranked.in_common_group ? pct(ranked.mape.component_mean) : "–"}</dd>
                 </div>
                 <div>
-                  <dt>Rank</dt>
+                  <dt><Term id="ranking">Rank</Term></dt>
                   <dd>
                     {ranked && ranked.mape_rank ? ranked.mape_rank : "–"}
                     {ranked && ranked.mape_rank ? <small> of {nRanked}</small> : null}
