@@ -112,6 +112,8 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 
 ## Attributes across families
 
+![Three ingredients that occur in several families: non-ideal mixing in the adsorbed phase, surface heterogeneity and a size effect. The middle panel counts the models with each ingredient in each family, and the right panel counts the models in each combination of the three.](assets/model-attributes.svg)
+
 **`nonideality`.** The model of non-ideal mixing in the adsorbed phase. Wilson, the NRTL forms and UNIQUAC are local-composition models.
 
 | Value | Families | Workflow IDs |

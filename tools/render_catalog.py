@@ -74,6 +74,7 @@ ATTRIBUTE_NOTES = {
     "heterogeneity": "An explicit description of a non-uniform surface in the mixture calculation. A pure isotherm with an exponent (Sips, Toth) or with two terms as the input of a solution theory does not count.",
     "size_effect": "An explicit term or input for unequal molecular sizes or saturation capacities. The Flory–Huggins and UNIQUAC activity models also have size terms; these are in `nonideality`.",
 }
+ATTRIBUTE_FIGURE_ALT = ("Three ingredients that occur in several families: non-ideal mixing in the adsorbed phase, surface heterogeneity and a size effect. The middle panel counts the models with each ingredient in each family, and the right panel counts the models in each combination of the three.")
 WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten"}
 
 NOTES = """## Reading the provenance
@@ -164,7 +165,7 @@ def render():
         index.append(f"| [{lane}](docs/workflows.md#{anchor}) | {authors} ({year}) | {framework[0].upper()}{framework[1:]} | {len(groups)} | {count} | {examples} |")
         guide.append("")
     # The attributes: for each value other than "none", the workflows that have it.
-    guide.extend(["## Attributes across families", ""])
+    guide.extend(["## Attributes across families", "", f"![{ATTRIBUTE_FIGURE_ALT}](assets/model-attributes.svg)", ""])
     for name, note in ATTRIBUTE_NOTES.items():
         values = defaultdict(list)
         for row in rows:
@@ -179,7 +180,7 @@ def render():
     shared = [(label, sum(row[name] != "none" for row in rows)) for name, label in ATTRIBUTE_LABELS.items()]
     index.extend(["", f"Three ingredients occur in more than one family: {shared[0][0]} ({shared[0][1]} workflows), "
                       f"{shared[1][0]} ({shared[1][1]}) and {shared[2][0]} ({shared[2][1]}). "
-                      "[Attributes](docs/workflows.md#attributes-across-families)"])
+                      "[Attributes](docs/workflows.md#attributes-across-families)", "", f"![{ATTRIBUTE_FIGURE_ALT}](docs/assets/model-attributes.svg)"])
     readme = README.read_text(encoding="utf-8")
     start = "<!-- model-index:start -->"
     end = "<!-- model-index:end -->"
