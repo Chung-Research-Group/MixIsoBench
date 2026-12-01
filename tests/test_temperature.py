@@ -101,6 +101,11 @@ class TemperatureFit(unittest.TestCase):
         ees = temperature.train("DSL_common_EES", self.curves)
         self.assertAlmostEqual(ees.reference[1][1], ees.reference[1][3])
         self.assertAlmostEqual(ees.energy[1][0], ees.energy[1][1])
+        sequential = temperature.train("DSL_sequential_EES", self.curves)
+        # The other gas has one affinity and one energy on the two sites of the stronger gas.
+        j = 0 if sequential.reference[0][1] == sequential.reference[0][3] else 1
+        np.testing.assert_allclose(sequential.reference[j][[0, 2]], sequential.reference[1 - j][[0, 2]])
+        self.assertEqual(sequential.energy[j][0], sequential.energy[j][1])
 
     def test_inputs(self):
         with self.assertRaisesRegex(ValueError, "no pure isotherm with a temperature term"):
@@ -108,7 +113,7 @@ class TemperatureFit(unittest.TestCase):
         one = [{300.0: curve[300.0]} for curve in self.curves]
         with self.assertRaisesRegex(ValueError, "two temperatures or more"):
             temperature.train("EL_free", one)
-        self.assertEqual(len(temperature.IDS), 18)
+        self.assertEqual(len(temperature.IDS), 21)
 
     def test_driver_and_command_line(self):
         rows = [(290.0, 1.0, 0.3), (300.0, 2.0, 0.5), (310.0, 3.0, 0.7)]
@@ -132,7 +137,7 @@ class TemperatureFit(unittest.TestCase):
         self.assertEqual(two["s2", "Toth_consistent"]["q1_pred_mol_kg"], one["s2", "Toth_consistent"]["q1_pred_mol_kg"])
         self.assertEqual(fitted.info()["temperature_fit"], "sites")           # True is the site-energy fit
         self.assertFalse(plain.info()["temperature_fit"])
-        self.assertEqual(sum(row["temperature"] for row in fitted.catalog()), 18)
+        self.assertEqual(sum(row["temperature"] for row in fitted.catalog()), 21)
 
         # Analysis at 290 K, where the pure tables have no data.
         pressures, y1 = np.geomspace(0.05, 5.0, 5), np.linspace(0.1, 0.9, 5)

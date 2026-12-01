@@ -1,6 +1,6 @@
 # Binary adsorption models
 
-111 workflows for 64 models in 8 families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
+114 workflows for 64 models in 8 families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
 
 A family is the framework that builds the mixture equilibrium: an explicit equation for competition on sites, pure reference states at the spreading pressure of the mixture, pure gas pressures at equal uptake, a lattice or a solution with vacancies, successive layers, an explicit equation with a correction for unequal capacities, an equation of state for a mobile two-dimensional adsorbed phase, or a Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites. A variant stays in the family of its parent equation. Three ingredients occur in more than one family. The registry gives them as attributes; see [Attributes across families](#attributes-across-families).
 
@@ -17,7 +17,7 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | Extended Jovanović | [Jabłoński (1984)](https://doi.org/10.1007/BF00810002) | `Jovanovic_mixture` |
 | Heterogeneous extended Langmuir, matched energies | [Marczewski, Deryło-Marczewska & Jaroniec (1989)](https://doi.org/10.1007/BF00809278) | `HEL_matched_U` |
 | Heterogeneous extended Langmuir (AHEL, uniform energies) | [Kapoor, Ritter & Yang (1990)](https://doi.org/10.1021/la00093a022) | `AHEL_uniform` |
-| Extended dual-site Langmuir (EDSL) | [Mathias et al. (1996)](https://doi.org/10.1021/ie950291y) | `DSL_free_aligned`, `DSL_free_crossed`, `DSL_common_aligned`, `DSL_common_crossed`, `DSL_common_EES` |
+| Extended dual-site Langmuir (EDSL) | [Mathias et al. (1996)](https://doi.org/10.1021/ie950291y) | `DSL_free_aligned`, `DSL_free_crossed`, `DSL_common_aligned`, `DSL_common_crossed`, `DSL_common_EES`, `DSL_sequential_EES`, `DSL_sequential_PP`, `DSL_sequential_PN` |
 | Independent co-adsorption with volume exclusion (Dubinin) | [Stoeckli, Wintgens, Lavanchy & Stöckli (1997)](https://doi.org/10.1177/026361749701500904) | `ICA_DA` |
 | Multiregion extended Langmuir (MREL) | [Bai & Yang (2001)](https://doi.org/10.1006/jcis.2001.7563) | `MREL` |
 | Extended Sips–Henry | [Dilipkumar, Shukla, Zhao & Farooq (2025)](https://doi.org/10.1016/j.ces.2025.121663) | `SipsHenry_dry` |
@@ -135,7 +135,7 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 
 | Value | Families | Workflow IDs |
 | --- | --- | --- |
-| two-site | Langmuir-type forms, Size-corrected explicit forms, Multilayer forms, Adsorbed solution theories | `DSL_free_aligned`, `DSL_free_crossed`, `DSL_common_aligned`, `DSL_common_crossed`, `DSL_common_EES`, `SEI_DSL_aligned`, `SEI_DSL_crossed`, `DBET_free_aligned`, `DBET_free_crossed`, `DBET_common_aligned`, `DBET_common_crossed`, `DBET_common_EES`, `SIAST_DSL_aligned`, `SIAST_DSL_crossed`, `Wilkins_selected` |
+| two-site | Langmuir-type forms, Size-corrected explicit forms, Multilayer forms, Adsorbed solution theories | `DSL_free_aligned`, `DSL_free_crossed`, `DSL_common_aligned`, `DSL_common_crossed`, `DSL_common_EES`, `SEI_DSL_aligned`, `SEI_DSL_crossed`, `DBET_free_aligned`, `DBET_free_crossed`, `DBET_common_aligned`, `DBET_common_crossed`, `DBET_common_EES`, `SIAST_DSL_aligned`, `SIAST_DSL_crossed`, `Wilkins_selected`, `DSL_sequential_EES`, `DSL_sequential_PP`, `DSL_sequential_PN` |
 | regions | Langmuir-type forms, Lattice and exchange models, Adsorbed solution theories | `MREL`, `MR_MSL`, `MSAM_Jensen` |
 | energy distribution | Langmuir-type forms, Adsorbed solution theories, Surface equations of state | `AHEL_uniform`, `HIAS_binomial`, `Nitta_mobile`, `HEL_matched_U`, `HIAS_U_matched`, `HIAS_U_SM`, `JR_Gaussian_rho`, `Nakahara_HdB` |
 | site types | Lattice and exchange models | `Nitta_heterogeneous`, `Ustinov_cavity` |

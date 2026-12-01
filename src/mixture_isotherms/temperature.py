@@ -15,7 +15,7 @@ from functools import lru_cache
 import numpy as np
 
 from ._cohort_equations import _iast_pair, evaluate
-from ._cohort_fit import _solve, _unary, free
+from ._cohort_fit import _solve, _unary, free, place, stronger
 from .models import FittedPure
 
 R = 8.314462618                       # J/(mol K)
@@ -24,7 +24,8 @@ LANGMUIR_COMMON = frozenset({"EL_common"})
 DSL_FREE = frozenset({"DSL_free_aligned", "DSL_free_crossed", "SEI_DSL_aligned", "SEI_DSL_crossed",
                       "SIAST_DSL_aligned", "SIAST_DSL_crossed", "IAST_DSL"})
 DSL_COMMON = frozenset({"DSL_common_aligned", "DSL_common_crossed", "DSL_common_EES"})
-IDS = LANGMUIR | LANGMUIR_COMMON | DSL_FREE | DSL_COMMON
+DSL_SEQUENTIAL = frozenset({"DSL_sequential_EES", "DSL_sequential_PP", "DSL_sequential_PN"})
+IDS = LANGMUIR | LANGMUIR_COMMON | DSL_FREE | DSL_COMMON | DSL_SEQUENTIAL
 _T_TOL = 1e-5
 
 
@@ -125,6 +126,20 @@ def _fit(workflow, key):
     (p, up), (r, ur) = (_free(kind, gas, t_ref) for gas in key)
     if workflow in LANGMUIR | DSL_FREE:
         return t_ref, np.array([p, r]), np.array([up, ur])
+    if workflow in DSL_SEQUENTIAL:
+        # The DSL of the stronger gas first. Then the other gas: a Langmuir isotherm with the total capacity
+        # of the stronger gas, and one affinity with one energy (Nguyen et al. 2022).
+        k = stronger([p, r])
+        d, ud = ((p, up), (r, ur))[k]
+        total = d[0] + d[2]
+        gas = key[1 - k]
+        (q_l, b_l), u_l = _free("L", gas, t_ref)
+        z = _solve(lambda v: _residual("L", gas, t_ref, [total, v[0]], v[1:]), [q_l * b_l / total, u_l[0]], "bu", 1.0,
+                   [[b_l, u_l[0]]])
+        reference, energy = [None, None], [None, None]
+        reference[k], energy[k] = d, ud
+        reference[1 - k], energy[1 - k] = place(workflow.split("_")[-1], d, z[0]), [z[1], z[1]]
+        return t_ref, np.array(reference, dtype=float), np.array(energy, dtype=float)
 
     def residual(reference, energy):
         return np.concatenate([_residual(kind, gas, t_ref, reference[i], energy[i]) for i, gas in enumerate(key)])

@@ -18,7 +18,7 @@ Each note gives the equations, the inputs and the check against the source.
 
 | Document | What you find there |
 | --- | --- |
-| [Site and occupancy models](models/site-models.md) | 27 workflows: extended Langmuir, LRC, competitive Toth, BET, dual-site pairings (aligned, crossed, EES), size-corrected forms, multisite Langmuir, IAST with Sips and segregated models, and the Python interface. |
+| [Site and occupancy models](models/site-models.md) | 30 workflows: extended Langmuir, LRC, competitive Toth, BET, dual-site pairings (aligned, crossed, EES, sequential), size-corrected forms, multisite Langmuir, IAST with Sips and segregated models, and the Python interface. |
 | [Wilkins workflow](models/wilkins.md) | Workflow 67 (`Wilkins_selected`): selection of the pure forms, site pairing, loading ranges for an unresolved pairing, pairing from binary calibration, and the F-200 example. |
 | [RAST with Margules activities](models/rast-margules.md) | Workflows 55 and 62 (fitted spreading-pressure damping), 68 and 69 (composition-only activities) and 70 (damping from the pure saturation capacities). All five fit binary calibration data and compare both gas loadings at held-out states. |
 | [RAST with ordinary NRTL or UNIQUAC](models/sochard.md) | The two Sochard workflows: inputs, binary fit, parameter bounds and numerical checks. |
