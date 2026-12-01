@@ -256,6 +256,7 @@ class Session:
             "n_states": len(self.states),
             "state_temperatures": sorted({s["T_K"] for s in self.states}),
             "state_pressures": sorted({s["P_bar_abs"] for s in self.states}),
+            "state_compositions": sorted({s["y1"] for s in self.states if 0 < s["y1"] < 1}),
             "references": references,
             "calibration": {str(t): len(pairs[0]) for t, pairs in self.calibration.items()},
             "area_ratios": self.area_ratios,

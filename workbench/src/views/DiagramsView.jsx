@@ -1,11 +1,10 @@
 import LineChart from "../charts/LineChart.jsx";
 import { COLORS, COMPARE } from "../charts/scales.js";
-import { fin, num } from "../format.js";
+import { fin, halfGap, num, selectivity } from "../format.js";
 import { Term } from "../ui.jsx";
 
 const STYLES = COMPARE;
 const fraction = (q1, q2) => (fin(q1) && fin(q2) && q1 + q2 > 0 ? q1 / (q1 + q2) : NaN);
-const selectivity = (q1, q2, y) => (fin(q1) && fin(q2) && q1 > 0 && q2 > 0 && y > 0 && y < 1 ? q1 / q2 / (y / (1 - y)) : NaN);
 
 // Reduced spreading pressure of a pure gas, psi = integral of q d ln f, in mol/kg.
 // Below the first point the isotherm is taken as linear, so the integral to that point is its loading.
@@ -28,7 +27,7 @@ export default function DiagramsView({ report, names, wf, pick, onPick, refs, gr
   const near = (list, i) => list.filter((s) => Math.abs(Math.log(s.P_bar_abs / r.P[i])) <= Math.abs(Math.log(r.P[Math.min(i + 1, r.P.length - 1)] / r.P[Math.max(i - 1, 0)])) / 4);
   const both = refs.filter((s) => fin(s.q1_ref_mol_kg) && fin(s.q2_ref_mol_kg));
   const here = both.filter((s) => Math.abs(Math.log(s.P_bar_abs / r.P[pi])) <= step);
-  const dy = (r.y1[1] - r.y1[0]) / 2;
+  const dy = halfGap(r.y1, pj);
   const shown = compare.filter((k) => r.workflows.includes(k) && k !== wf);
 
   // One line for each source: the selected workflow, the consensus and the workflows to compare.

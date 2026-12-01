@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import HeatMap, { MapKey } from "../charts/HeatMap.jsx";
 import LineChart from "../charts/LineChart.jsx";
 import { COLORS, STOPS } from "../charts/scales.js";
-import { fin, num, pct } from "../format.js";
+import { fin, halfGap, num, pct, selectivity } from "../format.js";
 import { Disclosure, Segmented, Term } from "../ui.jsx";
 import { Chem } from "../charts/MathText.jsx";
 
@@ -33,7 +33,7 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
   const admitted = r.table.filter((t) => t.admitted).map((t) => r.workflows.indexOf(t.workflow));
   const all = [r.q1, r.q2];
   const cons = [r.consensus.q1, r.consensus.q2];
-  const dy = (r.y1[1] - r.y1[0]) / 2;
+  const dy = halfGap(r.y1, pj);
   const step = Math.abs(Math.log(r.P[Math.min(pi + 1, r.P.length - 1)] / r.P[Math.max(pi - 1, 0)])) / 4;
   const nearP = (p) => Math.abs(Math.log(p / r.P[pi])) <= step;
   const yLabel = `Gas mole fraction of ${names[0]}, y1`;
@@ -69,6 +69,46 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
         ylabel="Loading (mol/kg)"
         xlog={along === "P" && gridLog}
         legendAt={along === "P" || c === 0 ? "tl" : "tr"}
+        series={series}
+      />
+    );
+  };
+
+  // Selectivity of each admitted workflow on the grid, for the thin grey lines.
+  const selAll = useMemo(
+    () => admitted.map((k) => r.q1[k].map((row, i) => row.map((v, j) => selectivity(v, r.q2[k][i][j], r.y1[j])))),
+    [r, admitted.join(",")],
+  );
+  const sel = r.consensus.selectivity;
+  const calSel = r.calibrated ? r.calibrated.selectivity : null;
+  // The selectivity against total pressure at one composition, as the selectivity curves of measured papers, or
+  // against composition at one pressure. The consensus line and the grey band are the vote of the form medians of
+  // the selectivity; the calibrated source adds its band. The thin lines of the workflows can leave the axes: the
+  // axes fit the band, the selected line and the binary states.
+  const selSection = (along) => {
+    const xs = along === "P" ? r.P : r.y1;
+    const at = (grid) => (along === "P" ? r.P.map((_, i) => grid[i][pj]) : grid[pi]);
+    const own = calibrated ? at(calSel.S) : !consensus ? at(r.q1[w]).map((v, n) => selectivity(v, at(r.q2[w])[n], along === "P" ? r.y1[pj] : r.y1[n])) : null;
+    const series = selAll.map((g, n) => ({ label: n ? undefined : "Admitted workflows", legendOrder: ORDER.others, color: COLORS.faint, width: 1, x: xs, y: at(g), legend: n === 0 }));
+    series.unshift({ label: "Consensus, 16–84%", legendOrder: ORDER.consensus, color: COLORS.ink, band: true, opacity: 0.13, x: xs, lo: at(sel.low), hi: at(sel.high) });
+    if (calibrated) series.unshift({ label: "Calibrated, 16–84%", legendOrder: ORDER.workflow, color: COLORS.cal, band: true, x: xs, lo: at(calSel.low), hi: at(calSel.high) });
+    series.push({ label: "Consensus", legendOrder: ORDER.consensus, color: COLORS.ink, dash: "5 4", width: 1.8, x: xs, y: at(sel.S) });
+    if (own) series.push({ label, legendOrder: ORDER.workflow, color: calibrated ? COLORS.cal : COLORS.wf, width: 2.6, x: xs, y: own });
+    const pts = refs.filter((s) => fin(s.q1_ref_mol_kg) && fin(s.q2_ref_mol_kg) && (along === "P" ? Math.abs(s.y1 - r.y1[pj]) <= dy : nearP(s.P_bar_abs)));
+    const ptS = pts.map((s) => selectivity(s.q1_ref_mol_kg, s.q2_ref_mol_kg, s.y1));
+    if (pts.length) series.push({ label: "Reference", legendOrder: ORDER.reference, color: COLORS.ref, points: true, x: pts.map((s) => (along === "P" ? s.P_bar_abs : s.y1)), y: ptS });
+    const shown_ = [...at(sel.low), ...at(sel.high), ...at(sel.S), ...(own || []), ...ptS].filter((v) => fin(v) && v > 0);
+    const ydomain = shown_.length ? [Math.min(...shown_) / 1.15, Math.max(...shown_) * 1.15] : undefined;
+    return (
+      <LineChart
+        key={"S" + along}
+        title={along === "P" ? `Selectivity at y1 = ${num(r.y1[pj])}` : `Selectivity at ${num(r.P[pi])} bar`}
+        xlabel={along === "P" ? "Total pressure (bar)" : yLabel}
+        ylabel="Selectivity, (x1/x2) / (y1/y2)"
+        xlog={along === "P" && gridLog}
+        ylog
+        ydomain={ydomain}
+        legendAt="below"
         series={series}
       />
     );
@@ -156,6 +196,13 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
         {section(1, "P")}
         {section(0, "y")}
         {section(1, "y")}
+      </div>
+      <h2 className="row-title section-bar" id="selectivity-title">
+        <Term id="selectivity">Selectivity</Term> at y1 = {num(r.y1[pj])} and {num(r.P[pi])} bar
+      </h2>
+      <div className="cols2" id="selectivity-sections">
+        {selSection("P")}
+        {selSection("y")}
       </div>
       {across ? (
         <Disclosure id="surface-temperature" label="Against temperature" summary={`${T.length} temperatures, ${Math.min(...T)} to ${Math.max(...T)} K`}>

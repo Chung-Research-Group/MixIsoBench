@@ -143,9 +143,15 @@ function gridDefaults(info, grid, wanted) {
   return { ...grid, temps, pmin: +lo.toPrecision(3), pmax: +hi.toPrecision(3) };
 }
 
-// The grid also gets the pressures of the binary states, if these are few, so that the diagrams
-// show the reference loadings at their pressure.
-function buildGrid(grid, statePressures = []) {
+// The listed compositions: numbers between 0 and 1, separated by commas or spaces.
+export function parseCompositions(text) {
+  return String(text || "").split(/[\s,;]+/).filter(Boolean).map(Number).filter((v) => v > 0 && v < 1);
+}
+
+// The grid also gets the pressures and the compositions of the binary states, if these are few, so that the
+// diagrams show the reference loadings at their pressure and composition. The compositions that the user lists
+// (for example 0.15 for a flue gas) are always on the grid.
+function buildGrid(grid, statePressures = [], stateCompositions = []) {
   const value = (v) => parseFloat(v);
   const count = (v) => Math.max(3, Math.min(41, Math.round(value(v)) || 3));
   const [pmin, pmax, ymin, ymax] = [grid.pmin, grid.pmax, grid.ymin, grid.ymax].map(value);
@@ -162,6 +168,11 @@ function buildGrid(grid, statePressures = []) {
   if (extra.length <= 6)
     for (const p of extra) if (P.length < 41 && !P.some((v) => Math.abs(Math.log(v / p)) < 1e-3)) P.push(p);
   P.sort((a, b) => a - b);
+  const listed = parseCompositions(grid.yextra);
+  const fromStates = stateCompositions.filter((v) => v >= ymin && v <= ymax);
+  const wanted = [...listed, ...(fromStates.length <= 8 ? fromStates : [])];
+  for (const v of wanted) if (y.length < 49 && !y.some((u) => Math.abs(u - v) < 1e-6)) y.push(v);
+  y.sort((a, b) => a - b);
   return { P, y };
 }
 
@@ -174,7 +185,7 @@ export default function App({ config }) {
   const [session, setSession] = useState(null);
   const [dataError, setDataError] = useState("");
   const [selected, setSelected] = useState(() => new Set());
-  const [grid, setGrid] = useState({ temps: [], extra: "", pmin: "", pmax: "", np: 17, log: true, ymin: 0.05, ymax: 0.95, ny: 15 });
+  const [grid, setGrid] = useState({ temps: [], extra: "", pmin: "", pmax: "", np: 17, log: true, ymin: 0.05, ymax: 0.95, ny: 15, yextra: "" });
   const [result, setResult] = useState(null);
   const [tIndex, setTIndex] = useState(0);
   const [bench, setBench] = useState(null);
@@ -325,7 +336,7 @@ export default function App({ config }) {
     let P;
     let y;
     try {
-      ({ P, y } = buildGrid(grid, info.state_pressures));
+      ({ P, y } = buildGrid(grid, info.state_pressures, info.state_compositions));
     } catch (err) {
       setRunError(err.message);
       return;

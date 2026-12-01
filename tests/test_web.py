@@ -85,6 +85,8 @@ class WorkbenchDriver(unittest.TestCase):
         self.assertEqual(info["references"], {"q1": 3, "q2": 2, "q_total": 3})
         self.assertEqual(info["state_pressures"], sorted({1.0, 2.0, 3.0, 5.0} & set(info["state_pressures"])))
         self.assertEqual(len(info["state_pressures"]), len({s["P_bar_abs"] for s in self.session.states}))
+        # The compositions of the binary states between the pure gases: the page adds them to the grid if they are few.
+        self.assertEqual(info["state_compositions"], sorted({s["y1"] for s in self.session.states if 0 < s["y1"] < 1}))
         catalog = {row["workflow"]: row for row in self.session.catalog()}
         self.assertEqual(len(catalog), 112)
         margules = [row for row in catalog.values() if "Margules" in row["activity_label"]]
