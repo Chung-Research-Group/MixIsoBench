@@ -1,6 +1,6 @@
 # Binary adsorption models
 
-109 workflows for 62 models in 8 families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
+111 workflows for 64 models in 8 families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
 
 A family is the framework that builds the mixture equilibrium: an explicit equation for competition on sites, pure reference states at the spreading pressure of the mixture, pure gas pressures at equal uptake, a lattice or a solution with vacancies, successive layers, an explicit equation with a correction for unequal capacities, an equation of state for a mobile two-dimensional adsorbed phase, or a Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites. A variant stays in the family of its parent equation. Three ingredients occur in more than one family. The registry gives them as attributes; see [Attributes across families](#attributes-across-families).
 
@@ -34,6 +34,7 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | Modified IAST (Gibbs integral from the working pressure) | [Gamba, Rota, Storti, Carrà & Morbidelli (1989)](https://doi.org/10.1002/aic.690350609) | `IAST_modified_Gamba` |
 | Real adsorbed solution theory (RAST) | [Gamba, Rota, Storti, Carrà & Morbidelli (1989)](https://doi.org/10.1002/aic.690350609) | `RAST_Hildebrand` |
 | Potential-theory adsorbed solution (Rudziński) | [Rudziński, Nieszporek, Moon & Rhee (1995)](https://doi.org/10.1016/0009-2509(95)00100-J) | `PT_DA` |
+| Multispace adsorption model (MSAM) | [Jensen, Seaton, Gusev & O’Brien (1997)](https://doi.org/10.1021/la951510n) | `MSAM_Jensen` |
 | RAST (symmetric Margules with damping, ABC) | [Siperstein & Myers (2001)](https://doi.org/10.1002/aic.690470520) | `RAST_DSL_ABC` |
 | RAST (asymmetric Margules without damping) | [Tondeur, Bonnot & Luo (2004)](https://doi.org/10.1023/B:ADSO.0000039871.54178.1b) | `RAST_DSL_Margules3_const` |
 | Virial excess mixing coefficient model (VEMC) | [Qi & LeVan (2005)](https://doi.org/10.1021/ie049110v) | `VEMC_T` |
@@ -68,6 +69,7 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | Generalized statistical model | [Ruthven & Wong (1985)](https://doi.org/10.1021/i100017a005) | `Ruthven_generalized` |
 | VST, Flory–Huggins | [Cochran et al. (1985)](https://doi.org/10.1002/aic.690310214) | `VST_FH_original`, `VST_FH_shared` |
 | Multisite Langmuir with Bragg–Williams interactions | [Martinez & Basmadjian (1996)](https://doi.org/10.1016/S0009-2509(96)80004-2) | `MSL_W_binary` |
+| Heterogeneous zeolite cavity model | [Ustinov, Vashchenko & Polyakov (2001)](https://doi.org/10.1023/A:1009561830576) | `Ustinov_cavity` |
 | Multiregion multisite Langmuir (MR-MSL) | [Bai, Deng & Yang (2003)](https://doi.org/10.1021/la020838v) | `MR_MSL` |
 | Co-adsorption mean-field theory (CAMT) | [Kundu, Sillar & Sauer (2020)](https://doi.org/10.1039/C9SC03008E) | `CAMT_GM`, `CAMT_AM` |
 | Vacancy solution with adsorption NRTL (VSM–aNRTL) | [Santos, Reinehr, Borba & da Silva (2024)](https://doi.org/10.1016/j.seppur.2024.127000) | `VSM_aNRTL` |
@@ -134,9 +136,9 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | Value | Families | Workflow IDs |
 | --- | --- | --- |
 | two-site | Langmuir-type forms, Size-corrected explicit forms, Multilayer forms, Adsorbed solution theories | `DSL_free_aligned`, `DSL_free_crossed`, `DSL_common_aligned`, `DSL_common_crossed`, `DSL_common_EES`, `SEI_DSL_aligned`, `SEI_DSL_crossed`, `DBET_free_aligned`, `DBET_free_crossed`, `DBET_common_aligned`, `DBET_common_crossed`, `DBET_common_EES`, `SIAST_DSL_aligned`, `SIAST_DSL_crossed`, `Wilkins_selected` |
-| regions | Langmuir-type forms, Lattice and exchange models | `MREL`, `MR_MSL` |
+| regions | Langmuir-type forms, Lattice and exchange models, Adsorbed solution theories | `MREL`, `MR_MSL`, `MSAM_Jensen` |
 | energy distribution | Langmuir-type forms, Adsorbed solution theories, Surface equations of state | `AHEL_uniform`, `HIAS_binomial`, `Nitta_mobile`, `HEL_matched_U`, `HIAS_U_matched`, `HIAS_U_SM`, `JR_Gaussian_rho`, `Nakahara_HdB` |
-| site types | Lattice and exchange models | `Nitta_heterogeneous` |
+| site types | Lattice and exchange models | `Nitta_heterogeneous`, `Ustinov_cavity` |
 
 **`size_effect`.** An explicit term or input for unequal molecular sizes or saturation capacities. The Flory–Huggins and UNIQUAC activity models also have size terms; these are in `nonideality`.
 
@@ -174,6 +176,6 @@ Use `mixisobench workflows --format grouped` to browse the families or `mixisobe
 
 For dual-site BET, [workflow 67](models/wilkins.md) fits the pure isotherms and calculates component loadings for the selected or eligible site assignments. Automatic pure-fit selection and binary calibration are available.
 
-For the physical inputs to the heterogeneous Nitta and Ruthven cage models, see [heterogeneous sites and zeolite cages](models/zeolite-models.md).
+For the physical inputs to the heterogeneous Nitta and Ruthven cage models, see [heterogeneous sites and zeolite cages](models/zeolite-models.md). For the Jensen multispace and Ustinov cavity workflows, see [multispace adsorption and cavity filling](models/multispace-and-cavity.md).
 
 Equations, inputs and the check against the source for these models: [site and occupancy fits](models/site-models.md) · [multiregion Langmuir](models/multiregion.md) · [heterogeneous surfaces](models/heterogeneous-surfaces.md) · [CAMT and VSM–aNRTL](models/camt-vsm-anrtl.md) · [generalized BET](models/gbet.md) · [composition-dependent RAST](models/sochard.md) · [virial excess mixing coefficients](models/vemc.md) · [two-dimensional equations of state](models/surface-eos.md) · [workflows from the second literature search](models/literature-workflows.md)

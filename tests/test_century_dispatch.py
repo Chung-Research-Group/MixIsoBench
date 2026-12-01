@@ -46,15 +46,18 @@ def test_material_and_component_identity():
         model_inputs.parse(data,labels,cli.T_TOL_K)
 
 
-def test_supplemental_inputs_match_cli_and_browser_at_the_correct_temperature(tmp_path):
+@pytest.mark.parametrize(("wf", "params"), [
+    ("Ruthven_cage", {"cage_density_mol_kg": 4.0, "molecular_volume_fractions": [0.14, 0.12]}),
+    ("Ustinov_cavity", {"cage_density_mol_kg": 0.8, "max_occupancy": 8, "free_energy_degree": 2}),
+    ("MSAM_Jensen", {"wall_fraction": 0.65}),
+])
+def test_supplemental_inputs_match_cli_and_browser_at_the_correct_temperature(tmp_path, wf, params):
     p1,p2 = [EXAMPLE/f"pure_{i}.csv" for i in (1,2)]
     states=EXAMPLE/"validation.csv"
     curves, labels=cli.read_pure_pair(p1,p2)
     temp = next(iter(curves[0]))
     payload={"material":labels["material"], "components":[labels["component_1"],labels["component_2"]],
-             "conditions":[{"workflow":"Ruthven_cage", "T_K":temp,
-                            "parameters":{"cage_density_mol_kg":4.0,"molecular_volume_fractions":[0.14,0.12]}}]}
-    wf="Ruthven_cage"
+             "conditions":[{"workflow":wf, "T_K":temp, "parameters":params}]}
     paramfile=tmp_path/"geometry.json"
     paramfile.write_text(json.dumps(payload))
     result=tmp_path/"pred.csv"
@@ -64,7 +67,10 @@ def test_supplemental_inputs_match_cli_and_browser_at_the_correct_temperature(tm
     with result.open(newline="") as f:
         predicted=list(csv.DictReader(f))
     session=web.Session(p1.read_text(),p2.read_text(),states=states.read_text(),model_inputs=payload)
+    row = next(row for row in session.catalog() if row["workflow"] == wf)
+    assert not row["missing"] and not row["binary"]
     _, via_web=session.evaluate([wf],session.states)
+    assert all(r["n_binary_states_supplied"] == "0" for r in predicted)
     assert all(r["status"] in ("ok","extrapolated") for r in predicted)
     for col in ("q1_pred_mol_kg","q2_pred_mol_kg"):
         np.testing.assert_allclose([float(r[col]) for r in predicted],[r[col] for r in via_web])

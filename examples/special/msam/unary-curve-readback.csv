@@ -1,0 +1,13 @@
+material,component,T_K,P_bar_abs,published_curve_q_mol_kg,figure
+BPL activated carbon,methane,308.15,5,2.10,3
+BPL activated carbon,methane,333.15,5,1.57,3
+BPL activated carbon,methane,373.15,5,1.00,3
+BPL activated carbon,methane,308.15,15,3.35,3
+BPL activated carbon,methane,333.15,15,2.71,3
+BPL activated carbon,methane,373.15,15,1.90,3
+BPL activated carbon,ethane,308.15,5,5.30,4
+BPL activated carbon,ethane,333.15,5,4.26,4
+BPL activated carbon,ethane,373.15,5,2.83,4
+BPL activated carbon,ethane,308.15,15,6.01,4
+BPL activated carbon,ethane,333.15,15,5.14,4
+BPL activated carbon,ethane,373.15,15,3.80,4

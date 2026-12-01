@@ -35,7 +35,7 @@ CONTROL = "IAST_tabulated"
 TABULATED_PURE = frozenset({CONTROL, "Cook_Basmadjian"})
 CHEN = {"Chen_gL_predictive", "Chen_gL"}
 PROVIDER_MODULES = ("vacancy", "cohort", "activity", "literature", "heterogeneous", "sochard", "vemc",
-                    "zeolite_models", "cook_basmadjian", "sips_henry", "wilkins_prediction", "unilan", "surface_eos",
+                    "zeolite_models", "ustinov_cavity", "msam_fit", "cook_basmadjian", "sips_henry", "wilkins_prediction", "unilan", "surface_eos",
                     "fastias", "iast_freundlich", "kaul", "frey_rodrigues", "tarafder_mazzotti", "franses", "nitta_mobile",
                     "kidnay_myers", "huttig", "jovanovic_mixture", "jaroniec_associates", "marczewski", "ruthven_wong",
                     "osmotic", "lee_lattice", "masukawa", "rast_hildebrand", "iast_modified_gamba",
