@@ -22,6 +22,7 @@ import numpy as np
 
 from . import __version__, aif, cli, heatfit, model_inputs as supplied, temperature as temperature_fits
 from .comparison import common_summary
+from .registry import FAMILIES
 from .wilkins import select_dsbet
 
 
@@ -232,6 +233,9 @@ class Session:
                 "origin": {"url": row.get("origin_url", ""), "year": row.get("origin_year", ""),
                            "authors": row.get("origin_authors", ""), "role": row.get("origin_role", "")},
             })
+        # The families in the order of registry.FAMILIES (the order of the first model); the control is last.
+        order = {family: i for i, family in enumerate(FAMILIES)}
+        rows.sort(key=lambda r: (r["control"], order.get(r["family"], len(order))))
         return rows
 
     # -------------------------------------------------------------- evaluation
