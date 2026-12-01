@@ -31,6 +31,7 @@ mixisobench predict --pure-1 examples/synthetic/pure_1.csv --pure-2 examples/syn
 | Calibrate the models that need binary data | Use `--calibration` with independent binary states that give both component loadings. |
 | Compare models without binary data | Compare the predictions. The column `outside_pure_range` shows extrapolation. See [select a workflow without binary data](docs/workbench.md#select-a-workflow-without-binary-data). |
 | Fit a temperature term or the heat of adsorption | Supply pure isotherms at two temperatures or more. Use `--temperature-fit heat` or `mixisobench heat`. See [temperature fit](docs/workbench.md#temperature-fit). |
+| Check thermodynamic consistency | The screen tests the pure-component limits, the stability and the symmetry (Gibbs adsorption equation) of each workflow. See [thermodynamic consistency of mixture models](docs/thermodynamic-consistency.md). |
 | Combine a pure isotherm for each gas with a mixture rule | Use a composed ID, for example `--workflow C-IAST-DSL-L-free`, or **Compose a workflow** in the browser app. See [composed workflows and the symmetry test](docs/composer.md). |
 
 ## Browser app

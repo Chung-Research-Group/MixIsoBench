@@ -91,7 +91,7 @@ const kj = (v) => v.toFixed(1).replace("-", "−");
 // The table shows the primary columns or all columns. The page keeps the choice until it is loaded again.
 let allColumns = false;
 
-export default function ScreenView({ report, across, names, wf, onWorkflow, screen, onScreen, overrides, onOverride, onResetOverrides, onDownloadParameters }) {
+export default function ScreenView({ report, across, names, wf, onWorkflow, screen, onScreen, overrides, onOverride, onResetOverrides, onDownloadParameters, onGuide }) {
   const [log, setLog] = useState(true);
   const [all, setAll] = useState(allColumns);
   const [sort, onSort] = useSort(["order", 1]);
@@ -135,7 +135,8 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
           </p>
           <Switch id="screen-gibbs" label={<>Exclude if the <Term id="symmetry">response matrix is not symmetric</Term></>} checked={!!screen.gibbs_check} onChange={(on) => onScreen({ gibbs_check: on })} />
           <p className="limit-line" id="screen-symmetry-line">
-            {nAsym} of {report.table.length} workflows fail the symmetry test at one tested state or more.{screen.gibbs_check ? "" : " The test is off: it excludes no workflow."}
+            {nAsym} of {report.table.length} workflows fail the symmetry test at one tested state or more.{screen.gibbs_check ? "" : " The test is off: it excludes no workflow."}{" "}
+            {onGuide ? <button type="button" className="text-button" id="consistency-guide-open" aria-haspopup="dialog" onClick={onGuide}>How the tests work</button> : null}
           </p>
           {nComposed ? <Switch id="screen-composed-votes" label={<><Term id="composed">Composed workflows</Term> vote in the consensus</>} checked={!!screen.composed_votes} onChange={(on) => onScreen({ composed_votes: on })} /> : null}
           {manual ? <button type="button" className="text-button" id="screen-reset" onClick={onResetOverrides}>Reset manual choices</button> : null}

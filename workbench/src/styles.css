@@ -178,3 +178,8 @@ a{color:var(--link)}
 .wf-check .model-link{margin-left:6px;text-decoration:none;color:var(--ink-3);font-size:13px}
 .wf-family .model-link{text-decoration:none}
 .wf-family .model-link:hover{text-decoration:underline}
+
+/* Thermodynamic consistency guide: display equations. */
+.guide p{max-width:78ch}
+.guide-eq{text-align:center;font-family:"KaTeX_Main",var(--serif);font-size:17px;margin:8px 0 12px}
+.guide .math-it{font-family:"KaTeX_Math",var(--serif)}

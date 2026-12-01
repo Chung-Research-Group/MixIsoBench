@@ -49,12 +49,4 @@ The composed workflows are not in the registry file (`workflows.csv`). The numbe
 
 ## Symmetry test
 
-The response matrix of a binary model is J_ij = ∂n_i/∂ln f_j. If the loadings come from one spreading pressure or grand potential, the Gibbs adsorption equation makes J symmetric: J_12 = J_21. The screen calculates J by central differences, with a step of 0.001 in ln f, at each second grid node. A workflow fails the test at a node if |J_12 − J_21| is more than 0.1% of the largest |J_ij|.
-
-The eigenvalue test of the screen uses only the symmetric part of J. Thus a workflow with a nonsymmetric J can pass the eigenvalue test.
-
-The symmetry test is off by default, so that the screen result of a run does not change. Switch on **Exclude if the response matrix is not symmetric** in **Limits** to exclude the workflows that fail. From Python, use `Session.report(gibbs_check=True)`.
-
-On the CALF-20 example at 298 K (0.1, 0.5 and 1.0 bar; y1 = 0.15, 0.5 and 0.85), 81 workflows gave the matrix at all nine states. For 59 workflows the largest relative difference was less than 1e-7. For 22 workflows it was more than 0.01. These are some of the 22: `EL_free`, `LRC_free`, `Toth_common_exponent_free_q`, `DSL_free_aligned`, `DSL_free_crossed`, `BET_free` and `DSL_sequential_PP`. All IAST workflows, `EL_common`, `LRC_consistent`, `Toth_consistent`, the SIAST workflows, `HIAS_binomial`, `MR_MSL`, `DSL_common_EES` and `DSL_sequential_EES` passed.
-
-A competitive Langmuir form with two different capacities fails the test: its J_12 and J_21 differ by the ratio of the capacities. The test checks the loadings at the grid nodes only. A workflow that passes can still fail between the nodes or outside the grid.
+The screen tests each workflow, composed or registered, for a symmetric response matrix (the Gibbs adsorption equation). The test is reported for every workflow and excludes a workflow only in the second screen. The background, the three consistency conditions and the results on three data sets are in [thermodynamic consistency of mixture models](thermodynamic-consistency.md).
