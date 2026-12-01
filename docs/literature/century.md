@@ -4,6 +4,39 @@ The December 2026 review examined 1926–2026 in eight date intervals, with thre
 
 A follow-up checked named activity equations and their loading dependence against the primary papers. It found missing composition-only Margules calculations and a different way of fitting the damped model. The initial search was relevance-ranked and capped per query. See the [Margules comparison](../models/rast-margules.md) and [audit across model families](mixture-model-audit.md).
 
+## Second search, 1 December 2026
+
+The second search used other search terms and a larger limit, and it checked a list of known models by name.
+
+| Step | Method | Result |
+| --- | --- | --- |
+| Known sources | 90 Crossref queries by author and title for models in textbooks and reviews | Bibliographic records for the sources that the repository did not have |
+| Date search | Nine date intervals from 1926 to 2026, eight queries for each interval, 60 hits for each query | 3962 distinct hits; 417 passed a title rule; 303 of these were not in the repository |
+| Citation tracing | Reference lists of 22 papers (reviews, comparisons and model papers) | 452 distinct cited DOIs; 155 passed the title rule and were not in the repository |
+
+The title rule keeps a title that names adsorption, a mixture and a model, a prediction or an equilibrium. The [list of the 428 screened titles](second-search-screen.csv) shows which titles are now in the catalogue. The titles that are not in the catalogue are liquid-phase, kinetic, simulation and measurement papers, and papers that were not examined further. The eight queries were: adsorption of gas mixtures theory; prediction of binary adsorption equilibria from single gas isotherms; mixed gas adsorption isotherm equation; multicomponent adsorption equilibria model zeolite activated carbon; coadsorption binary mixture isotherm model; adsorbed solution theory activity coefficients spreading pressure; adsorption mixtures heterogeneous surface lattice statistical thermodynamics; binary vapor adsorption equilibrium potential theory Dubinin.
+
+The catalogue increased from 160 to 255 source records. Most of the new records are from before 2000.
+
+| New records | Number | Examples |
+| --- | ---: | --- |
+| Theory and experiment from 1926 to 1953 | 9 | Palmer (1926), the full paper of Hill (1946), Broughton, Kemball–Rideal–Guggenheim, Tompkins–Young, Glueckauf |
+| Mixture models without a workflow | 40 | Kidnay–Myers, Bering–Serpinskii, Payne–Sturdevant–Leland, Lee–O'Connell, Ruthven–Wong, Nitta (1991), Myers–Prausnitz–Dubinin |
+| Tests, data and reviews | 35 | Danner–Wenzel, Reich et al., Talu (1998), Murthi–Snurr, Chen–Sholl |
+| Explicit or fast solutions of IAST, and pure inputs | 8 | FastIAS, Frey–Rodrigues, Tarafder–Mazzotti, UNILAN |
+| Other | 3 | Vacancy solution improvements, two CO₂ isotherms that depend on water |
+
+Three workflows are new: `IAST_U`, `EOS2D_vdW` and `EOS2D_ZGR`. The surface equations of state are a new family, because the registry had no model of a mobile adsorbed phase.
+
+These checks are open:
+
+- The rule for the mixture covolume in `EOS2D_vdW` and `EOS2D_ZGR` must be compared with the 1994 paper. [Model note](../models/surface-eos.md)
+- For 35 of the new records the paper was not read: the record has the title, the abstract where one is available, and what later papers say. The catalogue states this for each record.
+- The 1956 paper of Schay on the Langmuir adsorption of gas mixtures has no Crossref record. It is not in the catalogue.
+- The second search used Crossref only. A search in a second database was not made.
+
+Candidates for the next workflows are the practical isotherm of [Nitta et al.](https://doi.org/10.1252/jcej.24.312) (open access), the generalized statistical model of [Ruthven and Wong](https://doi.org/10.1021/i100017a005) and the [Myers–Prausnitz–Dubinin](https://doi.org/10.1177/026361749701500904) calculation, which needs saturation pressures.
+
 ## Choosing a calculation
 
 | Available information | Workflow | What the comparison changes |
@@ -13,6 +46,8 @@ A follow-up checked named activity equations and their loading dependence agains
 | Unary curves, site populations, group occupancies and energy contrasts | `Nitta_heterogeneous` | Resolve how molecular groups occupy different site types. Its homogeneous limit connects to the existing multisite Langmuir model. [Nitta et al., Part II](https://doi.org/10.1252/jcej.17.45) · [Inputs and example](../models/zeolite-models.md) |
 | Unary curves, accessible cage density and two effective molecular volumes relative to a cage | `Ruthven_cage` | Sum the probabilities of the populations that fit inside each cage. The model was developed for nonpolar adsorbates in zeolites. [Theory](https://doi.org/10.1016/0009-2509(77)80004-3) · [5A experiments](https://doi.org/10.1002/aic.690220419) |
 | Two dry pure-gas isotherms | `SipsHenry_dry` | The dry calculation uses a competitive Sips term and additive Henry uptake. The CALF-20 paper reports unit modifiers for CO₂/N₂. The two unequal exponents follow the engineering convention in the model notes; the original binary denominator and wet corrections remain to be checked. [Dilipkumar et al.](https://doi.org/10.1016/j.ces.2025.121663) · [Model notes](../models/sips-henry.md) |
+| Two pure isotherms with one curved region each | `IAST_U` | IAST with the UNILAN pure isotherm: a Langmuir isotherm with a uniform distribution of adsorption energy. It has a Henry limit and three parameters. [Honig & Reyerson](https://doi.org/10.1021/j150493a027) · [Richter et al.](https://doi.org/10.1016/0009-2509(89)80003-X) |
+| Two pure isotherms; a mobile adsorbed film is a possible description | `EOS2D_vdW`, `EOS2D_ZGR` | A two-dimensional equation of state gives the mixture from the pure covolumes and attractions, without sites or reference states. Both IDs belong to the same form for consensus. [Zhou et al.](https://doi.org/10.1021/ie00029a026) · [Equations and limits](../models/surface-eos.md) |
 | Two monotone pure monolayer isotherms | `Cook_Basmadjian` | At equal adsorbed loading, integrate the logarithm of the two pure pressures' ratio and reconstruct partial uptake from the endpoints. The linear-volume construction requires overlapping loadings and rejects ambiguous branches. [Cook & Basmadjian](https://doi.org/10.1002/cjce.5450430208) · [Implementation](../models/equal-loading.md) |
 
 The CLI and browser accept the [same JSON format for structural inputs](../models/zeolite-models.md). It identifies the material, ordered components, workflow, temperature and parameters. For CAMT enter the shared site capacity in mol/kg in the workbench or use `--site-capacity`. Each supplied capacity must refer to the same adsorbent mass basis as the pure loadings.

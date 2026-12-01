@@ -12,9 +12,9 @@ REGISTRY = ROOT / "src/mixture_isotherms/data/workflows.csv"
 README = ROOT / "README.md"
 GUIDE = ROOT / "docs/workflows.md"
 FAMILY_FIGURE_ALT = (
-    "Seven approaches to mixture adsorption: competition for sites, unequal molecular "
+    "Eight approaches to mixture adsorption: competition for sites, unequal molecular "
     "footprints, lattice occupancy, successive layers, adsorbed solutions, local "
-    "composition, and pure-gas pressures at equal uptake."
+    "composition, pure-gas pressures at equal uptake, and a mobile two-dimensional fluid."
 )
 
 # Separate variants within a model form when a different paper supplied the equation.
@@ -46,6 +46,8 @@ DISPLAY = {
 # For each family: the framework that builds the mixture equilibrium, and examples for the README.
 FAMILY_NOTES = {
     "Equal-loading correlations": ("pure gas pressures at equal uptake", "Cook–Basmadjian"),
+    "Surface equations of state": ("an equation of state for a mobile two-dimensional adsorbed phase",
+                                   "Two-dimensional van der Waals, ZGR"),
     "Langmuir-type forms": ("an explicit equation for competition on sites",
                             "Extended Langmuir, competitive Toth, dual-site Langmuir"),
     "Size-corrected explicit forms": ("an explicit equation with a correction for unequal capacities",
@@ -97,7 +99,7 @@ For dual-site BET, [workflow 67](models/wilkins.md) fits the pure isotherms and 
 
 For the physical inputs to the heterogeneous Nitta and Ruthven cage models, see the [century review](literature/century.md).
 
-Equations, inputs and the check against the source for these models: [site and occupancy fits](models/site-models.md) · [multiregion Langmuir](models/multiregion.md) · [heterogeneous surfaces](models/heterogeneous-surfaces.md) · [CAMT and VSM–aNRTL](models/camt-vsm-anrtl.md) · [generalized BET](models/gbet.md) · [composition-dependent RAST](models/sochard.md) · [virial excess mixing coefficients](models/vemc.md)
+Equations, inputs and the check against the source for these models: [site and occupancy fits](models/site-models.md) · [multiregion Langmuir](models/multiregion.md) · [heterogeneous surfaces](models/heterogeneous-surfaces.md) · [CAMT and VSM–aNRTL](models/camt-vsm-anrtl.md) · [generalized BET](models/gbet.md) · [composition-dependent RAST](models/sochard.md) · [virial excess mixing coefficients](models/vemc.md) · [two-dimensional equations of state](models/surface-eos.md)
 """
 
 
