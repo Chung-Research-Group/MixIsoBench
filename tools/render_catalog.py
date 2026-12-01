@@ -15,7 +15,7 @@ FAMILY_FIGURE_ALT = (
     "Eight approaches to mixture adsorption, in the order of the first registered model: competition for "
     "sites (1931), adsorbed solutions (1965), pure-gas pressures at equal uptake (1965), lattice occupancy "
     "(1973), successive layers (1978), unequal molecular footprints (1981), a mobile two-dimensional fluid "
-    "(1991) and local composition (2022)."
+    "(1986) and local composition (2022)."
 )
 
 # Separate variants within a model form when a different paper supplied the equation.

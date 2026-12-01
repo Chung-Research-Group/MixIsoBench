@@ -21,7 +21,7 @@ class Classification(unittest.TestCase):
     def test_families(self):
         self.assertEqual(len(registry.FAMILIES), 8)
         counts = Counter(row["model_family"] for row in self.rows.values())
-        self.assertEqual([counts[family] for family in registry.FAMILIES], [16, 37, 3, 14, 13, 7, 7, 2])
+        self.assertEqual([counts[family] for family in registry.FAMILIES], [17, 42, 3, 15, 14, 7, 8, 2])
 
     def test_readme_index_has_the_order_of_the_families(self):
         text = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -32,7 +32,7 @@ class Classification(unittest.TestCase):
     def test_families_are_in_order_of_the_first_model(self):
         first = {family: min(int(row["origin_year"]) for row in self.rows.values() if row["model_family"] == family)
                  for family in registry.FAMILIES}
-        self.assertEqual([first[family] for family in registry.FAMILIES], [1931, 1965, 1965, 1973, 1978, 1981, 1991, 2022])
+        self.assertEqual([first[family] for family in registry.FAMILIES], [1931, 1965, 1965, 1973, 1978, 1981, 1986, 2022])
         self.assertEqual({key for key, row in self.rows.items() if row["model_family"] == "Thermodynamic Langmuir models"},
                          {"Chen_gL_predictive", "Chen_gL"})
 
@@ -57,22 +57,25 @@ class Classification(unittest.TestCase):
                                                       "gBET_VLE", "RAST_DSL_SPD_aNRTL"})
         self.assertEqual(ids("nonideality", "Wilson"), {"VST_Wilson_original", "VST_Wilson_shared", "RAST_DSL", "RAST_T",
                                                        "RAST_T_generalized"})
-        self.assertEqual(Counter(row["nonideality"] for row in self.rows.values())["none"], 64)
+        self.assertEqual(Counter(row["nonideality"] for row in self.rows.values())["none"], 71)
         # A surface with two sites, regions or an energy distribution is in six families.
         self.assertEqual(len(ids("heterogeneity", "two-site")), 15)
         self.assertEqual(ids("heterogeneity", "regions"), {"MREL", "MR_MSL"})
         self.assertEqual(ids("heterogeneity", "energy distribution"),
-                         {"AHEL_uniform", "HIAS_binomial", "HEL_matched_U", "Nitta_mobile"})
+                         {"AHEL_uniform", "HIAS_binomial", "HEL_matched_U", "Nitta_mobile", "HIAS_U_matched", "HIAS_U_SM",
+                          "JR_Gaussian_rho", "Nakahara_HdB"})
         explicit = {row["model_family"] for row in self.rows.values() if row["heterogeneity"] != "none"}
         self.assertEqual(len(explicit), 6)
         # The size of the molecules: each size-corrected explicit form, and workflows in four more families.
         self.assertEqual(families("size_effect", "capacity correction"), {"Size-corrected explicit forms"})
         self.assertEqual(len(ids("size_effect", "capacity correction")), 7)
-        self.assertEqual(ids("size_effect", "multisite"), {"multisite_Langmuir", "MR_MSL", "Nitta_heterogeneous"})
+        self.assertEqual(ids("size_effect", "multisite"), {"multisite_Langmuir", "MR_MSL", "Nitta_heterogeneous",
+                                                           "MSL_W_binary", "IAST_kmer_1D"})
         self.assertEqual(ids("size_effect", "area ratio"), {"Chen_gL_predictive", "Chen_gL", "gBET_VLE", "Masukawa"})
         self.assertEqual(ids("size_effect", "regions"), {"MREL"})
         self.assertEqual(ids("size_effect", "covolume"),
-                         {"EOS2D_vdW", "EOS2D_ZGR", "EOS2D_Eyring", "EOS2D_SRK", "EOS2D_PR", "Franses_SPT", "Nitta_mobile"})
+                         {"EOS2D_vdW", "EOS2D_ZGR", "EOS2D_Eyring", "EOS2D_SRK", "EOS2D_PR", "Franses_SPT", "Nitta_mobile",
+                          "Nakahara_HdB"})
 
     def test_catalogue_output_and_control(self):
         control = catalog()["IAST_tabulated"]
@@ -88,7 +91,7 @@ class Classification(unittest.TestCase):
         done = subprocess.run([sys.executable, str(ROOT / "tools" / "render_catalog.py"), "--check"],
                               capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertIn("**99 workflows for 55 models in eight families**", (ROOT / "README.md").read_text(encoding="utf-8"))
+        self.assertIn("**108 workflows for 61 models in eight families**", (ROOT / "README.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

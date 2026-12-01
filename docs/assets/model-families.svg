@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="940" height="1108" viewBox="0 0 940 1108" role="img" aria-labelledby="overview-title overview-description">
   <title id="overview-title">How eight model families describe a gas mixture, 1931 to 2022</title>
-  <desc id="overview-description">Eight model families, in the order of the first registered model of each family. The panels read from left to right and from top to bottom: Langmuir-type forms (Markham &amp; Benton, 1931), adsorbed solution theories (Myers &amp; Prausnitz, 1965), equal-loading correlations (Cook &amp; Basmadjian, 1965), lattice and exchange models (Ruthven, Loughlin &amp; Holborow, 1973), multilayer forms (Jaroniec, 1978), size-corrected explicit forms (LeVan &amp; Vermeulen, 1981), surface equations of state (Nitta et al., 1991) and thermodynamic Langmuir models (Hamid et al., 2022). Teal circles and rust diamonds represent two gases. The drawings show competition for sites, adsorbed solutions, pure-gas pressures at equal uptake, lattice occupancy, successive layers, unequal molecular footprints, a mobile two-dimensional fluid and local composition.</desc>
+  <desc id="overview-description">Eight model families, in the order of the first registered model of each family. The panels read from left to right and from top to bottom: Langmuir-type forms (Markham &amp; Benton, 1931), adsorbed solution theories (Myers &amp; Prausnitz, 1965), equal-loading correlations (Cook &amp; Basmadjian, 1965), lattice and exchange models (Ruthven, Loughlin &amp; Holborow, 1973), multilayer forms (Jaroniec, 1978), size-corrected explicit forms (LeVan &amp; Vermeulen, 1981), surface equations of state (Nakahara, 1986) and thermodynamic Langmuir models (Hamid et al., 2022). Teal circles and rust diamonds represent two gases. The drawings show competition for sites, adsorbed solutions, pure-gas pressures at equal uptake, lattice occupancy, successive layers, unequal molecular footprints, a mobile two-dimensional fluid and local composition.</desc>
   <defs>
     <style>
       text { font-family: Arial, Helvetica, sans-serif; fill: #193744; }
@@ -148,7 +148,7 @@
 
   <g id="surface-equation-of-state" transform="translate(28 885)">
     <text class="family">Surface equations of state</text>
-    <text y="25" class="origin"><tspan class="year">1991</tspan> · Nitta et al.</text>
+    <text y="25" class="origin"><tspan class="year">1986</tspan> · Nakahara</text>
     <g transform="translate(32 39)">
       <rect class="bed" x="0" y="66" width="262" height="17" rx="3"/>
       <g transform="translate(0 55)">

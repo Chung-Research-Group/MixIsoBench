@@ -40,9 +40,9 @@ class CLIValidationTests(unittest.TestCase):
         with redirect_stdout(buffer):
             main(["workflows"])
         rows = list(csv.DictReader(io.StringIO(buffer.getvalue())))
-        self.assertEqual(len(rows), 100)
-        self.assertEqual([int(r["row"]) for r in rows if r["row"]], list(range(1, 100)))
-        self.assertEqual(sum(r["binary_calibration"].lower() == "true" for r in rows), 20)
+        self.assertEqual(len(rows), 109)
+        self.assertEqual([int(r["row"]) for r in rows if r["row"]], list(range(1, 109)))
+        self.assertEqual(sum(r["binary_calibration"].lower() == "true" for r in rows), 24)
         self.assertEqual(sum(r["user_data_status"] == "additional_control" for r in rows), 1)
         for row in rows:
             with self.subTest(workflow=row["workflow"]):
@@ -66,14 +66,14 @@ class CLIValidationTests(unittest.TestCase):
                          "area_ratios_required", "user_data_status", "observable", "site_capacity_required",
                          "origin_year", "origin_url", "provenance", "source_urls"} <= set(rows[0]))
         grouped = display("--format", "grouped").splitlines()
-        self.assertEqual(grouped[0], "99 numbered workflows in 8 model families")
+        self.assertEqual(grouped[0], "108 numbered workflows in 8 model families")
         control_start = grouped.index("Additional control (outside the numbered catalogue)")
         numbered = grouped[:control_start]
         forms = [line.strip() for line in numbered if line.startswith("  ") and not line.startswith("    ")]
         self.assertCountEqual(forms, {r["model_form"] for r in rows if r["row"]})
         displayed = [line.strip().split("  |  ") for line in numbered if line.startswith("    ")]
         labels = dict(displayed)
-        self.assertEqual(len(labels), 99)
+        self.assertEqual(len(labels), 108)
         for row in rows:
             key = row["workflow"]
             if not row["row"]:
@@ -100,7 +100,7 @@ class CLIValidationTests(unittest.TestCase):
         from mixture_isotherms.cli import catalog, select_workflows
         registry = catalog()
         all_ids = select_workflows(["all"], registry)
-        self.assertEqual(len(all_ids), 99)
+        self.assertEqual(len(all_ids), 108)
         self.assertEqual(all_ids, select_workflows(["extended"], registry))
         self.assertEqual(all_ids[:44], select_workflows(["legacy44"], registry))
         self.assertNotIn("IAST_tabulated", select_workflows(None, registry))
