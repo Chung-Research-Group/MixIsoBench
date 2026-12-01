@@ -89,7 +89,7 @@ class Steps(unittest.TestCase):
             self.assertLess(max(model.rmse), 1e-4)
             for fitted, (parameters, _) in zip(sips_pair.last, published):
                 np.testing.assert_allclose(fitted, parameters, rtol=2e-3)
-            for c, (parameters, dh) in enumerate(published):
+            for c, (_, dh) in enumerate(published):
                 for t, value in model.factors[c]:
                     self.assertAlmostEqual(value, float(heatfit.theta(dh, 318.0, t)), delta=2e-4 * value)
             # The model at a temperature without data: the reference model at the scaled fugacities.

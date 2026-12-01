@@ -187,7 +187,7 @@ def fastias_state(pure, fugacity, tolerance=TOLERANCE, max_iterations=MAX_ITERAT
     # Starting values from the limit of low pressure: n_t = sum B_j f_j and eta_i = K_i n_t / B_i
     # with B_i = m_i K_i (1 + sigma_i**2 / 2) (1985 eqs 29, 32 and 33; 1988 eqs 45, 47 and 48).
     eta = float(np.sum(capacity * (1. + half) * reduced)) / (capacity * (1. + half))
-    for iterations in range(1, max_iterations + 1):
+    for iterations in range(1, max_iterations + 1):  # noqa: B007 (the count is returned after the loop)
         with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
             psi, slope, _ = _spreading(eta, capacity, half)
             equal = psi[:-1] - psi[-1]                                  # g_i, 1988 eq 28
