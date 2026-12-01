@@ -21,7 +21,7 @@ The command writes `mixisobench-workbench.html` and opens it in your browser. Th
 
 On the first start, the page downloads the Python runtime (about 35 MB) from jsDelivr. The browser keeps a copy for later starts. Use a web browser (Chrome, Edge, Firefox or Safari) with internet access. If a file viewer blocks the download or the web worker, download the file and open it in a web browser.
 
-The **Model-specific inputs** disclosure accepts a CAMT site capacity (mol/kg) and a JSON file of material-, component- and temperature-specific structural inputs. See the [century review](literature/century.md) for the numerical procedures and their input requirements.
+The **Model-specific inputs** disclosure accepts a CAMT site capacity (mol/kg) and a JSON file of material-, component- and temperature-specific structural inputs. The [CAMT note](models/camt-vsm-anrtl.md) and the [note on heterogeneous sites and zeolite cages](models/zeolite-models.md) give these inputs.
 
 ### Publish the workbench with GitHub Pages
 
@@ -69,8 +69,6 @@ The page shows what the reader changed. **Save as CSV** writes the table that th
 
 ## Views
 
-**Wilkins DSBET.** Select workflow 67 in Data to calculate the two mixture loadings. If a site pairing is unresolved, inspect the candidate predictions and their range. To use your own pure-fit assessment or coadsorption evidence, record it for the relevant temperature in the Wilkins DSBET tab. [Workflow and F-200 example](models/wilkins.md)
-
 **Help** on the page explains each control and each term. This section gives what each view calculates.
 
 **Data.** Load the tables, select the workflows and select **Run**. The default selection is the workflows that need only the pure isotherms. **Run** fits the workflows, calculates the surfaces and, if binary states are loaded, scores them. Each temperature has its own fits, thus the time of a run increases with the number of temperatures. The default pressure range is the range that the two pure isotherms cover at each selected temperature. If the binary states have six pressures or fewer, the grid also contains these pressures. The name of a model form is a link to the paper that first gave the model.
@@ -82,6 +80,8 @@ A greyed workflow does not have all its inputs. Its tag shows the input that is 
 | *binary* | A **Binary calibration** table. The workflow fits an interaction parameter to measured binary loadings. |
 | *areas* | Two area ratios, for the Chen generalized Langmuir workflows. R1 is the surface area that one adsorbed molecule of gas 1 covers, divided by the area of one vacant site. R2 is the same for gas 2. The page has no values for a gas. Use 1 and 1 for molecules that cover one site each. |
 | *CLI* | An input that the page does not take. Use the command line tool. |
+
+**Wilkins DSBET.** Select workflow 67 in Data to calculate the two mixture loadings. If a site pairing is unresolved, inspect the candidate predictions and their range. To use your own pure-fit assessment or coadsorption evidence, record it for the relevant temperature in the Wilkins DSBET tab. [Workflow and F-200 example](models/wilkins.md)
 
 **Screen.** The screen removes workflows that cannot be correct for these data. A workflow is admitted if it obeys all three conditions:
 
