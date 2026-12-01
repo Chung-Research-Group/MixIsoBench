@@ -20,11 +20,13 @@ function startWorker(base, files, onStatus) {
     if (data.error) entry.reject(new Error(data.error));
     else entry.resolve(data.result);
   };
-  worker.onerror = (event) => {
-    if (event && event.preventDefault) event.preventDefault();
-    const reason = new Error((event && event.message) || "the web worker was blocked");
+  const fail = (reason) => {
     for (const entry of pending.values()) entry.reject(reason);
     pending.clear();
+  };
+  worker.onerror = (event) => {
+    if (event && event.preventDefault) event.preventDefault();
+    fail(new Error((event && event.message) || "the web worker was blocked"));
   };
   const call = (method, args, onProgress) =>
     new Promise((resolve, reject) => {
@@ -32,7 +34,12 @@ function startWorker(base, files, onStatus) {
       pending.set(id, { resolve, reject, onProgress });
       worker.postMessage({ id, method, args });
     });
-  return { call, stop: () => worker.terminate(), ready: call("boot", { pyodide: base, files }, (p) => onStatus(p.label)) };
+  // End the worker. Its calls reject with the reason.
+  const stop = (reason) => {
+    worker.terminate();
+    fail(reason || new Error("Stopped"));
+  };
+  return { kind: "worker", call, stop, busy: () => pending.size > 0, ready: call("boot", { pyodide: base, files }, (p) => onStatus(p.label)) };
 }
 
 // Pyodide does not settle if WebAssembly or a download is blocked, so test both before it starts.
@@ -91,7 +98,10 @@ async function startOnPage(base, files, onStatus) {
   const begin = py.runPython("_web.start");
   const step = py.runPython("_web.step");
   let queue = Promise.resolve();
-  const run = async (method, args, onProgress) => {
+  let waiting = 0;
+  let stopped = 0;
+  const run = async (method, args, onProgress, generation) => {
+    if (generation !== stopped) throw new Error("Stopped");
     begin(method, JSON.stringify(args || {}), (done, total, label) => {
       if (onProgress) onProgress({ done, total, label });
     });
@@ -102,21 +112,29 @@ async function startOnPage(base, files, onStatus) {
         return out.result;
       }
       await pause();
+      if (generation !== stopped) throw new Error("Stopped");
     }
   };
   const call = (method, args, onProgress) => {
-    const result = queue.then(() => run(method, args, onProgress));
+    const generation = stopped;
+    waiting += 1;
+    const result = queue.then(() => run(method, args, onProgress, generation)).finally(() => (waiting -= 1));
     queue = result.catch(() => {});
     return result;
   };
-  return { call, info: { python: py.runPython("sys.version.split()[0]"), version: py.runPython("_web.__version__") } };
+  // A stop takes effect between two slices: the running call and the calls behind it reject. The session stays open.
+  const stop = () => {
+    stopped += 1;
+  };
+  return { kind: "page", call, stop, busy: () => waiting > 0, info: { python: py.runPython("sys.version.split()[0]"), version: py.runPython("_web.__version__") } };
 }
 
-// Start Python and return call(method, args, onProgress) plus the boot promise.
+// Start Python and return call(method, args, onProgress), stop() and the boot promise.
 // A worker is the first choice. If the viewer blocks it, Python runs on the page.
 // Nothing here throws: a page that cannot start Python gets a rejected boot promise.
 export function createEngine(config, onStatus) {
   let active = null;
+  let opened = null; // the arguments of the last "open" call that succeeded
   const boot = async () => {
     const base = new URL(config.pyodide, window.location.href).href;
     let blocked = "";
@@ -140,7 +158,28 @@ export function createEngine(config, onStatus) {
   };
   const ready = boot();
   ready.catch(() => {});
-  return { call: (method, args, onProgress) => ready.then(() => active.call(method, args, onProgress)), ready };
+  let usable = ready;
+  const call = (method, args, onProgress) => {
+    const result = usable.then(() => active.call(method, args, onProgress));
+    if (method === "open") result.then(() => (opened = args), () => {});
+    return result;
+  };
+  // Stop the running call. Its promise and the calls behind it reject with the message "Stopped".
+  // A worker cannot stop inside a fit, so a new worker replaces it and opens the last tables again.
+  // The results of earlier calls (an analysis) are not kept. Returns false if no call was running.
+  const stop = () => {
+    if (!active || !active.busy()) return false;
+    active.stop(new Error("Stopped"));
+    if (active.kind === "page") return true;
+    const base = new URL(config.pyodide, window.location.href).href;
+    const worker = startWorker(base, config.package, () => {});
+    const tables = opened;
+    active = worker;
+    usable = worker.ready.then(() => (tables ? worker.call("open", tables).catch(() => null) : null));
+    usable.catch(() => {});
+    return true;
+  };
+  return { call, stop, ready };
 }
 
 /* A page hosted as a Claude artifact saves files through the host. Elsewhere window.claude does not exist. */
