@@ -102,7 +102,19 @@ function Calibrated({ cal, names, wf, onWorkflow, screen, onScreen, onOpenSurfac
 
 // The consensus selectivity and its band at the measured binary states, with the measured selectivity. With
 // calibration, the last column is the selectivity at the state from the weights of the other states.
-function AtStates({ r }) {
+// The table of the binary states as CSV text: measured and consensus values, the bands and the left-out
+// calibrated selectivity.
+function atStatesCsv(r, held) {
+  const fields = ["state_id", "P_bar_abs", "y1", "q1_ref_mol_kg", "q2_ref_mol_kg", "selectivity_ref", "q1_consensus_mol_kg", "q1_low_mol_kg", "q1_high_mol_kg",
+    "q2_consensus_mol_kg", "q2_low_mol_kg", "q2_high_mol_kg", "selectivity_consensus", "selectivity_low", "selectivity_high", "selectivity_calibrated_left_out"];
+  const v = (x) => (fin(x) ? String(x) : "");
+  const rows = (r.consensus.at_states || []).map((s) => [s.state_id, v(s.P), v(s.y1), v(s.q1_ref), v(s.q2_ref), v(s.S_ref), v(s.q1), v(s.q1_range[0]), v(s.q1_range[1]),
+    v(s.q2), v(s.q2_range[0]), v(s.q2_range[1]), v(s.S), v(s.S_range[0]), v(s.S_range[1]), v(held[s.state_id])]);
+  const quote = (x) => (/[",\n]/.test(String(x)) ? `"${String(x).replace(/"/g, '""')}"` : String(x));
+  return [fields, ...rows].map((row) => row.map(quote).join(",")).join("\n") + "\n";
+}
+
+function AtStates({ r, onSave }) {
   const states = r.consensus.at_states || [];
   const cal = r.calibrated;
   const held = {};
@@ -111,11 +123,14 @@ function AtStates({ r }) {
   const inside = measured.filter((s) => s.S_ref >= s.S_range[0] && s.S_ref <= s.S_range[1]).length;
   return (
     <>
-      <p className="part-note" id="at-states-note">
-        {measured.length
-          ? `The measured selectivity is inside the consensus band at ${inside} of ${measured.length} binary states.`
-          : "No binary state has measured loadings of both gases."}
-      </p>
+      <div className="view-controls measure-bar">
+        <p className="part-note" id="at-states-note">
+          {measured.length
+            ? `The measured selectivity is inside the consensus band at ${inside} of ${measured.length} binary states.`
+            : "No binary state has measured loadings of both gases."}
+        </p>
+        {onSave ? <button type="button" className="button" id="at-states-csv" onClick={() => onSave(`selectivity_at_binary_states_${r.temperature}K.csv`, atStatesCsv(r, held))}>Download table</button> : null}
+      </div>
       <div className="table-wrap">
         <table className="grid-table result-table" id="at-states-table">
           <thead>
@@ -146,7 +161,7 @@ function AtStates({ r }) {
   );
 }
 
-export default function ConsensusView({ report, across, names, wf, onWorkflow, gridLog, onOpenSurface, onDownloadStates, screen, onScreen }) {
+export default function ConsensusView({ report, across, names, wf, onWorkflow, gridLog, onOpenSurface, onDownloadStates, screen, onScreen, onSave }) {
   const [which, setWhich] = useState("spread");
   const box = useKeepInView(wf);
   const r = report;
@@ -285,7 +300,7 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
           summary={`${plural(r.consensus.at_states.length, "state")}, (x1/x2) / (y1/y2)`}
           defaultOpen
         >
-          <AtStates r={r} />
+          <AtStates r={r} onSave={onSave} />
         </Disclosure>
       ) : null}
 

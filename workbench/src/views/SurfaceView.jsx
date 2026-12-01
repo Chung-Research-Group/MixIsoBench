@@ -11,7 +11,7 @@ const STATUS = ["", "Outside pure range", "No prediction", "No prediction", "Sel
 // The legend has the same order in each chart: the selected workflow, the consensus, the other workflows, the reference data.
 const ORDER = { workflow: 0, consensus: 1, others: 2, reference: 3 };
 
-export default function SurfaceView({ report, across, names, wf, source, onSource, pick, onPick, refs, gridLog, showBand = true, onShowBand, onDownload }) {
+export default function SurfaceView({ report, across, names, wf, source, onSource, pick, onPick, refs, gridLog, showBand = true, onShowBand, onDownload, onDownloadAll }) {
   const [hover, setHover] = useState(null);
   const [bound, setBound] = useState("min");
   const r = report;
@@ -137,6 +137,8 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
           <span aria-hidden="true">Download</span>
           <button type="button" className="text-button" id="surface-csv" onClick={() => onDownload(false)}>CSV</button>
           {across ? <button type="button" className="text-button" id="surface-csv-all" onClick={() => onDownload(true)}>CSV, all temperatures</button> : null}
+          {onDownloadAll ? <button type="button" className="text-button" id="surface-csv-workflows" title="One table with every analyzed workflow at every grid state" onClick={() => onDownloadAll(false)}>All workflows</button> : null}
+          {onDownloadAll && across ? <button type="button" className="text-button" id="surface-csv-workflows-all" onClick={() => onDownloadAll(true)}>All workflows, all temperatures</button> : null}
         </span>
       </div>
       {ranges && <div className="view-controls">

@@ -91,7 +91,7 @@ const kj = (v) => v.toFixed(1).replace("-", "−");
 // The table shows the primary columns or all columns. The page keeps the choice until it is loaded again.
 let allColumns = false;
 
-export default function ScreenView({ report, across, names, wf, onWorkflow, screen, onScreen, overrides, onOverride, onResetOverrides }) {
+export default function ScreenView({ report, across, names, wf, onWorkflow, screen, onScreen, overrides, onOverride, onResetOverrides, onDownloadParameters }) {
   const [log, setLog] = useState(true);
   const [all, setAll] = useState(allColumns);
   const [sort, onSort] = useSort(["order", 1]);
@@ -111,6 +111,12 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
         <span id="screen-count">
           {admitted} of {report.table.length} admitted{report.nrmse_limit ? <>, <Term id="limit">NRMSE limit</Term> {pct(report.limit)}</> : <>, <Term id="limit">NRMSE limit</Term> off</>}
         </span>
+        {onDownloadParameters ? (
+          <span className="download-group" role="group" aria-label="Download">
+            <span aria-hidden="true">Download</span>
+            <button type="button" className="text-button" id="fit-parameters" title="The fitted parameters of every workflow, as JSON" onClick={onDownloadParameters}>Fit parameters</button>
+          </span>
+        ) : null}
         <Disclosure id="screen-limits" label="Limits" summary={(screen.nrmse_limit ? `NRMSE limit on, factor ${screen.factor}, floor ${screen.floor}%` : "NRMSE limit off") + (manual ? `, ${manual} manual ${manual > 1 ? "choices" : "choice"}` : "")}>
           <Switch id="screen-nrmse-limit" label="Exclude by pure-fit NRMSE" checked={!!screen.nrmse_limit} onChange={(on) => onScreen({ nrmse_limit: on })} />
           <NumberField label={<Term id="limit">NRMSE factor</Term>} value={screen.factor} min={0} step={0.5} onCommit={(v) => parseFloat(v) >= 0 && onScreen({ factor: parseFloat(v) })} width={84} />
