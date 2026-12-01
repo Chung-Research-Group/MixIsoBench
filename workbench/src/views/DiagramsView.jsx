@@ -1,11 +1,10 @@
 import LineChart from "../charts/LineChart.jsx";
 import { COLORS, COMPARE } from "../charts/scales.js";
-import { fin, num } from "../format.js";
-import { Term } from "../ui.jsx";
+import { fin, halfGap, num, selectivity } from "../format.js";
+import { Switch, Term } from "../ui.jsx";
 
 const STYLES = COMPARE;
 const fraction = (q1, q2) => (fin(q1) && fin(q2) && q1 + q2 > 0 ? q1 / (q1 + q2) : NaN);
-const selectivity = (q1, q2, y) => (fin(q1) && fin(q2) && q1 > 0 && q2 > 0 && y > 0 && y < 1 ? q1 / q2 / (y / (1 - y)) : NaN);
 
 // Reduced spreading pressure of a pure gas, psi = integral of q d ln f, in mol/kg.
 // Below the first point the isotherm is taken as linear, so the integral to that point is its loading.
@@ -20,7 +19,7 @@ function spreading(f, q) {
   return out;
 }
 
-export default function DiagramsView({ report, names, wf, pick, onPick, refs, gridLog, compare, onCompare }) {
+export default function DiagramsView({ report, names, wf, pick, onPick, refs, gridLog, compare, onCompare, showBand = true, onShowBand }) {
   const r = report;
   const [pi, pj] = pick;
   const w = r.workflows.indexOf(wf);
@@ -28,7 +27,7 @@ export default function DiagramsView({ report, names, wf, pick, onPick, refs, gr
   const near = (list, i) => list.filter((s) => Math.abs(Math.log(s.P_bar_abs / r.P[i])) <= Math.abs(Math.log(r.P[Math.min(i + 1, r.P.length - 1)] / r.P[Math.max(i - 1, 0)])) / 4);
   const both = refs.filter((s) => fin(s.q1_ref_mol_kg) && fin(s.q2_ref_mol_kg));
   const here = both.filter((s) => Math.abs(Math.log(s.P_bar_abs / r.P[pi])) <= step);
-  const dy = (r.y1[1] - r.y1[0]) / 2;
+  const dy = halfGap(r.y1, pj);
   const shown = compare.filter((k) => r.workflows.includes(k) && k !== wf);
 
   // One line for each source: the selected workflow, the consensus and the workflows to compare.
@@ -45,6 +44,24 @@ export default function DiagramsView({ report, names, wf, pick, onPick, refs, gr
   const alongP = (fn) => sources.map((s) => line(s, r.P, r.P.map((_, i) => fn(s.q[0][i][pj], s.q[1][i][pj], r.y1[pj]))));
   const points = (list, x, y) => (list.length ? [{ label: "Reference", color: COLORS.ref, points: true, x: list.map(x), y: list.map(y) }] : []);
   const atY = both.filter((s) => Math.abs(s.y1 - r.y1[pj]) <= dy);
+
+  // Selectivity: the consensus is the vote on the selectivity of each workflow, not the selectivity of the
+  // consensus loadings. The bands are the 16th to 84th percentile of the form medians and, with binary states,
+  // of the calibrated weights.
+  const sel = r.consensus.selectivity;
+  const cal = r.calibrated ? r.calibrated.selectivity : null;
+  const pickAlong = (along, m) => (along === "y" ? m[pi] : r.P.map((_, i) => m[i][pj]));
+  const selSeries = (along) => {
+    const x = along === "y" ? r.y1 : r.P;
+    const fn = along === "y" ? alongY : alongP;
+    const lines = fn(selectivity).map((s) => (s.label === "Consensus" ? { ...s, y: pickAlong(along, sel.S) } : s));
+    const bands = showBand ? [{ label: "Consensus, 16–84%", color: COLORS.ink, band: true, opacity: 0.13, x, lo: pickAlong(along, sel.low), hi: pickAlong(along, sel.high) }] : [];
+    if (cal) {
+      bands.push({ label: "Calibrated, 16–84%", color: COLORS.cal, band: true, x, lo: pickAlong(along, cal.low), hi: pickAlong(along, cal.high) });
+      lines.splice(2, 0, { label: "Calibrated", color: COLORS.cal, dash: "2 3", width: 2.2, x, y: pickAlong(along, cal.S) });
+    }
+    return [...bands, ...lines];
+  };
   const rest = r.workflows.filter((k) => k !== wf && !shown.includes(k));
   const psi = r.pure.map((p) => spreading(p.curve_f, p.curve[w]));
 
@@ -69,6 +86,7 @@ export default function DiagramsView({ report, names, wf, pick, onPick, refs, gr
             ))}
           </select>
         </label>
+        {onShowBand ? <Switch id="diagram-band" label="Consensus band" checked={showBand} onChange={onShowBand} /> : null}
         {shown.map((k) => (
           <button key={k} type="button" className="button chip" title="Remove" aria-label={`Remove ${k}`} onClick={() => onCompare(shown.filter((v) => v !== k))}>{k} ×</button>
         ))}
@@ -91,7 +109,7 @@ export default function DiagramsView({ report, names, wf, pick, onPick, refs, gr
           xdomain={[0, 1]}
           ylog
           legendAt="below"
-          series={[...alongY(selectivity), ...points(here, (s) => s.y1, (s) => selectivity(s.q1_ref_mol_kg, s.q2_ref_mol_kg, s.y1))]}
+          series={[...selSeries("y"), ...points(here, (s) => s.y1, (s) => selectivity(s.q1_ref_mol_kg, s.q2_ref_mol_kg, s.y1))]}
         />
         <LineChart
           title={<><Term id="selectivity">Selectivity</Term> at y1 = {num(r.y1[pj])}</>}
@@ -100,7 +118,7 @@ export default function DiagramsView({ report, names, wf, pick, onPick, refs, gr
           xlog={gridLog}
           ylog
           legendAt="below"
-          series={[...alongP(selectivity), ...points(atY, (s) => s.P_bar_abs, (s) => selectivity(s.q1_ref_mol_kg, s.q2_ref_mol_kg, s.y1))]}
+          series={[...selSeries("P"), ...points(atY, (s) => s.P_bar_abs, (s) => selectivity(s.q1_ref_mol_kg, s.q2_ref_mol_kg, s.y1))]}
         />
         <LineChart
           title={<><Term id="spreading">Spreading pressure</Term> of the pure gases, {wf}</>}

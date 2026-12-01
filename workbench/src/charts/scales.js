@@ -216,7 +216,7 @@ export function useWidth(initial = 420) {
 // ref: reference data (open circles). ink: consensus (dashed) and text. faint: the other admitted workflows.
 // wf: the selected workflow in a chart of mixture quantities (composition, selectivity), where no gas colour applies.
 // Blue, orange and bluish green stay different for readers with red-green colour blindness.
-export const COLORS = { c1: "#1f7fd6", c2: "#c47a00", ref: "#12a46f", ink: "#18212c", faint: "#b8c2ce", rule: "#9aa5b3", grid: "#e9edf2", wf: "#c0264e" };
+export const COLORS = { c1: "#1f7fd6", c2: "#c47a00", ref: "#12a46f", ink: "#18212c", faint: "#b8c2ce", rule: "#9aa5b3", grid: "#e9edf2", wf: "#c0264e", cal: "#3f3fa0" };
 // Lines of the workflows that a chart compares with the selected workflow. Each line has its own colour and dash
 // pattern, so that the lines stay different without colour. The colours are not those of the gases.
 export const COMPARE = [

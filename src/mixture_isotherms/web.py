@@ -65,6 +65,43 @@ def _plain(value):
     return value
 
 
+def _selectivity(q, y1):
+    """Selectivity (q1/q2)/(y1/y2) of the loadings q (gas on the first axis) at the gas mole fractions y1.
+
+    y1 matches the last axis of q. The value is NaN where y1 is 0 or 1 or a loading is not positive.
+    """
+    q = np.asarray(q, dtype=float)
+    y = np.asarray(y1, dtype=float)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        s = (q[0] / q[1]) / (y / (1 - y))
+    good = np.isfinite(s) & (q[0] > 0) & (q[1] > 0) & (y > 0) & (y < 1)
+    return np.where(good, s, np.nan)
+
+
+def _weighted_band(values, w, log=False):
+    """The weighted 16th and 84th percentiles over the first axis of values (one row for each workflow).
+
+    The percentile of a sorted value is its cumulative weight less one half of its own weight. With ``log`` the
+    percentiles are found in the logarithm of the positive values.
+    """
+    low = np.full(values.shape[1:], np.nan)
+    high = np.full(values.shape[1:], np.nan)
+    for index in np.ndindex(values.shape[1:]):
+        v = values[(slice(None),) + index]
+        keep = np.isfinite(v) & (w > 0)
+        if log:
+            keep &= v > 0
+        if keep.any():
+            x = np.log(v[keep]) if log else v[keep]
+            order = np.argsort(x)
+            x, ww = x[order], w[keep][order]
+            position = (np.cumsum(ww) - 0.5 * ww) / ww.sum()
+            low[index], high[index] = np.interp([0.16, 0.84], position, x)
+    if log:
+        low, high = np.exp(low), np.exp(high)
+    return low, high
+
+
 def _csv_text(fields, rows):
     stream = io.StringIO()
     cli.write_rows(stream, fields, rows)
@@ -219,6 +256,7 @@ class Session:
             "n_states": len(self.states),
             "state_temperatures": sorted({s["T_K"] for s in self.states}),
             "state_pressures": sorted({s["P_bar_abs"] for s in self.states}),
+            "state_compositions": sorted({s["y1"] for s in self.states if 0 < s["y1"] < 1}),
             "references": references,
             "calibration": {str(t): len(pairs[0]) for t, pairs in self.calibration.items()},
             "area_ratios": self.area_ratios,
@@ -645,6 +683,12 @@ class Session:
         workflows of each form, so that a form with many variants has one vote. Agreement between
         forms is not evidence of accuracy.
 
+        The consensus selectivity uses the same vote on the selectivity (q1/q2)/(y1/y2) of each
+        workflow, in the logarithm of the selectivity, and its band is the 16th to 84th percentile
+        of the form medians. It is not the selectivity of the consensus loadings, which comes from
+        two medians that each workflow enters separately. ``at_states`` gives the consensus and its
+        band at the measured binary states of this temperature, with the measured values.
+
         If the session has measured binary states at this temperature, ``calibrated`` gives the
         consensus with weights of the forms from these states (see ``_calibrate``). ``uncertainty``
         is the relative uncertainty of the measured loadings of the two gases, in percent.
@@ -664,6 +708,10 @@ class Session:
         high = np.full((2, *shape), np.nan)
         distance = np.full(len(table), np.nan)
         coverage = np.zeros(len(table))
+        selectivity = {key: np.full(shape, np.nan) for key in ("S", "low", "high")}
+        binary = a.get("binary") or []
+        y_binary = np.array([s["y1"] for s in binary], dtype=float)
+        at_states = []
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", RuntimeWarning)
             if forms:
@@ -671,6 +719,30 @@ class Session:
                 consensus = np.nanmedian(by_form, axis=1)
                 low, high = np.nanpercentile(by_form, [16, 84], axis=1)
                 spread = 100 * (high - low) / (2 * consensus)
+                log_s = np.log(_selectivity(a["q"], a["y1"]))                  # workflow x P x y
+                s_form = np.stack([np.nanmedian(log_s[members], axis=0) for members in forms.values()])
+                selectivity["S"] = np.exp(np.nanmedian(s_form, axis=0))
+                selectivity["low"], selectivity["high"] = np.exp(np.nanpercentile(s_form, [16, 84], axis=0))
+                if binary:
+                    # The same votes at the measured binary states.
+                    qb = a["q_binary"]                                         # gas x workflow x state
+                    qb_form = np.stack([np.nanmedian(qb[:, members], axis=1) for members in forms.values()], axis=1)
+                    qb_mid = np.nanmedian(qb_form, axis=1)
+                    qb_low, qb_high = np.nanpercentile(qb_form, [16, 84], axis=1)
+                    sb_form = np.stack([np.nanmedian(np.log(_selectivity(qb[:, members], y_binary)), axis=0)
+                                        for members in forms.values()])
+                    sb_mid = np.exp(np.nanmedian(sb_form, axis=0))
+                    sb_low, sb_high = np.exp(np.nanpercentile(sb_form, [16, 84], axis=0))
+                    measured = np.array([[s.get(cli.REFERENCE[key], np.nan) for s in binary] for key in ("q1", "q2")],
+                                        dtype=float)
+                    s_measured = _selectivity(measured, y_binary)
+                    for k, s in enumerate(binary):
+                        at_states.append({
+                            "state_id": s["state_id"], "P": s["P_bar_abs"], "y1": s["y1"],
+                            "q1": qb_mid[0, k], "q2": qb_mid[1, k], "q1_range": [qb_low[0, k], qb_high[0, k]],
+                            "q2_range": [qb_low[1, k], qb_high[1, k]], "S": sb_mid[k], "S_range": [sb_low[k], sb_high[k]],
+                            "q1_ref": measured[0, k], "q2_ref": measured[1, k], "S_ref": s_measured[k],
+                        })
             valid = np.isfinite(consensus).all(axis=0) & (consensus > 0).all(axis=0)
             if valid.any():
                 relative = 100 * np.abs(a["q"] - consensus[:, None]) / consensus[:, None]
@@ -700,7 +772,8 @@ class Session:
             "nrmse_limit": bool(nrmse_limit), "calibrated": calibrated,
             "forms": {form: [table[n]["workflow"] for n in members] for form, members in forms.items()},
             "consensus": {"q1": consensus[0], "q2": consensus[1], "low": low, "high": high,
-                          "spread": combined, "spread_1": spread[0], "spread_2": spread[1]},
+                          "spread": combined, "spread_1": spread[0], "spread_2": spread[1],
+                          "selectivity": selectivity, "at_states": at_states},
             "representative": representative,
             "spread_summary": ({"median": float(np.median(finite)), "max": float(finite.max()),
                                 "fraction_below_5": float((finite < 5).mean())} if finite.size else None),
@@ -717,8 +790,10 @@ class Session:
         p_w exp(-1/2 sum_i,k (r / s_i)**2). The prior p_w is 1/n_F for the n_F admitted workflows of its form F, so
         that each form has the same prior weight (one vote per form) and the data can still select a variant within
         a form. The calibrated surface is the weighted geometric mean of the predictions, and the band is the
-        weighted 16th to 84th percentile. A workflow without a value at a measured state with a reference has no
-        weight. The leave-one-out error uses the weights from all other states for each state in turn.
+        weighted 16th to 84th percentile. The calibrated selectivity combines the selectivity of each workflow in
+        the same way, with the band found in the logarithm of the selectivity. A workflow without a value at a
+        measured state with a reference has no weight. The leave-one-out error uses the weights from all other
+        states for each state in turn.
         Returns None without measured states at this temperature.
         """
         binary = a.get("binary") or []
@@ -763,24 +838,28 @@ class Session:
 
         w = weights(list(range(len(picked))))
         surface = combine(grid, w)                                               # gas x P x y
-        low = np.full_like(surface, np.nan)
-        high = np.full_like(surface, np.nan)
-        for index in np.ndindex(surface.shape):
-            values = grid[(index[0], slice(None)) + index[1:]]
-            keep = np.isfinite(values) & (w > 0)
-            if keep.any():
-                order = np.argsort(values[keep])
-                v, ww = values[keep][order], w[keep][order]
-                position = (np.cumsum(ww) - 0.5 * ww) / ww.sum()
-                low[index], high[index] = np.interp([0.16, 0.84], position, v)
+        bands = [_weighted_band(grid[c], w) for c in range(2)]
+        low, high = np.stack([b[0] for b in bands]), np.stack([b[1] for b in bands])
+        # The selectivity of each workflow, combined with the same weights: the weighted geometric mean and the
+        # weighted 16th to 84th percentile in the logarithm of the selectivity.
+        s_grid = _selectivity(grid, a["y1"])                                     # workflow x P x y
+        s_surface = combine(s_grid[None], w)[0]
+        s_low, s_high = _weighted_band(s_grid, w, log=True)
+        y_picked = np.array([binary[k]["y1"] for k in picked], dtype=float)
+        s_at = _selectivity(at, y_picked)                                        # workflow x state
+        s_ref = _selectivity(ref, y_picked)                                      # state
         # Leave one state out: the weights from the other states predict the left-out state.
         held = np.full((2, len(picked)), np.nan)
+        s_held = np.full(len(picked), np.nan)
         if len(picked) > 1:
             for k in range(len(picked)):
-                held[:, k] = combine(at[:, :, k:k + 1], weights([j for j in range(len(picked)) if j != k]))[:, 0]
+                others = weights([j for j in range(len(picked)) if j != k])
+                held[:, k] = combine(at[:, :, k:k + 1], others)[:, 0]
+                s_held[k] = combine(s_at[None, :, k:k + 1], others)[0, 0]
         with np.errstate(divide="ignore", invalid="ignore"):
             held_error = np.where(usable, 100 * np.abs(held - ref) / ref, np.nan)
             own_error = np.where(both, 100 * np.abs(at - ref[:, None, :]) / ref[:, None, :], np.nan)
+            s_held_error = np.where(np.isfinite(s_ref), 100 * np.abs(s_held - s_ref) / s_ref, np.nan)
         mean = lambda x: float(np.nanmean(x)) if np.isfinite(x).any() else None
         # The admitted workflow closest to the calibrated surface.
         closest, best_distance = None, math.inf
@@ -808,9 +887,11 @@ class Session:
             "forms": sorted(({"form": f, "weight": v} for f, v in by_form.items()), key=lambda row: -row["weight"]),
             "workflows": workflows, "n_effective": float(1.0 / np.sum(w ** 2)),
             "q1": surface[0], "q2": surface[1], "low": low, "high": high,
+            "selectivity": {"S": s_surface, "low": s_low, "high": s_high},
             "representative": closest, "representative_distance": best_distance if closest else None,
             "leave_one_out": [mean(held_error[c]) for c in range(2)],
-            "held_out": held,
+            "leave_one_out_selectivity": mean(s_held_error),
+            "held_out": held, "held_out_selectivity": s_held,
         }
 
     def reports(self, *, factor=2.0, floor=1.0, nrmse_limit=False, overrides=None, n_suggest=6,
@@ -887,7 +968,7 @@ class Session:
         self._select(temperature)
         temperatures = sorted(self._analyses) if temperature is None else [temperature]
         fields = ["material", "component_1", "component_2", "T_K", "P_bar_abs", "y1", "f1_bar", "f2_bar",
-                  "source", "q1_mol_kg", "q2_mol_kg", "status"]
+                  "source", "q1_mol_kg", "q2_mol_kg", "selectivity", "selectivity_low", "selectivity_high", "status"]
         if workflow == "Wilkins_selected":
             fields += [*_WILKINS_RECORDED, *_WILKINS_BOUNDS, "wilkins_candidates"]
         names = {OK: "ok", EXTRAPOLATED: "extrapolated", NO_PREDICTION: "outside_pure_range",
@@ -900,15 +981,19 @@ class Session:
                 if not report["calibrated"]:
                     raise ValueError(f"No calibrated consensus at {report['temperature']} K: it needs measured binary states")
                 q1, q2 = report["calibrated"]["q1"], report["calibrated"]["q2"]
+                sel = report["calibrated"]["selectivity"]
                 source, status = "calibrated consensus", None
             elif workflow is None:
                 q1, q2 = report["consensus"]["q1"], report["consensus"]["q2"]
+                sel = report["consensus"]["selectivity"]
                 source, status = "consensus", None
             else:
                 if workflow not in report["workflows"]:
                     raise ValueError(f"{workflow} is not part of the analysis")
                 w = report["workflows"].index(workflow)
                 q1, q2, status, source = report["q1"][w], report["q2"][w], report["status"][w], workflow
+                sel = {"S": _plain(_selectivity(np.array([q1, q2], dtype=float), report["y1"])), "low": None, "high": None}
+            cell = lambda key, i, j: "" if sel[key] is None or sel[key][i][j] is None else sel[key][i][j]
             for i, pressure in enumerate(report["P"]):
                 for j, y in enumerate(report["y1"]):
                     provenance = {}
@@ -921,7 +1006,8 @@ class Session:
                                  "f1_bar": pressure * y, "f2_bar": pressure * (1 - y), "source": source,
                                  "q1_mol_kg": "" if q1[i][j] is None else q1[i][j],
                                  "q2_mol_kg": "" if q2[i][j] is None else q2[i][j],
-                                 "status": state_status})
+                                 "selectivity": cell("S", i, j), "selectivity_low": cell("low", i, j),
+                                 "selectivity_high": cell("high", i, j), "status": state_status})
         return _csv_text(fields, rows)
 
     def suggestions_csv(self, suggestions, *, temperature=None):

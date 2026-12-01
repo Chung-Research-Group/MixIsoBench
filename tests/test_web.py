@@ -85,6 +85,8 @@ class WorkbenchDriver(unittest.TestCase):
         self.assertEqual(info["references"], {"q1": 3, "q2": 2, "q_total": 3})
         self.assertEqual(info["state_pressures"], sorted({1.0, 2.0, 3.0, 5.0} & set(info["state_pressures"])))
         self.assertEqual(len(info["state_pressures"]), len({s["P_bar_abs"] for s in self.session.states}))
+        # The compositions of the binary states between the pure gases: the page adds them to the grid if they are few.
+        self.assertEqual(info["state_compositions"], sorted({s["y1"] for s in self.session.states if 0 < s["y1"] < 1}))
         catalog = {row["workflow"]: row for row in self.session.catalog()}
         self.assertEqual(len(catalog), 112)
         margules = [row for row in catalog.values() if "Margules" in row["activity_label"]]
@@ -241,6 +243,53 @@ class WorkbenchDriver(unittest.TestCase):
         plain.analyze(["IAST_L", "DSL_free_aligned"], 300.0, self.pressures, self.y1)
         self.assertIsNone(plain.report()["calibrated"])
 
+    def test_consensus_selectivity(self):
+        # The vote of the loadings, applied to log S of each workflow: the median over the workflows of a form,
+        # then the median over the forms. The band is the 16th to 84th percentile of the form medians.
+        r = self.report
+        sel = {key: np.array(r["consensus"]["selectivity"][key], dtype=float) for key in ("S", "low", "high")}
+        y = np.array(r["y1"])
+        index = {wf: n for n, wf in enumerate(r["workflows"])}
+        q = np.array([r["q1"], r["q2"]], dtype=float)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            log_s = np.log((q[0] / q[1]) / (y / (1 - y)))
+        by_form = np.array([np.median(log_s[[index[wf] for wf in members]], axis=0) for members in r["forms"].values()])
+        inner = (y > 0) & (y < 1)
+        np.testing.assert_allclose(sel["S"][:, inner], np.exp(np.median(by_form, axis=0))[:, inner], rtol=1e-12)
+        np.testing.assert_allclose(sel["low"][:, inner], np.exp(np.percentile(by_form, 16, axis=0))[:, inner], rtol=1e-12)
+        self.assertTrue(np.isnan(sel["S"][:, ~inner]).all())
+        self.assertTrue(((sel["low"] <= sel["S"] * (1 + 1e-12)) & (sel["S"] <= sel["high"] * (1 + 1e-12)))[:, inner].all())
+        # At the measured binary states: the same vote, and the measured selectivity.
+        states = r["consensus"]["at_states"]
+        self.assertEqual([s["state_id"] for s in states], ["check-1", "check-2", "check-3", "check-4"])
+        # check-3 has a reference loading of gas 1 only and check-4 only the total: neither has a measured selectivity.
+        self.assertEqual([s["S_ref"] is None for s in states], [False, False, True, True])
+        for s in states:
+            if s["S_ref"] is not None:
+                self.assertAlmostEqual(s["S_ref"], s["q1_ref"] / s["q2_ref"] / (s["y1"] / (1 - s["y1"])))
+            self.assertLessEqual(s["S_range"][0], s["S"] * (1 + 1e-12))
+            self.assertLessEqual(s["S"], s["S_range"][1] * (1 + 1e-12))
+        # Extended Langmuir with a common capacity has S = b1/b2 at every state. With one form the band has no width.
+        session = Session(read("pure_1.csv"), read("pure_2.csv"))
+        session.analyze(["EL_common"], 300.0, self.pressures, self.y1)
+        one = session.report()["consensus"]["selectivity"]
+        s = np.array(one["S"], dtype=float)[:, inner]
+        self.assertLess(s.max() / s.min() - 1, 1e-9)
+        np.testing.assert_allclose(np.array(one["low"], dtype=float)[:, inner], s, rtol=1e-12)
+        np.testing.assert_allclose(np.array(one["high"], dtype=float)[:, inner], s, rtol=1e-12)
+        # The calibrated selectivity: the weights of the loadings, applied to log S. The two aligned dual-site
+        # workflows have the equation of the synthetic data, so the left-out selectivity is close to the data.
+        cal = self.session.report(uncertainty=(0.01, 0.01))["calibrated"]
+        cs = {key: np.array(cal["selectivity"][key], dtype=float) for key in ("S", "low", "high")}
+        self.assertTrue(((cs["low"] <= cs["S"] * (1 + 1e-9)) & (cs["S"] <= cs["high"] * (1 + 1e-9)))[:, inner].all())
+        self.assertLess(cal["leave_one_out_selectivity"], 0.1)
+        self.assertEqual(len(cal["held_out_selectivity"]), 4)
+        rows = list(csv.DictReader(io.StringIO(self.session.surface_csv(calibrated=True, uncertainty=(0.01, 0.01)))))
+        j = int(np.flatnonzero(inner)[0])
+        row = next(row for row in rows if abs(float(row["y1"]) - y[j]) < 1e-12)
+        self.assertAlmostEqual(float(row["selectivity"]), cs["S"][0, j])
+        self.assertAlmostEqual(float(row["selectivity_low"]), cs["low"][0, j])
+
     def test_tabulated_pure_inputs_do_not_set_the_pure_fit_limit(self):
         # Cook_Basmadjian and the tabulated control reproduce the pure tables: their pure-fit NRMSE is zero.
         # The limit comes from the best workflow that fits an equation to the pure data.
@@ -275,11 +324,20 @@ class WorkbenchDriver(unittest.TestCase):
     def test_exports(self):
         lines = self.session.surface_csv().strip().splitlines()
         self.assertEqual(lines[0], "material,component_1,component_2,T_K,P_bar_abs,y1,f1_bar,f2_bar,source,"
-                                   "q1_mol_kg,q2_mol_kg,status")
+                                   "q1_mol_kg,q2_mol_kg,selectivity,selectivity_low,selectivity_high,status")
         self.assertEqual(len(lines), 1 + 25)
         self.assertIn(",consensus,", lines[1])
         one = self.session.surface_csv("IAST_DSL").strip().splitlines()
         self.assertTrue(one[1].endswith(",ok"))
+        # A workflow row has its own selectivity and no band; a pure-gas row (y1 = 0 or 1) has no selectivity.
+        rows = list(csv.DictReader(io.StringIO(self.session.surface_csv("IAST_DSL"))))
+        for row in rows:
+            y, q1, q2 = float(row["y1"]), float(row["q1_mol_kg"]), float(row["q2_mol_kg"])
+            if 0 < y < 1:
+                self.assertAlmostEqual(float(row["selectivity"]), q1 / q2 / (y / (1 - y)), places=9)
+            else:
+                self.assertEqual(row["selectivity"], "")
+            self.assertEqual((row["selectivity_low"], row["selectivity_high"]), ("", ""))
         with self.assertRaises(ValueError):
             self.session.surface_csv("LV2")
         states = self.session.suggestions_csv(self.report["suggestions"]).strip().splitlines()

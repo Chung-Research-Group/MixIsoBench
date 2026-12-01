@@ -10,6 +10,13 @@ const KEY = { row: 17, sample: 32, pad: 9 };
 const LEGEND_GAP = 10;
 const CLEAR = 3;
 
+// The fill of a band series (band: true, with lo and hi in place of y): the range between two curves.
+const BAND_OPACITY = 0.18;
+
+// A band series as two line series (its edges) and the middle, for the domain and for the legend placement.
+const edges = (s) => [{ ...s, y: s.lo }, { ...s, y: s.hi }, { ...s, y: s.lo.map((v, i) => (fin(v) && fin(s.hi[i]) ? 0.5 * (v + s.hi[i]) : NaN)) }];
+const asLines = (series) => series.flatMap((s) => (s.band ? edges(s).map((e) => ({ ...e, band: false })) : [s]));
+
 // The open circle of a point series, or of the markers of a line (marker: true).
 const ring = (s) => ({ r: s.r || 4, strokeWidth: s.r ? 1.3 : 2 });
 
@@ -17,6 +24,7 @@ const ring = (s) => ({ r: s.r || 4, strokeWidth: s.r ? 1.3 : 2 });
 function Sample({ s, x = 16, y = 0 }) {
   const circle = <circle cx={x} cy={y} r={s.r ? s.r + 0.7 : 4} fill="#fff" stroke={s.color} strokeWidth={s.r ? 1.4 : 2} />;
   if (s.points) return circle;
+  if (s.band) return <rect x={x - 10} y={y - 5} width={20} height={10} fill={s.color} opacity={s.opacity || BAND_OPACITY} />;
   return (
     <>
       <line x1={x - 10} x2={x + 10} y1={y} y2={y} stroke={s.color} strokeWidth={s.width || 2} strokeDasharray={s.dash} opacity={s.opacity || 1} />
@@ -82,7 +90,8 @@ export default function LineChart({ title, series, xlabel, ylabel, xlog, ylog, x
   const ok = (x, y) => fin(x) && fin(y) && (!xlog || x > 0) && (!ylog || y > 0);
   const xs = [];
   const ys = [];
-  for (const s of series) s.x.forEach((x, i) => ok(x, s.y[i]) && (xs.push(x), ys.push(s.y[i])));
+  const lines = asLines(series);
+  for (const s of lines) s.x.forEach((x, i) => ok(x, s.y[i]) && (xs.push(x), ys.push(s.y[i])));
 
   const keys = series
     .map((s, i) => [s, i])
@@ -131,7 +140,19 @@ export default function LineChart({ title, series, xlabel, ylabel, xlog, ylog, x
     const xMiddle = Math.min(w / 2, xFactor ? w - xFactor - 10 - xWidth / 2 : Infinity, W - m.l - 4 - xWidth / 2);
     const lw = KEY.sample + Math.max(0, ...keys.map((s) => mathWidth(s.label, TEXT.legend))) + KEY.pad;
     const lh = KEY.pad + keys.length * KEY.row;
-    const corner = keys.length && !below ? legendCorner(legendAt, [lw, lh], [w, h], dataPoints(series, ok, X, Y, w, h)) : null;
+    const corner = keys.length && !below ? legendCorner(legendAt, [lw, lh], [w, h], dataPoints(lines, ok, X, Y, w, h)) : null;
+    // The closed outline of a band: along hi, then back along lo, one polygon for each run of valid points.
+    const bandPath = (s) => {
+      let d = "";
+      let run = [];
+      const close = () => {
+        if (run.length > 1) d += "M" + [...run.map((i) => [X(s.x[i]), Y(s.hi[i])]), ...run.reverse().map((i) => [X(s.x[i]), Y(s.lo[i])])].map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join("L") + "Z";
+        run = [];
+      };
+      s.x.forEach((x, i) => (ok(x, s.lo[i]) && ok(x, s.hi[i]) ? run.push(i) : close()));
+      close();
+      return d;
+    };
     if (keys.length && !corner) below = true;
     const tick = (major) => (major ? 6 : 3.5);
     const tickMarks = (positions, major, axis) =>
@@ -161,7 +182,12 @@ export default function LineChart({ title, series, xlabel, ylabel, xlog, ylog, x
           <rect width={w} height={h} fill="#fff" />
           <g clipPath={`url(#${clip})`}>
             {series.map((s, k) => {
-              if (s.points) return null;
+              if (!s.band) return null;
+              const d = bandPath(s);
+              return d ? <path key={"band" + k} d={d} fill={s.color} opacity={s.opacity || BAND_OPACITY} stroke="none" /> : null;
+            })}
+            {series.map((s, k) => {
+              if (s.points || s.band) return null;
               let d = "";
               let pen = false;
               s.x.forEach((x, i) => {

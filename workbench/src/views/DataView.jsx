@@ -179,7 +179,7 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
     </div>
   ) : null;
   const range = grid.pmin !== "" && grid.pmax !== "" ? `, ${grid.pmin} to ${grid.pmax} bar` : "";
-  const gridSummary = `${grid.np} pressures${range}, ${grid.log ? "log" : "linear"}; ${grid.ny} compositions, y1 ${grid.ymin} to ${grid.ymax}`;
+  const gridSummary = `${grid.np} pressures${range}, ${grid.log ? "log" : "linear"}; ${grid.ny} compositions, y1 ${grid.ymin} to ${grid.ymax}${grid.yextra ? `, also ${grid.yextra}` : ""}`;
   // What a run calculates: the selected workflows at each temperature of the run.
   const others = fitOn ? grid.extra.split(/[\s,;]+/).filter(Boolean).map(Number).filter((t) => t > 0) : [];
   const nT = new Set([...grid.temps.map(parseFloat), ...others]).size;
@@ -420,6 +420,10 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
             <NumberField label="y1 min" value={grid.ymin} min={0} max={1} onCommit={(v) => onGrid({ ymin: v })} width={80} />
             <NumberField label="y1 max" value={grid.ymax} min={0} max={1} onCommit={(v) => onGrid({ ymax: v })} width={80} />
             <NumberField label="Compositions" value={grid.ny} min={3} max={41} step={1} onCommit={(v) => onGrid({ ny: v })} width={80} />
+            <label className="field">
+              <span><Term id="yextra">Also at y1</Term></span>
+              <input type="text" id="grid-yextra" value={grid.yextra || ""} placeholder="0.15, 0.5" onChange={(e) => onGrid({ yextra: e.target.value })} style={{ width: 120 }} />
+            </label>
             <span className="hint"><Term id="grid">About the grid</Term></span>
           </div>
         </Disclosure>

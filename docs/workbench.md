@@ -71,7 +71,7 @@ The page shows what the reader changed. **Save as CSV** writes the table that th
 
 **Help** on the page explains each control and each term. This section gives what each view calculates.
 
-**Data.** Load the tables, select the workflows and select **Run**. The default selection is the workflows that need only the pure isotherms. **Run** fits the workflows, calculates the surfaces and, if binary states are loaded, scores them. Each temperature has its own fits, thus the time of a run increases with the number of temperatures. The default pressure range is the range that the two pure isotherms cover at each selected temperature. If the binary states have six pressures or fewer, the grid also contains these pressures. The name of a model form is a link to the paper that first gave the model.
+**Data.** Load the tables, select the workflows and select **Run**. The default selection is the workflows that need only the pure isotherms. **Run** fits the workflows, calculates the surfaces and, if binary states are loaded, scores them. Each temperature has its own fits, thus the time of a run increases with the number of temperatures. The default pressure range is the range that the two pure isotherms cover at each selected temperature. If the binary states have six pressures or fewer, the grid also contains these pressures. If they have eight compositions or fewer, the grid also contains these compositions. **Also at y1** in the grid options adds compositions that you list, for example 0.15 for a flue gas. The name of a model form is a link to the paper that first gave the model.
 
 A greyed workflow does not have all its inputs. The list names the missing input under the workflow ID, and the tag shows the kind of input. The filter box above the list finds a workflow by ID, model form, fit or family.
 
@@ -92,7 +92,7 @@ A greyed workflow does not have all its inputs. The list names the missing input
 
 You can include or exclude a workflow by hand. **All columns** adds the number of grid states outside the pure range, the number of temperatures at which the workflow passes, and ΔH or ΔU of the temperature fit. Two charts show the pure-component limit of the selected workflow with the pure data. At a temperature without pure data, the pure-fit NRMSE compares the fit with the pure data of all temperatures.
 
-**Surface.** The two maps show the loading of each gas as a function of total pressure and composition, for the selected workflow or for the consensus. Click a map to move the cross-sections: loading as a function of pressure at one composition, and loading as a function of composition at one pressure. The downloads write the grid with the two loadings and the partial fugacities, for one temperature or for all temperatures. If the run has more than one temperature, two more charts show the loading at the selected state as a function of temperature.
+**Surface.** The two maps show the loading of each gas as a function of total pressure and composition, for the selected workflow or for the consensus. Click a map to move the cross-sections: loading as a function of pressure at one composition, and loading as a function of composition at one pressure. The downloads write the grid with the two loadings and the partial fugacities, for one temperature or for all temperatures. Two more cross-sections show the selectivity (x1/x2) / (y1/y2): as a function of total pressure at the selected composition, as in the selectivity curves of experimental papers, and as a function of composition at the selected pressure. They show the consensus selectivity with its band, the selected source and the binary states. The thin lines are the admitted workflows; the axes fit the band, so some lines leave the chart. The switch **Consensus band** shows or hides the band in the selectivity charts of the Surface and Diagrams views. If the run has more than one temperature, two more charts show the loading at the selected state as a function of temperature.
 
 **Diagrams.** The view shows four charts at the selected temperature for the selected workflow, the consensus and a maximum of four workflows that you add:
 
@@ -103,9 +103,13 @@ You can include or exclude a workflow by hand. **All columns** adds the number o
 
 Rings show the binary reference loadings near the selected pressure or composition.
 
+In the two selectivity charts, the consensus line is the consensus selectivity. Each workflow gives its own selectivity. Each model form takes the median of the selectivities of its admitted workflows, and the consensus is the median of these form medians. The medians and percentiles use the logarithm of the selectivity. The grey band is the 16th to 84th percentile of the form medians. The consensus selectivity is not the selectivity of the consensus loadings: each loading has its own median. If the run has binary states at this temperature, the charts also show the calibrated selectivity and its band, with the weights of the calibrated consensus.
+
 **Consensus.** The consensus surface is the median over model forms. Each form first takes the median of its admitted workflows. Thus a form with many variants has one vote. The representative is the admitted workflow nearest to the consensus surface. The view shows a map of the spread between the forms, the distance of each workflow to the consensus, and the grid states with the largest spread (**States to measure**). If the run has more than one temperature, a table gives the result at each temperature. A process uses one model in its full temperature range. Thus the table also gives the number of workflows that pass the screen at each temperature and, of these, the workflow nearest to the consensus on average.
 
 **Calibrated with binary states.** If the **Binary states** table has measured loadings at the temperature of the view, the Consensus view also gives a calibrated consensus. Each admitted workflow gets a weight from its error at these states, compared with the relative uncertainty of the measured loadings that you give for each gas (default 10%). Before the comparison, each model form has the same weight, shared by its admitted workflows. The calibrated surface is the weighted geometric mean of the workflows. The panel gives the weight and the error of each workflow, the effective number of workflows, and the error at a left-out state: each state in turn is predicted with the weights from the other states. **Calibrated surface** opens the surface. The weights use only the binary states of the table, so check the result at the pressures and compositions that you will use. [Equations and the CALF-20 check](models/calibrated-consensus.md)
+
+**Selectivity at the binary states.** This table of the Consensus view gives, for each binary state at this temperature, the measured selectivity, the consensus selectivity and its band. With calibration, the last column is the selectivity at the state from the weights of the other states. The note above the table counts the states where the measured selectivity is inside the band.
 
 **Ranking.** If the binary states have reference loadings, this view ranks the workflows on the states that all compared workflows support. It gives the MAPE or the MAE of each gas and of the total loading. The three downloads are the same tables as the output files of `mixisobench predict`.
 
@@ -147,6 +151,7 @@ A process calculation with each candidate workflow is the final test of a select
 | Negative eigenvalue | The symmetric part of the response matrix ∂n_i/∂ln f_j has a negative eigenvalue. The page calculates the matrix by central differences at each second grid node. |
 | Outside pure range | The prediction uses a pure-component fugacity outside the measured range of that gas. |
 | Spread | Half the difference between the 84th and the 16th percentile of the form medians, as a percentage of the consensus loading. |
+| Selectivity band | The 16th to 84th percentile of the form medians of the selectivity, found in the logarithm of the selectivity. |
 | Distance | Mean over the grid of the two component deviations from the consensus surface. |
 
 ## Limits
@@ -155,7 +160,7 @@ A process calculation with each candidate workflow is the final test of a select
 - The heat fit uses one heat for each gas. This heat does not change with loading or temperature.
 - With the site energies, only the Langmuir and dual-site Langmuir workflows have a temperature term. The other workflows then give results only at the temperatures of the pure data.
 - Gas-phase fugacities are ideal: f1 = y1 P and f2 = (1 − y1) P.
-- The grid has a maximum of 41 pressures and 41 compositions.
+- The grid has a maximum of 41 pressures and 41 compositions, and up to 8 more compositions from the binary states and the list.
 - The EES and generalized Langmuir workflows use component 1 and component 2 differently. Their predictions change if you exchange the two pure files.
 
 ## Use the driver from Python
