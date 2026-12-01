@@ -1,6 +1,44 @@
 <h1><img src="docs/assets/mixisobench-logo.png" alt="MixIsoBench" width="430"></h1>
 
-Predict binary adsorption from two pure isotherms. Add independent mixture measurements or simulation results to see which models predict each component accurately over your operating range.
+MixIsoBench predicts binary gas adsorption from the pure isotherms of the two gases. It fits a catalogue of mixture models to your pure data and calculates the loading of each gas at the temperatures, pressures and gas compositions that you specify. Add independent mixture measurements or simulation results to see which models predict each component accurately over your operating range. Use the command line tool `mixisobench`, the browser app or the Python package `mixture_isotherms`.
+
+## Install
+
+MixIsoBench needs Python 3.10 or later. Clone the repository and install the package:
+
+```sh
+git clone https://github.com/Chung-Research-Group/MixIsoBench.git
+cd MixIsoBench
+python -m pip install .
+```
+
+The installation adds the command `mixisobench`. For the tests, install with `python -m pip install ".[test]"` and run `python -m pytest`.
+
+## Quick start
+
+Predict the synthetic CO₂/CH₄ example with three workflows:
+
+```sh
+mixisobench predict --pure-1 examples/synthetic/pure_1.csv --pure-2 examples/synthetic/pure_2.csv --states examples/synthetic/validation.csv --workflow IAST_L --workflow DSL_free_aligned --workflow DSL_free_crossed --output predictions.csv --comparison comparison.csv
+```
+
+`predictions.csv` gives the loading of each gas for each workflow and state, and `comparison.csv` gives the MAE and MAPE of each workflow, with ranks, on the reference loadings that all the compared workflows support.
+
+| To | Do this |
+| --- | --- |
+| Use your own data | Supply two pure isotherms (`T_K`, `f_bar`, `q_mol_kg`) and a table of states (`T_K`, `P_bar_abs`, `y1`, optional reference loadings). See [input files and units](examples/synthetic/README.md) and [AIF input files](docs/workbench.md#aif-files). |
+| Select all numbered workflows | Use `--workflow all`. `mixisobench workflows --format grouped` lists the catalogue. |
+| Calibrate the models that need binary data | Use `--calibration` with independent binary states that give both component loadings. |
+| Compare models without binary data | Compare the predictions. The column `outside_pure_range` shows extrapolation. See [select a workflow without binary data](docs/workbench.md#select-a-workflow-without-binary-data). |
+| Fit a temperature term or the heat of adsorption | Supply pure isotherms at two temperatures or more. Use `--temperature-fit heat` or `mixisobench heat`. See [temperature fit](docs/workbench.md#temperature-fit). |
+
+## Browser app
+
+```sh
+mixisobench app
+```
+
+The command writes `mixisobench-workbench.html` and opens it. The page runs this package in your browser, so your data stay on your computer. Load two pure isotherms and select workflows. The page draws the loading surfaces, screens the workflows, shows where the model forms disagree and ranks the workflows against binary reference loadings. [Workbench guide](docs/workbench.md) · [Streamlit app](app/README.md)
 
 ## Models
 
@@ -23,28 +61,29 @@ The catalogue contains **97 workflows for 55 models in eight families**. Each wo
 Three ingredients occur in more than one family: non-ideal mixing (35 workflows), surface heterogeneity (22) and a size effect (23). [Attributes](docs/workflows.md#attributes-across-families)
 <!-- model-index:end -->
 
-## Run a comparison
+## Examples
 
-Select `Wilkins_selected` (workflow 67) to fit the pure isotherms and predict mixture loadings. With several possible site assignments the workbench shows their loading ranges. Independent mixture data can select a pairing. [Run the F-200 CO₂/H₂O example](examples/wilkins/f200/README.md) · [Selection criteria and inputs](docs/models/wilkins.md)
+The standard examples use two pure isotherms and a table of states.
 
-For [RAST–Margules](docs/models/rast-margules.md), select 55 or 62 for fitted spreading-pressure damping, 68 or 69 for composition-only activities, or 70 to determine damping from the pure saturation capacities. All five compare both gas loadings at conditions held out from binary calibration.
+| Example | System | Use it to |
+| --- | --- | --- |
+| [Synthetic](examples/synthetic/README.md) | CO₂/CH₄, synthetic two-site Langmuir data, 300 K | Learn the input files, binary calibration and the scores |
+| [CALF-20](examples/calf20_co2_n2/README.md) | CO₂/N₂ on structured CALF-20, measured (Nguyen et al., 2022) | Test the workflows on measured pure isotherms and binary loadings |
 
-```sh
-python -m pip install .
-mixisobench predict --pure-1 examples/synthetic/pure_1.csv --pure-2 examples/synthetic/pure_2.csv --states examples/synthetic/validation.csv --workflow IAST_L --workflow DSL_free_aligned --workflow DSL_free_crossed --output predictions.csv --comparison comparison.csv
-```
+The special cases need more inputs or a separate calculator.
 
-Use `--workflow all` to select the catalogue. Supply independent binary observations when a model needs calibration. The comparison reports loading errors on shared evaluation conditions. With pure data alone you can compare predictions and identify extrapolation. [Input files and units](examples/synthetic/README.md) · [AIF input files](docs/workbench.md#aif-files) · [Temperature fit and heat of adsorption](docs/workbench.md#temperature-fit) · [Measured CALF-20 example](examples/calf20_co2_n2/README.md)
+| Example | System | Calculation |
+| --- | --- | --- |
+| [Generalized BET](examples/special/gbet_anatase) | O₂/N₂ on anatase, 78.2 K | `gBET_VLE` with dew-point inputs |
+| [Grant–Manes](examples/special/grant_manes) | Ethane/ethylene on BPL activated carbon, 212.7 K | Adsorption potential calculator for vapour mixtures |
+| [Wilkins F-200](examples/special/wilkins_f200) | CO₂/H₂O on F-200 alumina, 303.15 K | `Wilkins_selected` (workflow 67) and its site pairing |
+| [Zeolite models](examples/special/zeolite_models) | O₂/N₂ and CO/N₂ on zeolite 5A | Structural inputs for `Nitta_heterogeneous` and `Ruthven_cage` |
 
-The package also includes three specialist calculators: [Grant–Manes for mixed vapours](docs/models/grant-manes.md), [Okazaki for wet activated carbon](docs/models/wet-carbon.md) and [CO₂ uptake on prehydrated 13X](docs/prehydrated-13x.md). Their guides give the additional measurements and input units.
+The [examples index](examples/README.md) gives the files and the commands of each example.
 
-## Use a browser app
+## Documentation
 
-```sh
-mixisobench app
-```
-
-The command writes `mixisobench-workbench.html` and opens it. The page runs this package in your browser, so your data stay on your computer. Load two pure isotherms and select workflows. The page draws the loading surfaces, screens the workflows, shows where the model forms disagree and ranks the workflows against binary reference loadings. [Workbench guide](docs/workbench.md) · [Streamlit app](app/README.md)
+The [documentation index](docs/README.md) lists the guides, the model notes and the literature survey. The package also includes three specialist calculators with their own inputs: [Grant–Manes for mixed vapours](docs/models/grant-manes.md), [Okazaki for wet activated carbon](docs/models/wet-carbon.md) and [CO₂ uptake on prehydrated 13X](docs/prehydrated-13x.md).
 
 ## License
 
