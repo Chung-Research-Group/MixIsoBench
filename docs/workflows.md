@@ -1,10 +1,10 @@
 # Binary adsorption models
 
-99 workflows for 55 models in 8 families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
+111 workflows for 62 models in 8 families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
 
 A family is the framework that builds the mixture equilibrium: an explicit equation for competition on sites, pure reference states at the spreading pressure of the mixture, pure gas pressures at equal uptake, a lattice or a solution with vacancies, successive layers, an explicit equation with a correction for unequal capacities, an equation of state for a mobile two-dimensional adsorbed phase, or a Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites. A variant stays in the family of its parent equation. Three ingredients occur in more than one family. The registry gives them as attributes; see [Attributes across families](#attributes-across-families).
 
-![Eight approaches to mixture adsorption, in the order of the first registered model: competition for sites (1931), adsorbed solutions (1965), pure-gas pressures at equal uptake (1965), lattice occupancy (1973), successive layers (1978), unequal molecular footprints (1981), a mobile two-dimensional fluid (1991) and local composition (2022).](assets/model-families.svg)
+![Eight approaches to mixture adsorption, in the order of the first registered model: competition for sites (1931), adsorbed solutions (1965), pure-gas pressures at equal uptake (1965), lattice occupancy (1973), successive layers (1978), unequal molecular footprints (1981), a mobile two-dimensional fluid (1986) and local composition (2022).](assets/model-families.svg)
 
 ## Langmuir-type forms
 
@@ -12,11 +12,13 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | --- | --- | --- |
 | Extended Langmuir | [Markham & Benton (1931)](https://doi.org/10.1021/ja01353a013) | `EL_free`, `EL_common` |
 | Loading-ratio correlation (LRC) | [Yon & Turnock (1971)](https://books.google.com/books?id=B0VHAQAAIAAJ&pg=PA75) | `LRC_free`, `LRC_consistent` |
+| Heterogeneous extended Langmuir, correlated Gaussian energies | [Jaroniec & Rudziński (1975)](https://doi.org/10.1016/0039-6028(75)90093-X) | `JR_Gaussian_rho` |
 | Competitive Toth | [Jaroniec & Tóth (1976)](https://doi.org/10.1007/BF01753693) | `Toth_common_exponent_free_q`, `Toth_consistent` |
 | Extended Jovanović | [Jabłoński (1984)](https://doi.org/10.1007/BF00810002) | `Jovanovic_mixture` |
 | Heterogeneous extended Langmuir, matched energies | [Marczewski, Deryło-Marczewska & Jaroniec (1989)](https://doi.org/10.1007/BF00809278) | `HEL_matched_U` |
 | Heterogeneous extended Langmuir (AHEL, uniform energies) | [Kapoor, Ritter & Yang (1990)](https://doi.org/10.1021/la00093a022) | `AHEL_uniform` |
 | Extended dual-site Langmuir (EDSL) | [Mathias et al. (1996)](https://doi.org/10.1021/ie950291y) | `DSL_free_aligned`, `DSL_free_crossed`, `DSL_common_aligned`, `DSL_common_crossed`, `DSL_common_EES` |
+| Independent co-adsorption with volume exclusion (Dubinin) | [Stoeckli, Wintgens, Lavanchy & Stöckli (1997)](https://doi.org/10.1177/026361749701500904) | `ICA_DA` |
 | Multiregion extended Langmuir (MREL) | [Bai & Yang (2001)](https://doi.org/10.1006/jcis.2001.7563) | `MREL` |
 | Extended Sips–Henry | [Dilipkumar, Shukla, Zhao & Farooq (2025)](https://doi.org/10.1016/j.ces.2025.121663) | `SipsHenry_dry` |
 
@@ -24,12 +26,14 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 
 | Model | Formulation source | Workflow IDs |
 | --- | --- | --- |
-| Ideal adsorbed solution theory (IAST) | [Myers & Prausnitz (1965)](https://doi.org/10.1002/aic.690110125) | `IAST_L`, `IAST_DSL`, `IAST_S`, `IAST_T`, `IAST_T_generalized`, `IAST_tL`, `IAST_JS`, `IAST_U`, `IAST_OM`, `IAST_F`, `IAST_VSM`, `IAST_explicit_FR`, `IAST_explicit_TM`, `Franses_MLIAS`, `IAST_MD`, `IAST_MD2` |
+| Ideal adsorbed solution theory (IAST) | [Myers & Prausnitz (1965)](https://doi.org/10.1002/aic.690110125) | `IAST_L`, `IAST_DSL`, `IAST_S`, `IAST_T`, `IAST_T_generalized`, `IAST_tL`, `IAST_JS`, `IAST_U`, `IAST_OM`, `IAST_F`, `IAST_VSM`, `IAST_explicit_FR`, `IAST_explicit_TM`, `Franses_MLIAS`, `IAST_MD`, `IAST_MD2`, `IAST_explicit_IFS`, `IAST_kmer_1D`, `IAST_DR`, `IAST_DA` |
 | RAST (Talu SPD) | [Talu & Zwiebel (1986)](https://doi.org/10.1002/aic.690320805) | `RAST_DSL_SPD` |
 | Heterogeneous ideal adsorbed solution (HIAS) | [Valenzuela, Myers, Talu & Zwiebel (1988)](https://doi.org/10.1002/aic.690340306) | `HIAS_binomial` |
+| Heterogeneous ideal adsorbed solution theory | [Moon & Tien (1988)](https://doi.org/10.1016/0009-2509(88)80050-2) | `HIAS_U_matched`, `HIAS_U_SM` |
 | Real adsorbed solution theory (RAST), damped Wilson | [Talu & Myers (1988)](https://doi.org/10.1002/aic.690341114) | `RAST_DSL`, `RAST_T`, `RAST_T_generalized` |
 | Modified IAST (Gibbs integral from the working pressure) | [Gamba, Rota, Storti, Carrà & Morbidelli (1989)](https://doi.org/10.1002/aic.690350609) | `IAST_modified_Gamba` |
 | Real adsorbed solution theory (RAST) | [Gamba, Rota, Storti, Carrà & Morbidelli (1989)](https://doi.org/10.1002/aic.690350609) | `RAST_Hildebrand` |
+| Potential-theory adsorbed solution (Rudziński) | [Rudziński, Nieszporek, Moon & Rhee (1995)](https://doi.org/10.1016/0009-2509(95)00100-J) | `PT_DA` |
 | RAST (symmetric Margules with damping, ABC) | [Siperstein & Myers (2001)](https://doi.org/10.1002/aic.690470520) | `RAST_DSL_ABC` |
 | RAST (asymmetric Margules without damping) | [Tondeur, Bonnot & Luo (2004)](https://doi.org/10.1023/B:ADSO.0000039871.54178.1b) | `RAST_DSL_Margules3_const` |
 | Virial excess mixing coefficient model (VEMC) | [Qi & LeVan (2005)](https://doi.org/10.1021/ie049110v) | `VEMC_T` |
@@ -63,6 +67,7 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | Multisite Langmuir | [Nitta et al. (1984)](https://doi.org/10.1252/jcej.17.39) | `multisite_Langmuir` |
 | Generalized statistical model | [Ruthven & Wong (1985)](https://doi.org/10.1021/i100017a005) | `Ruthven_generalized` |
 | VST, Flory–Huggins | [Cochran et al. (1985)](https://doi.org/10.1002/aic.690310214) | `VST_FH_original`, `VST_FH_shared` |
+| Multisite Langmuir with Bragg–Williams interactions | [Martinez & Basmadjian (1996)](https://doi.org/10.1016/S0009-2509(96)80004-2) | `MSL_W_binary` |
 | Multiregion multisite Langmuir (MR-MSL) | [Bai, Deng & Yang (2003)](https://doi.org/10.1021/la020838v) | `MR_MSL` |
 | Co-adsorption mean-field theory (CAMT) | [Kundu, Sillar & Sauer (2020)](https://doi.org/10.1039/C9SC03008E) | `CAMT_GM`, `CAMT_AM` |
 | Vacancy solution with adsorption NRTL (VSM–aNRTL) | [Santos, Reinehr, Borba & da Silva (2024)](https://doi.org/10.1016/j.seppur.2024.127000) | `VSM_aNRTL` |
@@ -73,6 +78,7 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | --- | --- | --- |
 | Double-associate model | [Jaroniec (1978)](https://doi.org/10.1007/BF01638300) | `Jaroniec_associates` |
 | Extended Hüttig | [Jabłoński & Paderewski (1981)](https://doi.org/10.1007/BF00901833) | `Huttig_mixture`, `Huttig_layerwise` |
+| Bilayer BET with an unlike stacking constant | [Garbacz, Dąbrowski & Jaroniec (1982)](https://doi.org/10.1016/0040-6090(82)90033-5) | `Garbacz_bilayer` |
 | Extended multilayer Jovanović | [Jabłoński (1984)](https://doi.org/10.1007/BF00810002) | `Jovanovic_multilayer` |
 | Extended single-site BET | [Gritti & Guiochon (2003)](https://doi.org/10.1016/S0021-9797(03)00332-1) | `BET_free`, `BET_common` |
 | Generalized BET (gBET) | [Hamid & Chen (2024)](https://doi.org/10.1021/acs.iecr.4c00666) | `gBET_VLE` |
@@ -91,6 +97,7 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 
 | Model | Formulation source | Workflow IDs |
 | --- | --- | --- |
+| Mobile adsorption on Gaussian energy patches (Hill–de Boer) | [Nakahara (1986)](https://doi.org/10.1016/0009-2509(86)87126-3) | `Nakahara_HdB` |
 | Mobile patchwise model | [Nitta, Yamaguchi, Tokunaga & Katayama (1991)](https://doi.org/10.1252/jcej.24.312) | `Nitta_mobile` |
 | Two-dimensional equation of state | [Zhou, Hall, Gasem & Robinson (1994)](https://doi.org/10.1021/ie00029a026) | `EOS2D_vdW`, `EOS2D_ZGR`, `EOS2D_Eyring`, `EOS2D_SRK`, `EOS2D_PR` |
 | Scaled-particle hard-disc mixture | [Franses, Siddiqui, Ahn, Chang & Wang (1995)](https://doi.org/10.1021/la00008a050) | `Franses_SPT` |
@@ -112,7 +119,7 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | aNRTL | Adsorbed solution theories, Thermodynamic Langmuir models, Lattice and exchange models, Multilayer forms | `aNRTL_tL_predictive`, `Chen_gL_predictive`, `Chen_gL`, `VSM_aNRTL`, `gBET_VLE`, `RAST_DSL_SPD_aNRTL` |
 | mNRTL | Adsorbed solution theories | `RAST_DSL_mNRTL` |
 | SPD | Adsorbed solution theories | `RAST_DSL_SPD` |
-| mean-field | Lattice and exchange models, Surface equations of state | `CAMT_GM`, `CAMT_AM`, `EOS2D_vdW`, `EOS2D_ZGR`, `EOS2D_Eyring`, `EOS2D_SRK`, `EOS2D_PR`, `Nitta_mobile` |
+| mean-field | Lattice and exchange models, Surface equations of state | `CAMT_GM`, `CAMT_AM`, `EOS2D_vdW`, `EOS2D_ZGR`, `EOS2D_Eyring`, `EOS2D_SRK`, `EOS2D_PR`, `Nitta_mobile`, `MSL_W_binary`, `Nakahara_HdB` |
 | ABC | Adsorbed solution theories | `RAST_DSL_ABC` |
 | van Laar | Adsorbed solution theories | `RAST_DSL_vanLaar` |
 | NRTL | Adsorbed solution theories | `RAST_T_Sochard_NRTL` |
@@ -128,7 +135,7 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | --- | --- | --- |
 | two-site | Langmuir-type forms, Size-corrected explicit forms, Multilayer forms, Adsorbed solution theories | `DSL_free_aligned`, `DSL_free_crossed`, `DSL_common_aligned`, `DSL_common_crossed`, `DSL_common_EES`, `SEI_DSL_aligned`, `SEI_DSL_crossed`, `DBET_free_aligned`, `DBET_free_crossed`, `DBET_common_aligned`, `DBET_common_crossed`, `DBET_common_EES`, `SIAST_DSL_aligned`, `SIAST_DSL_crossed`, `Wilkins_selected` |
 | regions | Langmuir-type forms, Lattice and exchange models | `MREL`, `MR_MSL` |
-| energy distribution | Langmuir-type forms, Adsorbed solution theories, Surface equations of state | `AHEL_uniform`, `HIAS_binomial`, `Nitta_mobile`, `HEL_matched_U` |
+| energy distribution | Langmuir-type forms, Adsorbed solution theories, Surface equations of state | `AHEL_uniform`, `HIAS_binomial`, `Nitta_mobile`, `HEL_matched_U`, `HIAS_U_matched`, `HIAS_U_SM`, `JR_Gaussian_rho`, `Nakahara_HdB` |
 | site types | Lattice and exchange models | `Nitta_heterogeneous` |
 
 **`size_effect`.** An explicit term or input for unequal molecular sizes or saturation capacities. The Flory–Huggins and UNIQUAC activity models also have size terms; these are in `nonideality`.
@@ -136,11 +143,11 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | Value | Families | Workflow IDs |
 | --- | --- | --- |
 | capacity correction | Size-corrected explicit forms | `LV2`, `dsEL_P1`, `dsEL_P2`, `dsEL_arithmetic`, `dsEL_geometric`, `SEI_DSL_aligned`, `SEI_DSL_crossed` |
-| multisite | Lattice and exchange models | `multisite_Langmuir`, `MR_MSL`, `Nitta_heterogeneous` |
+| multisite | Lattice and exchange models, Adsorbed solution theories | `multisite_Langmuir`, `MR_MSL`, `Nitta_heterogeneous`, `MSL_W_binary`, `IAST_kmer_1D` |
 | area ratio | Thermodynamic Langmuir models, Multilayer forms, Equal-loading correlations | `Chen_gL_predictive`, `Chen_gL`, `gBET_VLE`, `Masukawa` |
 | regions | Langmuir-type forms | `MREL` |
 | cage free volume | Lattice and exchange models | `Ruthven_cage` |
-| covolume | Surface equations of state | `EOS2D_vdW`, `EOS2D_ZGR`, `EOS2D_Eyring`, `EOS2D_SRK`, `EOS2D_PR`, `Franses_SPT`, `Nitta_mobile` |
+| covolume | Surface equations of state | `EOS2D_vdW`, `EOS2D_ZGR`, `EOS2D_Eyring`, `EOS2D_SRK`, `EOS2D_PR`, `Franses_SPT`, `Nitta_mobile`, `Nakahara_HdB` |
 
 ## Reading the provenance
 
