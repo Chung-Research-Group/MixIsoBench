@@ -45,18 +45,18 @@ DISPLAY = {
 
 # For each family: the framework that builds the mixture equilibrium, and examples for the README.
 FAMILY_NOTES = {
-    "Equal-loading correlations": ("pure gas pressures at equal uptake", "Cook–Basmadjian"),
+    "Equal-loading correlations": ("pure gas pressures at equal uptake", "Cook–Basmadjian, Kidnay–Myers, Masukawa–Kobayashi"),
     "Surface equations of state": ("an equation of state for a mobile two-dimensional adsorbed phase",
-                                   "Two-dimensional van der Waals, ZGR"),
+                                   "Two-dimensional van der Waals, ZGR, PR; scaled-particle hard discs"),
     "Langmuir-type forms": ("an explicit equation for competition on sites",
                             "Extended Langmuir, competitive Toth, dual-site Langmuir"),
     "Size-corrected explicit forms": ("an explicit equation with a correction for unequal capacities",
                                       "LeVan–Vermeulen, segregated explicit isotherm"),
     "Lattice and exchange models": ("a lattice or a solution with vacancies",
-                                    "Vacancy solution theory, multisite Langmuir"),
-    "Multilayer forms": ("successive layers", "Extended BET, generalized BET"),
+                                    "Vacancy solution theory, multisite Langmuir, statistical cage models"),
+    "Multilayer forms": ("successive layers", "Extended BET, generalized BET, extended Hüttig"),
     "Adsorbed solution theories": ("pure reference states at the spreading pressure of the mixture",
-                                   "IAST, RAST, segregated IAST"),
+                                   "IAST, explicit IAST, RAST, segregated IAST"),
     "Thermodynamic Langmuir models": ("a Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites",
                                       "Generalized Langmuir"),
 }
@@ -99,7 +99,7 @@ For dual-site BET, [workflow 67](models/wilkins.md) fits the pure isotherms and 
 
 For the physical inputs to the heterogeneous Nitta and Ruthven cage models, see the [century review](literature/century.md).
 
-Equations, inputs and the check against the source for these models: [site and occupancy fits](models/site-models.md) · [multiregion Langmuir](models/multiregion.md) · [heterogeneous surfaces](models/heterogeneous-surfaces.md) · [CAMT and VSM–aNRTL](models/camt-vsm-anrtl.md) · [generalized BET](models/gbet.md) · [composition-dependent RAST](models/sochard.md) · [virial excess mixing coefficients](models/vemc.md) · [two-dimensional equations of state](models/surface-eos.md)
+Equations, inputs and the check against the source for these models: [site and occupancy fits](models/site-models.md) · [multiregion Langmuir](models/multiregion.md) · [heterogeneous surfaces](models/heterogeneous-surfaces.md) · [CAMT and VSM–aNRTL](models/camt-vsm-anrtl.md) · [generalized BET](models/gbet.md) · [composition-dependent RAST](models/sochard.md) · [virial excess mixing coefficients](models/vemc.md) · [two-dimensional equations of state](models/surface-eos.md) · [workflows from the second literature search](models/literature-workflows.md)
 """
 
 

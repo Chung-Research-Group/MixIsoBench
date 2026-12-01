@@ -4,23 +4,23 @@ Predict binary adsorption from two pure isotherms. Add independent mixture measu
 
 ## Models
 
-The catalogue contains **73 workflows for 41 models in eight families**. Each workflow specifies its pure inputs, mixing rule and any independent measurements it requires. [Workflows and original papers](docs/workflows.md) · [Literature survey](docs/literature/README.md) · [Workflow CSV](src/mixture_isotherms/data/workflows.csv)
+The catalogue contains **97 workflows for 55 models in eight families**. Each workflow specifies its pure inputs, mixing rule and any independent measurements it requires. [Workflows and original papers](docs/workflows.md) · [Literature survey](docs/literature/README.md) · [Workflow CSV](src/mixture_isotherms/data/workflows.csv)
 
 <!-- model-index:start -->
 ![Eight approaches to mixture adsorption: competition for sites, unequal molecular footprints, lattice occupancy, successive layers, adsorbed solutions, local composition, pure-gas pressures at equal uptake, and a mobile two-dimensional fluid.](docs/assets/model-families.svg)
 
 | Family | Mixture equilibrium from | Models | Workflows | Examples |
 | --- | --- | ---: | ---: | --- |
-| [Langmuir-type forms](docs/workflows.md#langmuir-type-forms) | An explicit equation for competition on sites | 7 | 14 | Extended Langmuir, competitive Toth, dual-site Langmuir |
+| [Langmuir-type forms](docs/workflows.md#langmuir-type-forms) | An explicit equation for competition on sites | 9 | 16 | Extended Langmuir, competitive Toth, dual-site Langmuir |
 | [Size-corrected explicit forms](docs/workflows.md#size-corrected-explicit-forms) | An explicit equation with a correction for unequal capacities | 4 | 7 | LeVan–Vermeulen, segregated explicit isotherm |
-| [Lattice and exchange models](docs/workflows.md#lattice-and-exchange-models) | A lattice or a solution with vacancies | 8 | 11 | Vacancy solution theory, multisite Langmuir |
-| [Multilayer forms](docs/workflows.md#multilayer-forms) | Successive layers | 3 | 9 | Extended BET, generalized BET |
-| [Adsorbed solution theories](docs/workflows.md#adsorbed-solution-theories) | Pure reference states at the spreading pressure of the mixture | 16 | 27 | IAST, RAST, segregated IAST |
+| [Lattice and exchange models](docs/workflows.md#lattice-and-exchange-models) | A lattice or a solution with vacancies | 11 | 14 | Vacancy solution theory, multisite Langmuir, statistical cage models |
+| [Multilayer forms](docs/workflows.md#multilayer-forms) | Successive layers | 6 | 13 | Extended BET, generalized BET, extended Hüttig |
+| [Adsorbed solution theories](docs/workflows.md#adsorbed-solution-theories) | Pure reference states at the spreading pressure of the mixture | 18 | 35 | IAST, explicit IAST, RAST, segregated IAST |
 | [Thermodynamic Langmuir models](docs/workflows.md#thermodynamic-langmuir-models) | A Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites | 1 | 2 | Generalized Langmuir |
-| [Equal-loading correlations](docs/workflows.md#equal-loading-correlations) | Pure gas pressures at equal uptake | 1 | 1 | Cook–Basmadjian |
-| [Surface equations of state](docs/workflows.md#surface-equations-of-state) | An equation of state for a mobile two-dimensional adsorbed phase | 1 | 2 | Two-dimensional van der Waals, ZGR |
+| [Equal-loading correlations](docs/workflows.md#equal-loading-correlations) | Pure gas pressures at equal uptake | 3 | 3 | Cook–Basmadjian, Kidnay–Myers, Masukawa–Kobayashi |
+| [Surface equations of state](docs/workflows.md#surface-equations-of-state) | An equation of state for a mobile two-dimensional adsorbed phase | 3 | 7 | Two-dimensional van der Waals, ZGR, PR; scaled-particle hard discs |
 
-Three ingredients occur in more than one family: non-ideal mixing (28 workflows), surface heterogeneity (20) and a size effect (17). [Attributes](docs/workflows.md#attributes-across-families)
+Three ingredients occur in more than one family: non-ideal mixing (35 workflows), surface heterogeneity (22) and a size effect (23). [Attributes](docs/workflows.md#attributes-across-families)
 <!-- model-index:end -->
 
 ## Run a comparison
