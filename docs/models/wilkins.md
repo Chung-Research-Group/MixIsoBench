@@ -34,13 +34,6 @@ The single/dual implementation follows the F-200 procedure in Tables 7–8. It f
 
 With calibration, each candidate must give finite loadings at all calibration states. The program checks the evaluation and calibration files for overlap in temperature, pressure and composition. A numerical tie is reported with its alternatives. When several assignments remain, `wilkins_candidates` contains the two component loadings for each one. The reported limits are the extrema across the candidates, with no statistical confidence level.
 
-## Limits
-
-- The AICc criterion is a choice of the package. The original decision tree lets the investigator assess the fit. The criterion assumes independent residuals of equal variance within each gas. It selects among the fitted forms and does not establish an adsorption mechanism.
-- If the shared capacity of the single/dual procedure is questionable for another system, inspect the constrained fit.
-- For a manually entered observation, the program records the pairing as observation-informed. It cannot identify the measurements that the operator consulted. Use separate observations to evaluate that choice. Scores against the observations that selected a pairing describe the agreement on the selection data only.
-- The adaptive workflow can appear in prediction-error comparisons. It gives no additional vote to the DSBET model family in the consensus.
-
 ## Checks against the source: the F-200 example
 
 From the repository root:
@@ -50,3 +43,10 @@ mixisobench predict --workflow 67 --pure-1 examples/special/wilkins_f200/pure_CO
 ```
 
 This gives PP, PN and EES from the [published pure fits](../../examples/special/wilkins_f200/README.md). Add `--wilkins-decision examples/special/wilkins_f200/guide_inputs.json` to use the authors' nonideal-coadsorption observation. At 303.15 K and 45.1% relative humidity the resulting EES trial predicts 0.418 mol/kg CO₂ and 9.12 mol/kg water. A downloaded browser decision works with the same flag at a single temperature. For several temperatures, use a [material- and temperature-specific decision file](../../examples/special/wilkins_f200/model_inputs.json) with `--model-inputs`. Each entry overrides the assessment at its specified temperature. At other temperatures with both pure isotherms, MixIsoBench fits the pure models independently using AICc. The output records the pure forms, pairing and basis for each choice.
+
+## Limits
+
+- The AICc criterion is a choice of the package. The original decision tree lets the investigator assess the fit. The criterion assumes independent residuals of equal variance within each gas. It selects among the fitted forms and does not establish an adsorption mechanism.
+- If the shared capacity of the single/dual procedure is questionable for another system, inspect the constrained fit.
+- For a manually entered observation, the program records the pairing as observation-informed. It cannot identify the measurements that the operator consulted. Use separate observations to evaluate that choice. Scores against the observations that selected a pairing describe the agreement on the selection data only.
+- The adaptive workflow can appear in prediction-error comparisons. It gives no additional vote to the DSBET model family in the consensus.

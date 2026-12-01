@@ -33,6 +33,10 @@ The tests compare the three binary pairs in each of Figs. 5 and 6 of the authors
 
 [Ruthven, Loughlin & Holborow (1973)](https://doi.org/10.1016/0009-2509(77)80004-3) described the equilibrium in an ensemble of independent cavities. `Ruthven_cage` uses the original convention, which Eq. 3.102 of Ruthven's *Principles of Adsorption and Adsorption Processes* (1984, p. 80) gives again. The measured per-cage Henry constants include the confinement of the first molecule. The free-volume penalty applies when two or more molecules occupy a cage. The authors later tested this treatment for O₂, N₂, CO and CH₄ on 5A. [Ruthven (1976)](https://doi.org/10.1002/aic.690220419)
 
+For a pair of occupation numbers `(a,b)`, the unnormalized population is `(K1 p1)^a (K2 p2)^b / (a! b!)`, multiplied by `(1 - a v1/V - b v2/V)^(a+b)` when at least two molecules are present. Configurations with no free volume have zero weight, and the empty cage has unit weight. The normalized mean count of each component is converted to mol/kg using the cage density. With equal volume fractions, composition depends only on the two Henry activities and agrees with IAST for these model unary curves.
+
+### Inputs
+
 The model uses these parameters:
 
 | Field | Meaning |
@@ -40,7 +44,9 @@ The model uses these parameters:
 | `cage_density_mol_kg` | Mol of accessible cages per kg on the same adsorbent mass basis as the unary loadings. |
 | `molecular_volume_fractions` | Two effective molecular volumes divided by accessible cage volume, in component order. Both ratios lie strictly between zero and one. They may come from an independent characterization or prior unary fit. |
 
-For a pair of occupation numbers `(a,b)`, the unnormalized population is `(K1 p1)^a (K2 p2)^b / (a! b!)`, multiplied by `(1 - a v1/V - b v2/V)^(a+b)` when at least two molecules are present. Configurations with no free volume have zero weight, and the empty cage has unit weight. The normalized mean count of each component is converted to mol/kg using the cage density. With equal volume fractions, composition depends only on the two Henry activities and agrees with IAST for these model unary curves. The [5A example](../../examples/special/zeolite_models/ruthven_5a.json) uses the 145 K CO and N₂ ratios in Ruthven's Table 4.1. The test also checks the total and component ratio in the published CO/N₂ model curve (Fig. 4.17a) within graphical precision.
+### Checks against the source
+
+The [5A example](../../examples/special/zeolite_models/ruthven_5a.json) uses the 145 K CO and N₂ ratios in Ruthven's Table 4.1. The test also checks the total and component ratio in the published CO/N₂ model curve (Fig. 4.17a) within graphical precision.
 
 ## Inputs common to the two models
 

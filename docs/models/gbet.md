@@ -23,15 +23,15 @@ These expressions are equivalent to Eqs. 30–33. [Equations and physical inputs
 
 The parameters and the gas order must agree with the VLE calculation. At a pure endpoint, use the pure saturation pressure and the unary η. In the CLI, supply these values in a JSON file with `--gbet-input`.
 
+## Checks against the source
+
+The O₂/N₂ example on anatase is at 78.2 K. It checks the code against the published calculation. Graph readings have finite precision.
+
+The [anatase example](../../examples/special/gbet_anatase) compares O₂ and N₂ predictions against published curves and reports how the vacancy area was recovered from the pure curves. Tests separately solve the simultaneous area-balance equations and recover the classical unary BET limit for equal areas and ideal mixing.
+
 ## Limits
 
 - Missing dew points, bulk two-phase states and divergent multilayer series cannot give a single-vapour prediction.
 - The workflow does not infer a binary fit or a vapour–liquid equilibrium model from two pure adsorption curves.
 - The supplied binary parameters can come from a fit to mixture data.
 - A comparison with experiments needs separate observations of the component loadings.
-
-## Checks against the source
-
-The O₂/N₂ example on anatase is at 78.2 K. It checks the code against the published calculation. Graph readings have finite precision.
-
-The [anatase example](../../examples/special/gbet_anatase) compares O₂ and N₂ predictions against published curves and reports how the vacancy area was recovered from the pure curves. Tests separately solve the simultaneous area-balance equations and recover the classical unary BET limit for equal areas and ideal mixing.

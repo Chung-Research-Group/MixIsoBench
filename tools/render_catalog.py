@@ -101,7 +101,7 @@ Use `mixisobench workflows --format grouped` to browse the families or `mixisobe
 
 For dual-site BET, [workflow 67](models/wilkins.md) fits the pure isotherms and calculates component loadings for the selected or eligible site assignments. Automatic pure-fit selection and binary calibration are available.
 
-For the physical inputs to the heterogeneous Nitta and Ruthven cage models, see the [century review](literature/century.md).
+For the physical inputs to the heterogeneous Nitta and Ruthven cage models, see [heterogeneous sites and zeolite cages](models/zeolite-models.md).
 
 Equations, inputs and the check against the source for these models: [site and occupancy fits](models/site-models.md) · [multiregion Langmuir](models/multiregion.md) · [heterogeneous surfaces](models/heterogeneous-surfaces.md) · [CAMT and VSM–aNRTL](models/camt-vsm-anrtl.md) · [generalized BET](models/gbet.md) · [composition-dependent RAST](models/sochard.md) · [virial excess mixing coefficients](models/vemc.md) · [two-dimensional equations of state](models/surface-eos.md) · [workflows from the second literature search](models/literature-workflows.md)
 """
