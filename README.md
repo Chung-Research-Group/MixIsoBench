@@ -78,6 +78,8 @@ The special cases need more inputs or a separate calculator.
 | [Grant–Manes](examples/special/grant_manes) | Ethane/ethylene on BPL activated carbon, 212.7 K | Adsorption potential calculator for vapour mixtures |
 | [Wilkins F-200](examples/special/wilkins_f200) | CO₂/H₂O on F-200 alumina, 303.15 K | `Wilkins_selected` (workflow 67) and its site pairing |
 | [Zeolite models](examples/special/zeolite_models) | O₂/N₂ and CO/N₂ on zeolite 5A | Structural inputs for `Nitta_heterogeneous` and `Ruthven_cage` |
+| [Prehydrated 13X](examples/special/prehydrated_13x) | CO₂ on zeolite 13X with an initial water loading | Calculator for CO₂ uptake on prehydrated 13X |
+| [Wet carbon](examples/special/wet_carbon) | Solvent and water on wet activated carbon, synthetic inputs | Okazaki calculator |
 
 The [examples index](examples/README.md) gives the files and the commands of each example.
 
