@@ -3,7 +3,7 @@ import HeatMap, { MapKey } from "../charts/HeatMap.jsx";
 import LineChart from "../charts/LineChart.jsx";
 import { COLORS, STOPS } from "../charts/scales.js";
 import { fin, halfGap, num, pct, selectivity } from "../format.js";
-import { Disclosure, Segmented, Term } from "../ui.jsx";
+import { Disclosure, Segmented, Switch, Term } from "../ui.jsx";
 import { Chem } from "../charts/MathText.jsx";
 
 // Text of the status codes of a grid state. Code 1: a prediction from a pure fugacity outside the measured range.
@@ -11,7 +11,7 @@ const STATUS = ["", "Outside pure range", "No prediction", "No prediction", "Sel
 // The legend has the same order in each chart: the selected workflow, the consensus, the other workflows, the reference data.
 const ORDER = { workflow: 0, consensus: 1, others: 2, reference: 3 };
 
-export default function SurfaceView({ report, across, names, wf, source, onSource, pick, onPick, refs, gridLog, onDownload }) {
+export default function SurfaceView({ report, across, names, wf, source, onSource, pick, onPick, refs, gridLog, showBand = true, onShowBand, onDownload }) {
   const [hover, setHover] = useState(null);
   const [bound, setBound] = useState("min");
   const r = report;
@@ -90,14 +90,15 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
     const at = (grid) => (along === "P" ? r.P.map((_, i) => grid[i][pj]) : grid[pi]);
     const own = calibrated ? at(calSel.S) : !consensus ? at(r.q1[w]).map((v, n) => selectivity(v, at(r.q2[w])[n], along === "P" ? r.y1[pj] : r.y1[n])) : null;
     const series = selAll.map((g, n) => ({ label: n ? undefined : "Admitted workflows", legendOrder: ORDER.others, color: COLORS.faint, width: 1, x: xs, y: at(g), legend: n === 0 }));
-    series.unshift({ label: "Consensus, 16–84%", legendOrder: ORDER.consensus, color: COLORS.ink, band: true, opacity: 0.13, x: xs, lo: at(sel.low), hi: at(sel.high) });
+    if (showBand) series.unshift({ label: "Consensus, 16–84%", legendOrder: ORDER.consensus, color: COLORS.ink, band: true, opacity: 0.13, x: xs, lo: at(sel.low), hi: at(sel.high) });
     if (calibrated) series.unshift({ label: "Calibrated, 16–84%", legendOrder: ORDER.workflow, color: COLORS.cal, band: true, x: xs, lo: at(calSel.low), hi: at(calSel.high) });
     series.push({ label: "Consensus", legendOrder: ORDER.consensus, color: COLORS.ink, dash: "5 4", width: 1.8, x: xs, y: at(sel.S) });
     if (own) series.push({ label, legendOrder: ORDER.workflow, color: calibrated ? COLORS.cal : COLORS.wf, width: 2.6, x: xs, y: own });
     const pts = refs.filter((s) => fin(s.q1_ref_mol_kg) && fin(s.q2_ref_mol_kg) && (along === "P" ? Math.abs(s.y1 - r.y1[pj]) <= dy : nearP(s.P_bar_abs)));
     const ptS = pts.map((s) => selectivity(s.q1_ref_mol_kg, s.q2_ref_mol_kg, s.y1));
     if (pts.length) series.push({ label: "Reference", legendOrder: ORDER.reference, color: COLORS.ref, points: true, x: pts.map((s) => (along === "P" ? s.P_bar_abs : s.y1)), y: ptS });
-    const shown_ = [...at(sel.low), ...at(sel.high), ...at(sel.S), ...(own || []), ...ptS].filter((v) => fin(v) && v > 0);
+    const bandValues = [...(showBand ? [...at(sel.low), ...at(sel.high)] : []), ...(calibrated ? [...at(calSel.low), ...at(calSel.high)] : [])];
+    const shown_ = [...bandValues, ...at(sel.S), ...(own || []), ...ptS].filter((v) => fin(v) && v > 0);
     const ydomain = shown_.length ? [Math.min(...shown_) / 1.15, Math.max(...shown_) * 1.15] : undefined;
     return (
       <LineChart
@@ -197,9 +198,12 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
         {section(0, "y")}
         {section(1, "y")}
       </div>
-      <h2 className="row-title section-bar" id="selectivity-title">
-        <Term id="selectivity">Selectivity</Term> at y1 = {num(r.y1[pj])} and {num(r.P[pi])} bar
-      </h2>
+      <div className="view-controls section-bar">
+        <h2 className="row-title" id="selectivity-title">
+          <Term id="selectivity">Selectivity</Term> at y1 = {num(r.y1[pj])} and {num(r.P[pi])} bar
+        </h2>
+        {onShowBand ? <Switch id="surface-band" label="Consensus band" checked={showBand} onChange={onShowBand} /> : null}
+      </div>
       <div className="cols2" id="selectivity-sections">
         {selSection("P")}
         {selSection("y")}

@@ -1,7 +1,7 @@
 import LineChart from "../charts/LineChart.jsx";
 import { COLORS, COMPARE } from "../charts/scales.js";
 import { fin, halfGap, num, selectivity } from "../format.js";
-import { Term } from "../ui.jsx";
+import { Switch, Term } from "../ui.jsx";
 
 const STYLES = COMPARE;
 const fraction = (q1, q2) => (fin(q1) && fin(q2) && q1 + q2 > 0 ? q1 / (q1 + q2) : NaN);
@@ -19,7 +19,7 @@ function spreading(f, q) {
   return out;
 }
 
-export default function DiagramsView({ report, names, wf, pick, onPick, refs, gridLog, compare, onCompare }) {
+export default function DiagramsView({ report, names, wf, pick, onPick, refs, gridLog, compare, onCompare, showBand = true, onShowBand }) {
   const r = report;
   const [pi, pj] = pick;
   const w = r.workflows.indexOf(wf);
@@ -55,7 +55,7 @@ export default function DiagramsView({ report, names, wf, pick, onPick, refs, gr
     const x = along === "y" ? r.y1 : r.P;
     const fn = along === "y" ? alongY : alongP;
     const lines = fn(selectivity).map((s) => (s.label === "Consensus" ? { ...s, y: pickAlong(along, sel.S) } : s));
-    const bands = [{ label: "Consensus, 16–84%", color: COLORS.ink, band: true, opacity: 0.13, x, lo: pickAlong(along, sel.low), hi: pickAlong(along, sel.high) }];
+    const bands = showBand ? [{ label: "Consensus, 16–84%", color: COLORS.ink, band: true, opacity: 0.13, x, lo: pickAlong(along, sel.low), hi: pickAlong(along, sel.high) }] : [];
     if (cal) {
       bands.push({ label: "Calibrated, 16–84%", color: COLORS.cal, band: true, x, lo: pickAlong(along, cal.low), hi: pickAlong(along, cal.high) });
       lines.splice(2, 0, { label: "Calibrated", color: COLORS.cal, dash: "2 3", width: 2.2, x, y: pickAlong(along, cal.S) });
@@ -86,6 +86,7 @@ export default function DiagramsView({ report, names, wf, pick, onPick, refs, gr
             ))}
           </select>
         </label>
+        {onShowBand ? <Switch id="diagram-band" label="Consensus band" checked={showBand} onChange={onShowBand} /> : null}
         {shown.map((k) => (
           <button key={k} type="button" className="button chip" title="Remove" aria-label={`Remove ${k}`} onClick={() => onCompare(shown.filter((v) => v !== k))}>{k} ×</button>
         ))}

@@ -190,6 +190,8 @@ export default function App({ config }) {
   const [tIndex, setTIndex] = useState(0);
   const [bench, setBench] = useState(null);
   const [gridLog, setGridLog] = useState(true);
+  // The consensus band of the selectivity charts, shown or hidden in all views.
+  const [showBand, setShowBand] = useState(true);
   const [wf, setWf] = useState(null);
   const [source, setSource] = useState("workflow");
   const [pick, setPick] = useState([0, 0]);
@@ -569,9 +571,9 @@ export default function App({ config }) {
         ) : view === "screen" ? (
           <ScreenView report={report} across={across} names={names2} wf={wf} onWorkflow={setWf} screen={screen} onScreen={(patch) => rescreen({ ...screen, ...patch }, overrides)} overrides={overrides} onOverride={(id, on) => rescreen(screen, { ...overrides, [id]: on })} onResetOverrides={() => rescreen(screen, {})} />
         ) : view === "surface" ? (
-          <SurfaceView report={report} across={across} names={names2} wf={wf} source={source} onSource={setSource} pick={pick} onPick={setPick} refs={refs} gridLog={gridLog} onDownload={(every) => download(`surface_${source === "workflow" ? wf : source}_${every ? "all_temperatures" : report.temperature + "K"}.csv`, "surface_csv", { workflow: source === "workflow" ? wf : null, calibrated: source === "calibrated", temperature: every ? null : report.temperature, screen: screenArgs })} />
+          <SurfaceView report={report} across={across} names={names2} wf={wf} source={source} onSource={setSource} pick={pick} onPick={setPick} refs={refs} gridLog={gridLog} showBand={showBand} onShowBand={setShowBand} onDownload={(every) => download(`surface_${source === "workflow" ? wf : source}_${every ? "all_temperatures" : report.temperature + "K"}.csv`, "surface_csv", { workflow: source === "workflow" ? wf : null, calibrated: source === "calibrated", temperature: every ? null : report.temperature, screen: screenArgs })} />
         ) : view === "diagrams" ? (
-          <DiagramsView report={report} names={names2} wf={wf} pick={pick} onPick={setPick} refs={refs} gridLog={gridLog} compare={compare} onCompare={setCompare} />
+          <DiagramsView report={report} names={names2} wf={wf} pick={pick} onPick={setPick} refs={refs} gridLog={gridLog} compare={compare} onCompare={setCompare} showBand={showBand} onShowBand={setShowBand} />
         ) : view === "consensus" ? (
           <ConsensusView
             report={report}
