@@ -101,6 +101,14 @@ class ComposedModels(unittest.TestCase):
                     else:
                         self.assertGreater(got[gas], 0.0)
 
+    def test_tabulated_isotherm_gives_no_value_past_its_last_point(self):
+        model = composer.train("C-IAST-tab-DSL-free", self.pure)
+        last = self.pure[0][0][-1]
+        q1, q2, outside = model([2 * last, 0.0])
+        self.assertTrue(np.isnan(q1) and np.isnan(q2) and outside)
+        q1, q2, outside = model([0.0, 2 * last])
+        self.assertTrue(q2 > 0 and q1 == 0 and outside)
+
     def test_registered_combinations_are_not_trained_as_composed(self):
         with self.assertRaises(ValueError):
             composer.train("C-IAST-DSL-DSL-free", self.pure)

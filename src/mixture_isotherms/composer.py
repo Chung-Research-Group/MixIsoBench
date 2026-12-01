@@ -164,8 +164,11 @@ class ComposedModel:
         rule = parse(self.workflow)[0]
         with np.errstate(over="ignore", invalid="ignore", under="ignore", divide="ignore"):
             if rule == "IAST":
-                q, outside = _iast_pair(f, [_pure_object(k, p, w) for k, p, w in zip(self.pure, self.parameters,
-                                                                                    self.windows)])
+                inputs = [_pure_object(k, p, w) for k, p, w in zip(self.pure, self.parameters, self.windows)]
+                present = np.flatnonzero(f > 0)
+                if len(present) == 1 and self.pure[present[0]] == "tab" and f[present[0]] > inputs[present[0]].f_max:
+                    return float("nan"), float("nan"), True      # as IAST_tabulated: no value past the last point
+                q, outside = _iast_pair(f, inputs)
             else:
                 q = _competitive(f, self.parameters)
                 outside = bool(np.any((f > 0) & ((f < self.windows[:, 0]) | (f > self.windows[:, 1]))))
