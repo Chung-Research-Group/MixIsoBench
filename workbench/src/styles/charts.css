@@ -25,3 +25,22 @@
 /* Computer Modern has thin strokes. A hairline in the ink colour makes the text clear on a screen of low resolution. */
 .axis text,.legend text{stroke:var(--ink);stroke-width:.25px;stroke-linejoin:round}
 .chart-legend{-webkit-text-stroke:.25px var(--ink)}
+
+/* The legend below a chart has the same symbols as the legend in the plot: a white box with a thin ink border. */
+.chart-block .chart-legend{background:#fff;margin-top:4px;margin-bottom:4px;max-width:calc(100% - 8px)}
+.chart-legend span{gap:5px}
+.chart-legend svg{flex:none;overflow:visible}
+
+/* Key of the marks of a map: rings, the selected cell, grey and hatched cells. */
+.map-key{margin:8px 0 0;font-size:13.5px}
+.map-key span{gap:6px}
+.surface-key{margin:10px 0 0}
+
+/* Status of the selected grid state, below the maps: a small flag after the values. */
+#surface-readout .facts .state-flag{align-items:baseline}
+#surface-readout .facts dd.flag-note{padding:0 7px;border:1px solid #e3c27a;border-radius:4px;background:#fdf6e3;color:#6b4800;font-weight:600;font-size:13.5px;line-height:1.5}
+#surface-readout .facts dd.flag-none{border-color:var(--rule-strong);background:var(--page);color:var(--ink-2)}
+#surface-readout .facts dd.flag-bad{border-color:#ecc5c8;background:#fdf3f4;color:#8c2530}
+
+/* Wilkins view: the two actions of the selection are in one row. */
+.wilkins-view .wilkins-actions{align-items:center;margin-top:6px}

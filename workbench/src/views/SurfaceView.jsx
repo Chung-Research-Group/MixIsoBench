@@ -1,12 +1,15 @@
 import { useState } from "react";
-import HeatMap from "../charts/HeatMap.jsx";
+import HeatMap, { MapKey } from "../charts/HeatMap.jsx";
 import LineChart from "../charts/LineChart.jsx";
 import { COLORS, STOPS } from "../charts/scales.js";
 import { fin, num, pct } from "../format.js";
 import { Disclosure, Segmented, Term } from "../ui.jsx";
 import { Chem } from "../charts/MathText.jsx";
 
-const STATUS = ["", "outside pure range", "no prediction", "no prediction", "selection pending"];
+// Text of the status codes of a grid state. Code 1: a prediction from a pure fugacity outside the measured range.
+const STATUS = ["", "Outside pure range", "No prediction", "No prediction", "Selection pending"];
+// The legend has the same order in each chart: the selected workflow, the consensus, the other workflows, the reference data.
+const ORDER = { workflow: 0, consensus: 1, others: 2, reference: 3 };
 
 export default function SurfaceView({ report, across, names, wf, source, onSource, pick, onPick, refs, gridLog, onDownload }) {
   const [hover, setHover] = useState(null);
@@ -30,24 +33,36 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
   const dy = (r.y1[1] - r.y1[0]) / 2;
   const step = Math.abs(Math.log(r.P[Math.min(pi + 1, r.P.length - 1)] / r.P[Math.max(pi - 1, 0)])) / 4;
   const nearP = (p) => Math.abs(Math.log(p / r.P[pi])) <= step;
+  const yLabel = `Gas mole fraction of ${names[0]}, y1`;
+  const blankAt = (c) => (ranges ? (i, j) => !fin(q[c][i][j]) : status ? (i, j) => status[i][j] >= 2 : null);
+  const anyCell = (test) => r.P.some((_, i) => r.y1.some((_, j) => test(i, j)));
+  // The key of the maps lists only the marks that the maps show.
+  const mapKeys = [
+    { kind: "pick", label: "Selected state (click a map to move it)" },
+    inGrid.length ? { kind: "ring", label: "Binary state" } : null,
+    [0, 1].some((c) => anyCell((i, j) => !fin(q[c][i][j]) || !!blankAt(c)?.(i, j))) ? { kind: "blank", label: "No prediction" } : null,
+    negative && anyCell((i, j) => negative[i][j]) ? { kind: "hatch", label: "Negative eigenvalue" } : null,
+  ].filter(Boolean);
+  // The other admitted workflows are thin grey lines. One of them has the legend entry for all.
+  const others = (list, at) => list.map((k, n) => ({ label: n ? undefined : "Admitted workflows", legendOrder: ORDER.others, color: COLORS.faint, width: 1, x: at.x, y: at.y(k), legend: n === 0 }));
 
   const section = (c, along) => {
     const xs = along === "P" ? r.P : r.y1;
     const at = (grid) => (along === "P" ? r.P.map((_, i) => grid[i][pj]) : grid[pi]);
-    const series = admitted.map((k) => ({ color: COLORS.faint, width: 1, x: xs, y: at(all[c][k]), legend: false }));
-    series.push({ label: "Consensus", color: COLORS.ink, dash: "5 4", width: 1.8, x: xs, y: at(cons[c]) });
+    const series = others(admitted, { x: xs, y: (k) => at(all[c][k]) });
+    series.push({ label: "Consensus", legendOrder: ORDER.consensus, color: COLORS.ink, dash: "5 4", width: 1.8, x: xs, y: at(cons[c]) });
     if (ranges) {
-      series.push({ label: "Pairing minimum", color: c ? COLORS.c2 : COLORS.c1, width: 2, x: xs, y: at(ranges[`wilkins_q${c + 1}_min_mol_kg`]) });
-      series.push({ label: "Pairing maximum", color: c ? COLORS.c2 : COLORS.c1, width: 2, dash: "4 2", x: xs, y: at(ranges[`wilkins_q${c + 1}_max_mol_kg`]) });
-    } else if (!consensus) series.push({ label: wf, color: c ? COLORS.c2 : COLORS.c1, width: 2.6, x: xs, y: at(q[c]) });
+      series.push({ label: "Pairing minimum", legendOrder: ORDER.workflow, color: c ? COLORS.c2 : COLORS.c1, width: 2, x: xs, y: at(ranges[`wilkins_q${c + 1}_min_mol_kg`]) });
+      series.push({ label: "Pairing maximum", legendOrder: ORDER.workflow, color: c ? COLORS.c2 : COLORS.c1, width: 2, dash: "6 3", x: xs, y: at(ranges[`wilkins_q${c + 1}_max_mol_kg`]) });
+    } else if (!consensus) series.push({ label: wf, legendOrder: ORDER.workflow, color: c ? COLORS.c2 : COLORS.c1, width: 2.6, x: xs, y: at(q[c]) });
     const key = `q${c + 1}_ref_mol_kg`;
     const pts = refs.filter((s) => fin(s[key]) && (along === "P" ? Math.abs(s.y1 - r.y1[pj]) <= dy : nearP(s.P_bar_abs)));
-    if (pts.length) series.push({ label: "Reference", color: COLORS.ref, points: true, x: pts.map((s) => (along === "P" ? s.P_bar_abs : s.y1)), y: pts.map((s) => s[key]) });
+    if (pts.length) series.push({ label: "Reference", legendOrder: ORDER.reference, color: COLORS.ref, points: true, x: pts.map((s) => (along === "P" ? s.P_bar_abs : s.y1)), y: pts.map((s) => s[key]) });
     return (
       <LineChart
         key={c + along}
         title={along === "P" ? `${names[c]} at y1 = ${num(r.y1[pj])}` : `${names[c]} at ${num(r.P[pi])} bar`}
-        xlabel={along === "P" ? "Total pressure (bar)" : `Gas mole fraction of ${names[0]}`}
+        xlabel={along === "P" ? "Total pressure (bar)" : yLabel}
         ylabel="Loading (mol/kg)"
         xlog={along === "P" && gridLog}
         legendAt={along === "P" || c === 0 ? "tl" : "tr"}
@@ -62,14 +77,10 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
     const key = c ? "q2" : "q1";
     const at = (k) => across.reports.map((rep) => rep[key][k][pi][pj]);
     const everywhere = across.workflows.filter((row) => row.n_admitted === T.length).map((row) => r.workflows.indexOf(row.workflow));
-    const series = everywhere.map((k) => ({ color: COLORS.faint, width: 1, x: T, y: at(k), legend: false }));
+    const series = others(everywhere, { x: T, y: at });
     const cons_ = across.reports.map((rep) => rep.consensus[key][pi][pj]);
-    series.push({ label: "Consensus", color: COLORS.ink, dash: "5 4", width: 1.8, x: T, y: cons_ });
-    series.push({ color: COLORS.ink, points: true, x: T, y: cons_, legend: false });
-    if (!consensus) {
-      series.push({ label: wf, color: c ? COLORS.c2 : COLORS.c1, width: 2.6, x: T, y: at(w) });
-      series.push({ color: c ? COLORS.c2 : COLORS.c1, points: true, x: T, y: at(w), legend: false });
-    }
+    series.push({ label: "Consensus", legendOrder: ORDER.consensus, color: COLORS.ink, dash: "5 4", width: 1.8, marker: true, x: T, y: cons_ });
+    if (!consensus) series.push({ label: wf, legendOrder: ORDER.workflow, color: c ? COLORS.c2 : COLORS.c1, width: 2.6, marker: true, x: T, y: at(w) });
     return <LineChart key={"T" + c} title={names[c]} xlabel="Temperature (K)" ylabel="Loading (mol/kg)" legendAt="tr" series={series} />;
   };
 
@@ -92,15 +103,16 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
         {[0, 1].map((c) => (
           <HeatMap
             key={c}
-            title={`${names[c]} ${ranges ? (bound === "min" ? "minimum " : "maximum ") : ""}loading (mol/kg)`}
+            title={`${names[c]} ${ranges ? (bound === "min" ? "minimum " : "maximum ") : ""}loading`}
             x={r.P}
             y={r.y1}
             z={q[c]}
             xlog={gridLog}
             xlabel="Total pressure (bar)"
-            ylabel={`Gas mole fraction of ${names[0]}`}
+            ylabel={yLabel}
             stops={c ? STOPS.c2 : STOPS.c1}
-            blank={ranges ? (i, j) => !fin(q[c][i][j]) : status ? (i, j) => status[i][j] >= 2 : null}
+            zlabel="mol/kg"
+            blank={blankAt(c)}
             hatch={negative ? (i, j) => negative[i][j] : null}
             pick={pick}
             onPick={onPick}
@@ -109,6 +121,7 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
           />
         ))}
       </div>
+      <MapKey keys={mapKeys} className="surface-key" />
       <div className="readout" id="surface-readout">
         <span className="readout-head">
           {label} at {num(r.P[hi])} bar, y1 = {num(r.y1[hj])}
@@ -118,8 +131,12 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
             ? `${num(ranges[`wilkins_q${c + 1}_min_mol_kg`][hi][hj], 4)} to ${num(ranges[`wilkins_q${c + 1}_max_mol_kg`][hi][hj], 4)}`
             : num(q[c][hi][hj], 4)} mol/kg</dd></div>)}
           <div><dt><Term id="spread">Spread between forms</Term></dt><dd>{pct(r.consensus.spread[hi][hj], 1)}</dd></div>
-          {ranges ? <div><dt>Site pairing</dt><dd>Undecided</dd></div> : status && STATUS[status[hi][hj]] ? <div><dt>Status</dt><dd>{STATUS[status[hi][hj]]}</dd></div> : null}
-          {negative && negative[hi][hj] ? <div><dt>Flag</dt><dd>negative eigenvalue</dd></div> : null}
+          {ranges ? <div><dt>Site pairing</dt><dd>Undecided</dd></div> : status && STATUS[status[hi][hj]] ? (
+            <div className="state-flag"><dt>Status</dt><dd className={status[hi][hj] === 1 ? "flag-note" : "flag-note flag-none"}>
+              {status[hi][hj] === 1 ? <Term id="outside">{STATUS[1]}</Term> : STATUS[status[hi][hj]]}
+            </dd></div>
+          ) : null}
+          {negative && negative[hi][hj] ? <div className="state-flag"><dt>Flag</dt><dd className="flag-note flag-bad">Negative eigenvalue</dd></div> : null}
         </dl>
         {pairingValues && <dl className="facts" aria-label="Predictions by site pairing">
           {Object.entries(JSON.parse(pairingValues)).map(([pair, values]) => <div key={pair}>

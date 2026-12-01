@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Chem } from "../charts/MathText.jsx";
 
 const FIGURES = "https://ndownloader.figshare.com/files/60275904";
 const TYPES = [["unknown", "Unclassified"], ["I", "Type I"], ["II", "Type II"], ["III", "Type III"]];
@@ -92,7 +93,7 @@ export default function WilkinsView({ inputs, onChange, names, evaluate, runtime
             const { isotherm_type: type, fit_stage: stage } = component;
             return (
               <fieldset key={i}>
-                <legend>{component.name}</legend>
+                <legend><Chem text={component.name} /></legend>
                 <div className="view-controls">
                   <Field label="Isotherm shape" value={type} options={TYPES}
                     onChange={(next) => changeComponent(i, { ...blankComponent(), isotherm_type: next })} />
@@ -151,13 +152,16 @@ export default function WilkinsView({ inputs, onChange, names, evaluate, runtime
             {info ? <>
               {!info.labels.material ? <p>The pure tables need a material name to attach a temperature-specific selection.</p> : null}
               {!hasCalibration && result.stage === "pairing" && !result.first_pairing && !result.accepted_pairing && result.remaining_pairings.length > 1 && <p>The prediction will report the range of the eligible pairings. Separate binary calibration can select one pairing.</p>}
-              <button type="button" id="apply-wilkins" className="button" disabled={!canApply}
+            </> : null}
+            <div className="view-controls wilkins-actions">
+              {info ? <button type="button" id="apply-wilkins" className="button" disabled={!canApply}
                 onClick={() => onApply(request)}>Use in mixture predictions{temperature ? ` at ${temperature} K` : ""}</button>
-            </> : <button type="button" className="button" onClick={onData}>Load pure isotherms</button>}
-            <button type="button" className="text-button"
-              onClick={() => onSave("wilkins_selection.json", JSON.stringify({ inputs: request, decision: result }, null, 2))}>
-              Download decision record
-            </button>
+                : <button type="button" className="button" onClick={onData}>Load pure isotherms</button>}
+              <button type="button" className="text-button"
+                onClick={() => onSave("wilkins_selection.json", JSON.stringify({ inputs: request, decision: result }, null, 2))}>
+                Download decision record
+              </button>
+            </div>
           </>
         )}
       </section>
