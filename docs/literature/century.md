@@ -26,11 +26,10 @@ The catalogue increased from 160 to 255 source records. Most of the new records 
 | Explicit or fast solutions of IAST, and pure inputs | 8 | FastIAS, Frey–Rodrigues, Tarafder–Mazzotti, UNILAN |
 | Other | 3 | Vacancy solution improvements, two CO₂ isotherms that depend on water |
 
-Three workflows are new: `IAST_U`, `EOS2D_vdW` and `EOS2D_ZGR`. The surface equations of state are a new family, because the registry had no model of a mobile adsorbed phase.
+Six workflows are new: `IAST_U` and the five two-dimensional equations of state of Zhou et al. (`EOS2D_vdW`, `EOS2D_Eyring`, `EOS2D_ZGR`, `EOS2D_SRK`, `EOS2D_PR`). The surface equations of state are a new family, because the registry had no model of a mobile adsorbed phase. The equations of the five workflows were read in the paper.
 
 These checks are open:
 
-- The rule for the mixture covolume in `EOS2D_vdW` and `EOS2D_ZGR` must be compared with the 1994 paper. [Model note](../models/surface-eos.md)
 - For 35 of the new records the paper was not read: the record has the title, the abstract where one is available, and what later papers say. The catalogue states this for each record.
 - The 1956 paper of Schay on the Langmuir adsorption of gas mixtures has no Crossref record. It is not in the catalogue.
 - The second search used Crossref only. A search in a second database was not made.
@@ -47,7 +46,7 @@ Candidates for the next workflows are the practical isotherm of [Nitta et al.](h
 | Unary curves, accessible cage density and two effective molecular volumes relative to a cage | `Ruthven_cage` | Sum the probabilities of the populations that fit inside each cage. The model was developed for nonpolar adsorbates in zeolites. [Theory](https://doi.org/10.1016/0009-2509(77)80004-3) · [5A experiments](https://doi.org/10.1002/aic.690220419) |
 | Two dry pure-gas isotherms | `SipsHenry_dry` | The dry calculation uses a competitive Sips term and additive Henry uptake. The CALF-20 paper reports unit modifiers for CO₂/N₂. The two unequal exponents follow the engineering convention in the model notes; the original binary denominator and wet corrections remain to be checked. [Dilipkumar et al.](https://doi.org/10.1016/j.ces.2025.121663) · [Model notes](../models/sips-henry.md) |
 | Two pure isotherms with one curved region each | `IAST_U` | IAST with the UNILAN pure isotherm: a Langmuir isotherm with a uniform distribution of adsorption energy. It has a Henry limit and three parameters. [Honig & Reyerson](https://doi.org/10.1021/j150493a027) · [Richter et al.](https://doi.org/10.1016/0009-2509(89)80003-X) |
-| Two pure isotherms; a mobile adsorbed film is a possible description | `EOS2D_vdW`, `EOS2D_ZGR` | A two-dimensional equation of state gives the mixture from the pure covolumes and attractions, without sites or reference states. Both IDs belong to the same form for consensus. [Zhou et al.](https://doi.org/10.1021/ie00029a026) · [Equations and limits](../models/surface-eos.md) |
+| Two pure isotherms; a mobile adsorbed film is a possible description | `EOS2D_vdW`, `EOS2D_Eyring`, `EOS2D_ZGR`, `EOS2D_SRK`, `EOS2D_PR` | A two-dimensional equation of state gives the mixture from the pure covolumes and attractions, without sites or reference states. The five IDs belong to the same form for consensus. [Zhou et al.](https://doi.org/10.1021/ie00029a026) · [Equations and limits](../models/surface-eos.md) |
 | Two monotone pure monolayer isotherms | `Cook_Basmadjian` | At equal adsorbed loading, integrate the logarithm of the two pure pressures' ratio and reconstruct partial uptake from the endpoints. The linear-volume construction requires overlapping loadings and rejects ambiguous branches. [Cook & Basmadjian](https://doi.org/10.1002/cjce.5450430208) · [Implementation](../models/equal-loading.md) |
 
 The CLI and browser accept the [same JSON format for structural inputs](../models/zeolite-models.md). It identifies the material, ordered components, workflow, temperature and parameters. For CAMT enter the shared site capacity in mol/kg in the workbench or use `--site-capacity`. Each supplied capacity must refer to the same adsorbent mass basis as the pure loadings.

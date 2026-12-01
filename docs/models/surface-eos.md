@@ -1,36 +1,44 @@
 # Two-dimensional equations of state
 
-Workflows `EOS2D_vdW` and `EOS2D_ZGR` describe the adsorbed phase as a mobile two-dimensional fluid. The other families describe sites, layers or a solution.
+The `EOS2D` workflows describe the adsorbed phase as a mobile two-dimensional fluid. The other families describe sites, layers or a solution.
 
 ## Equations
 
-The equation of state is the general form of [Zhou, Hall, Gasem and Robinson](https://doi.org/10.1021/ie00029a026) with U = W = 0:
+The equations are from [Zhou, Hall, Gasem and Robinson](https://doi.org/10.1021/ie00029a026). The general equation of state is eq 5 of the paper:
 
-$$\left[A\pi + \alpha\omega^{2}\right]\left[1-(\beta\omega)^{m}\right]=\omega RT$$
+$$\left[A\pi + \frac{\alpha\omega^{2}}{1+U\beta\omega+W(\beta\omega)^{2}}\right]\left[1-(\beta\omega)^{m}\right]=\omega RT$$
 
-ω is the total loading, π the spreading pressure and A the specific area. α is the attraction and β the covolume. The reciprocal of β is the limiting loading. `EOS2D_vdW` uses m = 1, the two-dimensional van der Waals equation. `EOS2D_ZGR` uses m = 1/3.
+ω is the total loading, π the spreading pressure and A the specific area. α is the attraction and β the covolume. The reciprocal of β is the limiting loading.
 
-The mixture parameters are α = Σᵢ Σⱼ xᵢ xⱼ αᵢⱼ and β = Σᵢ Σⱼ xᵢ xⱼ βᵢⱼ, with αᵢⱼ = (αᵢ + αⱼ)/2 and βᵢⱼ = (βᵢ βⱼ)^½. The binary interaction parameters are zero, thus the mixture calculation uses only the pure fits.
+| Workflow | Form in the paper | m | U | W |
+| --- | --- | ---: | ---: | ---: |
+| `EOS2D_vdW` | van der Waals | 1 | 0 | 0 |
+| `EOS2D_Eyring` | Eyring | 1/2 | 0 | 0 |
+| `EOS2D_ZGR` | EOS-S (ZGR in later reports) | 1/3 | 0 | 0 |
+| `EOS2D_SRK` | Soave–Redlich–Kwong | 1 | 1 | 0 |
+| `EOS2D_PR` | Peng–Robinson | 1 | 2 | −1 |
 
-The Helmholtz energy of this equation gives one equilibrium equation for each gas, with θ = βω and aᵢⱼ = 2αᵢⱼ/(ART):
+The mixing rules are eqs 6 to 9: α = Σᵢ Σⱼ xᵢ xⱼ αᵢⱼ and β = Σᵢ Σⱼ xᵢ xⱼ βᵢⱼ, with αᵢⱼ = (αᵢ + αⱼ)/2 and βᵢⱼ = (βᵢ βⱼ)^½. The paper uses the arithmetic mean for α because the fitted α of the two gases can have opposite signs. It uses the geometric mean for β because a smaller mixture covolume gives a larger total loading. The binary interaction parameters are zero, which the paper names the predictive mode. Thus the mixture calculation uses only the pure fits.
 
-$$\ln(k_i f_i)=\ln\omega_i-\frac{1}{m}\ln\left(1-\theta^{m}\right)+\frac{\theta^{m}}{1-\theta^{m}}\left(\frac{2\sum_j x_j\beta_{ij}}{\beta}-1\right)-\sum_j a_{ij}\,\omega_j$$
+The equilibrium equation of each gas is eqs 15 to 17 of the paper (eq 19 for U = W = 0). With θ = βω, cᵢ = 2Σⱼxⱼβᵢⱼ/β − 1, a = 2α/(ART) and G(θ) = ∫₀^θ ds/(1 + Us + Ws²):
 
-kᵢ is the Henry coefficient. For one gas and m = 1 this is the Hill–de Boer isotherm.
+$$\ln(k_i f_i)=\ln\omega_i-\frac{1}{m}\ln\left(1-\theta^{m}\right)+\frac{\theta^{m}}{1-\theta^{m}}\,c_i-\frac{1}{2\beta}\left[(a_i+a)\,G+a\,c_i\,(\theta G'-G)\right]$$
+
+kᵢ is the Henry coefficient. For one gas and the van der Waals form this is the Hill–de Boer isotherm. [Hoory and Prausnitz](https://doi.org/10.1016/0009-2509(67)80166-0) used the van der Waals form with a linear rule for β.
 
 ## Inputs and fit
 
-Each pure isotherm gives k, β and a at one temperature. The fit keeps a/β below 98% of the two-dimensional critical value (27/4 for m = 1). Thus the pure isotherm has no condensation step. A negative a is permitted. The fit stops if the isotherm is almost a line, because then the data do not identify β.
+Each pure isotherm gives k, β and a at one temperature. The fit keeps a/β below 98% of the two-dimensional critical value (27/4 for the van der Waals form). Thus the pure isotherm has no condensation step. A negative a is permitted, as in the paper. The fit stops if the isotherm is almost a line, because then the data do not identify β.
 
 ## Checks
 
+- The code gives the same ln fᵢ as the printed eqs 15 to 17 and 19, for the five forms.
 - The derivatives of ln fᵢ agree with finite differences, and ∂ωᵢ/∂ln fⱼ = ∂ωⱼ/∂ln fᵢ for the calculated loadings.
 - The pure limit, the Henry limit, two identical gases and the component order give the correct results.
-- With a = 0 and equal covolumes, the adsorbed composition is xᵢ = kᵢfᵢ / Σ kⱼfⱼ.
 
 ## Limits
 
-- The general equation, the values of m and the rule for αᵢⱼ are from the open [project report](https://www.osti.gov/servlets/purl/812559) of the same group. The rule for βᵢⱼ is not legible in that report. The geometric mean is not yet checked against the 1994 paper. The arithmetic mean is available in the code (`COVOLUME_RULES`). For CO₂/N₂ on CALF-20 at 25 °C (seven measured states at 0.97 bar), the change from the geometric to the arithmetic mean changes the mean error of the CO₂ loading from 2.7% to 2.6% for m = 1 and from 10.1% to 2.7% for m = 1/3.
-- The equilibrium equation is a derivation from the equation of state and the mixing rules. It is not a copy of the equation printed in the paper.
+- The five workflows are one model form. They have one vote in the consensus.
+- The correlative mode of the paper, with Cᵢⱼ or Dᵢⱼ fitted to binary data, is not included.
 - The calculation follows the low-density branch from the Henry limit. It stops at the limit of local stability and gives no result after a two-dimensional phase change.
-- The cubic forms with U or W different from zero (Soave–Redlich–Kwong, Peng–Robinson) are not included.
+- The pure fit uses loading residuals at one temperature. The regression of the paper is not reproduced.

@@ -1,6 +1,6 @@
 # Binary adsorption models
 
-73 workflows for 41 models in 8 families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
+76 workflows for 41 models in 8 families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
 
 A family is the framework that builds the mixture equilibrium: an explicit equation for competition on sites, an explicit equation with a correction for unequal capacities, a lattice or a solution with vacancies, successive layers, pure reference states at the spreading pressure of the mixture, a Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites, pure gas pressures at equal uptake, or an equation of state for a mobile two-dimensional adsorbed phase. A variant stays in the family of its parent equation. Three ingredients occur in more than one family. The registry gives them as attributes; see [Attributes across families](#attributes-across-families).
 
@@ -85,7 +85,7 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 
 | Model | Formulation source | Workflow IDs |
 | --- | --- | --- |
-| Two-dimensional equation of state | [Zhou, Hall, Gasem & Robinson (1994)](https://doi.org/10.1021/ie00029a026) | `EOS2D_vdW`, `EOS2D_ZGR` |
+| Two-dimensional equation of state | [Zhou, Hall, Gasem & Robinson (1994)](https://doi.org/10.1021/ie00029a026) | `EOS2D_vdW`, `EOS2D_ZGR`, `EOS2D_Eyring`, `EOS2D_SRK`, `EOS2D_PR` |
 
 ## Attributes across families
 
@@ -98,7 +98,7 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | aNRTL | Adsorbed solution theories, Thermodynamic Langmuir models, Lattice and exchange models, Multilayer forms | `aNRTL_tL_predictive`, `Chen_gL_predictive`, `Chen_gL`, `VSM_aNRTL`, `gBET_VLE`, `RAST_DSL_SPD_aNRTL` |
 | mNRTL | Adsorbed solution theories | `RAST_DSL_mNRTL` |
 | SPD | Adsorbed solution theories | `RAST_DSL_SPD` |
-| mean-field | Lattice and exchange models, Surface equations of state | `CAMT_GM`, `CAMT_AM`, `EOS2D_vdW`, `EOS2D_ZGR` |
+| mean-field | Lattice and exchange models, Surface equations of state | `CAMT_GM`, `CAMT_AM`, `EOS2D_vdW`, `EOS2D_ZGR`, `EOS2D_Eyring`, `EOS2D_SRK`, `EOS2D_PR` |
 | ABC | Adsorbed solution theories | `RAST_DSL_ABC` |
 | van Laar | Adsorbed solution theories | `RAST_DSL_vanLaar` |
 | NRTL | Adsorbed solution theories | `RAST_T_Sochard_NRTL` |
@@ -124,7 +124,7 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | area ratio | Thermodynamic Langmuir models, Multilayer forms | `Chen_gL_predictive`, `Chen_gL`, `gBET_VLE` |
 | regions | Langmuir-type forms | `MREL` |
 | cage free volume | Lattice and exchange models | `Ruthven_cage` |
-| covolume | Surface equations of state | `EOS2D_vdW`, `EOS2D_ZGR` |
+| covolume | Surface equations of state | `EOS2D_vdW`, `EOS2D_ZGR`, `EOS2D_Eyring`, `EOS2D_SRK`, `EOS2D_PR` |
 
 ## Reading the provenance
 

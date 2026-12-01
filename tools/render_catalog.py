@@ -47,7 +47,7 @@ DISPLAY = {
 FAMILY_NOTES = {
     "Equal-loading correlations": ("pure gas pressures at equal uptake", "Cook–Basmadjian"),
     "Surface equations of state": ("an equation of state for a mobile two-dimensional adsorbed phase",
-                                   "Two-dimensional van der Waals, ZGR"),
+                                   "Two-dimensional van der Waals, Eyring, ZGR, SRK, PR"),
     "Langmuir-type forms": ("an explicit equation for competition on sites",
                             "Extended Langmuir, competitive Toth, dual-site Langmuir"),
     "Size-corrected explicit forms": ("an explicit equation with a correction for unequal capacities",

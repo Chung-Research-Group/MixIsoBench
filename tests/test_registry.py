@@ -22,7 +22,7 @@ class Classification(unittest.TestCase):
         self.assertEqual(len(registry.FAMILIES), 8)
         self.assertEqual(registry.FAMILIES[-1], "Surface equations of state")
         counts = Counter(row["model_family"] for row in self.rows.values())
-        self.assertEqual([counts[family] for family in registry.FAMILIES], [14, 7, 11, 9, 27, 2, 1, 2])
+        self.assertEqual([counts[family] for family in registry.FAMILIES], [14, 7, 11, 9, 27, 2, 1, 5])
         self.assertEqual({key for key, row in self.rows.items() if row["model_family"] == "Thermodynamic Langmuir models"},
                          {"Chen_gL_predictive", "Chen_gL"})
 
@@ -60,7 +60,8 @@ class Classification(unittest.TestCase):
         self.assertEqual(ids("size_effect", "multisite"), {"multisite_Langmuir", "MR_MSL", "Nitta_heterogeneous"})
         self.assertEqual(ids("size_effect", "area ratio"), {"Chen_gL_predictive", "Chen_gL", "gBET_VLE"})
         self.assertEqual(ids("size_effect", "regions"), {"MREL"})
-        self.assertEqual(ids("size_effect", "covolume"), {"EOS2D_vdW", "EOS2D_ZGR"})
+        self.assertEqual(ids("size_effect", "covolume"),
+                         {"EOS2D_vdW", "EOS2D_ZGR", "EOS2D_Eyring", "EOS2D_SRK", "EOS2D_PR"})
 
     def test_catalogue_output_and_control(self):
         control = catalog()["IAST_tabulated"]
@@ -76,7 +77,7 @@ class Classification(unittest.TestCase):
         done = subprocess.run([sys.executable, str(ROOT / "tools" / "render_catalog.py"), "--check"],
                               capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertIn("**73 workflows for 41 models in eight families**", (ROOT / "README.md").read_text(encoding="utf-8"))
+        self.assertIn("**76 workflows for 41 models in eight families**", (ROOT / "README.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

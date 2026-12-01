@@ -4,7 +4,7 @@ Predict binary adsorption from two pure isotherms. Add independent mixture measu
 
 ## Models
 
-The catalogue contains **73 workflows for 41 models in eight families**. Each workflow specifies its pure inputs, mixing rule and any independent measurements it requires. [Workflows and original papers](docs/workflows.md) · [Literature survey](docs/literature/README.md) · [Workflow CSV](src/mixture_isotherms/data/workflows.csv)
+The catalogue contains **76 workflows for 41 models in eight families**. Each workflow specifies its pure inputs, mixing rule and any independent measurements it requires. [Workflows and original papers](docs/workflows.md) · [Literature survey](docs/literature/README.md) · [Workflow CSV](src/mixture_isotherms/data/workflows.csv)
 
 <!-- model-index:start -->
 ![Eight approaches to mixture adsorption: competition for sites, unequal molecular footprints, lattice occupancy, successive layers, adsorbed solutions, local composition, pure-gas pressures at equal uptake, and a mobile two-dimensional fluid.](docs/assets/model-families.svg)
@@ -18,9 +18,9 @@ The catalogue contains **73 workflows for 41 models in eight families**. Each wo
 | [Adsorbed solution theories](docs/workflows.md#adsorbed-solution-theories) | Pure reference states at the spreading pressure of the mixture | 16 | 27 | IAST, RAST, segregated IAST |
 | [Thermodynamic Langmuir models](docs/workflows.md#thermodynamic-langmuir-models) | A Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites | 1 | 2 | Generalized Langmuir |
 | [Equal-loading correlations](docs/workflows.md#equal-loading-correlations) | Pure gas pressures at equal uptake | 1 | 1 | Cook–Basmadjian |
-| [Surface equations of state](docs/workflows.md#surface-equations-of-state) | An equation of state for a mobile two-dimensional adsorbed phase | 1 | 2 | Two-dimensional van der Waals, ZGR |
+| [Surface equations of state](docs/workflows.md#surface-equations-of-state) | An equation of state for a mobile two-dimensional adsorbed phase | 1 | 5 | Two-dimensional van der Waals, Eyring, ZGR, SRK, PR |
 
-Three ingredients occur in more than one family: non-ideal mixing (28 workflows), surface heterogeneity (20) and a size effect (17). [Attributes](docs/workflows.md#attributes-across-families)
+Three ingredients occur in more than one family: non-ideal mixing (31 workflows), surface heterogeneity (20) and a size effect (20). [Attributes](docs/workflows.md#attributes-across-families)
 <!-- model-index:end -->
 
 ## Run a comparison
