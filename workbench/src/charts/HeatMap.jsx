@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { fin } from "../format.js";
+import { fin } from "../shared/format.js";
 import MathText, { Chem, MathSpan } from "./MathText.jsx";
 import { mathWidth } from "./mathParse.js";
 import { COLORS, TEXT, axisTicks, colorAt, fitSize, labelEvery, minorTicks, scaler, tickCount, useWidth } from "./scales.js";

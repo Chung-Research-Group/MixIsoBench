@@ -1,6 +1,6 @@
-import DATA_ENTRIES from "../glossary-data.js";
-import { GLOSSARY } from "../glossary.js";
-import { Sheet } from "../ui.jsx";
+import DATA_ENTRIES from "../../help/glossary-data.js";
+import { GLOSSARY } from "../../help/glossary.js";
+import { Sheet } from "../../shared/ui.jsx";
 
 // The Help sheet lists the entries below the view that uses them. An entry with no place here goes to
 // Data if it is in glossary-data.js, and to General if not, so that the sheet shows each entry.
@@ -21,7 +21,7 @@ function groups() {
   return GROUPS.map(([title, keys]) => [title, [...keys.filter((key) => GLOSSARY[key]), ...rest.filter((key) => home(key) === title)]]).filter(([, keys]) => keys.length);
 }
 
-export default function About({ config, runtime, onClose, onGuide }) {
+export default function HelpSheet({ config, runtime, onClose, onGuide }) {
   return (
     <Sheet id="help" title="Help" onClose={onClose}>
       <p className="help-intro">

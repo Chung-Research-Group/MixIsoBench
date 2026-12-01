@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { shortForm } from "../format.js";
 import LineChart from "../charts/LineChart.jsx";
-import { Disclosure, ModelLink, NumberField, Segmented, Switch, Tag, Term } from "../ui.jsx";
-import Formats, { TABLES } from "./Formats.jsx";
 import { Chem } from "../charts/MathText.jsx";
+import { shortForm } from "../shared/format.js";
+import { Disclosure, ModelLink, NumberField, Segmented, Switch, Tag, Term } from "../shared/ui.jsx";
+import FormatsSheet, { TABLES } from "./sheets/FormatsSheet.jsx";
 
 // Color of the isotherm at position i of n, from blue (lowest temperature) through purple to red.
 const tone = (i, n) => `hsl(${Math.round(215 + (n > 1 ? (155 * i) / (n - 1) : 0)) % 360} 68% 42%)`;
@@ -504,7 +504,7 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
         </div>
         {runError ? <p className="error" id="run-error">{runError}</p> : null}
       </section>
-      {formats ? <Formats onSave={onSave} onClose={() => setFormats(false)} /> : null}
+      {formats ? <FormatsSheet onSave={onSave} onClose={() => setFormats(false)} /> : null}
     </div>
   );
 }
