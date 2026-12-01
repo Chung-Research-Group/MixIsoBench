@@ -1,190 +1,228 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="940" height="1108" viewBox="0 0 940 1108" role="img" aria-labelledby="overview-title overview-description">
-  <title id="overview-title">How eight model families describe a gas mixture, 1931 to 2022</title>
-  <desc id="overview-description">Eight model families, in the order of the first registered model of each family. The panels read from left to right and from top to bottom: Langmuir-type forms (Markham &amp; Benton, 1931), adsorbed solution theories (Myers &amp; Prausnitz, 1965), equal-loading correlations (Cook &amp; Basmadjian, 1965), lattice and exchange models (Ruthven, Loughlin &amp; Holborow, 1973), multilayer forms (Jaroniec, 1978), size-corrected explicit forms (LeVan &amp; Vermeulen, 1981), surface equations of state (Nakahara, 1986) and thermodynamic Langmuir models (Hamid et al., 2022). Teal circles and rust diamonds represent two gases. The drawings show competition for sites, adsorbed solutions, pure-gas pressures at equal uptake, lattice occupancy, successive layers, unequal molecular footprints, a mobile two-dimensional fluid and local composition.</desc>
-  <defs>
-    <style>
-      text { font-family: Arial, Helvetica, sans-serif; fill: #193744; }
-      .heading { font-size: 26px; font-weight: 700; }
-      .subheading { font-size: 16px; fill: #46606a; }
-      .family { font-size: 22px; font-weight: 700; }
-      .origin { font-size: 16px; fill: #46606a; }
-      .year { font-weight: 700; fill: #193744; }
-      .caption { font-size: 17px; }
-      .label { font-size: 15px; }
-      .rule { stroke: #cbd8d9; stroke-width: 1.4; }
-      .bed { fill: #e5eceb; stroke: #819a9d; stroke-width: 1.4; }
-      .guide { fill: none; stroke: #59757a; stroke-width: 1.6; }
-    </style>
-    <g id="molecule-a"><circle r="9" fill="#177477" stroke="#114e54" stroke-width="1.5"/></g>
-    <g id="molecule-b"><path d="M 0,-10.5 L 10.5,0 0,10.5 -10.5,0 Z" fill="#c16a44" stroke="#82442e" stroke-width="1.5" stroke-linejoin="round"/></g>
-    <path id="vacant-cell" d="M -8,-8 H 8 V 8 H -8 Z" fill="white" stroke="#59757a" stroke-width="1.6" stroke-dasharray="3 2"/>
-    <path id="wide-b" d="M 0,-9 18,0 0,9 -18,0 Z" fill="#c16a44" stroke="#82442e" stroke-width="1.5" stroke-linejoin="round"/>
-    <marker id="arrow" viewBox="0 0 10 10" refX="8.25" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
-      <path d="M 0,0 10,5 0,10 Z" fill="#59757a"/>
-    </marker>
-  </defs>
-  <rect width="940" height="1108" rx="8" fill="#ffffff"/>
-  <text x="28" y="47" class="heading">How the models describe a gas mixture</text>
-  <text x="28" y="72" class="subheading">Eight families in the order of their first registered model</text>
-  <g id="legend" class="label">
-    <rect x="729" y="35" width="183" height="34" rx="5" fill="#ffffff" stroke="#9aafaf" stroke-width="1.2"/>
-    <use xlink:href="#molecule-a" x="751" y="52"/><text x="767" y="57">Gas A</text>
-    <use xlink:href="#molecule-b" x="841" y="52"/><text x="858" y="57">Gas B</text>
-  </g>
-  <path class="rule" d="M 28,92 H 912 M 28,344 H 912 M 28,596 H 912 M 28,848 H 912 M 470,112 V 324 M 470,364 V 576 M 470,616 V 828 M 470,868 V 1080"/>
-
-  <g id="langmuir-type" transform="translate(28 129)">
-    <text class="family">Langmuir-type forms</text>
-    <text y="25" class="origin"><tspan class="year">1931</tspan> · Markham &amp; Benton</text>
-    <g transform="translate(48 49)">
-      <use xlink:href="#molecule-a" x="108" y="16"/><use xlink:href="#molecule-b" x="215" y="16"/>
-      <path class="guide" marker-end="url(#arrow)" d="M 120,19 Q 142,24 155,47"/>
-      <path class="guide" marker-end="url(#arrow)" d="M 203,19 Q 179,24 166,47"/>
-      <path class="bed" d="M 34,69 H 288 V 83 H 34 Z"/>
-      <path d="M 45,68 h 19 m 35,0 h 19 m 35,0 h 19 m 35,0 h 19 m 35,0 h 19" stroke="#425f64" stroke-width="3" fill="none"/>
-      <use xlink:href="#molecule-a" x="54" y="58"/><use xlink:href="#molecule-b" x="108" y="58"/>
-      <use xlink:href="#molecule-a" x="216" y="58"/><use xlink:href="#molecule-b" x="270" y="58"/>
-    </g>
-    <text y="170" class="caption">Either gas can occupy the same adsorption site.</text>
-  </g>
-
-  <g id="adsorbed-solution" transform="translate(494 129)">
-    <text class="family">Adsorbed solution theories</text>
-    <text y="25" class="origin"><tspan class="year">1965</tspan> · Myers &amp; Prausnitz</text>
-    <g transform="translate(39 51)">
-      <path class="guide" d="M 40,0 V 79 H 259"/>
-      <text x="14" y="14" class="label">Π</text><text x="268" y="83" class="label">Fugacity</text>
-      <path d="M 40,79 Q 74,37 159,2" fill="none" stroke="#177477" stroke-width="2.8"/>
-      <path d="M 40,79 Q 90,48 220,8" fill="none" stroke="#ac5836" stroke-width="2.8"/>
-      <text x="165" y="9" class="label" style="fill:#11595d">Pure A</text>
-      <text x="227" y="16" class="label" style="fill:#8a452b">Pure B</text>
-      <path d="M 40,39 H 127.62 M 86.36,39 V 79 M 127.62,39 V 79" fill="none" stroke="#748a8c" stroke-dasharray="4 3" stroke-width="1.4"/>
-      <circle cx="86.36" cy="39" r="4" fill="#177477"/><path d="M 127.62,34 132.62,39 127.62,44 122.62,39 Z" fill="#ac5836"/>
-    </g>
-    <text y="170" class="caption">Pure reference states share the temperature and</text>
-    <text y="191" class="caption">spreading pressure (Π) of the mixture.</text>
-  </g>
-
-  <g id="equal-loading" transform="translate(28 381)">
-    <text class="family">Equal-loading correlations</text>
-    <text y="25" class="origin"><tspan class="year">1965</tspan> · Cook &amp; Basmadjian</text>
-    <g transform="translate(65 44)">
-      <path class="guide" d="M 46,2 V 78.5 H 230"/>
-      <text x="40" y="12" class="label" text-anchor="end">Uptake</text>
-      <text x="236" y="83" class="label">Pressure</text>
-      <path d="M 46,78.5 Q 59.3,50.5 81.9,36.9 Q 118.5,16.5 182.5,10.5" fill="none" stroke="#177477" stroke-width="2.8"/>
-      <path d="M 46,78.5 Q 88.9,55.6 141.2,36.9 Q 173.1,25.8 203.6,21.6" fill="none" stroke="#ac5836" stroke-width="2.8"/>
-      <text x="189" y="11" class="label" style="fill:#11595d">Pure A</text>
-      <text x="210" y="29" class="label" style="fill:#8a452b">Pure B</text>
-      <path d="M 46,36.9 H 141.2 M 81.9,36.9 V 78.5 M 141.2,36.9 V 78.5" fill="none" stroke="#748a8c" stroke-dasharray="4 3" stroke-width="1.4"/>
-      <circle cx="81.9" cy="36.9" r="4" fill="#177477"/>
-      <path d="M 141.2,31.9 146.2,36.9 141.2,41.9 136.2,36.9 Z" fill="#ac5836"/>
-      <text x="81.9" y="95" class="label" text-anchor="middle">p<tspan dy="3" font-size="11">A</tspan></text>
-      <text x="141.2" y="95" class="label" text-anchor="middle">p<tspan dy="3" font-size="11">B</tspan></text>
-    </g>
-    <text y="170" class="caption">At each loading, compare the pressures needed</text>
-    <text y="191" class="caption">to adsorb the same amount of either pure gas.</text>
-  </g>
-
-  <g id="lattice-and-exchange" transform="translate(494 381)">
-    <text class="family">Lattice and exchange models</text>
-    <text y="25" class="origin"><tspan class="year">1973</tspan> · Ruthven et al.</text>
-    <g transform="translate(72 61)">
-      <rect x="0" y="0" width="192" height="64" fill="#f0f4f2" stroke="#8da3a4" stroke-width="1.2"/>
-      <path d="M 32,0 v 64 M 64,0 v 64 M 96,0 v 64 M 128,0 v 64 M 160,0 v 64 M 0,32 h 192" fill="none" class="rule"/>
-      <use xlink:href="#molecule-a" x="16" y="16"/><use xlink:href="#molecule-b" x="48" y="16"/>
-      <use xlink:href="#molecule-a" x="80" y="16"/><use xlink:href="#vacant-cell" x="112" y="16"/>
-      <use xlink:href="#molecule-b" x="144" y="16"/><use xlink:href="#vacant-cell" x="176" y="16"/>
-      <use xlink:href="#vacant-cell" x="16" y="48"/><use xlink:href="#molecule-a" x="48" y="48"/>
-      <use xlink:href="#molecule-b" x="80" y="48"/><use xlink:href="#molecule-b" x="112" y="48"/>
-      <use xlink:href="#vacant-cell" x="144" y="48"/><use xlink:href="#molecule-a" x="176" y="48"/>
-      <path class="guide" d="M 185,16 H 210"/><text x="218" y="21" class="label">Vacancy</text>
-    </g>
-    <text y="170" class="caption">Both gases and empty sites share one lattice.</text>
-    <text y="191" class="caption">Vacancy solution theory treats them as a component.</text>
-  </g>
-
-  <g id="multilayer" transform="translate(28 633)">
-    <text class="family">Multilayer forms</text>
-    <text y="25" class="origin"><tspan class="year">1978</tspan> · Jaroniec</text>
-    <g transform="translate(35 35)">
-      <path class="bed" d="M 19,83 H 211 V 94 H 19 Z"/>
-      <g transform="translate(34 73)">
-        <use xlink:href="#molecule-a"/><use xlink:href="#molecule-b" x="24"/><use xlink:href="#molecule-a" x="48"/>
-        <use xlink:href="#molecule-b" x="72"/><use xlink:href="#molecule-a" x="96"/><use xlink:href="#molecule-b" x="120"/>
-        <use xlink:href="#molecule-a" x="144"/><use xlink:href="#molecule-b" x="168"/>
-      </g>
-      <g transform="translate(34 53)">
-        <use xlink:href="#molecule-b" x="24"/><use xlink:href="#molecule-a" x="48"/><use xlink:href="#molecule-b" x="72"/>
-        <use xlink:href="#molecule-a" x="96"/><use xlink:href="#molecule-a" x="144"/>
-      </g>
-      <use xlink:href="#molecule-b" x="82" y="33"/><use xlink:href="#molecule-a" x="106" y="33"/>
-      <path class="guide" d="M 217,73 h 18 M 190,53 h 45"/>
-      <text x="242" y="78" class="label">First layer</text><text x="242" y="58" class="label">Second layer</text>
-    </g>
-    <text y="170" class="caption">Further molecules can adsorb on top of</text>
-    <text y="191" class="caption">the first layer.</text>
-  </g>
-
-  <g id="size-corrected" transform="translate(494 633)">
-    <text class="family">Size-corrected explicit forms</text>
-    <text y="25" class="origin"><tspan class="year">1981</tspan> · LeVan &amp; Vermeulen</text>
-    <g transform="translate(50 48)">
-      <text x="30" y="21" class="label">Pure A</text><text x="30" y="69" class="label">Pure B</text>
-      <path class="bed" d="M 93,27 h 193 v 7 H 93 Z M 93,75 h 193 v 7 H 93 Z"/>
-      <g transform="translate(100 17)">
-        <use xlink:href="#molecule-a" x="9"/><use xlink:href="#molecule-a" x="29"/><use xlink:href="#molecule-a" x="49"/>
-        <use xlink:href="#molecule-a" x="69"/><use xlink:href="#molecule-a" x="89"/><use xlink:href="#molecule-a" x="109"/>
-        <use xlink:href="#molecule-a" x="129"/><use xlink:href="#molecule-a" x="149"/><use xlink:href="#molecule-a" x="169"/>
-      </g>
-      <g transform="translate(93 65)">
-        <use xlink:href="#wide-b" x="20"/><use xlink:href="#wide-b" x="58"/><use xlink:href="#wide-b" x="96"/>
-        <use xlink:href="#wide-b" x="134"/><use xlink:href="#wide-b" x="172"/>
-      </g>
-    </g>
-    <text y="170" class="caption">Different footprints can give different capacities</text>
-    <text y="191" class="caption">on the same surface.</text>
-  </g>
-
-  <g id="surface-equation-of-state" transform="translate(28 885)">
-    <text class="family">Surface equations of state</text>
-    <text y="25" class="origin"><tspan class="year">1986</tspan> · Nakahara</text>
-    <g transform="translate(32 39)">
-      <rect class="bed" x="0" y="66" width="262" height="17" rx="3"/>
-      <g transform="translate(0 55)">
-        <use xlink:href="#molecule-a" x="22"/><use xlink:href="#molecule-b" x="62"/><use xlink:href="#molecule-a" x="104"/>
-        <use xlink:href="#molecule-b" x="158"/><use xlink:href="#molecule-a" x="204"/><use xlink:href="#molecule-b" x="242"/>
-      </g>
-      <path class="guide" d="M 6,30 H 40" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
-      <path class="guide" d="M 140,30 H 176" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
-      <text x="268" y="34" class="label">Free to move</text>
-      <text x="268" y="80" class="label">Surface</text>
-    </g>
-    <text y="170" class="caption">Molecules move along the surface as a fluid</text>
-    <text y="191" class="caption">with their own size and mutual attraction.</text>
-  </g>
-
-  <g id="thermodynamic-langmuir" transform="translate(494 885)">
-    <text class="family">Thermodynamic Langmuir models</text>
-    <text y="25" class="origin"><tspan class="year">2022</tspan> · Hamid et al.</text>
-    <g transform="translate(50 57)">
-      <rect x="0" y="0" width="203" height="85" rx="8" fill="#f1f5f3" stroke="#9aafaf" stroke-width="1.2"/>
-      <circle cx="75" cy="42" r="38" fill="#f7eada" stroke="#8a643d" stroke-dasharray="4 3" stroke-width="1.3"/>
-      <g transform="translate(21 17)">
-        <use xlink:href="#molecule-a"/><use xlink:href="#molecule-b" x="27"/><use xlink:href="#molecule-b" x="54"/>
-        <use xlink:href="#molecule-b" x="81"/><use xlink:href="#molecule-a" x="108"/><use xlink:href="#molecule-a" x="135"/><use xlink:href="#molecule-b" x="162"/>
-      </g>
-      <g transform="translate(21 42)">
-        <use xlink:href="#molecule-a"/><use xlink:href="#molecule-b" x="27"/><use xlink:href="#molecule-a" x="54"/>
-        <use xlink:href="#molecule-b" x="81"/><use xlink:href="#molecule-a" x="108"/><use xlink:href="#molecule-b" x="135"/><use xlink:href="#molecule-a" x="162"/>
-      </g>
-      <g transform="translate(21 67)">
-        <use xlink:href="#molecule-a"/><use xlink:href="#molecule-a" x="27"/><use xlink:href="#molecule-b" x="54"/>
-        <use xlink:href="#molecule-a" x="81"/><use xlink:href="#molecule-b" x="108"/><use xlink:href="#molecule-a" x="135"/><use xlink:href="#molecule-a" x="162"/>
-      </g>
-      <path class="guide" d="M 111,29 128,-7 h 74"/><text x="212" y="-2" class="label">Neighbours of A</text>
-    </g>
-    <text y="170" class="caption">A molecule’s neighbours can differ in composition</text>
-    <text y="191" class="caption">from the adsorbed phase as a whole.</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="1139" viewBox="0 0 940 1139" role="img" aria-labelledby="families-title families-description">
+<title id="families-title">How the 64 models of MixIsoBench describe a gas mixture: eight families, 1931 to 2022</title>
+<desc id="families-description">Eight model families, in the order of the first registered model of each family. The panels read from left to right and from top to bottom: Langmuir-type forms (Markham &amp; Benton (1931)), adsorbed solution theories (Myers &amp; Prausnitz (1965)), equal-loading correlations (Cook &amp; Basmadjian (1965)), lattice and exchange models (Ruthven, Loughlin &amp; Holborow (1973)), multilayer forms (Jaroniec (1978)), size-corrected explicit forms (LeVan &amp; Vermeulen (1981)), surface equations of state (Nakahara (1986)), thermodynamic langmuir models (Hamid et al. (2022)). Gold discs are gas A and indigo discs are gas B; open circles are molecules in the gas, grey cups are surface sites and dashed circles are vacant sites. In the adsorbed solution panel, the two shaded areas under the pure isotherms, plotted against the logarithm of fugacity, are equal: the pure reference states have the same reduced spreading pressure.</desc>
+<rect width="940" height="1139" fill="white"/>
+<text x="470.0" y="48" text-anchor="middle" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="28" font-weight="700" fill="#1F1F1F">How the models describe a gas mixture</text>
+<text x="470.0" y="80" text-anchor="middle" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="17" fill="#4A5563">64 models and 114 workflows in eight families, in the order of the first registered model</text>
+<g transform="translate(172.8,118.0) scale(2.3)">
+<circle cx="3.00" cy="0.00" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<text id="leg_1" x="8.50" y="2.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="start" fill="#1F1F1F">Gas A</text>
+<circle cx="40.41" cy="0.00" r="3.0" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<text id="leg_2" x="45.91" y="2.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="start" fill="#1F1F1F">Gas B</text>
+<circle cx="77.81" cy="0.00" r="3.0" fill="white" stroke="#E9A23B" stroke-width="0.9"/>
+<circle cx="84.81" cy="0.00" r="3.0" fill="white" stroke="#5B4FA6" stroke-width="0.9"/>
+<text id="leg_3" x="90.31" y="2.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="start" fill="#1F1F1F">Molecule in the gas</text>
+<path d="M 158.27,2.00 L 158.27,-2.00 L 159.17,-2.00 Q 162.27,0.60 165.37,-2.00 L 166.27,-2.00 L 166.27,2.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 166.27,2.00 L 166.27,-2.00 L 167.17,-2.00 Q 170.27,0.60 173.37,-2.00 L 174.27,-2.00 L 174.27,2.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text id="leg_4" x="178.27" y="2.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="start" fill="#1F1F1F">Surface site</text>
+<circle cx="227.06" cy="0.00" r="3.0" fill="white" stroke="#8A929C" stroke-width="0.55" stroke-dasharray="1.1,0.8"/>
+<text id="leg_5" x="232.56" y="2.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="start" fill="#1F1F1F">Vacancy</text>
+</g>
+<rect x="28.0" y="150.0" width="430.0" height="223.2" rx="10" fill="#F7F8FA" stroke="#D5DAE1" stroke-width="1"/>
+<text x="46.0" y="180.0" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="21" font-weight="700" fill="#1F1F1F">Langmuir-type forms</text>
+<text x="46.0" y="202.0" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">First model: Markham &amp; Benton (1931)</text>
+<text x="46.0" y="221.0" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">11 models, 21 workflows</text>
+<g transform="translate(62.8,232.0) scale(3.4)">
+<path d="M 29.00,27.00 L 29.00,23.00 L 29.90,23.00 Q 33.00,25.60 36.10,23.00 L 37.00,23.00 L 37.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 37.00,27.00 L 37.00,23.00 L 37.90,23.00 Q 41.00,25.60 44.10,23.00 L 45.00,23.00 L 45.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 45.00,27.00 L 45.00,23.00 L 45.90,23.00 Q 49.00,25.60 52.10,23.00 L 53.00,23.00 L 53.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 53.00,27.00 L 53.00,23.00 L 53.90,23.00 Q 57.00,25.60 60.10,23.00 L 61.00,23.00 L 61.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 61.00,27.00 L 61.00,23.00 L 61.90,23.00 Q 65.00,25.60 68.10,23.00 L 69.00,23.00 L 69.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 69.00,27.00 L 69.00,23.00 L 69.90,23.00 Q 73.00,25.60 76.10,23.00 L 77.00,23.00 L 77.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="33.00" cy="21.30" r="3.0" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<circle cx="41.00" cy="21.30" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="57.00" cy="21.30" r="3.0" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<circle cx="65.00" cy="21.30" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="73.00" cy="21.30" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="20.00" cy="5.00" r="3.0" fill="white" stroke="#E9A23B" stroke-width="0.9"/>
+<circle cx="86.00" cy="5.00" r="3.0" fill="white" stroke="#5B4FA6" stroke-width="0.9"/>
+<path d="M 23.4,6.4 Q 42.00,8.0 47.40,15.70" fill="none" stroke="#5A6878" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 48.10,17.70 L 46.03,15.74 L 48.65,14.90 Z" fill="#5A6878" stroke="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 82.6,6.4 Q 56.00,8.0 50.60,15.70" fill="none" stroke="#5A6878" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 49.90,17.70 L 49.35,14.90 L 51.97,15.74 Z" fill="#5A6878" stroke="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text id="f0_1" x="53.00" y="36.40" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">Either gas takes one shared site</text>
+</g>
+<rect x="482.0" y="150.0" width="430.0" height="223.2" rx="10" fill="#F7F8FA" stroke="#D5DAE1" stroke-width="1"/>
+<text x="500.0" y="180.0" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="21" font-weight="700" fill="#1F1F1F">Adsorbed solution theories</text>
+<text x="500.0" y="202.0" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">First model: Myers &amp; Prausnitz (1965)</text>
+<text x="500.0" y="221.0" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">21 models, 43 workflows</text>
+<g transform="translate(516.8,232.0) scale(3.4)">
+<path d="M 3.00,27.00 L 3.00,26.29 L 3.30,26.24 L 3.61,26.18 L 3.91,26.12 L 4.21,26.05 L 4.51,25.98 L 4.82,25.91 L 5.12,25.83 L 5.42,25.74 L 5.72,25.65 L 6.03,25.55 L 6.33,25.45 L 6.63,25.34 L 6.93,25.22 L 7.24,25.09 L 7.54,24.96 L 7.84,24.82 L 8.14,24.67 L 8.45,24.51 L 8.75,24.34 L 9.05,24.16 L 9.35,23.98 L 9.66,23.78 L 9.96,23.57 L 10.26,23.35 L 10.56,23.13 L 10.87,22.89 L 11.17,22.64 L 11.47,22.38 L 11.77,22.11 L 12.08,21.84 L 12.38,21.55 L 12.68,21.25 L 12.98,20.94 L 13.29,20.63 L 13.59,20.31 L 13.89,19.98 L 14.19,19.64 L 14.50,19.30 L 14.80,18.96 L 15.10,18.61 L 15.40,18.25 L 15.71,17.90 L 16.01,17.54 L 16.31,17.19 L 16.61,16.83 L 16.92,16.48 L 17.22,16.13 L 17.52,15.79 L 17.82,15.45 L 18.13,15.12 L 18.43,14.79 L 18.73,14.47 L 19.03,14.16 L 19.34,13.85 L 19.64,13.56 L 19.94,13.27 L 20.24,13.00 L 20.55,12.73 L 20.85,12.48 L 21.15,12.23 L 21.45,12.00 L 21.76,11.77 L 22.06,11.56 L 22.36,11.36 L 22.66,11.16 L 22.97,10.98 L 23.27,10.81 L 23.57,10.64 L 23.87,10.48 L 24.18,10.34 L 24.48,10.20 L 24.78,10.07 L 25.08,9.94 L 25.32,27.00 Z" fill="#F9E3BE" stroke="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 3.00,2.00 L 3.00,27.00 L 40.00,27.00" fill="none" stroke="#5A6878" stroke-width="0.5" stroke-linecap="butt" stroke-linejoin="round"/>
+<path d="M 3.00,26.29 L 3.30,26.24 L 3.61,26.18 L 3.91,26.12 L 4.21,26.05 L 4.51,25.98 L 4.82,25.91 L 5.12,25.83 L 5.42,25.74 L 5.72,25.65 L 6.03,25.55 L 6.33,25.45 L 6.63,25.34 L 6.93,25.22 L 7.24,25.09 L 7.54,24.96 L 7.84,24.82 L 8.14,24.67 L 8.45,24.51 L 8.75,24.34 L 9.05,24.16 L 9.35,23.98 L 9.66,23.78 L 9.96,23.57 L 10.26,23.35 L 10.56,23.13 L 10.87,22.89 L 11.17,22.64 L 11.47,22.38 L 11.77,22.11 L 12.08,21.84 L 12.38,21.55 L 12.68,21.25 L 12.98,20.94 L 13.29,20.63 L 13.59,20.31 L 13.89,19.98 L 14.19,19.64 L 14.50,19.30 L 14.80,18.96 L 15.10,18.61 L 15.40,18.25 L 15.71,17.90 L 16.01,17.54 L 16.31,17.19 L 16.61,16.83 L 16.92,16.48 L 17.22,16.13 L 17.52,15.79 L 17.82,15.45 L 18.13,15.12 L 18.43,14.79 L 18.73,14.47 L 19.03,14.16 L 19.34,13.85 L 19.64,13.56 L 19.94,13.27 L 20.24,13.00 L 20.55,12.73 L 20.85,12.48 L 21.15,12.23 L 21.45,12.00 L 21.76,11.77 L 22.06,11.56 L 22.36,11.36 L 22.66,11.16 L 22.97,10.98 L 23.27,10.81 L 23.57,10.64 L 23.87,10.48 L 24.18,10.34 L 24.48,10.20 L 24.78,10.07 L 25.08,9.94 L 25.39,9.83 L 25.69,9.72 L 25.99,9.62 L 26.29,9.52 L 26.60,9.43 L 26.90,9.35 L 27.20,9.27 L 27.50,9.19 L 27.81,9.12 L 28.11,9.06 L 28.41,9.00 L 28.71,8.94 L 29.02,8.89 L 29.32,8.84 L 29.62,8.80 L 29.92,8.76 L 30.23,8.72 L 30.53,8.68 L 30.83,8.65 L 31.13,8.61 L 31.44,8.58 L 31.74,8.56 L 32.04,8.53 L 32.34,8.51 L 32.65,8.49 L 32.95,8.47 L 33.25,8.45 L 33.55,8.43 L 33.86,8.41 L 34.16,8.40 L 34.46,8.38 L 34.76,8.37 L 35.07,8.36 L 35.37,8.35 L 35.67,8.34 L 35.97,8.33 L 36.28,8.32 L 36.58,8.31 L 36.88,8.30 L 37.18,8.29 L 37.49,8.29 L 37.79,8.28 L 38.09,8.27 L 38.39,8.27 L 38.70,8.26 L 39.00,8.26" fill="none" stroke="#E9A23B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 25.32,27.00 L 25.32,9.94" fill="none" stroke="#8A929C" stroke-width="0.5" stroke-linecap="butt" stroke-linejoin="round" stroke-dasharray="1.4,1.0"/>
+<text id="f1_1" x="16.84" y="24.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-style="italic" text-anchor="middle" fill="#1F1F1F">ψ</text>
+<text id="f1_2" x="5.50" y="6.70" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="start" fill="#8A5A10">Pure A</text>
+<path d="M 60.00,27.00 L 60.00,26.87 L 60.30,26.86 L 60.61,26.85 L 60.91,26.84 L 61.21,26.82 L 61.51,26.81 L 61.82,26.80 L 62.12,26.79 L 62.42,26.77 L 62.72,26.76 L 63.03,26.74 L 63.33,26.72 L 63.63,26.70 L 63.93,26.68 L 64.24,26.66 L 64.54,26.64 L 64.84,26.61 L 65.14,26.59 L 65.45,26.56 L 65.75,26.53 L 66.05,26.50 L 66.35,26.46 L 66.66,26.43 L 66.96,26.39 L 67.26,26.35 L 67.56,26.30 L 67.87,26.26 L 68.17,26.21 L 68.47,26.16 L 68.77,26.10 L 69.08,26.04 L 69.38,25.98 L 69.68,25.91 L 69.98,25.84 L 70.29,25.77 L 70.59,25.69 L 70.89,25.61 L 71.19,25.52 L 71.50,25.42 L 71.80,25.33 L 72.10,25.22 L 72.40,25.11 L 72.71,25.00 L 73.01,24.88 L 73.31,24.75 L 73.61,24.62 L 73.92,24.48 L 74.22,24.33 L 74.52,24.17 L 74.82,24.01 L 75.13,23.85 L 75.43,23.67 L 75.73,23.49 L 76.03,23.30 L 76.34,23.10 L 76.64,22.90 L 76.94,22.69 L 77.24,22.47 L 77.55,22.25 L 77.85,22.02 L 78.15,21.78 L 78.45,21.54 L 78.76,21.29 L 79.06,21.04 L 79.36,20.78 L 79.66,20.52 L 79.97,20.25 L 80.27,19.98 L 80.57,19.71 L 80.87,19.44 L 81.18,19.16 L 81.48,18.89 L 81.78,18.61 L 82.08,18.33 L 82.39,18.06 L 82.69,17.78 L 82.99,17.51 L 83.29,17.24 L 83.60,16.98 L 83.90,16.72 L 84.20,16.46 L 84.50,16.21 L 84.81,15.96 L 85.11,15.72 L 85.41,15.49 L 85.71,15.26 L 86.02,15.03 L 86.32,14.82 L 86.62,14.61 L 86.92,14.41 L 87.23,14.21 L 87.53,14.02 L 87.83,13.84 L 88.13,13.67 L 88.44,13.50 L 88.74,13.34 L 89.04,13.19 L 89.34,13.05 L 89.65,12.91 L 89.95,12.77 L 90.25,12.65 L 90.55,12.53 L 90.86,12.41 L 91.16,12.31 L 91.46,12.20 L 91.76,12.11 L 91.76,27.00 Z" fill="#D9D5EE" stroke="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 60.00,2.00 L 60.00,27.00 L 97.00,27.00" fill="none" stroke="#5A6878" stroke-width="0.5" stroke-linecap="butt" stroke-linejoin="round"/>
+<path d="M 60.00,26.87 L 60.30,26.86 L 60.61,26.85 L 60.91,26.84 L 61.21,26.82 L 61.51,26.81 L 61.82,26.80 L 62.12,26.79 L 62.42,26.77 L 62.72,26.76 L 63.03,26.74 L 63.33,26.72 L 63.63,26.70 L 63.93,26.68 L 64.24,26.66 L 64.54,26.64 L 64.84,26.61 L 65.14,26.59 L 65.45,26.56 L 65.75,26.53 L 66.05,26.50 L 66.35,26.46 L 66.66,26.43 L 66.96,26.39 L 67.26,26.35 L 67.56,26.30 L 67.87,26.26 L 68.17,26.21 L 68.47,26.16 L 68.77,26.10 L 69.08,26.04 L 69.38,25.98 L 69.68,25.91 L 69.98,25.84 L 70.29,25.77 L 70.59,25.69 L 70.89,25.61 L 71.19,25.52 L 71.50,25.42 L 71.80,25.33 L 72.10,25.22 L 72.40,25.11 L 72.71,25.00 L 73.01,24.88 L 73.31,24.75 L 73.61,24.62 L 73.92,24.48 L 74.22,24.33 L 74.52,24.17 L 74.82,24.01 L 75.13,23.85 L 75.43,23.67 L 75.73,23.49 L 76.03,23.30 L 76.34,23.10 L 76.64,22.90 L 76.94,22.69 L 77.24,22.47 L 77.55,22.25 L 77.85,22.02 L 78.15,21.78 L 78.45,21.54 L 78.76,21.29 L 79.06,21.04 L 79.36,20.78 L 79.66,20.52 L 79.97,20.25 L 80.27,19.98 L 80.57,19.71 L 80.87,19.44 L 81.18,19.16 L 81.48,18.89 L 81.78,18.61 L 82.08,18.33 L 82.39,18.06 L 82.69,17.78 L 82.99,17.51 L 83.29,17.24 L 83.60,16.98 L 83.90,16.72 L 84.20,16.46 L 84.50,16.21 L 84.81,15.96 L 85.11,15.72 L 85.41,15.49 L 85.71,15.26 L 86.02,15.03 L 86.32,14.82 L 86.62,14.61 L 86.92,14.41 L 87.23,14.21 L 87.53,14.02 L 87.83,13.84 L 88.13,13.67 L 88.44,13.50 L 88.74,13.34 L 89.04,13.19 L 89.34,13.05 L 89.65,12.91 L 89.95,12.77 L 90.25,12.65 L 90.55,12.53 L 90.86,12.41 L 91.16,12.31 L 91.46,12.20 L 91.76,12.11 L 92.07,12.01 L 92.37,11.93 L 92.67,11.84 L 92.97,11.77 L 93.28,11.69 L 93.58,11.62 L 93.88,11.56 L 94.18,11.50 L 94.49,11.44 L 94.79,11.38 L 95.09,11.33 L 95.39,11.28 L 95.70,11.24 L 96.00,11.19" fill="none" stroke="#5B4FA6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 91.76,27.00 L 91.76,12.11" fill="none" stroke="#8A929C" stroke-width="0.5" stroke-linecap="butt" stroke-linejoin="round" stroke-dasharray="1.4,1.0"/>
+<text id="f1_3" x="79.69" y="24.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-style="italic" text-anchor="middle" fill="#1F1F1F">ψ</text>
+<text id="f1_4" x="62.50" y="6.70" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="start" fill="#463C8C">Pure B</text>
+<text id="f1_5" x="51.50" y="18.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">=</text>
+<text id="f1_6" x="53.00" y="36.40" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">Equal spreading pressure, ψ</text>
+</g>
+<rect x="28.0" y="397.2" width="430.0" height="223.2" rx="10" fill="#F7F8FA" stroke="#D5DAE1" stroke-width="1"/>
+<text x="46.0" y="427.2" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="21" font-weight="700" fill="#1F1F1F">Equal-loading correlations</text>
+<text x="46.0" y="449.2" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">First model: Cook &amp; Basmadjian (1965)</text>
+<text x="46.0" y="468.2" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">3 models, 3 workflows</text>
+<g transform="translate(62.8,479.2) scale(3.4)">
+<path d="M 26.00,1.00 L 26.00,21.50 L 74.00,21.50" fill="none" stroke="#5A6878" stroke-width="0.6" stroke-linecap="butt" stroke-linejoin="round"/>
+<text id="f2_1" x="23.50" y="5.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="end" fill="#1F1F1F">Uptake</text>
+<text id="f2_2" x="76.00" y="23.90" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="start" fill="#1F1F1F">Pressure</text>
+<path d="M 26.00,11.00 L 47.68,11.00" fill="none" stroke="#8A929C" stroke-width="0.5" stroke-linecap="butt" stroke-linejoin="round" stroke-dasharray="1.6,1.2"/>
+<path d="M 32.61,11.00 L 32.61,21.50" fill="none" stroke="#8A929C" stroke-width="0.5" stroke-linecap="butt" stroke-linejoin="round" stroke-dasharray="1.6,1.2"/>
+<path d="M 47.68,11.00 L 47.68,21.50" fill="none" stroke="#8A929C" stroke-width="0.5" stroke-linecap="butt" stroke-linejoin="round" stroke-dasharray="1.6,1.2"/>
+<path d="M 26.00,21.50 L 26.64,19.73 L 27.28,18.22 L 27.91,16.91 L 28.55,15.78 L 29.19,14.78 L 29.83,13.90 L 30.46,13.11 L 31.10,12.41 L 31.74,11.77 L 32.38,11.19 L 33.01,10.66 L 33.65,10.18 L 34.29,9.74 L 34.93,9.33 L 35.57,8.95 L 36.20,8.60 L 36.84,8.28 L 37.48,7.97 L 38.12,7.69 L 38.75,7.43 L 39.39,7.18 L 40.03,6.94 L 40.67,6.72 L 41.30,6.51 L 41.94,6.32 L 42.58,6.13 L 43.22,5.95 L 43.86,5.79 L 44.49,5.63 L 45.13,5.48 L 45.77,5.33 L 46.41,5.19 L 47.04,5.06 L 47.68,4.94 L 48.32,4.82 L 48.96,4.70 L 49.59,4.59 L 50.23,4.48 L 50.87,4.38 L 51.51,4.28 L 52.14,4.19 L 52.78,4.10 L 53.42,4.01 L 54.06,3.93 L 54.70,3.85 L 55.33,3.77 L 55.97,3.69 L 56.61,3.62 L 57.25,3.55 L 57.88,3.48 L 58.52,3.41 L 59.16,3.35 L 59.80,3.29 L 60.43,3.23 L 61.07,3.17 L 61.71,3.11 L 62.35,3.05 L 62.99,3.00 L 63.62,2.95 L 64.26,2.90 L 64.90,2.85 L 65.54,2.80 L 66.17,2.76 L 66.81,2.71 L 67.45,2.67 L 68.09,2.62 L 68.72,2.58 L 69.36,2.54 L 70.00,2.50" fill="none" stroke="#E9A23B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 26.00,21.50 L 26.64,21.00 L 27.28,20.52 L 27.91,20.06 L 28.55,19.62 L 29.19,19.18 L 29.83,18.77 L 30.46,18.37 L 31.10,17.98 L 31.74,17.60 L 32.38,17.24 L 33.01,16.88 L 33.65,16.54 L 34.29,16.21 L 34.93,15.89 L 35.57,15.57 L 36.20,15.27 L 36.84,14.98 L 37.48,14.69 L 38.12,14.41 L 38.75,14.14 L 39.39,13.88 L 40.03,13.62 L 40.67,13.37 L 41.30,13.13 L 41.94,12.89 L 42.58,12.66 L 43.22,12.43 L 43.86,12.21 L 44.49,12.00 L 45.13,11.79 L 45.77,11.58 L 46.41,11.38 L 47.04,11.19 L 47.68,11.00 L 48.32,10.81 L 48.96,10.63 L 49.59,10.45 L 50.23,10.28 L 50.87,10.11 L 51.51,9.94 L 52.14,9.78 L 52.78,9.62 L 53.42,9.46 L 54.06,9.31 L 54.70,9.16 L 55.33,9.01 L 55.97,8.87 L 56.61,8.73 L 57.25,8.59 L 57.88,8.46 L 58.52,8.32 L 59.16,8.19 L 59.80,8.06 L 60.43,7.94 L 61.07,7.81 L 61.71,7.69 L 62.35,7.57 L 62.99,7.46 L 63.62,7.34 L 64.26,7.23 L 64.90,7.12 L 65.54,7.01 L 66.17,6.90 L 66.81,6.80 L 67.45,6.70 L 68.09,6.59 L 68.72,6.49 L 69.36,6.40 L 70.00,6.30" fill="none" stroke="#5B4FA6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="32.61" cy="11.00" r="1.6" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="47.68" cy="11.00" r="1.6" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<text id="f2_3" x="72.00" y="4.30" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="start" fill="#8A5A10">Pure A</text>
+<text id="f2_4" x="72.00" y="10.90" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="start" fill="#463C8C">Pure B</text>
+<text id="f2_5" x="32.61" y="28.10" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-style="italic" text-anchor="middle" fill="#1F1F1F">p<tspan dy="1.6" font-size="5.2" font-style="normal">A</tspan></text>
+<text id="f2_6" x="47.68" y="28.10" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-style="italic" text-anchor="middle" fill="#1F1F1F">p<tspan dy="1.6" font-size="5.2" font-style="normal">B</tspan></text>
+<text id="f2_7" x="53.00" y="36.40" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">Pure pressures at equal uptake</text>
+</g>
+<rect x="482.0" y="397.2" width="430.0" height="223.2" rx="10" fill="#F7F8FA" stroke="#D5DAE1" stroke-width="1"/>
+<text x="500.0" y="427.2" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="21" font-weight="700" fill="#1F1F1F">Lattice and exchange models</text>
+<text x="500.0" y="449.2" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">First model: Ruthven, Loughlin &amp; Holborow (1973)</text>
+<text x="500.0" y="468.2" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">13 models, 16 workflows</text>
+<g transform="translate(516.8,479.2) scale(3.4)">
+<path d="M 9.00,27.00 L 9.00,23.00 L 9.90,23.00 Q 13.00,25.60 16.10,23.00 L 17.00,23.00 L 17.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 17.00,27.00 L 17.00,23.00 L 17.90,23.00 Q 21.00,25.60 24.10,23.00 L 25.00,23.00 L 25.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 25.00,27.00 L 25.00,23.00 L 25.90,23.00 Q 29.00,25.60 32.10,23.00 L 33.00,23.00 L 33.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 33.00,27.00 L 33.00,23.00 L 33.90,23.00 Q 37.00,25.60 40.10,23.00 L 41.00,23.00 L 41.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 41.00,27.00 L 41.00,23.00 L 41.90,23.00 Q 45.00,25.60 48.10,23.00 L 49.00,23.00 L 49.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 49.00,27.00 L 49.00,23.00 L 49.90,23.00 Q 53.00,25.60 56.10,23.00 L 57.00,23.00 L 57.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 57.00,27.00 L 57.00,23.00 L 57.90,23.00 Q 61.00,25.60 64.10,23.00 L 65.00,23.00 L 65.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 65.00,27.00 L 65.00,23.00 L 65.90,23.00 Q 69.00,25.60 72.10,23.00 L 73.00,23.00 L 73.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 73.00,27.00 L 73.00,23.00 L 73.90,23.00 Q 77.00,25.60 80.10,23.00 L 81.00,23.00 L 81.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="13.00" cy="21.30" r="3.0" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<circle cx="21.00" cy="21.30" r="3.0" fill="white" stroke="#8A929C" stroke-width="0.55" stroke-dasharray="1.1,0.8"/>
+<circle cx="29.00" cy="21.30" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="37.00" cy="21.30" r="3.0" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<circle cx="45.00" cy="21.30" r="3.0" fill="white" stroke="#8A929C" stroke-width="0.55" stroke-dasharray="1.1,0.8"/>
+<circle cx="53.00" cy="21.30" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<rect x="57.70" y="18.30" width="14.60" height="6.00" rx="3.00" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<circle cx="77.00" cy="21.30" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="21.00" cy="4.00" r="3.0" fill="white" stroke="#E9A23B" stroke-width="0.9"/>
+<path d="M 21.00,7.50 L 21.00,15.30" fill="none" stroke="#5A6878" stroke-width="0.6" stroke-linecap="butt" stroke-linejoin="round"/>
+<path d="M 21.00,17.70 L 19.62,15.20 L 22.38,15.20 Z" fill="#5A6878" stroke="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text id="f3_1" x="27.00" y="6.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="start" fill="#1F1F1F">Fills a vacancy</text>
+<text id="f3_2" x="65.00" y="15.30" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">2 sites</text>
+<text id="f3_3" x="53.00" y="36.40" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">Vacancies as a species; multisite</text>
+</g>
+<rect x="28.0" y="644.4" width="430.0" height="223.2" rx="10" fill="#F7F8FA" stroke="#D5DAE1" stroke-width="1"/>
+<text x="46.0" y="674.4" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="21" font-weight="700" fill="#1F1F1F">Multilayer forms</text>
+<text x="46.0" y="696.4" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">First model: Jaroniec (1978)</text>
+<text x="46.0" y="715.4" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">7 models, 14 workflows</text>
+<g transform="translate(62.8,726.4) scale(3.4)">
+<path d="M 13.00,29.00 L 13.00,25.00 L 13.90,25.00 Q 17.00,27.60 20.10,25.00 L 21.00,25.00 L 21.00,29.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 21.00,29.00 L 21.00,25.00 L 21.90,25.00 Q 25.00,27.60 28.10,25.00 L 29.00,25.00 L 29.00,29.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 29.00,29.00 L 29.00,25.00 L 29.90,25.00 Q 33.00,27.60 36.10,25.00 L 37.00,25.00 L 37.00,29.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 37.00,29.00 L 37.00,25.00 L 37.90,25.00 Q 41.00,27.60 44.10,25.00 L 45.00,25.00 L 45.00,29.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 45.00,29.00 L 45.00,25.00 L 45.90,25.00 Q 49.00,27.60 52.10,25.00 L 53.00,25.00 L 53.00,29.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 53.00,29.00 L 53.00,25.00 L 53.90,25.00 Q 57.00,27.60 60.10,25.00 L 61.00,25.00 L 61.00,29.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 61.00,29.00 L 61.00,25.00 L 61.90,25.00 Q 65.00,27.60 68.10,25.00 L 69.00,25.00 L 69.00,29.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 69.00,29.00 L 69.00,25.00 L 69.90,25.00 Q 73.00,27.60 76.10,25.00 L 77.00,25.00 L 77.00,29.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 77.00,29.00 L 77.00,25.00 L 77.90,25.00 Q 81.00,27.60 84.10,25.00 L 85.00,25.00 L 85.00,29.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 85.00,29.00 L 85.00,25.00 L 85.90,25.00 Q 89.00,27.60 92.10,25.00 L 93.00,25.00 L 93.00,29.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="17.00" cy="23.30" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="25.00" cy="23.30" r="3.0" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<circle cx="33.00" cy="23.30" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="41.00" cy="23.30" r="3.0" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<circle cx="49.00" cy="23.30" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="57.00" cy="23.30" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="65.00" cy="23.30" r="3.0" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<circle cx="73.00" cy="23.30" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="81.00" cy="23.30" r="3.0" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<circle cx="89.00" cy="23.30" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="29.00" cy="18.08" r="3.0" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<circle cx="37.00" cy="18.08" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="45.00" cy="18.08" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="53.00" cy="18.08" r="3.0" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<circle cx="61.00" cy="18.08" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="69.00" cy="18.08" r="3.0" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<circle cx="77.00" cy="18.08" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="49.00" cy="12.86" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="57.00" cy="12.86" r="3.0" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<circle cx="65.00" cy="12.86" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<text id="f4_1" x="53.00" y="36.40" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">Successive adsorbed layers</text>
+</g>
+<rect x="482.0" y="644.4" width="430.0" height="223.2" rx="10" fill="#F7F8FA" stroke="#D5DAE1" stroke-width="1"/>
+<text x="500.0" y="674.4" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="21" font-weight="700" fill="#1F1F1F">Size-corrected explicit forms</text>
+<text x="500.0" y="696.4" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">First model: LeVan &amp; Vermeulen (1981)</text>
+<text x="500.0" y="715.4" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">4 models, 7 workflows</text>
+<g transform="translate(516.8,726.4) scale(3.4)">
+<path d="M 17.00,27.00 L 17.00,23.00 L 17.90,23.00 Q 21.00,25.60 24.10,23.00 L 25.00,23.00 L 25.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 25.00,27.00 L 25.00,23.00 L 25.90,23.00 Q 29.00,25.60 32.10,23.00 L 33.00,23.00 L 33.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 33.00,27.00 L 33.00,23.00 L 33.90,23.00 Q 37.00,25.60 40.10,23.00 L 41.00,23.00 L 41.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 41.00,27.00 L 41.00,23.00 L 41.90,23.00 Q 45.00,25.60 48.10,23.00 L 49.00,23.00 L 49.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 49.00,27.00 L 49.00,23.00 L 49.90,23.00 Q 53.00,25.60 56.10,23.00 L 57.00,23.00 L 57.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 57.00,27.00 L 57.00,23.00 L 57.90,23.00 Q 61.00,25.60 64.10,23.00 L 65.00,23.00 L 65.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 65.00,27.00 L 65.00,23.00 L 65.90,23.00 Q 69.00,25.60 72.10,23.00 L 73.00,23.00 L 73.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 73.00,27.00 L 73.00,23.00 L 73.90,23.00 Q 77.00,25.60 80.10,23.00 L 81.00,23.00 L 81.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 81.00,27.00 L 81.00,23.00 L 81.90,23.00 Q 85.00,25.60 88.10,23.00 L 89.00,23.00 L 89.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="29.00" cy="21.30" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<rect x="49.60" y="18.30" width="22.80" height="6.00" rx="3.00" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<circle cx="85.00" cy="21.30" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<text id="f5_1" x="29.00" y="15.30" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">1 site</text>
+<text id="f5_2" x="61.00" y="15.30" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">3 sites</text>
+<text id="f5_3" x="53.00" y="36.40" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">Unequal molecular footprints</text>
+</g>
+<rect x="28.0" y="891.6" width="430.0" height="223.2" rx="10" fill="#F7F8FA" stroke="#D5DAE1" stroke-width="1"/>
+<text x="46.0" y="921.6" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="21" font-weight="700" fill="#1F1F1F">Surface equations of state</text>
+<text x="46.0" y="943.6" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">First model: Nakahara (1986)</text>
+<text x="46.0" y="962.6" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">4 models, 8 workflows</text>
+<g transform="translate(62.8,973.6) scale(3.4)">
+<rect x="3.00" y="23.00" width="65.00" height="4.00" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5"/>
+<circle cx="9.00" cy="20.00" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="19.00" cy="20.00" r="3.0" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<circle cx="28.00" cy="20.00" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="39.00" cy="20.00" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="48.50" cy="20.00" r="3.0" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<circle cx="58.00" cy="20.00" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<path d="M 6.00,12.00 L 12.00,12.00" fill="none" stroke="#5A6878" stroke-width="0.6" stroke-linecap="butt" stroke-linejoin="round"/>
+<path d="M 14.00,12.00 L 11.70,13.27 L 11.70,10.73 Z" fill="#5A6878" stroke="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 4.00,12.00 L 6.30,10.73 L 6.30,13.27 Z" fill="#5A6878" stroke="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 36.00,12.00 L 42.00,12.00" fill="none" stroke="#5A6878" stroke-width="0.6" stroke-linecap="butt" stroke-linejoin="round"/>
+<path d="M 44.00,12.00 L 41.70,13.27 L 41.70,10.73 Z" fill="#5A6878" stroke="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 34.00,12.00 L 36.30,10.73 L 36.30,13.27 Z" fill="#5A6878" stroke="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text id="f6_1" x="3.00" y="6.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="start" fill="#1F1F1F">No sites; free to move</text>
+<path d="M 70.00,9.00 L 70.00,27.00" fill="none" stroke="#5A6878" stroke-width="1.4" stroke-linecap="butt" stroke-linejoin="round"/>
+<path d="M 86.00,17.00 L 74.60,17.00" fill="none" stroke="#5A6878" stroke-width="0.7" stroke-linecap="butt" stroke-linejoin="round"/>
+<path d="M 72.00,17.00 L 74.60,15.57 L 74.60,18.43 Z" fill="#5A6878" stroke="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text id="f6_2" x="80.00" y="13.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-style="italic" text-anchor="middle" fill="#1F1F1F">π</text>
+<text id="f6_3" x="53.00" y="36.40" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">Mobile two-dimensional fluid</text>
+</g>
+<rect x="482.0" y="891.6" width="430.0" height="223.2" rx="10" fill="#F7F8FA" stroke="#D5DAE1" stroke-width="1"/>
+<text x="500.0" y="921.6" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="21" font-weight="700" fill="#1F1F1F">Thermodynamic Langmuir models</text>
+<text x="500.0" y="943.6" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">First model: Hamid et al. (2022)</text>
+<text x="500.0" y="962.6" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">1 model, 2 workflows</text>
+<g transform="translate(516.8,973.6) scale(3.4)">
+<circle cx="24.00" cy="12.50" r="8.6" fill="#F9E3BE" stroke="#5A6878" stroke-width="0.55" stroke-dasharray="1.4,1.0"/>
+<circle cx="8.00" cy="6.50" r="2.7" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<circle cx="14.40" cy="6.50" r="2.7" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="20.80" cy="6.50" r="2.7" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<circle cx="27.20" cy="6.50" r="2.7" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<circle cx="33.60" cy="6.50" r="2.7" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="40.00" cy="6.50" r="2.7" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="11.20" cy="12.50" r="2.7" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="17.60" cy="12.50" r="2.7" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<circle cx="24.00" cy="12.50" r="2.7" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="30.40" cy="12.50" r="2.7" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="36.80" cy="12.50" r="2.7" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<circle cx="43.20" cy="12.50" r="2.7" fill="white" stroke="#8A929C" stroke-width="0.55" stroke-dasharray="1.1,0.8"/>
+<circle cx="8.00" cy="18.50" r="2.7" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<circle cx="14.40" cy="18.50" r="2.7" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="20.80" cy="18.50" r="2.7" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="27.20" cy="18.50" r="2.7" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<circle cx="33.60" cy="18.50" r="2.7" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="40.00" cy="18.50" r="2.7" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<path d="M 46.70,12.50 L 58.50,12.50" fill="none" stroke="#5A6878" stroke-width="0.6" stroke-linecap="butt" stroke-linejoin="round"/>
+<text id="f7_1" x="60.50" y="15.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="start" fill="#1F1F1F">Vacancy</text>
+<path d="M 24.00,21.10 L 24.00,25.80 L 58.50,25.80" fill="none" stroke="#5A6878" stroke-width="0.6" stroke-linecap="butt" stroke-linejoin="round"/>
+<text id="f7_2" x="60.50" y="28.30" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="start" fill="#1F1F1F">Neighbors of A</text>
+<text id="f7_3" x="53.00" y="36.40" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">Local composition and vacancies</text>
+</g>
 </svg>
