@@ -1,10 +1,10 @@
 # Zeolite 13X: CO₂ with an initial water loading
 
-This example runs the prehydrated 13X correlation (`mixture_isotherms.prehydrated_13x`) at a measured condition of the authors.
+This example runs the prehydrated 13X correlation (`mixture_isotherms.calculators.prehydrated_13x`) at a measured condition of the authors.
 
 ## Source
 
-[Article and supporting AIF files](https://doi.org/10.1021/acs.iecr.6c01757). The measured points below come from the AIF files of the authors. See also the [prehydrated 13X correlation](../../../docs/prehydrated-13x.md).
+[Article and supporting AIF files](https://doi.org/10.1021/acs.iecr.6c01757). The measured points below come from the AIF files of the authors. See also the [prehydrated 13X correlation](../../../docs/models/prehydrated-13x.md).
 
 ## Files
 
@@ -21,7 +21,7 @@ The folder has no data file. The command takes three inputs:
 From the repository root:
 
 ```sh
-python -m mixture_isotherms.prehydrated_13x --temperature-K 343.15 --co2-partial-pressure-bar 0.1 --initial-water-fraction 0.165
+python -m mixture_isotherms.calculators.prehydrated_13x --temperature-K 343.15 --co2-partial-pressure-bar 0.1 --initial-water-fraction 0.165
 ```
 
 The output is 0.9711 mol/kg. The authors measured 0.97245 mol/kg.

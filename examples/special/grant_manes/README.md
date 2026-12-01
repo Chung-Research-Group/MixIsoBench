@@ -1,6 +1,6 @@
 # BPL activated carbon: ethane and ethylene at 212.7 K
 
-This example runs the Grant–Manes calculator (`mixture_isotherms.grant_manes`) for one binary vapour state at 19.9 psia and 68.2 mol% ethane. The calculator uses the adsorption potential with one characteristic curve of the adsorbent.
+This example runs the Grant–Manes calculator (`mixture_isotherms.calculators.grant_manes`) for one binary vapour state at 19.9 psia and 68.2 mol% ethane. The calculator uses the adsorption potential with one characteristic curve of the adsorbent.
 
 ## Source
 
@@ -24,7 +24,7 @@ The [Grant–Manes calculation](../../../docs/models/grant-manes.md) gives the i
 From the repository root:
 
 ```sh
-python -m mixture_isotherms.grant_manes examples/special/grant_manes/bpl_ethane_ethylene.json
+python -m mixture_isotherms.calculators.grant_manes examples/special/grant_manes/bpl_ethane_ethylene.json
 ```
 
 The output gives the absolute ethane and ethylene uptakes, 5.2254 and 1.1445 mol/kg. The [Grant–Manes calculation](../../../docs/models/grant-manes.md) compares them with the measured excess uptakes.

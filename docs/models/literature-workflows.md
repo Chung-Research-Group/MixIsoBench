@@ -17,7 +17,7 @@ These workflows use the mixture rule of Myers and Prausnitz. They have the same 
 | `IAST_explicit_TM` | [Tarafder and Mazzotti (2012)](https://doi.org/10.1002/ceat.201100274), eqs 22 to 25 | Quadratic for one gas, Langmuir for the other, one saturation constant | Equal to the numerical IAST solution for the same pure isotherms | The capacity ratio is two. The fit tries the two assignments of the gases and keeps the better one. The paper is written for liquid concentrations. |
 | `Franses_MLIAS` | [Franses et al. (1995)](https://doi.org/10.1021/la00008a050), eqs 40 to 47 | Scaled-particle isotherm of hard discs, eq 40 | Printed equations term by term | The paper treats two solutes at a fluid interface. |
 
-The Padé approximation of Frey and Rodrigues for Langmuir isotherms (eq 18) is in `frey_rodrigues.py`. It reproduces the column "1/2 Padé" of Table 1 of the paper. It is not a workflow, because `IAST_L` gives the exact solution and the approximation has no solution at some states.
+The Padé approximation of Frey and Rodrigues for Langmuir isotherms (eq 18) is in `src/mixture_isotherms/adsorbed_solution/frey_rodrigues.py`. It reproduces the column "1/2 Padé" of Table 1 of the paper. It is not a workflow, because `IAST_L` gives the exact solution and the approximation has no solution at some states.
 
 ## Mobile adsorbed phase
 

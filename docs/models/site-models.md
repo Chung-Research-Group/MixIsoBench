@@ -1,6 +1,6 @@
 # Site and occupancy models
 
-This note covers the 30 workflows of `mixture_isotherms.cohort`: `EL_free`, `EL_common`, `LRC_free`, `LRC_consistent`, `Toth_common_exponent_free_q`, `Toth_consistent`, `BET_free`, `BET_common`, `DSL_common_aligned`, `DSL_common_crossed`, `DSL_common_EES`, `DBET_free_aligned`, `DBET_free_crossed`, `DBET_common_aligned`, `DBET_common_crossed`, `DBET_common_EES`, `dsEL_P1`, `dsEL_P2`, `dsEL_arithmetic`, `dsEL_geometric`, `LV2`, `multisite_Langmuir`, `IAST_S`, `SIAST_DSL_aligned`, `SIAST_DSL_crossed`, `SEI_DSL_aligned`, `SEI_DSL_crossed`, `DSL_sequential_EES`, `DSL_sequential_PP` and `DSL_sequential_PN`. Each takes two measured absolute pure-component isotherms at one temperature.
+This note covers the 30 workflows of `mixture_isotherms.langmuir.cohort`: `EL_free`, `EL_common`, `LRC_free`, `LRC_consistent`, `Toth_common_exponent_free_q`, `Toth_consistent`, `BET_free`, `BET_common`, `DSL_common_aligned`, `DSL_common_crossed`, `DSL_common_EES`, `DBET_free_aligned`, `DBET_free_crossed`, `DBET_common_aligned`, `DBET_common_crossed`, `DBET_common_EES`, `dsEL_P1`, `dsEL_P2`, `dsEL_arithmetic`, `dsEL_geometric`, `LV2`, `multisite_Langmuir`, `IAST_S`, `SIAST_DSL_aligned`, `SIAST_DSL_crossed`, `SEI_DSL_aligned`, `SEI_DSL_crossed`, `DSL_sequential_EES`, `DSL_sequential_PP` and `DSL_sequential_PN`. Each takes two measured absolute pure-component isotherms at one temperature.
 
 ## Equations
 
@@ -27,7 +27,7 @@ The trained callable takes one pair of component fugacities. It returns the two 
 
 ```python
 import numpy as np
-from mixture_isotherms.cohort import train
+from mixture_isotherms.langmuir.cohort import train
 
 f = np.array([0.05, 0.2, 1.0, 4.0])
 pure = [(f, 2 * f / (1 + f)), (f, 2 * 0.4 * f / (1 + 0.4 * f))]
@@ -54,7 +54,7 @@ Then each of the two sites gets half of the capacity and the same affinity. Two 
 | --- | --- |
 | CPython, numpy 2.5, scipy 1.18 | 1.25 and 9.03 |
 | CPython, numpy 2.2.5, scipy 1.14.1 | 9.03 and 1.25 |
-| Browser app (Pyodide 0.29.5) | 0.81 and 9.47 |
+| Workbench (Pyodide 0.29.5) | 0.81 and 9.47 |
 
 With these splits the N₂ loading of the aligned and the crossed pairings differed by up to a factor of 4.6 at the same state. With the rule, both N₂ sites have 5.14 mol/kg, and the aligned and crossed routes give the same N₂ loading. On the 7 binary states of the example, the mean absolute N₂ error of the independent-capacity pairing workflows (`DSL_free_*`, `SIAST_DSL_*`, `SEI_DSL_*`, `DBET_free_*`) changed from 38–68% to 5.8–10.5%. The CO₂ errors of the DSL workflows changed by less than 0.4 percentage points. The shared-capacity workflows (`DSL_common_*`, `DBET_common_*`) changed by less than 0.01%. A smaller error does not show that the rule is correct: the rule only removes a choice that the data do not make.
 

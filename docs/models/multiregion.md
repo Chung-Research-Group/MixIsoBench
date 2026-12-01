@@ -36,7 +36,7 @@ Use component fugacities in bar, affinities in bar⁻¹ and absolute loadings in
 ## Checks against the source
 
 ```python
-from mixture_isotherms.multiregion import mrel, train
+from mixture_isotherms.langmuir.multiregion import mrel, train
 
 # Table 1 and Fig. 1 of Bai and Yang: ethane/methane at 293.15 K.
 q = mrel([0.2044, 0.8176], capacities=[3.876, 2.588], affinities=[4.12, 0.458])
@@ -49,7 +49,7 @@ q = mrel([0.2044, 0.8176], capacities=[3.876, 2.588], affinities=[4.12, 0.458])
 Here the predicted total uptake is 2.01 mol kg⁻¹ and the adsorbed ethane mole fraction is 0.782. The MREL curves of the original figure give approximately 2.0 mol kg⁻¹ and 0.78.
 
 ```python
-from mixture_isotherms.multiregion import mr_msl, train
+from mixture_isotherms.langmuir.multiregion import mr_msl, train
 
 # Fig. 3 of Bai et al.: equimolar CO2/propane, H-mordenite, 303.15 K.
 q = mr_msl([0.2043, 0.2043], capacities=[5.261, 1.702],

@@ -28,6 +28,8 @@ These calculators are not workflows in the registry. Each calculator has its own
 
 | File | Content |
 | --- | --- |
-| [grant-manes.md](grant-manes.md) | `mixture_isotherms.grant_manes`: adsorption potential for vapour mixtures, its JSON input and the BPL carbon example. |
-| [wet-carbon.md](wet-carbon.md) | `mixture_isotherms.okazaki`: the Okazaki model for solvent and water vapour on activated carbon, and its CSV inputs. |
-| [prehydrated-13x.md](prehydrated-13x.md) | `mixture_isotherms.prehydrated_13x`: CO₂ uptake on zeolite 13X with a known initial water loading. |
+| [grant-manes.md](grant-manes.md) | `mixture_isotherms.calculators.grant_manes`: adsorption potential for vapour mixtures, its JSON input and the BPL carbon example. |
+| [wet-carbon.md](wet-carbon.md) | `mixture_isotherms.calculators.okazaki`: the Okazaki model for solvent and water vapour on activated carbon, and its CSV inputs. |
+| [prehydrated-13x.md](prehydrated-13x.md) | `mixture_isotherms.calculators.prehydrated_13x`: CO₂ uptake on zeolite 13X with a known initial water loading. |
+
+The fourth calculator, OFAST for flexible frameworks (`mixture_isotherms.calculators.ofast`), has no note. The [OFAST example](../../examples/special/ofast/README.md) gives its inputs and outputs.

@@ -1,6 +1,6 @@
 # Grant–Manes adsorption potential for vapour mixtures
 
-This note covers the specialist calculator `mixture_isotherms.grant_manes`. It is not a workflow in the registry, because it needs saturation fugacities, liquid molar volumes and a characteristic curve that two pure isotherms do not give. The Grant–Manes method predicts the individual uptakes from a single characteristic curve of the adsorbent. [Grant & Manes (1966)](https://doi.org/10.1021/i160020a010) · [Reich, Chapter IV, equations 38–47](https://repository.gatech.edu/bitstreams/98103fc8-9dea-4f09-9930-3b116dbf6221/download)
+This note covers the specialist calculator `mixture_isotherms.calculators.grant_manes`. It is not a workflow in the registry, because it needs saturation fugacities, liquid molar volumes and a characteristic curve that two pure isotherms do not give. The Grant–Manes method predicts the individual uptakes from a single characteristic curve of the adsorbent. [Grant & Manes (1966)](https://doi.org/10.1021/i160020a010) · [Reich, Chapter IV, equations 38–47](https://repository.gatech.edu/bitstreams/98103fc8-9dea-4f09-9930-3b116dbf6221/download)
 
 ## Equations
 
@@ -11,10 +11,10 @@ At the common reduced potential `u`, each mole fraction is `xᵢ = (fᵢ/fᵢ,sa
 ## Inputs
 
 ```bash
-python -m mixture_isotherms.grant_manes examples/special/grant_manes/bpl_ethane_ethylene.json
+python -m mixture_isotherms.calculators.grant_manes examples/special/grant_manes/bpl_ethane_ethylene.json
 ```
 
-Use the example JSON as the input specification. The Python API is `mixture_isotherms.grant_manes.predict(**state)`.
+Use the example JSON as the input specification. The Python API is `mixture_isotherms.calculators.grant_manes.predict(**state)`.
 
 - Supply one common characteristic curve as pairs of increasing reduced potential (J/cm³) and nonincreasing filled volume (cm³/kg of adsorbent). Derive it from pure adsorption data with compatible conventions for the adsorbed volume. Make sure that the component curves superimpose.
 - At each temperature, supply the pure saturation fugacity, each gas fugacity in the mixture and each partial pressure, all in bar. Gas fugacity and partial pressure have different roles. Also supply the normal-boiling liquid molar volume (cm³/mol), each critical temperature (K) and a table of saturation pressure (bar) against saturated-liquid molar volume (cm³/mol).
