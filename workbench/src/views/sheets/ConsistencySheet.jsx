@@ -1,7 +1,7 @@
 import { Sheet } from "../../shared/ui.jsx";
 
 // An explanation of the three thermodynamic consistency conditions and of the tests of the screen.
-// The full text is docs/thermodynamic-consistency.md in the repository.
+// The full text is docs/guides/thermodynamic-consistency.md in the repository.
 
 const I = ({ children }) => <i className="math-it">{children}</i>;
 const q = (n) => <><I>q</I><sub>{n}</sub></>;
@@ -96,7 +96,7 @@ export default function ConsistencySheet({ repository, onClose }) {
 
         <p className="footnote">
           Background, derivations and the results on three data sets:{" "}
-          <a href={`${repository}/blob/main/docs/thermodynamic-consistency.md`} target="_blank" rel="noopener noreferrer">Thermodynamic consistency of mixture models</a>. Gibbs adsorption equation and spreading pressure: Myers and Prausnitz, AIChE J. 11, 121 (1965).
+          <a href={`${repository}/blob/main/docs/guides/thermodynamic-consistency.md`} target="_blank" rel="noopener noreferrer">Thermodynamic consistency of mixture models</a>. Gibbs adsorption equation and spreading pressure: Myers and Prausnitz, AIChE J. 11, 121 (1965).
         </p>
       </div>
     </Sheet>
