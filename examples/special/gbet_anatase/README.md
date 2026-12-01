@@ -13,7 +13,7 @@ To recover the vacancy area, hold the published monolayer affinities, interactio
 
 `author_curves.csv` gives approximate readings of the authors’ solid gBET curves (Fig. 11d). The numerical test allows 0.004 mol/kg for reading the lines and the VLE diagram. This tolerance describes the graphical comparison only. The two open experimental markers in `experimental_symbols.csv` were read separately at their own pressures. They illustrate the distinction between implementing the authors’ model and reproducing adsorption measurements. The authors fitted the binary interaction to measurements from this system. These markers cannot establish predictive accuracy on a new adsorbent.
 
-See the [original SI algorithm](https://doi.org/10.1021/acs.iecr.4c00666.s001) and the [gBET calculation](../../docs/models/gbet.md).
+See the [original SI algorithm](https://doi.org/10.1021/acs.iecr.4c00666.s001) and the [gBET calculation](../../../docs/models/gbet.md).
 
 From this directory, run
 

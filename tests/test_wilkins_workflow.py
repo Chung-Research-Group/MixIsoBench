@@ -8,7 +8,7 @@ import pytest
 from mixture_isotherms.cli import main
 
 
-EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "wilkins" / "f200"
+EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "special" / "wilkins_f200"
 
 
 def read(path):
@@ -69,7 +69,7 @@ def test_calibration_selects_against_disjoint_references(tmp_path):
 
 
 def test_cli_decisions_and_temperatures(tmp_path, capsys):
-    source = EXAMPLE.parent / "f200.json"
+    source = EXAMPLE / "guide_inputs.json"
     assert main(["wilkins", str(source)]) == 0
     decision = tmp_path/"saved.json"
     decision.write_text(capsys.readouterr().out, encoding="utf-8")

@@ -7,7 +7,7 @@ from mixture_isotherms.cli import main
 from mixture_isotherms.web import call
 
 
-EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "wilkins" / "f200.json"
+EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "special" / "wilkins_f200" / "guide_inputs.json"
 
 
 def test_f200_guide_matches_browser_dispatch(capsys):

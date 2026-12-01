@@ -10,7 +10,7 @@ python -m streamlit run app/workbench.py --server.address=127.0.0.1 --browser.ga
 
 Open the localhost address printed by Streamlit. Select **Synthetic example** and **Calculate predictions**. The example uses nine binary calibration compositions and seven separate evaluation compositions at 300 K and 1 bar. All four example input CSVs can be downloaded. The two-site generating equation and parameters appear in `demo.py`.
 
-Select generalized BET to upload first-layer parameters and composition-specific dew points. The [anatase example](../examples/gbet_anatase) provides files for an O₂/N₂ mixture. The spreading-pressure-dependent adsorption NRTL and ordinary UNIQUAC routes accept their independent vacancy capacity and molecular structure parameters, respectively.
+Select generalized BET to upload first-layer parameters and composition-specific dew points. The [anatase example](../examples/special/gbet_anatase) provides files for an O₂/N₂ mixture. The spreading-pressure-dependent adsorption NRTL and ordinary UNIQUAC routes accept their independent vacancy capacity and molecular structure parameters, respectively.
 
 For a material of interest, select **Upload CSV files**. Supply two pure-component isotherms at the evaluation temperature and a table of mixture pressures and gas compositions. Binary-fitted models also need a separate calibration table. Input columns, units and the ideal-gas convention are shown in the app. Enter physical molecular-area ratios to evaluate the Chen forms. The catalog uses the same workflow IDs as the CLI.
 
