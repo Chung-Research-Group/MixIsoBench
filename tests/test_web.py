@@ -88,7 +88,7 @@ class WorkbenchDriver(unittest.TestCase):
         # The compositions of the binary states between the pure gases: the page adds them to the grid if they are few.
         self.assertEqual(info["state_compositions"], sorted({s["y1"] for s in self.session.states if 0 < s["y1"] < 1}))
         catalog = {row["workflow"]: row for row in self.session.catalog()}
-        self.assertEqual(len(catalog), 112)
+        self.assertEqual(len(catalog), 115)
         margules = [row for row in catalog.values() if "Margules" in row["activity_label"]]
         self.assertEqual({row["row"] for row in margules}, {"55", "62", "68", "69", "70"})
         self.assertTrue(all(row["binary"] and not row["pure_preset"] for row in margules))

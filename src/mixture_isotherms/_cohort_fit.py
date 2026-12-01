@@ -125,6 +125,8 @@ def parameters(workflow, key):
             "S" if workflow.startswith("LRC_") or workflow == "IAST_S" else
             "T" if workflow.startswith("Toth_") else "L")
     independent = np.array([free(kind, d, limit) for d in key])
+    if workflow.startswith("DSL_sequential_"):
+        return sequential(workflow.split("_")[-1], key, independent, limit)
     constrained = (workflow in {"EL_common", "LRC_consistent", "BET_common", "multisite_Langmuir"}
                    or workflow.startswith(("DSL_common_", "DBET_common_", "Toth_")))
     if not constrained:
@@ -166,6 +168,50 @@ def parameters(workflow, key):
         return np.concatenate([(_unary(kind, f, p_i)-q)/np.linalg.norm(q)
                                for (f,q),p_i in zip(pure,unpack(v))])
     return np.asarray(unpack(_solve(resid, start, types, limit)))
+
+
+def stronger(sites):
+    """Index of the gas with the larger Henry constant, sum of q*b over its sites."""
+    henry = [float(np.sum(np.asarray(s)[0::2] * np.asarray(s)[1::2])) for s in sites]
+    return int(henry[1] > henry[0])
+
+
+def place(scheme, sites, b):
+    """Sites of the weaker gas: one affinity b and the total capacity of the stronger gas.
+
+    EES puts it on both sites with the capacities of the stronger gas. PP puts the total capacity on the
+    site with the larger affinity, PN on the site with the smaller affinity. On the other site the weaker
+    gas has no capacity and no affinity.
+    """
+    c1, c2 = sites[0], sites[2]
+    if scheme == "EES":
+        return [c1, b, c2, b]
+    if scheme == "PP":
+        return [c1 + c2, b, 0., 0.]
+    if scheme == "PN":
+        return [0., 0., c1 + c2, b]
+    raise ValueError(f"unknown site scheme {scheme!r}")
+
+
+def sequential(scheme, key, independent, limit):
+    """Sequential fit of Nguyen et al. (2022): the DSL of the stronger gas first, then one affinity of the other gas.
+
+    The other gas is a Langmuir isotherm whose capacity is the total capacity of the stronger gas. Only its
+    affinity is fitted. ``scheme`` (EES, PP or PN) then places it on the sites of the stronger gas.
+    """
+    k = stronger(independent)
+    d = np.array(independent[k], dtype=float)
+    if d[1] < d[3]:                                   # the first site has the larger affinity
+        d = d[[2, 3, 0, 1]]
+    total = d[0] + d[2]
+    f, q = (np.asarray(x, float) for x in key[1 - k])
+    lang = free("L", key[1 - k], limit)
+    start = [lang[0] * lang[1] / total]               # the same Henry constant
+    norm = np.linalg.norm(q)
+    b, = _solve(lambda v: (_unary("L", f, [total, v[0]]) - q) / norm, start, "b", limit, [[lang[1]]])
+    out = [None, None]
+    out[k], out[1 - k] = d, np.array(place(scheme, d, b), dtype=float)
+    return np.array(out)
 
 
 def _paired(kind, pairing, p, r):

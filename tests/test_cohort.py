@@ -46,7 +46,7 @@ class CohortTests(unittest.TestCase):
         f = np.geomspace(.005,8.,16)
         pure = [(f,1.3*2*f/(1+2*f)+.9*.12*f/(1+.12*f)),
                 (f,.8*.8*f/(1+.8*f)+1.4*.04*f/(1+.04*f))]
-        self.assertEqual(len(IDS),27)
+        self.assertEqual(len(IDS),30)
         for name in sorted(IDS):
             with self.subTest(name=name):
                 fitted = train(name,pure)
@@ -118,3 +118,46 @@ class SameSiteTests(unittest.TestCase):
             aligned, crossed = train(kind + "_aligned", self.pure), train(kind + "_crossed", self.pure)
             for state in ((.2, .8), (.5, .5), (.9, .1)):
                 np.testing.assert_allclose(aligned(state)[:2], crossed(state)[:2], rtol=1e-9, err_msg=kind)
+
+
+class SequentialTests(unittest.TestCase):
+    """DSL_sequential_*: the procedure of Nguyen et al. (2022), https://doi.org/10.1016/j.cej.2022.136263."""
+
+    R, T = 8.314462618, 295.15
+
+    def affinity(self, b0, du):
+        # Tables 1 and 3 of the source give b in m3/mol for the concentration c = f/(R T); this is b in 1/bar.
+        return b0*np.exp(-du/(self.R*self.T))*1e5/(self.R*self.T)
+
+    def setUp(self):
+        self.co2 = np.array([2.387, self.affinity(5.519e-7, -35.06e3), 3.2711, self.affinity(5.187e-8, -28.95e3)])
+        self.b_n2 = self.affinity(8.139e-7, -17.96e3)
+        f1, f2 = np.geomspace(.001, 6., 40), np.geomspace(.01, 1.2, 20)
+        total = self.co2[0] + self.co2[2]
+        self.pure = [(f1, self.co2[0]*self.co2[1]*f1/(1+self.co2[1]*f1) + self.co2[2]*self.co2[3]*f1/(1+self.co2[3]*f1)),
+                     (f2, total*self.b_n2*f2/(1+self.b_n2*f2))]
+
+    def test_recovers_the_published_parameters_and_the_ees_loadings(self):
+        fitted = train("DSL_sequential_EES", self.pure)
+        np.testing.assert_allclose(fitted.parameters[0], self.co2, rtol=2e-3)
+        np.testing.assert_allclose(fitted.parameters[1], [self.co2[0], self.b_n2, self.co2[2], self.b_n2], rtol=2e-3)
+        qb, b, qd, d = self.co2
+        for y in (.05, .15, .5, .8):
+            f1, f2 = .97*y, .97*(1-y)
+            db, dd = 1 + b*f1 + self.b_n2*f2, 1 + d*f1 + self.b_n2*f2
+            expected = (qb*b*f1/db + qd*d*f1/dd, qb*self.b_n2*f2/db + qd*self.b_n2*f2/dd)
+            np.testing.assert_allclose(fitted((f1, f2))[:2], expected, rtol=2e-3)
+
+    def test_pp_and_pn_put_the_total_capacity_on_one_site(self):
+        for scheme, site in (("PP", 0), ("PN", 2)):
+            p = train("DSL_sequential_" + scheme, self.pure).parameters
+            self.assertEqual(p[1, 2 - site], 0.)
+            self.assertEqual(p[1, 3 - site], 0.)
+            np.testing.assert_allclose(p[1, site], p[0, 0] + p[0, 2])
+            np.testing.assert_allclose(p[1, site + 1], self.b_n2, rtol=2e-3)
+
+    def test_the_stronger_gas_gives_the_sites_in_either_order(self):
+        forward = train("DSL_sequential_EES", self.pure)
+        swapped = train("DSL_sequential_EES", self.pure[::-1])
+        np.testing.assert_allclose(swapped.parameters, forward.parameters[::-1])
+        np.testing.assert_allclose(swapped((.8, .1))[:2], forward((.1, .8))[:2][::-1])

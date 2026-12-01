@@ -56,7 +56,7 @@ class PaperBenchmarkTests(unittest.TestCase):
 
     def test_registry_and_equal_gas_weight(self):
         self.assertEqual(len(self.registry), 44)
-        self.assertEqual(len({v["model_form"] for v in self.registry.values()}), 17)
+        self.assertEqual(len({v["model_form"] for v in self.registry.values()}), 18)
         self.assertEqual(sum(v["binary_calibration"] == "true" for v in self.registry.values()), 4)
         csv_path = self.folder / "test.csv"
         csv_path.write_text(self.synthetic_csv(), encoding="utf-8")

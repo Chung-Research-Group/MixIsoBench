@@ -16,6 +16,7 @@ IDS = frozenset({
     "dsEL_P1", "dsEL_P2", "dsEL_arithmetic", "dsEL_geometric", "LV2",
     "multisite_Langmuir", "IAST_S", "SIAST_DSL_aligned", "SIAST_DSL_crossed",
     "SEI_DSL_aligned", "SEI_DSL_crossed",
+    "DSL_sequential_EES", "DSL_sequential_PP", "DSL_sequential_PN",
 })
 
 
