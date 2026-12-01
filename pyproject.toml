@@ -5,15 +5,36 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "mixisobench"
 dynamic = ["version"]
-description = "Benchmarking mixture adsorption isotherm models"
+description = "Predict binary gas adsorption from two pure isotherms and benchmark the mixture models"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.24", "scipy>=1.10"]
+keywords = [
+    "adsorption",
+    "mixture adsorption",
+    "binary adsorption",
+    "adsorption isotherm",
+    "IAST",
+    "adsorbed solution theory",
+    "gas separation",
+    "porous materials",
+]
+classifiers = [
+    "Private :: Do Not Upload",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering :: Chemistry",
+]
 
 [project.urls]
+Homepage = "https://github.com/Chung-Research-Group/MixIsoBench"
 Repository = "https://github.com/Chung-Research-Group/MixIsoBench"
+Documentation = "https://github.com/Chung-Research-Group/MixIsoBench/blob/main/docs/README.md"
+Issues = "https://github.com/Chung-Research-Group/MixIsoBench/issues"
 
 [project.optional-dependencies]
 test = ["pytest>=7"]

@@ -1,17 +1,35 @@
+# Python
 __pycache__/
 *.py[cod]
 *.egg-info/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
 .venv/
-dist/
+venv/
 build/
+dist/
+
+# Node (workbench/)
+node_modules/
+npm-debug.log*
+
+# Output of the command line tool, the browser app and GitHub Pages
 results/
 predictions.csv
 scores.csv
 comparison.csv
-*.zip
-*.tar.gz
 mixisobench-workbench.html
 _site/
-node_modules/
-workbench/dist/
+
+# Archives
+*.zip
+*.tar.gz
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini

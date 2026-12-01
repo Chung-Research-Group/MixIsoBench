@@ -1,3 +1,5 @@
-# Keep the standalone workbench reproducible when its HTML and raw worker are bundled.
-workbench/index.html text eol=lf
-workbench/src/worker.js text eol=lf
+# Store and check out text files with LF line endings. The built workbench must be the same on each computer.
+* text=auto eol=lf
+
+# The page that `npm run build` writes from workbench/.
+src/mixture_isotherms/app/workbench.html linguist-generated
