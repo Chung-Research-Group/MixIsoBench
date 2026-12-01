@@ -16,13 +16,16 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
   const [bound, setBound] = useState("min");
   const r = report;
   const w = r.workflows.indexOf(wf);
-  const consensus = source === "consensus";
+  // The calibrated consensus needs binary states at this temperature; without them the view shows the consensus.
+  const shown = source === "calibrated" && !r.calibrated ? "consensus" : source;
+  const calibrated = shown === "calibrated";
+  const consensus = shown !== "workflow";
   const ranges = !consensus && wf === "Wilkins_selected" && r.wilkins_ranges?.wilkins_candidates ? r.wilkins_ranges : null;
   const q = ranges ? [ranges[`wilkins_q1_${bound}_mol_kg`], ranges[`wilkins_q2_${bound}_mol_kg`]]
-    : consensus ? [r.consensus.q1, r.consensus.q2] : [r.q1[w], r.q2[w]];
+    : calibrated ? [r.calibrated.q1, r.calibrated.q2] : consensus ? [r.consensus.q1, r.consensus.q2] : [r.q1[w], r.q2[w]];
   const status = consensus ? null : r.status[w];
   const negative = consensus ? null : r.negative[w];
-  const label = consensus ? "Consensus" : wf;
+  const label = calibrated ? "Calibrated consensus" : consensus ? "Consensus" : wf;
   const [pi, pj] = pick;
   const [hi, hj] = hover || pick;
   const pairingValues = ranges?.wilkins_candidates[hi][hj];
@@ -54,7 +57,7 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
     if (ranges) {
       series.push({ label: "Pairing minimum", legendOrder: ORDER.workflow, color: c ? COLORS.c2 : COLORS.c1, width: 2, x: xs, y: at(ranges[`wilkins_q${c + 1}_min_mol_kg`]) });
       series.push({ label: "Pairing maximum", legendOrder: ORDER.workflow, color: c ? COLORS.c2 : COLORS.c1, width: 2, dash: "6 3", x: xs, y: at(ranges[`wilkins_q${c + 1}_max_mol_kg`]) });
-    } else if (!consensus) series.push({ label: wf, legendOrder: ORDER.workflow, color: c ? COLORS.c2 : COLORS.c1, width: 2.6, x: xs, y: at(q[c]) });
+    } else if (!consensus || calibrated) series.push({ label, legendOrder: ORDER.workflow, color: c ? COLORS.c2 : COLORS.c1, width: 2.6, x: xs, y: at(q[c]) });
     const key = `q${c + 1}_ref_mol_kg`;
     const pts = refs.filter((s) => fin(s[key]) && (along === "P" ? Math.abs(s.y1 - r.y1[pj]) <= dy : nearP(s.P_bar_abs)));
     if (pts.length) series.push({ label: "Reference", legendOrder: ORDER.reference, color: COLORS.ref, points: true, x: pts.map((s) => (along === "P" ? s.P_bar_abs : s.y1)), y: pts.map((s) => s[key]) });
@@ -87,7 +90,7 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
   return (
     <div className="view">
       <div className="view-controls surface-bar">
-        <Segmented label="Source" value={source} onChange={onSource} options={[{ value: "workflow", label: wf }, { value: "consensus", label: "Consensus" }]} />
+        <Segmented label="Source" value={shown} onChange={onSource} options={[{ value: "workflow", label: wf }, { value: "consensus", label: "Consensus" }, ...(r.calibrated ? [{ value: "calibrated", label: "Calibrated" }] : [])]} />
         <Term id="maps">How to read the maps</Term>
         <span className="download-group" role="group" aria-label="Download">
           <span aria-hidden="true">Download</span>

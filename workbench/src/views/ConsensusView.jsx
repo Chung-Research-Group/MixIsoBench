@@ -1,8 +1,8 @@
 import { useState } from "react";
 import HeatMap from "../charts/HeatMap.jsx";
 import { STOPS } from "../charts/scales.js";
-import { fin, pct, screenReason } from "../format.js";
-import { Disclosure, Segmented, Tag, Term } from "../ui.jsx";
+import { fin, num, pct, screenReason } from "../format.js";
+import { Disclosure, NumberField, Segmented, Tag, Term } from "../ui.jsx";
 import { Chem } from "../charts/MathText.jsx";
 import { Num, RowPick, pctValue, useKeepInView } from "./ScreenView.jsx";
 
@@ -26,7 +26,81 @@ function ScreenTag({ row }) {
   );
 }
 
-export default function ConsensusView({ report, across, names, wf, onWorkflow, gridLog, onOpenSurface, onDownloadStates }) {
+// The weights from the measured binary states: the summary, the uncertainty of each gas and the table of weights.
+function Calibrated({ cal, names, wf, onWorkflow, screen, onScreen, onOpenSurface }) {
+  const shown = cal.workflows.filter((row) => row.weight >= 0.001);
+  const rest = cal.workflows.length - shown.length;
+  const unc = screen?.uncertainty || cal.uncertainty;
+  const setUnc = (c, v) => {
+    const x = parseFloat(v);
+    if (!(x > 0)) return;
+    const next = [...unc];
+    next[c] = x;
+    onScreen({ uncertainty: next });
+  };
+  const loo = cal.leave_one_out;
+  return (
+    <>
+      <dl className="score calibrated-score" id="calibrated-score">
+        <div>
+          <dt>Binary states</dt>
+          <dd>{cal.states.length}</dd>
+          <dd className="score-sub">at this temperature</dd>
+        </div>
+        <div>
+          <dt><Term id="weight">Effective workflows</Term></dt>
+          <dd>{num(cal.n_effective, 3)}</dd>
+          <dd className="score-sub">1 / sum of squared weights</dd>
+        </div>
+        <div>
+          <dt><Term id="loo">Error at a left-out state</Term></dt>
+          <dd className="score-pair">{loo.some(fin) ? loo.map((v, c) => <span key={c}><Chem text={names[c]} /> {fin(v) ? pct(v, 1) : "–"}</span>) : "–"}</dd>
+          <dd className="score-sub">{cal.states.length > 1 ? "mean absolute percentage error" : "needs two binary states"}</dd>
+        </div>
+        <div>
+          <dt>Closest workflow</dt>
+          <dd className="score-name">{cal.representative || "None"}</dd>
+          <dd className="score-sub">{cal.representative ? `distance ${pct(cal.representative_distance)}` : "no workflow covers 95% of the grid"}</dd>
+        </div>
+      </dl>
+      <div className="view-controls calibrated-bar">
+        <NumberField label={<>Uncertainty of <Chem text={names[0]} /> (%)</>} value={unc[0]} min={0} step={1} onCommit={(v) => setUnc(0, v)} width={72} />
+        <NumberField label={<>Uncertainty of <Chem text={names[1]} /> (%)</>} value={unc[1]} min={0} step={1} onCommit={(v) => setUnc(1, v)} width={72} />
+        <button type="button" className="button" id="calibrated-surface" onClick={() => onOpenSurface("calibrated")}>Calibrated surface</button>
+      </div>
+      <p className="part-note" id="calibrated-note">
+        Give the relative uncertainty of the measured loadings. A smaller value gives the weight to fewer workflows. The weights use only these binary states, so check the calibrated surface at the pressures and compositions that you will use.
+      </p>
+      <div className="table-wrap">
+        <table className="grid-table result-table" id="weight-table">
+          <thead>
+            <tr>
+              <th>Workflow</th>
+              <th>Model form</th>
+              <th className="num"><Term id="weight">Weight</Term> (%)</th>
+              <th className="num"><Chem text={names[0]} /> error (%)</th>
+              <th className="num"><Chem text={names[1]} /> error (%)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {shown.map((row) => (
+              <tr key={row.workflow} className={row.workflow === wf ? "is-current" : ""} onClick={() => onWorkflow(row.workflow)}>
+                <td><span className="wf-line"><RowPick id={row.workflow} /></span></td>
+                <td>{row.form}</td>
+                <td className="num">{pctValue(100 * row.weight, 1)}</td>
+                <td className="num">{pctValue(row.error[0], 1)}</td>
+                <td className="num">{pctValue(row.error[1], 1)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {rest ? <p className="table-empty">{plural(rest, "other admitted workflow")} {rest === 1 ? "has" : "have"} a weight below 0.1%.</p> : null}
+    </>
+  );
+}
+
+export default function ConsensusView({ report, across, names, wf, onWorkflow, gridLog, onOpenSurface, onDownloadStates, screen, onScreen }) {
   const [which, setWhich] = useState("spread");
   const box = useKeepInView(wf);
   const r = report;
@@ -77,6 +151,7 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
           <span className="score-actions">
             <button type="button" className="button" onClick={() => onOpenSurface("consensus")} disabled={!forms}>Consensus surface</button>
             {rep ? <button type="button" className="button" onClick={() => onOpenSurface(rep.workflow)}>{rep.workflow} surface</button> : null}
+            {r.calibrated ? <button type="button" className="button" onClick={() => onOpenSurface("calibrated")}>Calibrated surface</button> : null}
           </span>
         </div>
       </div>
@@ -141,6 +216,21 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
           )}
         </Disclosure>
       </div>
+
+      <Disclosure
+        id="consensus-calibrated"
+        label="Calibrated with binary states"
+        summary={r.calibrated ? `${plural(r.calibrated.states.length, "state")}, ${num(r.calibrated.n_effective, 2)} effective workflows` : "No binary state at this temperature"}
+        defaultOpen={!!r.calibrated}
+      >
+        {r.calibrated ? (
+          <Calibrated cal={r.calibrated} names={names} wf={wf} onWorkflow={onWorkflow} screen={screen} onScreen={onScreen} onOpenSurface={onOpenSurface} />
+        ) : (
+          <p className="part-note" id="calibrated-none">
+            Load measured binary loadings at this temperature as Binary states on the Data view and run again. The page then gives each admitted workflow a weight from its error at these states. One or two states at the conditions of interest can be sufficient: use States to measure to choose them.
+          </p>
+        )}
+      </Disclosure>
 
       {across ? (
         <Disclosure id="consensus-across" label="Across temperatures" summary={`${across.temperatures.length} temperatures, median spread ${range(across.reports.map((t) => (t.spread_summary ? t.spread_summary.median : null)), spread1) || "–"}`}>
