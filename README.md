@@ -1,6 +1,6 @@
 <h1><img src="docs/assets/mixisobench-logo.png" alt="MixIsoBench" width="430"></h1>
 
-MixIsoBench predicts binary gas adsorption from the pure isotherms of the two gases. It fits a catalogue of mixture models to your pure data and calculates the loading of each gas at the temperatures, pressures and gas compositions that you specify. Add independent mixture measurements or simulation results to see which models predict each component accurately over your operating range. Use the command line tool `mixisobench`, the browser app or the Python package `mixture_isotherms`.
+MixIsoBench predicts binary gas adsorption from the pure isotherms of the two gases. It fits a catalogue of mixture models to your pure data. It then calculates the loading of each gas at the temperatures, pressures and gas compositions that you specify. A model can have more than one workflow, with different pure fits, site assignments or parameter constraints. A screen tests the thermodynamic consistency of each workflow: the pure-component limits, the stability (no negative eigenvalue of the response matrix) and the symmetry of the response matrix (the Gibbs adsorption equation). [Thermodynamic consistency of mixture models](docs/thermodynamic-consistency.md) explains the tests. Add independent mixture measurements or simulation results to see which models predict each component accurately over your operating range. MixIsoBench is for researchers and engineers who need binary loadings on an adsorbent and have few or no binary measurements.
 
 ## Install
 
@@ -12,39 +12,79 @@ cd MixIsoBench
 python -m pip install .
 ```
 
-The installation adds the command `mixisobench`. For the tests, install with `python -m pip install ".[test]"` and run `python -m pytest`.
+The installation adds the command `mixisobench`. To run the tests, install with `python -m pip install ".[test]"` and run `python -m pytest`.
 
 ## Quick start
 
-Predict the synthetic CO₂/CH₄ example with three workflows:
+Use the workbench in your browser, the command line tool `mixisobench` or the Python package `mixture_isotherms`. All three use the same workflows and the same fits.
 
-```sh
-mixisobench predict --pure-1 examples/synthetic/pure_1.csv --pure-2 examples/synthetic/pure_2.csv --states examples/synthetic/validation.csv --workflow IAST_L --workflow DSL_free_aligned --workflow DSL_free_crossed --output predictions.csv --comparison comparison.csv
-```
-
-`predictions.csv` gives the loading of each gas for each workflow and state, and `comparison.csv` gives the MAE and MAPE of each workflow, with ranks, on the reference loadings that all the compared workflows support.
-
-| To | Do this |
-| --- | --- |
-| Use your own data | Supply two pure isotherms (`T_K`, `f_bar`, `q_mol_kg`) and a table of states (`T_K`, `P_bar_abs`, `y1`, optional reference loadings). See [input files and units](examples/synthetic/README.md) and [AIF input files](docs/workbench.md#aif-files). |
-| Select all numbered workflows | Use `--workflow all`. `mixisobench workflows --format grouped` lists the catalogue. |
-| Calibrate the models that need binary data | Use `--calibration` with independent binary states that give both component loadings. |
-| Compare models without binary data | Compare the predictions. The column `outside_pure_range` shows extrapolation. See [select a workflow without binary data](docs/workbench.md#select-a-workflow-without-binary-data). |
-| Fit a temperature term or the heat of adsorption | Supply pure isotherms at two temperatures or more. Use `--temperature-fit heat` or `mixisobench heat`. See [temperature fit](docs/workbench.md#temperature-fit). |
-| Check thermodynamic consistency | The screen tests the pure-component limits, the stability and the symmetry (Gibbs adsorption equation) of each workflow. See [thermodynamic consistency of mixture models](docs/thermodynamic-consistency.md). |
-| Combine a pure isotherm for each gas with a mixture rule | Use a composed ID, for example `--workflow C-IAST-DSL-L-free`, or **Compose a workflow** in the browser app. See [composed workflows and the symmetry test](docs/composer.md). |
-
-## Browser app
+### Workbench
 
 ```sh
 mixisobench app
 ```
 
-The command writes `mixisobench-workbench.html` and opens it. The page runs this package in your browser, so your data stay on your computer. Load two pure isotherms and select workflows. The page draws the loading surfaces, screens the workflows, shows where the model forms disagree and ranks the workflows against binary reference loadings. [Workbench guide](docs/workbench.md) · [Streamlit app](app/README.md)
+The command writes `mixisobench-workbench.html` and opens it. The page runs this package in the browser, so your data stay on your computer. Load two pure isotherms, select the workflows and select **Run**. The page draws the loading surfaces and screens each workflow for thermodynamic consistency (pure-component limits, stability and symmetry of the response matrix). It also shows where the model forms disagree and ranks the workflows against binary reference loadings. [Workbench guide](docs/workbench.md) · [Thermodynamic consistency](docs/thermodynamic-consistency.md)
 
-## Models
+### Command line
 
-The catalogue contains **114 workflows for 64 models in eight families**. Each workflow specifies its pure inputs, mixing rule and any independent measurements it requires. [Workflows and original papers](docs/workflows.md) · [Literature survey](docs/literature/README.md) · [Workflow CSV](src/mixture_isotherms/data/workflows.csv)
+Run this command from the repository root. It predicts the synthetic CO₂/CH₄ example with three workflows:
+
+```sh
+mixisobench predict --pure-1 examples/synthetic/pure_1.csv --pure-2 examples/synthetic/pure_2.csv \
+  --states examples/synthetic/validation.csv \
+  --workflow IAST_L --workflow DSL_free_aligned --workflow DSL_free_crossed \
+  --output predictions.csv --comparison comparison.csv
+```
+
+`predictions.csv` gives the loading of each gas for each workflow and state. `comparison.csv` gives the MAE and MAPE of each workflow, with ranks, on the reference loadings that all the compared workflows support.
+
+### Python
+
+```python
+from pathlib import Path
+
+import numpy as np
+from mixture_isotherms.web import Session
+
+example = Path("examples/synthetic")
+session = Session((example / "pure_1.csv").read_text(), (example / "pure_2.csv").read_text())
+session.analyze(["IAST_DSL", "DSL_free_aligned", "VST_Wilson_shared"], 300.0,
+                pressures=np.geomspace(0.05, 5.0, 9), y1=np.linspace(0.1, 0.9, 9))
+report = session.report()
+print(report["representative"], report["spread_summary"])
+```
+
+`analyze` fits the workflows and calculates the loadings on a grid of pressures and compositions. `report` screens the workflows and gives the consensus. The representative is the admitted workflow nearest to the consensus surface. [Use the driver from Python](docs/workbench.md#use-the-driver-from-python)
+
+## What MixIsoBench gives
+
+- **Registry of workflows.** One CSV lists the inputs, calibration, fitting choices and sources of each workflow by ID. [Model catalogue](#model-catalogue) · [Workflow CSV](src/mixture_isotherms/data/workflows.csv)
+- **Screen with the stability and symmetry tests.** The screen removes the workflows that fail at a grid state or have a negative eigenvalue of the response matrix. It gives the result of the symmetry test for each workflow. The second screen also removes the workflows that fail the symmetry test.
+- **Consensus and band.** The consensus is the median over the model forms of the admitted workflows. Each model form has one vote. The band is the 16th to 84th percentile of the form medians. The workbench lists the states with the largest spread as states to measure. [Views](docs/workbench.md#views)
+- **Calibrated consensus.** A small number of measured binary states give a weight to each admitted workflow. The calibrated surface is the weighted geometric mean of the workflows. [Calibrated consensus](docs/models/calibrated-consensus.md)
+- **Ranking against binary data.** The ranking compares the workflows on the binary states that all compared workflows support. It gives the MAE and MAPE of each gas and of the total loading.
+- **Composer.** The composer makes a workflow from a mixture rule, a pure isotherm for each gas and a fit. In the workbench, use **Compose a workflow**. [Composed workflows](docs/composer.md)
+- **Temperature fit.** The temperature fit gives the pure fit a temperature term. It needs pure isotherms at two temperatures or more. A workflow with a temperature term also predicts at a temperature without pure data. `mixisobench heat` writes the heat of adsorption of each gas. [Temperature fit](docs/workbench.md#temperature-fit)
+
+The screen and the two consensus surfaces are in the workbench and in Python. The registry, the ranking, the composed workflows and the temperature fit are also on the command line.
+
+## Use your own data
+
+Supply two pure isotherms (`T_K`, `f_bar`, `q_mol_kg`) and a table of states (`T_K`, `P_bar_abs`, `y1`, optional reference loadings). Fugacity and pressure are in bar. Loading is absolute uptake in mol/kg. [Input files and units](examples/synthetic/README.md) · [AIF input files](docs/workbench.md#aif-files)
+
+| To | Do this on the command line |
+| --- | --- |
+| Select all numbered workflows | Use `--workflow all`. |
+| List the catalogue | Run `mixisobench workflows --format grouped`. |
+| Calibrate the models that need binary data | Use `--calibration` with independent binary states that give both component loadings. |
+| Compare models without binary data | Compare the predictions. The column `outside_pure_range` shows extrapolation. See [select a workflow without binary data](docs/workbench.md#select-a-workflow-without-binary-data). |
+| Fit a temperature term or the heat of adsorption | Supply pure isotherms at two temperatures or more. Use `--temperature-fit heat` or `mixisobench heat`. |
+| Use a composed workflow | Give a composed ID, for example `--workflow C-IAST-DSL-L-free`. |
+
+## Model catalogue
+
+The catalogue contains **114 workflows for 64 models in eight families**. Each workflow specifies its pure inputs, mixing rule and any independent measurements it requires. [Workflows and original papers](docs/workflows.md)
 
 <!-- model-index:start -->
 ![Eight approaches to mixture adsorption, in the order of the first registered model: competition for sites (1931), adsorbed solutions (1965), pure-gas pressures at equal uptake (1965), lattice occupancy (1973), successive layers (1978), unequal molecular footprints (1981), a mobile two-dimensional fluid (1986) and local composition (2022).](docs/assets/model-families.svg)
@@ -74,26 +114,39 @@ The standard examples use two pure isotherms and a table of states.
 | [Synthetic](examples/synthetic/README.md) | CO₂/CH₄, synthetic two-site Langmuir data, 300 K | Learn the input files, binary calibration and the scores |
 | [CALF-20](examples/calf20_co2_n2/README.md) | CO₂/N₂ on structured CALF-20, measured (Nguyen et al., 2022) | Test the workflows on measured pure isotherms and binary loadings |
 
-The special cases need more inputs or a separate calculator.
+The special cases need more inputs or a separate calculator. The [examples index](examples/README.md) gives the files and the commands of each example.
 
-| Example | System | Calculation |
-| --- | --- | --- |
-| [Generalized BET](examples/special/gbet_anatase) | O₂/N₂ on anatase, 78.2 K | `gBET_VLE` with dew-point inputs |
-| [Grant–Manes](examples/special/grant_manes) | Ethane/ethylene on BPL activated carbon, 212.7 K | Adsorption potential calculator for vapour mixtures |
-| [Wilkins F-200](examples/special/wilkins_f200) | CO₂/H₂O on F-200 alumina, 303.15 K | `Wilkins_selected` (workflow 67) and its site pairing |
-| [Zeolite models](examples/special/zeolite_models) | O₂/N₂ and CO/N₂ on zeolite 5A | Structural inputs for `Nitta_heterogeneous` and `Ruthven_cage` |
-| [Prehydrated 13X](examples/special/prehydrated_13x) | CO₂ on zeolite 13X with an initial water loading | Calculator for CO₂ uptake on prehydrated 13X |
-| [Wet carbon](examples/special/wet_carbon) | Solvent and water on wet activated carbon, synthetic inputs | Okazaki calculator |
-| [Multispace adsorption](examples/special/msam/) | C₂H₆/CH₄ on BPL carbon at three temperatures | Reproduce the pure-loading and mixture-selectivity curves with the published temperature dependence |
-| [Zeolite cavity filling](docs/models/multispace-and-cavity.md#ordered-filling-in-a-zeolite-cage) | N₂/Ar on NaX at 160 K | Fit occupancy-dependent free energies from unary data and predict binary selectivity |
-| [Flexible-framework OFAST](examples/special/ofast/) | CO₂/CH₄ on MIL-53(Al) at 304 K | Calculate phase-specific loadings and the stable pore structure from phase-resolved inputs |
+[Generalized BET](examples/special/gbet_anatase) · [Grant–Manes](examples/special/grant_manes) · [Wilkins F-200](examples/special/wilkins_f200) · [Zeolite models](examples/special/zeolite_models) · [Prehydrated 13X](examples/special/prehydrated_13x) · [Wet carbon](examples/special/wet_carbon) · [Multispace adsorption](examples/special/msam/) · [Zeolite cavity filling](docs/models/multispace-and-cavity.md#ordered-filling-in-a-zeolite-cage) · [Flexible-framework OFAST](examples/special/ofast/)
 
-The [examples index](examples/README.md) gives the files and the commands of each example.
+## Repository map
+
+```text
+MixIsoBench/
+├── src/mixture_isotherms/   Python package: models, command line tool, workbench driver and workflow CSV
+├── tests/                   Tests of the package (pytest)
+├── docs/                    Guides, model notes, literature survey and figures
+├── examples/                Input files and commands of the standard examples and the special cases
+├── app/                     Local Streamlit app with the same workflow IDs
+├── workbench/               React source of the browser workbench
+└── tools/                   render_catalog.py: writes the model index of this README and docs/workflows.md
+```
 
 ## Documentation
 
-The [documentation index](docs/README.md) lists the guides, the model notes and the literature survey. The package also includes three specialist calculators with their own inputs: [Grant–Manes for mixed vapours](docs/models/grant-manes.md), [Okazaki for wet activated carbon](docs/models/wet-carbon.md) and [CO₂ uptake on prehydrated 13X](docs/prehydrated-13x.md).
+| Document | Content |
+| --- | --- |
+| [Documentation index](docs/README.md) | All guides, model notes and the literature survey |
+| [Workflows and original papers](docs/workflows.md) | All workflows by model family, with the source paper of each model |
+| [Workbench guide](docs/workbench.md) | Start the workbench, input tables, views, temperature fit and the Python driver |
+| [Thermodynamic consistency](docs/thermodynamic-consistency.md) | The three consistency conditions and the tests of the screen |
+| [Composed workflows](docs/composer.md) | Composed workflows, their IDs and the symmetry test |
+| [Calibrated consensus](docs/models/calibrated-consensus.md) | Equations of the calibrated consensus and the CALF-20 check |
+| [Literature survey](docs/literature/README.md) | Sources of the workflows and the models that are not workflows |
+| [Paper benchmark](docs/paper-benchmark.md) | Rank, replay and verify the saved CO₂/CH₄ benchmark |
+| [Streamlit app](app/README.md) | Install and use the local Streamlit app |
+
+The package also includes three specialist calculators with their own inputs: [Grant–Manes for mixed vapours](docs/models/grant-manes.md), [Okazaki for wet activated carbon](docs/models/wet-carbon.md) and [CO₂ uptake on prehydrated 13X](docs/prehydrated-13x.md).
 
 ## License
 
-MixIsoBench has the [MIT License](LICENSE). The example data have their own sources and conditions; see the guide of each example. The browser app contains third-party software; see [its licences](src/mixture_isotherms/app/licenses/README.txt).
+MixIsoBench has the [MIT License](LICENSE). The example data have their own sources and conditions. See the guide of each example. The workbench contains third-party software. See [its licenses](src/mixture_isotherms/app/licenses/README.txt).
