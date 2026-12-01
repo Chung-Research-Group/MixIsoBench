@@ -351,9 +351,18 @@ export default function App({ config }) {
       setWf((previous) => (previous && order.includes(previous) ? previous : next.across.representative || next.reports[0].representative || order[0]));
       go("screen");
     } catch (err) {
-      setRunError(err.message);
+      if (err.message === "Stopped") {
+        // A stopped run leaves no analysis in Python, so the old results go too.
+        setResult(null);
+        setBench(null);
+        setRunError("The run was stopped. Select Run to start again.");
+      } else setRunError(err.message);
     }
     setProgress(null);
+  };
+
+  const stopRun = () => {
+    if (engine.current && engine.current.stop) engine.current.stop();
   };
 
   const rescreen = async (nextScreen, nextOverrides) => {
@@ -541,7 +550,7 @@ export default function App({ config }) {
       <TabBar view={view} onGo={go} progress={barProgress} />
       <main className="content" id={"view-" + view}>
         {view === "data" ? (
-          <DataView tfit={tfit} onTfit={setTfit} tref={tref} onTref={setTref} files={files} names={names} onFile={onFile} onSave={save} examples={config.examples} example={example} onExample={onExample} onClear={onClear} areas={areas} onAreas={setAreas} session={session} dataError={dataError} selected={selected} onSelect={setSelected} grid={grid} onGrid={onGrid} onRun={run} canRun={canRun} runNote={runNote} progress={progress} runError={runError} onWilkins={() => editWilkins(chosenWilkinsT)} onClearWilkins={appliedWilkins ? () => { setSession(null); resetWilkins(); } : null} />
+          <DataView tfit={tfit} onTfit={setTfit} tref={tref} onTref={setTref} files={files} names={names} onFile={onFile} onSave={save} examples={config.examples} example={example} onExample={onExample} onClear={onClear} areas={areas} onAreas={setAreas} session={session} dataError={dataError} selected={selected} onSelect={setSelected} grid={grid} onGrid={onGrid} onRun={run} onStop={stopRun} canRun={canRun} runNote={runNote} progress={progress} runError={runError} onWilkins={() => editWilkins(chosenWilkinsT)} onClearWilkins={appliedWilkins ? () => { setSession(null); resetWilkins(); } : null} />
         ) : view === "wilkins" ? (
           <WilkinsView inputs={wilkins} onChange={setWilkins} names={info ? names2 : null}
             evaluate={evaluateWilkins} runtime={runtime} onSave={save} info={info} temperature={chosenWilkinsT}

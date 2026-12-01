@@ -111,7 +111,7 @@ function WorkflowCheck({ c, checked, sites, onToggle }) {
   );
 }
 
-export default function DataView({ tfit, onTfit, tref, onTref, files, names, onFile, onSave, examples, example, onExample, onClear, areas, onAreas, session, dataError, selected, onSelect, grid, onGrid, onRun, canRun, runNote, progress, runError, onWilkins, onClearWilkins }) {
+export default function DataView({ tfit, onTfit, tref, onTref, files, names, onFile, onSave, examples, example, onExample, onClear, areas, onAreas, session, dataError, selected, onSelect, grid, onGrid, onRun, onStop, canRun, runNote, progress, runError, onWilkins, onClearWilkins }) {
   const info = session && session.info;
   const [choice, setChoice] = useState(examples[0].id);
   const [axes, setAxes] = useState("lin");
@@ -425,6 +425,7 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
         </Disclosure>
         <div className="run-row">
           <button type="button" className="button primary" id="run" disabled={!canRun} onClick={onRun}>Run</button>
+          {progress && onStop ? <button type="button" className="button" id="stop" onClick={onStop}>Stop</button> : null}
           <div className="run-status">
             <p className="list-caption" id="run-note" aria-live="polite">{progress ? progress.label : runNote || plan}</p>
             {progress ? (
