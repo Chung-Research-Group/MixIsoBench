@@ -1,0 +1,2 @@
+state_id,branch,pure_solvent_g_g,liquid_isotherm_g_g,condensed_volume_cm3_g,wet_area_fraction,liquid_solvent_volume_fraction,solvent_density_g_cm3,water_density_g_cm3,solvent_molar_mass_g_mol
+synthetic_1,adsorption,0.2,0.1,0.3,0.5,0.25,0.8,1.0,50.0

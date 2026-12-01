@@ -212,10 +212,22 @@ def train(workflow, pure, calibration=None):
         caps = np.repeat(z[0], 2) if shared else z[:2]
         return np.column_stack((caps, z[ncap:].reshape(2, npar - 1)))
 
+    # The finite-difference Jacobian changes one parameter at a time. The parameters of the other gas then
+    # do not change, so its residuals come from this cache. The values are the same as a new calculation.
+    cache = ({}, {})
+
+    def gas_residual(gas, v):
+        key = v.tobytes()
+        if key not in cache[gas]:
+            if len(cache[gas]) >= 16:
+                cache[gas].clear()
+            p, q = data[gas]
+            cache[gas][key] = (_pure_loading(family, p, v) - q) / scales[gas]
+        return cache[gas][key]
+
     def residual(log_params):
         params = unpack(log_params)
-        return np.concatenate([(_pure_loading(family, p, v) - q) / scale
-                               for (p, q), v, scale in zip(data, params, scales)])
+        return np.concatenate([gas_residual(gas, v) for gas, v in enumerate(params)])
 
     interactions = ([(1., 1.), (.2, .2), (5., 5.), (.2, 5.), (5., .2)]
                     if family == "Wilson" else [(.1,), (.5,), (1.,), (2.,), (10.,)])

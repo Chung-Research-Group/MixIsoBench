@@ -1,6 +1,6 @@
 # Workflows from the second literature search
 
-These 21 workflows came from the [second search of the literature](../literature/century.md#second-search-1-december-2026). Each row gives the equations of the source, the pure isotherm, the check of the code and the conventions that the source does not fix. The docstring of each module gives the equations.
+This note covers the 21 workflows that came from the [second search of the literature](../literature/century.md#second-search-1-december-2026), and the two workflows with the Manz–Delgass isotherm (2026), which came later. Of the 21, seventeen use pure isotherms only. Four also use binary data; their rows are marked **Binary data**. Each row gives the source and its equations, the pure isotherm, the check of the code against the source, and the conventions or limits that the source does not fix. The docstring of each module gives the equations.
 
 Fugacity is in bar and loading in mol/kg in all workflows. A workflow that has no solution at a state gives no result for that state.
 
@@ -16,6 +16,7 @@ These workflows use the mixture rule of Myers and Prausnitz. They have the same 
 | `IAST_explicit_FR` | [Frey and Rodrigues (1994)](https://doi.org/10.1002/aic.690400121), eqs 6 to 9 | Eq 9 of the paper, three constants | Equal to the numerical IAST solution for the same pure isotherms | The pure isotherm does not saturate. A state above the limit pressure of eq 7 has no solution. |
 | `IAST_explicit_TM` | [Tarafder and Mazzotti (2012)](https://doi.org/10.1002/ceat.201100274), eqs 22 to 25 | Quadratic for one gas, Langmuir for the other, one saturation constant | Equal to the numerical IAST solution for the same pure isotherms | The capacity ratio is two. The fit tries the two assignments of the gases and keeps the better one. The paper is written for liquid concentrations. |
 | `Franses_MLIAS` | [Franses et al. (1995)](https://doi.org/10.1021/la00008a050), eqs 40 to 47 | Scaled-particle isotherm of hard discs, eq 40 | Printed equations term by term | The paper treats two solutes at a fluid interface. |
+| `IAST_MD`, `IAST_MD2` | [Manz and Delgass (2026)](https://doi.org/10.1021/acsomega.5c13463), eqs 11, 20, 42 and 43 to 49 | Manz–Delgass, one or two site groups | Eq 20 against the sum of the site states; limits eqs 21 to 23, 26, 27 and 70 | The paper treats one gas. The fit maximizes the fitscore of the paper; m is at most 50. [Model note](manz-delgass.md) |
 
 The Padé approximation of Frey and Rodrigues for Langmuir isotherms (eq 18) is in `frey_rodrigues.py`. It reproduces the column "1/2 Padé" of Table 1 of the paper. It is not a workflow, because `IAST_L` gives the exact solution and the approximation has no solution at some states.
 
@@ -39,7 +40,7 @@ The Padé approximation of Frey and Rodrigues for Langmuir isotherms (eq 18) is 
 | --- | --- | --- | --- | --- |
 | `Jovanovic_mixture` | [Jabłoński (1984)](https://doi.org/10.1007/BF00810002), eq 10 | Jovanović, q = q_m[1 − exp(−a f)] | Printed eqs 9 and 10; IAST of the two pure isotherms for one capacity | Independent capacities. The paper has no numerical example. |
 | `Jovanovic_multilayer` | [Jabłoński (1984)](https://doi.org/10.1007/BF00810002), eq 14 | Jovanović with the factor exp(b f) | Printed eq 14 | With one capacity the loadings are reciprocal only if a₁b₂ = a₂b₁. |
-| `Huttig_mixture` | [Jabłoński and Paderewski (1981)](https://doi.org/10.1007/BF00901833), eq 13 | Hüttig, q = q_m a f (1 + b f)/(1 + a f) | Printed eqs 7 to 13 | The paper states that eq 13 is the equation of Gonzalez and Holland. With b = 0 the workflow is `EL_free`. |
+| `Huttig_mixture` | [Jabłoński and Paderewski (1981)](https://doi.org/10.1007/BF00901833), eq 13 | Hüttig, q = q_m a f (1 + b f)/(1 + a f) | Printed eqs 7 to 13 | The paper states that eq 13 is the Gonzalez–Holland equation for an infinite number of layers. With b = 0 the workflow is `EL_free`. |
 | `Huttig_layerwise` | [Jabłoński and Paderewski (1981)](https://doi.org/10.1007/BF00901833), eq 11 | Hüttig | Printed eqs 7 to 11 | The same total loading as `Huttig_mixture`, divided differently between the gases. |
 | `Jaroniec_associates` | [Jaroniec (1978)](https://doi.org/10.1007/BF01638300), eqs 3 and 12 to 21, closure eq 28 | Single and double associates, eq 21 | Total coverage of eq 29 | The paper prints the total coverage. The workflow takes each loading from the derivative of the partition function. The two gases have one monolayer capacity. |
 | `HEL_matched_U` | [Marczewski et al. (1989)](https://doi.org/10.1007/BF00809278), eqs 5 to 12 | UNILAN | Printed integral of eq 11; the Langmuir mixture for zero widths | The paper leaves the energy distribution open. The workflow uses the uniform distribution of the UNILAN isotherm. |

@@ -9,7 +9,7 @@ from mixture_isotherms.grant_manes import predict
 
 class GrantManesTests(unittest.TestCase):
     def setUp(self):
-        path = Path(__file__).resolve().parents[1] / "examples/grant_manes/bpl_ethane_ethylene.json"
+        path = Path(__file__).resolve().parents[1] / "examples/special/grant_manes/bpl_ethane_ethylene.json"
         self.state = json.loads(path.read_text())
 
     def test_bpl_example_and_exchange(self):

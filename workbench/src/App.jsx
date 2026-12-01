@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createEngine, offerDesktopInstall, saveText } from "./engine.js";
 import { pct, screenReason, shortForm } from "./format.js";
 import Mark from "./Mark.jsx";
-import { Empty, ModelLink, Segmented, Tag, Term } from "./ui.jsx";
+import { Empty, ModelLink, Segmented, Sheet, Tag, Term } from "./ui.jsx";
 import About from "./views/About.jsx";
 import ConsensusView from "./views/ConsensusView.jsx";
 import DataView from "./views/DataView.jsx";
@@ -21,10 +21,106 @@ const VIEWS = [
   ["consensus", "Consensus"],
   ["ranking", "Ranking"],
 ];
+// The tab bar puts a divider after the last view of the inputs.
+const LAST_INPUT_VIEW = "wilkins";
 const viewFromHash = () => {
   const id = typeof window !== "undefined" ? window.location.hash.slice(1) : "";
   return VIEWS.some(([v]) => v === id) ? id : "data";
 };
+
+const plural = (n, one, many) => (n === 1 ? one : many);
+
+// Why the header shows no Mean APE or no rank for the selected workflow. The counts come from the benchmark:
+// a state is "extrapolated" if the prediction uses a pure fugacity outside the measured range, and "unavailable"
+// if the workflow gives no prediction there. Returns null if the header shows both values.
+function rankNote(nStates, ranked, nRanked) {
+  if (!nStates) return <><b>Not ranked:</b> no Binary states table is loaded.</>;
+  if (!ranked) return null;
+  if (!ranked.in_common_group) {
+    const n = ranked.n_states;
+    const out = ranked.n_extrapolated;
+    const none = ranked.n_unavailable;
+    const outside = <Term id="outside">outside the pure range</Term>;
+    let why;
+    if (n && out === n) why = <>{n === 1 ? "the binary state is" : `all ${n} binary states are`} {outside}</>;
+    else if (n && none === n) why = <>the workflow gives no prediction at {n === 1 ? "the binary state" : `the ${n} binary states`}</>;
+    else if (out && none) why = <>of {n} binary states, {out} {plural(out, "is", "are")} {outside} and {none} {plural(none, "has", "have")} no prediction</>;
+    else if (out) why = <>{out} of {n} binary states {plural(out, "is", "are")} {outside}</>;
+    else if (none) why = <>{none} of {n} binary states {plural(none, "has", "have")} no prediction</>;
+    else why = "no binary state with reference loadings has a prediction";
+    return <><b>Not ranked:</b> {why}.</>;
+  }
+  if (!ranked.mape_rank && nRanked < 2) return <><b>Not ranked:</b> a rank needs two or more scored workflows.</>;
+  return null;
+}
+
+const Chevron = ({ back }) => (
+  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+    <path d={back ? "M10 3 5 8l5 5" : "M6 3l5 5-5 5"} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+// The state of the Python runtime in the header. Narrow windows show the short text.
+function RuntimeStatus({ runtime, busy }) {
+  const state = runtime.failed ? "failed" : busy ? "busy" : runtime.ready ? "ready" : "loading";
+  const long = { failed: "Python did not load", busy: "Calculating", ready: "Python ready", loading: runtime.text }[state];
+  const short = { failed: "Python failed", busy: "Calculating", ready: "Ready", loading: "Loading" }[state];
+  return (
+    <span className="runtime" id="runtime" role="status" data-state={state} data-mode={runtime.mode || ""}>
+      <i aria-hidden="true" />
+      <span className="runtime-long">{long}</span>
+      <span className="runtime-short">{short}</span>
+    </span>
+  );
+}
+
+// The views in one row. In a narrow window the row scrolls: a fade at an edge shows that more views are there,
+// and the row moves to show the open view.
+function TabBar({ view, onGo, progress }) {
+  const row = useRef(null);
+  const [more, setMore] = useState({ left: false, right: false });
+  const measure = useCallback(() => {
+    const el = row.current;
+    if (!el) return;
+    const left = el.scrollLeft > 1;
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+    setMore((m) => (m.left === left && m.right === right ? m : { left, right }));
+  }, []);
+  useEffect(() => {
+    const el = row.current;
+    measure();
+    el.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => {
+      el.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
+    };
+  }, [measure]);
+  useEffect(() => {
+    const el = row.current;
+    const on = el && el.querySelector("button.is-on");
+    if (!on) return;
+    const room = 32;
+    if (on.offsetLeft - room < el.scrollLeft) el.scrollLeft = Math.max(0, on.offsetLeft - room);
+    else if (on.offsetLeft + on.offsetWidth + room > el.scrollLeft + el.clientWidth) el.scrollLeft = on.offsetLeft + on.offsetWidth + room - el.clientWidth;
+    measure();
+  }, [view, measure]);
+  return (
+    <nav className="tabs-bar" aria-label="Views">
+      <div className="tabs-inner" data-more-left={more.left || undefined} data-more-right={more.right || undefined}>
+        <div className="tabs" id="tabs" ref={row}>
+          {VIEWS.map(([id, label]) => (
+            <Fragment key={id}>
+              <button type="button" data-view={id} className={view === id ? "is-on" : ""} aria-current={view === id ? "page" : undefined} onClick={() => onGo(id)}>{label}</button>
+              {id === LAST_INPUT_VIEW ? <span className="tabs-divider" aria-hidden="true" /> : null}
+            </Fragment>
+          ))}
+        </div>
+      </div>
+      {progress}
+    </nav>
+  );
+}
 
 // Default temperatures: all. Default pressure range: the total pressures that both pure isotherms cover
 // at each chosen temperature. A partial fugacity below the first pure data point is an extrapolation
@@ -110,12 +206,18 @@ export default function App({ config }) {
     engine.current = started;
     started.ready
       .then((out) => setRuntime({ ready: true, text: "Ready", python: out.python, mode: out.mode }))
-      .catch((err) => setRuntime({ ready: false, failed: true, text: "Python did not load", detail: `Python did not load: ${err.message}\nDownload this file and open it in a web browser (Chrome, Edge, Firefox or Safari) with internet access. The page loads Python from ${config.pyodide}` }));
+      .catch((err) => setRuntime({ ready: false, failed: true, text: "Python did not load", detail: err.message }));
     offerDesktopInstall((request) => setInstall(() => request));
     const onHash = () => setView(viewFromHash());
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, [config]);
+
+  // The browser tab names the open view.
+  useEffect(() => {
+    const label = (VIEWS.find(([id]) => id === view) || VIEWS[0])[1];
+    document.title = `${label}: MixIsoBench workbench`;
+  }, [view]);
 
   const go = useCallback((id) => {
     setView(id);
@@ -249,9 +351,18 @@ export default function App({ config }) {
       setWf((previous) => (previous && order.includes(previous) ? previous : next.across.representative || next.reports[0].representative || order[0]));
       go("screen");
     } catch (err) {
-      setRunError(err.message);
+      if (err.message === "Stopped") {
+        // A stopped run leaves no analysis in Python, so the old results go too.
+        setResult(null);
+        setBench(null);
+        setRunError("The run was stopped. Select Run to start again.");
+      } else setRunError(err.message);
     }
     setProgress(null);
+  };
+
+  const stopRun = () => {
+    if (engine.current && engine.current.stop) engine.current.stop();
   };
 
   const rescreen = async (nextScreen, nextOverrides) => {
@@ -311,103 +422,135 @@ export default function App({ config }) {
     return [...seen.values()];
   }, [bench, report]);
   const screenArgs = { ...screen, overrides };
-  const needRun = <Empty title="No results yet">Load two pure isotherms on the Data view and press Run.</Empty>;
+  const percent = progress ? Math.round(100 * progress.fraction) : 0;
+  const toData = { label: "Open the Data view", onClick: () => go("data") };
+  // The results views before a run: what the page waits for, and the next step.
+  const needRun = runtime.failed ? (
+    <Empty tone="error" title="Python did not load">The workbench needs Python for each calculation. The message above the tabs tells you what to do.</Empty>
+  ) : busy ? (
+    <Empty title="Calculating" footer={<div className="progress empty-progress"><i style={{ width: `${percent}%` }} /></div>}>{progress.label}</Empty>
+  ) : !runtime.ready ? (
+    <Empty title="Python is loading">{runtime.text} in this browser tab. Then load two pure isotherms on the Data view and press Run.</Empty>
+  ) : runError ? (
+    <Empty tone="error" title="The last run stopped" action={toData}>{runError}</Empty>
+  ) : dataError ? (
+    <Empty tone="error" title="The data did not load" action={toData}>{dataError}</Empty>
+  ) : !info ? (
+    <Empty title="No results yet" action={toData}>Load two pure isotherms on the Data view, then press Run.</Empty>
+  ) : (
+    <Empty title="No results yet" action={toData}>The data are loaded. Select the workflows on the Data view and press Run.</Empty>
+  );
+  const note = row ? rankNote(info ? info.n_states : 0, ranked, nRanked) : null;
+  const position = report && wf ? report.workflows.indexOf(wf) + 1 : 0;
+  const barProgress = runtime.failed ? null : !runtime.ready ? (
+    <div className="tabs-progress is-indeterminate" role="progressbar" aria-label="Loading Python" />
+  ) : busy ? (
+    <div className="tabs-progress" role="progressbar" aria-label="Calculating" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
+      <i style={{ width: `${percent}%` }} />
+    </div>
+  ) : null;
 
   return (
     <>
       <header className="top">
-        <div className="top-inner">
-          <div className="brand-row">
+        <div className="brand-bar">
+          <div className="top-inner brand-row">
             <span className="brand">
-              <Mark size={50} />
-              <span className="brand-name">
-                <b>Mix</b>
-                <b>Iso</b>
-                <span>Bench</span>
+              <Mark size={40} />
+              <span className="brand-text">
+                <span className="brand-name">
+                  <b>Mix</b>
+                  <b>Iso</b>
+                  <span>Bench</span>
+                </span>
+                <span className="brand-sub">workbench</span>
               </span>
-              <span className="brand-sub">workbench</span>
             </span>
             <span className="brand-tools">
-              <span className="runtime" id="runtime" data-state={runtime.failed ? "failed" : busy ? "busy" : runtime.ready ? "ready" : "loading"} data-mode={runtime.mode || ""}>
-                <i />
-                {busy ? "Calculating" : runtime.text}
-              </span>
+              <RuntimeStatus runtime={runtime} busy={busy} />
               {install ? <button type="button" className="text-button" onClick={install}>Install as app</button> : null}
-              <button type="button" className="text-button" id="help-open" onClick={() => setAbout(true)}>Help</button>
+              <button type="button" className="text-button" id="help-open" aria-haspopup="dialog" onClick={() => setAbout(true)}>Help</button>
             </span>
           </div>
-          {runtime.failed ? <p className="error">{runtime.detail}</p> : null}
-          {row && view !== "wilkins" ? (
-            <>
-              {/* Row 1: the selection. The name is the workflow list: the select lies on the name. */}
+        </div>
+        {runtime.failed ? (
+          <div className="top-inner alert-row">
+            <div className="alert alert-error" role="alert" id="runtime-error">
+              <p className="alert-title">Python did not load</p>
+              <p>{runtime.detail}</p>
+              <p>
+                Download this file and open it in a web browser (Chrome, Edge, Firefox or Safari) with internet access. The page loads Python from <code>{config.pyodide}</code>.
+              </p>
+            </div>
+          </div>
+        ) : null}
+        {row && view !== "wilkins" ? (
+          <div className="top-inner wf-head" id="wf-head">
+            <div className="wf-main">
+              {/* The selection. The name is the workflow list: the select lies on the name. */}
               <div className="wf-row">
                 <div className="stepper">
-                  <button type="button" aria-label="Previous workflow" onClick={() => stepWorkflow(-1)}>‹</button>
+                  <button type="button" aria-label="Previous workflow" title="Previous workflow" onClick={() => stepWorkflow(-1)}><Chevron back /></button>
                   <div className="wf-pick">
                     <h1 className="wf-name" id="wf-name">{wf}</h1>
                     <select id="workflow" aria-label="Workflow" value={wf} onChange={(e) => setWf(e.target.value)}>
                       {report.table.map((t) => (
-                        <option key={t.workflow} value={t.workflow}>{(t.admitted ? "" : "× ") + t.workflow}</option>
+                        <option key={t.workflow} value={t.workflow}>{t.workflow + (t.admitted ? "" : " (excluded)")}</option>
                       ))}
                     </select>
                   </div>
-                  <button type="button" aria-label="Next workflow" onClick={() => stepWorkflow(1)}>›</button>
+                  <button type="button" aria-label="Next workflow" title="Next workflow" onClick={() => stepWorkflow(1)}><Chevron /></button>
                 </div>
-                <span className="stepper-count">{report.workflows.indexOf(wf) + 1} / {report.workflows.length}</span>
+                <span className="stepper-count">{position} of {report.workflows.length}<span className="wide-only"> workflows</span></span>
                 <span className="wf-state">
                   <Tag kind={row.admitted ? "ok" : "out"}><Term id="screen">{row.admitted ? "admitted" : "excluded"}</Term></Tag>
                   {screenReason(row) ? <span className="wf-reason" id="wf-reason">{screenReason(row)}</span> : null}
                 </span>
-                {across ? (
-                  <span id="temperature">
-                    <Segmented label="Temperature" value={across.index} onChange={setTIndex} options={across.temperatures.map((t, i) => ({ value: i, label: `${t} K${across.reports[i].measured ? "" : " (fit)"}` }))} />
-                  </span>
-                ) : null}
               </div>
-              {/* Row 2: the model of the workflow and its four scores. */}
-              <div className="wf-facts">
-                <p className="wf-sub">
-                  {entry ? <><ModelLink origin={entry.origin}>{shortForm(entry.form)}</ModelLink>{`: ${entry.fit}`}</> : ""}
-                  {entry && entry.binary ? <Tag>binary-calibrated</Tag> : null}
-                </p>
-                <dl className="score">
-                  <div>
-                    <dt><Term id="nrmse">Pure-fit NRMSE</Term></dt>
-                    <dd>{pct(row.nrmse_mean)}</dd>
-                  </div>
-                  <div>
-                    <dt><Term id="distance">Distance to consensus</Term></dt>
-                    <dd>{pct(row.distance)}</dd>
-                  </div>
-                  <div>
-                    <dt><Term id="mape">Mean APE</Term></dt>
-                    <dd>{ranked && ranked.in_common_group ? pct(ranked.mape.component_mean) : "–"}</dd>
-                  </div>
-                  <div>
-                    <dt><Term id="ranking">Rank</Term></dt>
-                    <dd>
-                      {ranked && ranked.mape_rank ? ranked.mape_rank : "–"}
-                      {ranked && ranked.mape_rank ? <small> of {nRanked}</small> : null}
-                    </dd>
-                  </div>
-                </dl>
-              </div>
-            </>
-          ) : null}
-        </div>
-      </header>
-      <nav className="tabs-bar" aria-label="Views">
-        <div className="tabs-inner">
-          <div className="tabs" id="tabs">
-            {VIEWS.map(([id, label]) => (
-              <button key={id} type="button" data-view={id} className={view === id ? "is-on" : ""} onClick={() => go(id)}>{label}</button>
-            ))}
+              {/* The model of the workflow. */}
+              <p className="wf-sub">
+                {entry ? <><ModelLink origin={entry.origin}>{shortForm(entry.form)}</ModelLink>{`: ${entry.fit}`}</> : ""}
+                {entry && entry.binary ? <Tag>binary-calibrated</Tag> : null}
+              </p>
+              {across ? (
+                <div className="wf-temps" id="temperature">
+                  <span className="wf-temps-label" aria-hidden="true">Temperature</span>
+                  <Segmented label="Temperature" small value={across.index} onChange={setTIndex} options={across.temperatures.map((t, i) => ({ value: i, label: `${t} K${across.reports[i].measured ? "" : " (fit)"}` }))} />
+                </div>
+              ) : null}
+            </div>
+            {/* The four scores of the workflow, and why a score is missing. */}
+            <div className="metrics-block">
+              <dl className="metrics" id="wf-metrics">
+                <div>
+                  <dt><Term id="nrmse">Pure-fit NRMSE</Term></dt>
+                  <dd>{pct(row.nrmse_mean)}</dd>
+                </div>
+                <div>
+                  <dt><Term id="distance">Distance to consensus</Term></dt>
+                  <dd>{pct(row.distance)}</dd>
+                </div>
+                <div>
+                  <dt><Term id="mape">Mean APE</Term></dt>
+                  <dd>{ranked && ranked.in_common_group ? pct(ranked.mape.component_mean) : "–"}</dd>
+                </div>
+                <div>
+                  <dt><Term id="ranking">Rank</Term></dt>
+                  <dd>
+                    {ranked && ranked.mape_rank ? ranked.mape_rank : "–"}
+                    {ranked && ranked.mape_rank ? <small> of {nRanked}</small> : null}
+                  </dd>
+                </div>
+              </dl>
+              {note ? <p className="metrics-note" id="rank-note">{note}</p> : null}
+            </div>
           </div>
-        </div>
-      </nav>
+        ) : null}
+      </header>
+      <TabBar view={view} onGo={go} progress={barProgress} />
       <main className="content" id={"view-" + view}>
         {view === "data" ? (
-          <DataView tfit={tfit} onTfit={setTfit} tref={tref} onTref={setTref} files={files} names={names} onFile={onFile} onSave={save} examples={config.examples} example={example} onExample={onExample} onClear={onClear} areas={areas} onAreas={setAreas} session={session} dataError={dataError} selected={selected} onSelect={setSelected} grid={grid} onGrid={onGrid} onRun={run} canRun={canRun} runNote={runNote} progress={progress} runError={runError} onWilkins={() => editWilkins(chosenWilkinsT)} onClearWilkins={appliedWilkins ? () => { setSession(null); resetWilkins(); } : null} />
+          <DataView tfit={tfit} onTfit={setTfit} tref={tref} onTref={setTref} files={files} names={names} onFile={onFile} onSave={save} examples={config.examples} example={example} onExample={onExample} onClear={onClear} areas={areas} onAreas={setAreas} session={session} dataError={dataError} selected={selected} onSelect={setSelected} grid={grid} onGrid={onGrid} onRun={run} onStop={stopRun} canRun={canRun} runNote={runNote} progress={progress} runError={runError} onWilkins={() => editWilkins(chosenWilkinsT)} onClearWilkins={appliedWilkins ? () => { setSession(null); resetWilkins(); } : null} />
         ) : view === "wilkins" ? (
           <WilkinsView inputs={wilkins} onChange={setWilkins} names={info ? names2 : null}
             evaluate={evaluateWilkins} runtime={runtime} onSave={save} info={info} temperature={chosenWilkinsT}
@@ -444,16 +587,13 @@ export default function App({ config }) {
       </main>
       {about ? <About config={config} runtime={runtime} onClose={() => setAbout(false)} /> : null}
       {copy ? (
-        <div className="sheet-backdrop" onClick={(e) => e.target === e.currentTarget && setCopy(null)}>
-          <div className="sheet" role="dialog" aria-modal="true" aria-label={copy.filename}>
-            <div className="sheet-head">
-              <h2>{copy.filename}</h2>
-              <button type="button" className="text-button" onClick={() => setCopy(null)}>Close</button>
-            </div>
-            <textarea className="copy-text" readOnly value={copy.text} />
-            <button type="button" className="button primary" onClick={() => navigator.clipboard.writeText(copy.text).catch(() => {})}>Copy</button>
-          </div>
-        </div>
+        <Sheet title={copy.filename} onClose={() => setCopy(null)}>
+          <textarea className="copy-text" readOnly aria-label={copy.filename} value={copy.text} />
+          <span className="copy-row">
+            <button type="button" className="button primary" onClick={() => navigator.clipboard.writeText(copy.text).then(() => setCopy((c) => c && { ...c, copied: true })).catch(() => {})}>Copy</button>
+            <span className="hint" role="status">{copy.copied ? "The text is on the clipboard." : ""}</span>
+          </span>
+        </Sheet>
       ) : null}
     </>
   );

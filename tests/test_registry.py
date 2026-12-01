@@ -20,9 +20,19 @@ class Classification(unittest.TestCase):
 
     def test_families(self):
         self.assertEqual(len(registry.FAMILIES), 8)
-        self.assertEqual(registry.FAMILIES[-1], "Surface equations of state")
         counts = Counter(row["model_family"] for row in self.rows.values())
-        self.assertEqual([counts[family] for family in registry.FAMILIES], [16, 7, 14, 13, 35, 2, 3, 7])
+        self.assertEqual([counts[family] for family in registry.FAMILIES], [16, 37, 3, 14, 13, 7, 7, 2])
+
+    def test_readme_index_has_the_order_of_the_families(self):
+        text = (ROOT / "README.md").read_text(encoding="utf-8")
+        index = text[text.index("<!-- model-index:start -->"):text.index("<!-- model-index:end -->")]
+        listed = [line.split("](")[0].lstrip("| [") for line in index.splitlines() if line.startswith("| [")]
+        self.assertEqual(listed, list(registry.FAMILIES))
+
+    def test_families_are_in_order_of_the_first_model(self):
+        first = {family: min(int(row["origin_year"]) for row in self.rows.values() if row["model_family"] == family)
+                 for family in registry.FAMILIES}
+        self.assertEqual([first[family] for family in registry.FAMILIES], [1931, 1965, 1965, 1973, 1978, 1981, 1991, 2022])
         self.assertEqual({key for key, row in self.rows.items() if row["model_family"] == "Thermodynamic Langmuir models"},
                          {"Chen_gL_predictive", "Chen_gL"})
 
@@ -47,7 +57,7 @@ class Classification(unittest.TestCase):
                                                       "gBET_VLE", "RAST_DSL_SPD_aNRTL"})
         self.assertEqual(ids("nonideality", "Wilson"), {"VST_Wilson_original", "VST_Wilson_shared", "RAST_DSL", "RAST_T",
                                                        "RAST_T_generalized"})
-        self.assertEqual(Counter(row["nonideality"] for row in self.rows.values())["none"], 62)
+        self.assertEqual(Counter(row["nonideality"] for row in self.rows.values())["none"], 64)
         # A surface with two sites, regions or an energy distribution is in six families.
         self.assertEqual(len(ids("heterogeneity", "two-site")), 15)
         self.assertEqual(ids("heterogeneity", "regions"), {"MREL", "MR_MSL"})
@@ -78,7 +88,7 @@ class Classification(unittest.TestCase):
         done = subprocess.run([sys.executable, str(ROOT / "tools" / "render_catalog.py"), "--check"],
                               capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertIn("**97 workflows for 55 models in eight families**", (ROOT / "README.md").read_text(encoding="utf-8"))
+        self.assertIn("**99 workflows for 55 models in eight families**", (ROOT / "README.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

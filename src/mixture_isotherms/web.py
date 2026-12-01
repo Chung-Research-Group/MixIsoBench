@@ -15,6 +15,7 @@ import json
 import math
 import tempfile
 import time
+import traceback
 import warnings
 from pathlib import Path
 
@@ -22,6 +23,7 @@ import numpy as np
 
 from . import __version__, aif, cli, heatfit, model_inputs as supplied, temperature as temperature_fits
 from .comparison import common_summary
+from .registry import FAMILIES
 from .wilkins import select_dsbet
 
 
@@ -33,7 +35,12 @@ _WILKINS_BOUNDS = ("wilkins_q1_min_mol_kg", "wilkins_q1_max_mol_kg", "wilkins_q2
 # negative below -_EIGEN_TOL times the largest matrix element, which is above the difference error.
 _STEP = 1e-3
 _EIGEN_TOL = 1e-4
+# Least time in seconds between two progress messages of the predictions.
+_PROGRESS_S = 0.25
 
+
+# Errors of the input or of a numerical method. The bridge gives their message to the page.
+_ERRORS = (ValueError, RuntimeError, ArithmeticError, np.linalg.LinAlgError, KeyError)
 
 # Registry flags of inputs that the browser driver does not take, with their names.
 _OTHER_INPUTS = (("vacancy_capacity_required", "a vacancy capacity"),
@@ -67,6 +74,28 @@ def _csv_text(fields, rows):
 def _number(row, key):
     value = row.get(key)
     return float(value) if value not in (None, "") else math.nan
+
+
+def _message(exc):
+    """One line for an error. An input error gives its message. Another error is a defect: the line names its
+    type and the place in the package where it was raised."""
+    if isinstance(exc, _ERRORS) and not isinstance(exc, KeyError):
+        return str(exc) or type(exc).__name__
+    place = ""
+    for frame, line in traceback.walk_tb(exc.__traceback__):
+        if "mixture_isotherms" in frame.f_code.co_filename:
+            place = f" ({Path(frame.f_code.co_filename).name} line {line})"
+    return f"{type(exc).__name__}: {exc}{place}"
+
+
+def _in_fit(exc):
+    """Did the error leave ``cli.evaluate`` from its fit step? The fit functions there have names that start
+    with "train"; a prediction calls the fitted model."""
+    codes = [frame.f_code for frame, _ in traceback.walk_tb(exc.__traceback__)]
+    for outer, inner in zip(codes, codes[1:]):
+        if outer is cli.evaluate.__code__:
+            return inner.co_name.startswith("train")
+    return False
 
 
 def _drain(steps):
@@ -232,6 +261,9 @@ class Session:
                 "origin": {"url": row.get("origin_url", ""), "year": row.get("origin_year", ""),
                            "authors": row.get("origin_authors", ""), "role": row.get("origin_role", "")},
             })
+        # The families in the order of registry.FAMILIES (the order of the first model); the control is last.
+        order = {family: i for i, family in enumerate(FAMILIES)}
+        rows.sort(key=lambda r: (r["control"], order.get(r["family"], len(order))))
         return rows
 
     # -------------------------------------------------------------- evaluation
@@ -242,24 +274,64 @@ class Session:
 
     def _evaluate_steps(self, workflows, states, progress=None):
         # Generator form of evaluate. It yields after each row, so that a caller can run it in time slices.
+        # Each workflow has its own stream of rows. An unexpected error in one workflow then gives a failed row
+        # with the error message, and the other workflows continue.
         workflows = cli.select_workflows(list(workflows), self.registry)
         states = list(states)
         total = len(states) * len(workflows)
         rows = []
-        stream = cli.evaluate(self.curves, self.labels, states, workflows, self.registry, self.available,
-                              self.calibration, self.area_ratios, site_capacity=self.site_capacity,
-                              model_inputs=self.model_inputs, cache=self._cache,
-                              temperature_fit=self.temperature_fit, reference_temperature=self.reference_temperature,
-                              equal_weights=self.equal_weights)
+        streams, failed = {}, {}
+        shown = time.perf_counter()
         for index in range(total):
-            if progress is not None and (index < len(workflows) or index % 64 == 0):
+            s, workflow = divmod(index, len(workflows))
+            if progress is not None:
                 # The first state fits each workflow, so name the workflow before the fit starts.
-                progress(index, total, workflows[index % len(workflows)] if index < len(workflows) else "")
-            rows.append(next(stream))
+                # After the fits, a message goes at most every _PROGRESS_S seconds.
+                if index < len(workflows):
+                    progress(index, total, workflows[workflow])
+                    shown = time.perf_counter()
+                elif time.perf_counter() - shown >= _PROGRESS_S:
+                    progress(index, total, "")
+                    shown = time.perf_counter()
+            rows.append(self._row(workflows[workflow], states, s, streams, failed))
             yield
         if progress is not None:
             progress(total, total, "")
         return workflows, rows
+
+    def _row(self, workflow, states, s, streams, failed):
+        """The prediction row of one workflow at ``states[s]``, as ``cli.evaluate`` gives it.
+
+        ``streams`` keeps the row stream of each workflow and the index of its next state. A fit that raised an
+        unexpected error stays in ``failed`` for its workflow and temperature, so that it is not repeated.
+        """
+        state = states[s]
+        for (key, temperature), detail in failed.items():
+            if key == workflow and abs(temperature - state["T_K"]) <= cli.T_TOL_K:
+                return self._failed_row(workflow, state, "fit_failed", detail)
+        stream, position = streams.get(workflow, (None, -1))
+        if position != s:
+            stream = cli.evaluate(self.curves, self.labels, states[s:], [workflow], self.registry, self.available,
+                                  self.calibration, self.area_ratios, site_capacity=self.site_capacity,
+                                  model_inputs=self.model_inputs, cache=self._cache,
+                                  temperature_fit=self.temperature_fit,
+                                  reference_temperature=self.reference_temperature, equal_weights=self.equal_weights)
+        try:
+            row = next(stream)
+        except Exception as exc:        # a defect in one model must not stop the other workflows
+            streams.pop(workflow, None)
+            detail = _message(exc)
+            if _in_fit(exc):
+                failed[workflow, state["T_K"]] = detail
+                return self._failed_row(workflow, state, "fit_failed", detail)
+            return self._failed_row(workflow, state, "prediction_failed", detail)
+        streams[workflow] = (stream, s + 1)
+        return row
+
+    def _failed_row(self, workflow, state, status, detail):
+        # The fields of a failed row of cli.evaluate.
+        return {**state, **self.labels, "workflow": workflow, "scope": self.registry[workflow]["user_data_status"],
+                "n_binary_states_supplied": 0, "status": status, "detail": detail}
 
     def benchmark(self, workflows=None, progress=None):
         """Score the supplied states. The three tables equal the CLI output files."""
@@ -587,7 +659,7 @@ class Session:
                     coverage[w] = use.sum() / valid.sum()
                     if use.any():
                         distance[w] = mean_rel[w][use].mean()
-        combined = np.nanmean(spread, axis=0) if forms else np.full(shape, np.nan)
+            combined = np.nanmean(spread, axis=0) if forms else np.full(shape, np.nan)
         representative = None
         candidates = [n for n in voters if coverage[n] >= 0.95 and np.isfinite(distance[n])]
         if candidates:
@@ -728,9 +800,6 @@ class Session:
 # ------------------------------------------------------------------ worker bridge
 
 _session = None
-
-
-_ERRORS = (ValueError, RuntimeError, ArithmeticError, np.linalg.LinAlgError, KeyError)
 _job = None
 
 
@@ -768,12 +837,20 @@ def _steps(method, args, progress):
 def call(method, payload="{}", progress=None):
     """JSON bridge for the workbench worker: one session per page, text in and text out.
 
-    Input errors come back as {"error": message}. Other exceptions propagate.
+    An error comes back as {"error": message}, with one line for the page. For an error that is not an input
+    error, the traceback also goes to standard error (the browser console).
     """
     try:
         return json.dumps(_drain(_steps(method, json.loads(payload) if payload else {}, progress)))
-    except _ERRORS as exc:
-        return json.dumps({"error": str(exc) or type(exc).__name__})
+    except Exception as exc:
+        return json.dumps({"error": _report(exc)})
+
+
+def _report(exc):
+    # The message for the page. The traceback of a defect goes to the console.
+    if not isinstance(exc, _ERRORS) or isinstance(exc, KeyError):
+        traceback.print_exception(exc)
+    return _message(exc)
 
 
 def start(method, payload="{}", progress=None):
@@ -803,9 +880,9 @@ def step(budget_ms=50.0):
     except StopIteration as stop:
         _job = None
         return json.dumps({"done": True, "result": stop.value})
-    except _ERRORS as exc:
+    except Exception as exc:
         _job = None
-        return json.dumps({"done": True, "result": {"error": str(exc) or type(exc).__name__}})
+        return json.dumps({"done": True, "result": {"error": _report(exc)}})
     except BaseException:
         _job = None
         raise

@@ -15,6 +15,19 @@ const SLOTS = [
   { key: "calibration", title: "Binary calibration", table: 2 },
 ];
 
+// The tag of each state of a table slot: [kind of the tag, text].
+const SLOT_TAGS = {
+  example: ["ok", "example"],
+  uploaded: ["ok", "uploaded"],
+  error: ["out", "error"],
+  missing: ["", "required"],
+  empty: ["", "optional"],
+};
+
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+// "A", "A and B", "A, B and C".
+const list = (items) => (items.length < 3 ? items.join(" and ") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`);
+
 // Notes of the AIF reader, each given once. A note that is the same at each temperature loses its temperature.
 function brief(notes) {
   const tail = (note) => note.slice(note.indexOf(": ") + 2);
@@ -25,29 +38,34 @@ function brief(notes) {
 }
 
 // A table slot in one compact box. The file input covers the box, so a click or a dropped file goes to it.
+// The tag gives the state: example, uploaded, error, required (no table yet) or optional.
 // While no table is loaded, each slot shows the header line of its table. The Table formats sheet shows the full layout.
 // A pure isotherm can be several files.
-function Slot({ slot, value, converted, name, sample, onFile }) {
+function Slot({ slot, value, converted, name, error, sample, onFile }) {
   const text = converted || (typeof value === "string" ? value : "");
   const rows = text ? text.trim().split(/\r?\n/).length - 1 : 0;
+  const state = error ? "error" : value ? (name === "example" ? "example" : "uploaded") : slot.required ? "missing" : "empty";
+  const [kind, word] = SLOT_TAGS[state];
+  const detail = [name && name !== "example" ? name : "", converted ? "read from AIF" : "", rows ? plural(rows, "row") : ""].filter(Boolean).join(", ");
+  const detailId = `slot-${slot.key}-detail`;
   return (
-    <label className={"slot" + (value ? " has" : "")}>
-      <span className="slot-title">
-        {slot.title}
-        {slot.required ? null : <Tag>optional</Tag>}
+    <div className={`slot is-${state}`} data-slot={slot.key}>
+      <span className="slot-title">{slot.title}</span>
+      <span className="slot-state">
+        <Tag kind={kind || undefined}>{word}</Tag>
+        {value ? (
+          <span className="slot-file" id={detailId} title={detail}>{detail || "loaded"}</span>
+        ) : (
+          <span className="slot-pick" id={detailId}>Choose<span className="slot-drop"> or drop</span>{slot.many ? " files" : " a file"}</span>
+        )}
       </span>
-      {value ? (
-        <span className="slot-file">{`${name || "loaded"}${rows ? `, ${rows} rows` : ""}`}</span>
-      ) : (
-        <>
-          {sample ? <pre className="slot-sample">{TABLES[slot.table].sample.split("\n")[0]}</pre> : null}
-          <span className="slot-pick">{slot.many ? "Choose CSV or AIF files" : "Choose a CSV or AIF file"}</span>
-        </>
-      )}
+      {!value && sample ? <code className="slot-sample">{TABLES[slot.table].sample.split("\n")[0]}</code> : null}
       <input
         type="file"
         accept=".csv,.aif,.txt,text/csv,text/plain"
         multiple={slot.many}
+        aria-label={`${slot.title}: ${slot.many ? "CSV file, or one AIF file for each temperature" : "CSV or AIF file"}`}
+        aria-describedby={detailId}
         title={slot.many ? "CSV file, or one AIF file for each temperature" : "CSV or AIF file"}
         onChange={async (e) => {
           const chosen = [...e.target.files];
@@ -58,23 +76,57 @@ function Slot({ slot, value, converted, name, sample, onFile }) {
           e.target.value = "";
         }}
       />
+      {value ? (
+        <button type="button" className="slot-remove" aria-label={`Remove ${slot.title}`} title="Remove this table" onClick={() => onFile(slot.key, "", "")}>
+          ×
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+// One workflow of the list in two lines of the same height: the ID, then the tags, the fit (or the input that
+// the workflow needs) and the year of the formulation source, as a link to the source.
+function WorkflowCheck({ c, checked, sites, onToggle }) {
+  const off = c.missing.length > 0;
+  const activity = c.activity_label && !c.fit.toLowerCase().includes(c.activity_label.toLowerCase()) ? `; ${c.activity_label}` : "";
+  const need = off ? `Needs ${c.missing.join(" and ")}` : "";
+  return (
+    <label className={"wf-check" + (off ? " off" : "")} title={`${c.workflow}: ${shortForm(c.form)}, ${c.fit}${activity}` + (off ? `. ${need}` : "")}>
+      <input type="checkbox" checked={checked} disabled={off} onChange={(e) => onToggle([c.workflow], e.target.checked)} />
+      <span className="wf-body">
+        <code>{c.workflow}</code>
+        <span className="wf-meta">
+          {c.binary ? <Tag><Term id="binary">binary</Term></Tag> : null}
+          {c.areas ? <Tag><Term id="areas">areas</Term></Tag> : null}
+          {c.other ? <Tag><Term id="cli">CLI</Term></Tag> : null}
+          {sites && c.temperature ? <Tag kind="rep"><Term id="purefit">ΔU</Term></Tag> : null}
+          <span className={off ? "wf-need" : "wf-fit"}>{off ? need : c.fit + activity}</span>
+          {c.origin && c.origin.url ? (
+            <ModelLink origin={c.origin} label={`Formulation source for ${c.workflow}`}>{c.origin.year ? `${c.origin.year} ↗` : null}</ModelLink>
+          ) : null}
+        </span>
+      </span>
     </label>
   );
 }
 
-export default function DataView({ tfit, onTfit, tref, onTref, files, names, onFile, onSave, examples, example, onExample, onClear, areas, onAreas, session, dataError, selected, onSelect, grid, onGrid, onRun, canRun, runNote, progress, runError, onWilkins, onClearWilkins }) {
+export default function DataView({ tfit, onTfit, tref, onTref, files, names, onFile, onSave, examples, example, onExample, onClear, areas, onAreas, session, dataError, selected, onSelect, grid, onGrid, onRun, onStop, canRun, runNote, progress, runError, onWilkins, onClearWilkins }) {
   const info = session && session.info;
   const [choice, setChoice] = useState(examples[0].id);
   const [axes, setAxes] = useState("lin");
   const [formats, setFormats] = useState(false);
+  const [query, setQuery] = useState("");
   const notes = info && info.notes ? SLOTS.filter((slot) => (info.notes[slot.key] || []).length || (session.converted || {})[slot.key]) : [];
   const loaded = examples.find((e) => e.id === example);
   const catalog = session ? session.catalog : [];
+
+  // The families in the order of the engine (the order of their first model; the control is last).
+  const familyOf = (c) => (c.control ? "Control" : c.family);
   const families = new Map();
   for (const c of catalog) {
-    const family = c.control ? "Control" : c.family;
-    if (!families.has(family)) families.set(family, []);
-    families.get(family).push(c);
+    if (!families.has(familyOf(c))) families.set(familyOf(c), []);
+    families.get(familyOf(c)).push(c);
   }
   const usable = catalog.filter((c) => !c.missing.length);
   const preset = (kind) => onSelect(new Set(kind === "none" ? [] : usable.filter((c) => kind === "all" || c.pure_preset).map((c) => c.workflow)));
@@ -83,18 +135,44 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
     for (const id of ids) (on ? next.add(id) : next.delete(id));
     onSelect(next);
   };
+  // The filter keeps the workflows whose ID, model form, fit or family contains each word of the query.
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = (c) => {
+    const text = [c.workflow, c.form, c.fit, c.activity_label, familyOf(c)].join(" ").toLowerCase();
+    return words.every((w) => text.includes(w));
+  };
+  const shown = [...families].map(([family, items]) => [family, items, items.filter(matches)]).filter(([, , items]) => items.length);
+  const nShown = shown.reduce((n, [, , items]) => n + items.length, 0);
+  // The area ratios go below the family of the workflows that need them, or below the list.
+  const areasFamily = ([...families].find(([, items]) => items.some((c) => c.areas)) || [null])[0];
+
+  // The engine names a table by its key ("pure_2.csv: ..."). The message names it as the slot does.
+  const errorSlot = dataError ? SLOTS.find((slot) => files[slot.key] && dataError.startsWith(slot.key + ".csv: ")) : null;
+  const errorName = errorSlot && names[errorSlot.key] && names[errorSlot.key] !== "example" ? ` (${names[errorSlot.key]})` : "";
+  const errorText = errorSlot ? `${errorSlot.title}${errorName}: ${dataError.slice(errorSlot.key.length + 6)}` : dataError;
+
+  // Inputs that some workflows need in addition to the tables.
+  const waiting = (input) => catalog.filter((c) => c.missing.includes(input)).map((c) => c.workflow);
+  const needCapacity = waiting("a shared site capacity");
+  const needParameters = waiting("temperature-specific model parameters");
+  const modelError = !!dataError && /^(Model parameters|Shared site capacity)/.test(dataError);
+  const given = [files.site_capacity ? `site capacity ${files.site_capacity} mol/kg` : "", files.model_inputs ? `parameters from ${names.model_inputs || "a file"}` : ""].filter(Boolean);
+  const nWaiting = needCapacity.length + needParameters.length;
+  const modelSummary = modelError ? "Error, see the message below" : (given.length ? given.join(", ") : "None given") + (nWaiting ? `; ${plural(nWaiting, "workflow")} need${nWaiting === 1 ? "s" : ""} them` : "");
+
   // The temperature fit needs two temperatures or more for each gas. A fit that is on can always go off.
   const fitOn = tfit === "heat" || tfit === "sites";
   const oneT = !!(info && info.isotherms && info.isotherms.some((curves) => curves.length < 2));
   const temps = info ? info.temperatures.map(String) : [];
   const gridT = temps.length ? (
     <div className="field">
-      <span>T (K)</span>
-      <div className="segmented" id="grid-T" role="group" aria-label="Temperatures">
+      <span id="grid-T-label">T (K)</span>
+      <div className="temp-chips" id="grid-T" role="group" aria-labelledby="grid-T-label">
         {temps.map((t) => {
           const on = grid.temps.includes(t);
+          const last = on && grid.temps.length === 1;
           return (
-            <button key={t} type="button" className={on ? "is-on" : ""} aria-pressed={on} onClick={() => (on && grid.temps.length === 1 ? null : onGrid({ temps: on ? grid.temps.filter((v) => v !== t) : [...grid.temps, t] }))}>{t}</button>
+            <button key={t} type="button" className={on ? "is-on" : ""} aria-pressed={on} title={last ? "A run needs one temperature or more" : undefined} onClick={() => (last ? null : onGrid({ temps: on ? grid.temps.filter((v) => v !== t) : [...grid.temps, t] }))}>{t}</button>
           );
         })}
       </div>
@@ -102,12 +180,27 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
   ) : null;
   const range = grid.pmin !== "" && grid.pmax !== "" ? `, ${grid.pmin} to ${grid.pmax} bar` : "";
   const gridSummary = `${grid.np} pressures${range}, ${grid.log ? "log" : "linear"}; ${grid.ny} compositions, y1 ${grid.ymin} to ${grid.ymax}`;
+  // What a run calculates: the selected workflows at each temperature of the run.
+  const others = fitOn ? grid.extra.split(/[\s,;]+/).filter(Boolean).map(Number).filter((t) => t > 0) : [];
+  const nT = new Set([...grid.temps.map(parseFloat), ...others]).size;
+  const plan = selected.size && nT ? `${plural(selected.size, "workflow")} at ${nT === 1 ? "1 temperature" : `each of ${nT} temperatures`}` : "";
+  const percent = progress ? Math.round(100 * progress.fraction) : 0;
+
+  const areaRow = (
+    <div className="view-controls" id="needs">
+      <span className="hint"><Term id="areas">Area ratios</Term> for the workflows with the tag areas</span>
+      <NumberField label={<Chem text={`R1, ${info ? info.labels.component_1 : "gas 1"}`} />} value={areas[0]} min={0} onCommit={(v) => onAreas([v, areas[1]])} width={92} />
+      <NumberField label={<Chem text={`R2, ${info ? info.labels.component_2 : "gas 2"}`} />} value={areas[1]} min={0} onCommit={(v) => onAreas([areas[0], v])} width={92} />
+      <button type="button" className="button" id="equal-areas" onClick={() => onAreas(["1", "1"])}>1 and 1</button>
+    </div>
+  );
+
   return (
     <div className="view stack data-view">
-      <section>
+      <section aria-labelledby="tables-title">
         <div className="view-controls head-row">
-          <h2 className="row-title">Tables</h2>
-          <label className="field">
+          <h2 className="row-title" id="tables-title"><Term id="tables">Tables</Term></h2>
+          <label className="field example-field">
             <span className="visually-hidden">Example</span>
             <select id="example-choice" value={choice} onChange={(e) => setChoice(e.target.value)}>
               {examples.map((e) => (
@@ -121,22 +214,50 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
         </div>
         <div className="slots">
           {SLOTS.map((slot) => (
-            <Slot key={slot.key} slot={slot} value={files[slot.key]} converted={session && session.converted ? session.converted[slot.key] : null} name={names[slot.key]} sample={!SLOTS.some((each) => files[each.key])} onFile={onFile} />
+            <Slot
+              key={slot.key}
+              slot={slot}
+              value={files[slot.key]}
+              converted={session && session.converted ? session.converted[slot.key] : null}
+              name={names[slot.key]}
+              error={errorSlot === slot}
+              sample={!SLOTS.some((each) => files[each.key])}
+              onFile={onFile}
+            />
           ))}
         </div>
-        <details className="field">
-          <summary>Model-specific inputs</summary>
+        <Disclosure id="model-inputs" label="Model-specific inputs" summary={modelSummary}>
           <div className="view-controls">
-            <NumberField label="CAMT site capacity (mol/kg)" min={0} value={files.site_capacity || ""} onCommit={(v) => onFile("site_capacity", v, "")} width={106} />
-            <label>Model parameters (JSON) <input type="file" accept=".json,application/json" onChange={async (e) => {
-              const file = e.target.files[0];
-              e.target.value = "";
-              if (file) onFile("model_inputs", await file.text(), file.name);
-            }} /></label>
-            {files.model_inputs && <button type="button" className="text-button" onClick={() => onFile("model_inputs", "", "")}>Remove {names.model_inputs}</button>}
+            <NumberField label="CAMT site capacity (mol/kg)" min={0} value={files.site_capacity || ""} onCommit={(v) => onFile("site_capacity", v, "")} width={120} />
+            <div className="field">
+              <span id="model-json-label">Model parameters (JSON)</span>
+              <span className="file-row">
+                <label className="button file-button">
+                  {files.model_inputs ? "Replace file" : "Choose file"}
+                  <input type="file" className="visually-hidden" accept=".json,application/json" aria-labelledby="model-json-label" onChange={async (e) => {
+                    const file = e.target.files[0];
+                    e.target.value = "";
+                    if (file) onFile("model_inputs", await file.text(), file.name);
+                  }} />
+                </label>
+                {files.model_inputs ? (
+                  <>
+                    <span className="file-name" title={names.model_inputs}>{names.model_inputs}</span>
+                    <button type="button" className="text-button" onClick={() => onFile("model_inputs", "", "")}>Remove</button>
+                  </>
+                ) : null}
+              </span>
+            </div>
+            <span className="hint"><Term id="modelinputs">About these inputs</Term></span>
           </div>
-        </details>
-        {dataError ? <p className="error" id="data-error">{dataError}</p> : null}
+          {nWaiting ? (
+            <p className="list-caption" id="model-needs">
+              {needCapacity.length ? `${list(needCapacity)} need${needCapacity.length === 1 ? "s" : ""} the site capacity. ` : ""}
+              {needParameters.length ? `${list(needParameters)} need${needParameters.length === 1 ? "s" : ""} temperature-specific model parameters.` : ""}
+            </p>
+          ) : null}
+        </Disclosure>
+        {dataError ? <p className="error" id="data-error">{errorText}</p> : null}
         {notes.length ? (
           <ul className="list-caption" id="read-notes">
             {notes.map((slot) => (
@@ -199,60 +320,69 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
       </section>
 
       {catalog.length ? (
-        <section>
+        <section aria-labelledby="workflows-title">
           <div className="view-controls head-row">
-            <h2 className="row-title">Workflows</h2>
+            <h2 className="row-title" id="workflows-title"><Term id="workflow">Workflows</Term></h2>
             <button type="button" className="button" id="preset-pure" onClick={() => preset("pure")}>Pure data</button>
             <button type="button" className="button" id="preset-all" onClick={() => preset("all")}>All</button>
             <button type="button" className="button" id="preset-none" onClick={() => preset("none")}>None</button>
+            <span className="hint"><Term id="presets">About these buttons</Term></span>
             <button type="button" className="text-button" id="configure-wilkins" onClick={onWilkins}>Wilkins fit and pairing options</button>
           </div>
           {Object.keys(info.wilkins_conditions || {}).length > 0 && <p className="list-caption">
             Wilkins fit and pairing choices recorded at {Object.keys(info.wilkins_conditions).map(Number).sort((a, b) => a - b).join(", ")} K.{" "}
             {onClearWilkins && <button type="button" className="text-button" id="clear-wilkins" onClick={onClearWilkins}>Clear choices entered here</button>}
           </p>}
-          <Disclosure id="workflows" label="List" summary={<><span id="wf-count">{selected.size} selected</span> of {catalog.length}</>}>
-            {[...families].map(([family, items]) => (
-              <div className="family" key={family}>
-                <div className="family-head">
-                  <span>{family}</span>
-                  <button type="button" className="text-button" onClick={() => toggle(items.filter((c) => !c.missing.length).map((c) => c.workflow), true)}>all</button>
-                  <button type="button" className="text-button" onClick={() => toggle(items.map((c) => c.workflow), false)}>none</button>
-                </div>
-                <div className="wf-grid">
-                  {items.map((c) => (
-                    <label key={c.workflow} className={"wf-check" + (c.missing.length ? " off" : "")} title={`${shortForm(c.form)}: ${c.fit}` + (c.missing.length ? `. Needs ${c.missing.join(" and ")}` : "")}>
-                      <input type="checkbox" checked={selected.has(c.workflow)} disabled={c.missing.length > 0} onChange={(e) => toggle([c.workflow], e.target.checked)} />
-                      <span>
-                        {c.activity_label && <span className="activity-label">{c.activity_label}</span>}
-                        <code>{c.workflow}</code>
-                        {c.binary ? <Tag><Term id="binary">binary</Term></Tag> : null}
-                        {c.areas ? <Tag><Term id="areas">areas</Term></Tag> : null}
-                        {c.other ? <Tag><Term id="cli">CLI</Term></Tag> : null}
-                        {tfit === "sites" && c.temperature ? <Tag kind="rep"><Term id="purefit">ΔU</Term></Tag> : null}
-                        <ModelLink origin={c.origin} label={`Formulation source for ${c.workflow}`} />
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-            ))}
-            <div className="view-controls" id="needs">
-              <span className="hint"><Term id="areas">Area ratios</Term></span>
-              <NumberField label={<Chem text={`R1, ${info ? info.labels.component_1 : "gas 1"}`} />} value={areas[0]} min={0} onCommit={(v) => onAreas([v, areas[1]])} width={92} />
-              <NumberField label={<Chem text={`R2, ${info ? info.labels.component_2 : "gas 2"}`} />} value={areas[1]} min={0} onCommit={(v) => onAreas([areas[0], v])} width={92} />
-              <button type="button" className="button" id="equal-areas" onClick={() => onAreas(["1", "1"])}>1 and 1</button>
+          <Disclosure
+            id="workflows"
+            label="List"
+            summary={<><span id="wf-count">{selected.size} selected</span> of {catalog.length}{usable.length < catalog.length ? `, ${catalog.length - usable.length} not available` : ""}</>}
+          >
+            <div className="wf-tools">
+              <label className="wf-filter">
+                <span className="visually-hidden">Filter the workflows</span>
+                <input type="search" id="wf-filter" value={query} placeholder="Filter by ID, model form or family" autoComplete="off" spellCheck={false} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setQuery("")} />
+              </label>
+              {words.length ? (
+                <span className="list-caption" id="wf-shown" aria-live="polite">{nShown} of {catalog.length} shown</span>
+              ) : null}
+              <span className="hint"><Term id="unavailable">Greyed workflows</Term></span>
             </div>
+            {shown.map(([family, items, visible]) => {
+              const nOn = items.filter((c) => selected.has(c.workflow)).length;
+              const nOff = items.filter((c) => c.missing.length).length;
+              return (
+                <div className="family" key={family}>
+                  <div className="family-head">
+                    <h3 className="family-title">{family}</h3>
+                    <span className="family-count">{nOn} of {items.length} selected{nOff ? `, ${nOff} not available` : ""}</span>
+                    <span className="family-actions">
+                      <button type="button" className="text-button" aria-label={`Select the ${words.length ? "shown " : ""}available workflows of ${family}`} onClick={() => toggle(visible.filter((c) => !c.missing.length).map((c) => c.workflow), true)}>all</button>
+                      <button type="button" className="text-button" aria-label={`Clear the ${words.length ? "shown " : ""}workflows of ${family}`} onClick={() => toggle(visible.map((c) => c.workflow), false)}>none</button>
+                    </span>
+                  </div>
+                  <div className="wf-grid">
+                    {visible.map((c) => (
+                      <WorkflowCheck key={c.workflow} c={c} checked={selected.has(c.workflow)} sites={tfit === "sites"} onToggle={toggle} />
+                    ))}
+                  </div>
+                  {family === areasFamily ? areaRow : null}
+                </div>
+              );
+            })}
+            {!shown.length ? <p className="wf-none">No workflow matches the filter.</p> : null}
+            {areasFamily === null ? areaRow : null}
           </Disclosure>
         </section>
       ) : null}
 
-      <section>
-        <h2 className="row-title">Run</h2>
-        <div className="view-controls">
+      <section aria-labelledby="run-title">
+        <h2 className="row-title" id="run-title">Run</h2>
+        <div className="view-controls run-options">
           {temps.length > 1 ? gridT : null}
           <span className="switch-place" title={oneT && !fitOn ? "Each gas needs pure isotherms at two temperatures or more." : undefined}>
             <Switch id="heat-switch" label={<Term id="purefit">Temperature fit</Term>} checked={fitOn} onChange={(on) => onTfit(on ? "heat" : "")} disabled={oneT && !fitOn} />
+            {oneT && !fitOn ? <span className="switch-note">Needs two temperatures or more for each gas</span> : null}
           </span>
           {fitOn ? (
             <span id="heat-method">
@@ -293,13 +423,21 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
             <span className="hint"><Term id="grid">About the grid</Term></span>
           </div>
         </Disclosure>
-        <div className="view-controls run-row">
+        <div className="run-row">
           <button type="button" className="button primary" id="run" disabled={!canRun} onClick={onRun}>Run</button>
-          <span className="list-caption" id="run-note">{progress ? progress.label : runNote || (grid.temps.length > 1 ? `${grid.temps.length} temperatures, ${selected.size} workflows each` : "")}</span>
+          {progress && onStop ? <button type="button" className="button" id="stop" onClick={onStop}>Stop</button> : null}
+          <div className="run-status">
+            <p className="list-caption" id="run-note" aria-live="polite">{progress ? progress.label : runNote || plan}</p>
+            {progress ? (
+              <div className="run-progress">
+                <div className="progress" role="progressbar" aria-label="Progress of the run" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
+                  <i style={{ width: `${percent}%` }} />
+                </div>
+                <span className="run-percent">{percent}%</span>
+              </div>
+            ) : null}
+          </div>
         </div>
-        {progress ? (
-          <div className="progress"><i style={{ width: `${Math.round(100 * progress.fraction)}%` }} /></div>
-        ) : null}
         {runError ? <p className="error" id="run-error">{runError}</p> : null}
       </section>
       {formats ? <Formats onSave={onSave} onClose={() => setFormats(false)} /> : null}

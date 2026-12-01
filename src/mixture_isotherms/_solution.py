@@ -32,6 +32,10 @@ class PureIsotherm:
         if self.parameters.shape != (length,) or not np.isfinite(self.parameters).all() or (self.parameters <= 0).any():
             raise RouteDomainError(f'Invalid positive parameters for {family}.')
         self.parameters.setflags(write=False)
+        if self.family == 'DSL':
+            # Site capacities and ln(affinities), computed once for the many calls of evaluate_log.
+            self._capacities = self.parameters[[0,2]]
+            self._log_affinities = np.log(self.parameters[[1,3]])
 
     def evaluate_log(self, logf):
         p = self.parameters
@@ -40,11 +44,12 @@ class PureIsotherm:
         if not np.isfinite(logf):
             raise RouteDomainError('Pure log fugacity must be finite or -infinity.')
         if self.family == 'DSL':
-            u = np.log(p[[1,3]]) + logf
+            capacities = self._capacities
+            u = self._log_affinities + logf
             theta = expit(u)
-            n = float(np.sum(p[[0,2]]*theta))
-            slope = float(np.sum(p[[0,2]]*theta*expit(-u)))
-            psi = float(np.sum(p[[0,2]]*np.logaddexp(0.,u)))
+            n = float((capacities*theta).sum())
+            slope = float((capacities*theta*expit(-u)).sum())
+            psi = float((capacities*np.logaddexp(0.,u)).sum())
             return n, slope, psi
         q,b = p[:2]
         logu = math.log(b)+logf

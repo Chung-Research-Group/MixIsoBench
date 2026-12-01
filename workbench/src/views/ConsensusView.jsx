@@ -1,9 +1,10 @@
 import { useState } from "react";
 import HeatMap from "../charts/HeatMap.jsx";
 import { STOPS } from "../charts/scales.js";
-import { fin, num, pct, screenReason } from "../format.js";
+import { fin, pct, screenReason } from "../format.js";
 import { Disclosure, Segmented, Tag, Term } from "../ui.jsx";
 import { Chem } from "../charts/MathText.jsx";
+import { Num, RowPick, pctValue, useKeepInView } from "./ScreenView.jsx";
 
 // The smallest and the largest value of a list, as one text.
 const range = (values, show) => {
@@ -13,49 +14,78 @@ const range = (values, show) => {
   return lo === hi ? show(lo) : `${show(lo)} to ${show(hi)}`;
 };
 
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+// The tag of a workflow in a table of the Consensus view: admitted or excluded, with the reason in the bubble.
+function ScreenTag({ row }) {
+  const why = screenReason(row);
+  return (
+    <Tag kind={row.admitted ? "ok" : "out"}>
+      <Term id="screen" note={why ? `${row.workflow}: ${why}.` : ""}>{row.admitted ? "admitted" : "excluded"}</Term>
+    </Tag>
+  );
+}
+
 export default function ConsensusView({ report, across, names, wf, onWorkflow, gridLog, onOpenSurface, onDownloadStates }) {
   const [which, setWhich] = useState("spread");
+  const box = useKeepInView(wf);
   const r = report;
   const sum = r.spread_summary;
   const forms = Object.keys(r.forms).length;
+  const nAdmitted = r.table.filter((t) => t.admitted).length;
   const rep = r.representative ? r.table.find((t) => t.workflow === r.representative) : null;
   const ranked = r.table.filter((t) => fin(t.distance)).sort((a, b) => a.distance - b.distance);
   const z = r.consensus[which];
   const flat = z.flat().filter(fin);
   const spread1 = (v) => pct(v, 1);
+  const states = r.suggestions;
   return (
     <div className="view">
       <div className="score-box" id="consensus-score">
         <dl className="score">
           <div>
             <dt><Term id="representative">Representative</Term></dt>
-            <dd className="score-name">{rep ? rep.workflow : "–"}</dd>
+            <dd className="score-name">{rep ? rep.workflow : "None"}</dd>
+            <dd className="score-sub">{rep ? `distance ${pct(rep.distance)}` : forms ? "no admitted workflow covers 95% of the grid" : "no admitted workflow"}</dd>
           </div>
           <div>
-            <dt><Term id="consensus">Admitted / forms</Term></dt>
-            <dd>{r.table.filter((t) => t.admitted).length} <small>/ {forms}</small></dd>
+            <dt>Admitted workflows</dt>
+            <dd>
+              {nAdmitted} <small>of {r.table.length}</small>
+            </dd>
+            <dd className="score-sub">
+              <Term id="consensus">{plural(forms, "model form")}</Term> in the consensus
+            </dd>
           </div>
           <div>
             <dt><Term id="spread">Median spread</Term></dt>
             <dd>{sum ? pct(sum.median, 1) : "–"}</dd>
+            <dd className="score-sub">{sum ? `largest ${pct(sum.max, 1)}` : "no spread"}</dd>
           </div>
           <div>
-            <dt>Grid below 5% spread</dt>
+            <dt>Spread below 5%</dt>
             <dd>{sum ? pct(100 * sum.fraction_below_5, 0) : "–"}</dd>
+            <dd className="score-sub">of the grid states</dd>
           </div>
         </dl>
         <div className="score-foot">
           <p className="caution">
             <Term id="consensus">Agreement between models is not evidence of accuracy.</Term>
-            {forms < 3 ? ` ${forms} model form${forms === 1 ? "" : "s"} contributed.` : ""}
+            {forms && forms < 3 ? ` Only ${plural(forms, "model form")} contributed.` : ""}
             {r.workflows.includes("Wilkins_selected") ? " The Wilkins selection uses the same family of site equations and adds no consensus vote." : ""}
           </p>
           <span className="score-actions">
-            <button type="button" className="button" onClick={() => onOpenSurface("consensus")}>Consensus surface</button>
+            <button type="button" className="button" onClick={() => onOpenSurface("consensus")} disabled={!forms}>Consensus surface</button>
             {rep ? <button type="button" className="button" onClick={() => onOpenSurface(rep.workflow)}>{rep.workflow} surface</button> : null}
           </span>
         </div>
       </div>
+
+      {forms ? null : (
+        <p className="notice" id="consensus-none">
+          No workflow is admitted, so there is no consensus. Change the limits or the check boxes on the Screen view.
+        </p>
+      )}
 
       <div className="cols2">
         <div>
@@ -69,38 +99,46 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
             z={z}
             xlog={gridLog}
             xlabel="Total pressure (bar)"
-            ylabel={`Gas mole fraction of ${names[0]}`}
+            ylabel={`Gas mole fraction of ${names[0]}, y1`}
             stops={STOPS.spread}
             unit="%"
             zmax={Math.min(100, Math.max(5, ...flat))}
-            marks={r.suggestions.map((s) => ({ x: s.P, y: s.y1 }))}
+            marks={states.map((s) => ({ x: s.P, y: s.y1 }))}
+            keys={states.length ? [{ kind: "ring", label: "State to measure" }] : undefined}
           />
         </div>
-        <Disclosure id="consensus-distance" label="Distance to consensus" summary={`${ranked.length} workflow${ranked.length === 1 ? "" : "s"}${ranked.length ? ", " + range(ranked.map((t) => t.distance), pct) : ""}`} defaultOpen>
-          <div className="table-wrap">
-            <table className="grid-table" id="distance-table">
-              <thead>
-                <tr>
-                  <th>Workflow</th>
-                  <th className="num"><Term id="distance">Distance</Term></th>
-                  <th>Screen</th>
-                </tr>
-              </thead>
-              <tbody>
-                {ranked.map((t) => (
-                  <tr key={t.workflow} className={t.workflow === wf ? "is-current" : ""} onClick={() => onWorkflow(t.workflow)}>
-                    <td>
-                      <span className="wf-label">{t.workflow}</span>
-                    </td>
-                    <td className="num">{pct(t.distance)}</td>
-                    <td>
-                      {t.workflow === r.representative ? <Tag kind="rep">representative</Tag> : <Tag kind={t.admitted ? "ok" : "out"}><Term id="screen" note={screenReason(t) ? `${t.workflow}: ${screenReason(t)}.` : ""}>{t.admitted ? "admitted" : "excluded"}</Term></Tag>}
-                    </td>
+        <Disclosure id="consensus-distance" label="Distance to consensus" summary={`${plural(ranked.length, "workflow")}${ranked.length ? ", " + range(ranked.map((t) => t.distance), pct) : ""}`} defaultOpen>
+          {ranked.length ? (
+            <div className="table-wrap" ref={box}>
+              <table className="grid-table result-table" id="distance-table">
+                <thead>
+                  <tr>
+                    <th>Workflow</th>
+                    <th className="num"><Term id="distance">Distance</Term> (%)</th>
+                    <th>Screen</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {ranked.map((t) => (
+                    <tr key={t.workflow} className={t.workflow === wf ? "is-current" : ""} onClick={() => onWorkflow(t.workflow)}>
+                      <td>
+                        <span className="wf-line">
+                          <RowPick id={t.workflow} />
+                          {t.workflow === r.representative ? <Tag kind="rep">representative</Tag> : null}
+                        </span>
+                      </td>
+                      <td className="num">{pctValue(t.distance)}</td>
+                      <td>
+                        <ScreenTag row={t} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="table-empty">No workflow has a distance. The distance needs a consensus surface.</p>
+          )}
         </Disclosure>
       </div>
 
@@ -116,15 +154,15 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
             ) : null}
           </p>
           <div className="table-wrap">
-            <table className="grid-table" id="across-table">
+            <table className="grid-table result-table" id="across-table">
               <thead>
                 <tr>
                   <th className="num">T (K)</th>
                   <th className="num">Admitted</th>
                   <th>Representative</th>
-                  <th className="num">Median spread</th>
-                  <th className="num">Largest spread</th>
-                  <th className="num">{wf}: distance</th>
+                  <th className="num">Median spread (%)</th>
+                  <th className="num">Largest spread (%)</th>
+                  <th className="num">{wf} distance (%)</th>
                 </tr>
               </thead>
               <tbody>
@@ -132,12 +170,17 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
                   const mine = rep_.table.find((t) => t.workflow === wf);
                   return (
                     <tr key={rep_.temperature} className={i === across.index ? "is-current" : ""} onClick={() => across.onIndex(i)}>
-                      <td className="num">{rep_.temperature}</td>
-                      <td className="num">{rep_.table.filter((t) => t.admitted).length}</td>
+                      <td className="num">
+                        <button type="button" className="wf-button">{rep_.temperature}</button>
+                      </td>
+                      <td className="num">{rep_.table.filter((t) => t.admitted).length} / {rep_.table.length}</td>
                       <td><span className="wf-label">{rep_.representative || "–"}</span></td>
-                      <td className="num">{rep_.spread_summary ? pct(rep_.spread_summary.median, 1) : "–"}</td>
-                      <td className="num">{rep_.spread_summary ? pct(rep_.spread_summary.max, 1) : "–"}</td>
-                      <td className="num">{mine ? pct(mine.distance) : "–"}{mine && !mine.admitted ? " (excluded)" : ""}</td>
+                      <td className="num">{rep_.spread_summary ? pctValue(rep_.spread_summary.median, 1) : "–"}</td>
+                      <td className="num">{rep_.spread_summary ? pctValue(rep_.spread_summary.max, 1) : "–"}</td>
+                      <td className="num">
+                        {mine && !mine.admitted ? <span className="flag">excluded</span> : null}
+                        {mine ? pctValue(mine.distance) : "–"}
+                      </td>
                     </tr>
                   );
                 })}
@@ -147,37 +190,56 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
         </Disclosure>
       ) : null}
 
-      <Disclosure id="consensus-measure" label="States to measure" summary={r.suggestions.length ? `${r.suggestions.length} state${r.suggestions.length === 1 ? "" : "s"}, the rings on the map; spread ${range(r.suggestions.map((s) => s.spread), spread1)}` : "No state"}>
-        <div className="view-controls">
-          {r.suggestions.length ? <button type="button" className="button" onClick={onDownloadStates}>Download table</button> : null}
-          <span className="part-note"><Term id="measure">Use of the table</Term></span>
-        </div>
-        {r.suggestions.length ? (
-          <div className="table-wrap">
-            <table className="grid-table" id="suggestions">
-              <thead>
-                <tr>
-                  {["P (bar)", "y1", `f ${names[0]} (bar)`, `f ${names[1]} (bar)`, "Spread", `${names[0]} (mol/kg)`, `${names[1]} (mol/kg)`].map((head) => (
-                    <th key={head} className="num"><Chem text={head} /></th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {r.suggestions.map((s, i) => (
-                  <tr key={i}>
-                    <td className="num">{num(s.P)}</td>
-                    <td className="num">{num(s.y1)}</td>
-                    <td className="num">{num(s.P * s.y1)}</td>
-                    <td className="num">{num(s.P * (1 - s.y1))}</td>
-                    <td className="num">{pct(s.spread, 1)}</td>
-                    <td className="num">{num(s.q1_range[0])} to {num(s.q1_range[1])}</td>
-                    <td className="num">{num(s.q2_range[0])} to {num(s.q2_range[1])}</td>
+      <Disclosure id="consensus-measure" label="States to measure" summary={states.length ? `${plural(states.length, "state")}, spread ${range(states.map((s) => s.spread), spread1)}` : "No state"}>
+        {states.length ? (
+          <>
+            <div className="view-controls measure-bar">
+              <p className="part-note">The rings on the spread map show these grid states. The forms disagree most there.</p>
+              <span className="measure-actions">
+                <Term id="measure">Use of the table</Term>
+                <button type="button" className="button" onClick={onDownloadStates}>Download table</button>
+              </span>
+            </div>
+            <div className="table-wrap">
+              <table className="grid-table result-table" id="suggestions">
+                <thead>
+                  <tr>
+                    <th rowSpan={2} className="num">No.</th>
+                    <th rowSpan={2} className="num">P (bar)</th>
+                    <th rowSpan={2} className="num">y<sub>1</sub></th>
+                    <th colSpan={2} className="group"><span>Fugacity (bar)</span></th>
+                    <th rowSpan={2} className="num"><Term id="spread">Spread</Term> (%)</th>
+                    <th colSpan={2} className="group">
+                      <span><Term id="spread" note="The two values are the 16th and the 84th percentile of the form medians at the state.">Loading range</Term> (mol/kg)</span>
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : null}
+                  <tr>
+                    <th className="num"><Chem text={names[0]} /></th>
+                    <th className="num"><Chem text={names[1]} /></th>
+                    <th className="num"><Chem text={names[0]} /></th>
+                    <th className="num"><Chem text={names[1]} /></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {states.map((s, i) => (
+                    <tr key={i}>
+                      <td className="num muted">{i + 1}</td>
+                      <td className="num"><Num v={s.P} /></td>
+                      <td className="num"><Num v={s.y1} /></td>
+                      <td className="num"><Num v={s.P * s.y1} /></td>
+                      <td className="num"><Num v={s.P * (1 - s.y1)} /></td>
+                      <td className="num">{pctValue(s.spread, 1)}</td>
+                      <td className="num"><Num v={s.q1_range[0]} /> to <Num v={s.q1_range[1]} /></td>
+                      <td className="num"><Num v={s.q2_range[0]} /> to <Num v={s.q2_range[1]} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        ) : (
+          <p className="table-empty">No state. The list needs one admitted workflow or more.</p>
+        )}
       </Disclosure>
     </div>
   );
