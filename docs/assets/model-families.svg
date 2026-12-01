@@ -1,12 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="940" height="974" viewBox="0 0 940 974" role="img" aria-labelledby="overview-title overview-description">
-  <title id="overview-title">How adsorption models describe a gas mixture</title>
-  <desc id="overview-description">Eight model families, in the order used in the catalogue. Teal circles and rust diamonds represent two gases. Each drawing illustrates the principle of one published model in its family.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="940" height="1108" viewBox="0 0 940 1108" role="img" aria-labelledby="overview-title overview-description">
+  <title id="overview-title">How eight model families describe a gas mixture, 1931 to 2022</title>
+  <desc id="overview-description">Eight model families, in the order of the first registered model of each family. The panels read from left to right and from top to bottom: Langmuir-type forms (Markham &amp; Benton, 1931), adsorbed solution theories (Myers &amp; Prausnitz, 1965), equal-loading correlations (Cook &amp; Basmadjian, 1965), lattice and exchange models (Lee, 1973), multilayer forms (Jaroniec, 1978), size-corrected explicit forms (LeVan &amp; Vermeulen, 1981), surface equations of state (Nitta et al., 1991) and thermodynamic Langmuir models (Hamid et al., 2022). Teal circles and rust diamonds represent two gases. The drawings show competition for sites, adsorbed solutions, pure-gas pressures at equal uptake, lattice occupancy, successive layers, unequal molecular footprints, a mobile two-dimensional fluid and local composition.</desc>
   <defs>
     <style>
       text { font-family: Arial, Helvetica, sans-serif; fill: #193744; }
       .heading { font-size: 26px; font-weight: 700; }
+      .subheading { font-size: 16px; fill: #46606a; }
       .family { font-size: 22px; font-weight: 700; }
-      .example { font-size: 16px; fill: #46606a; }
+      .origin { font-size: 16px; fill: #46606a; }
+      .year { font-weight: 700; fill: #193744; }
       .caption { font-size: 17px; }
       .label { font-size: 15px; }
       .rule { stroke: #cbd8d9; stroke-width: 1.4; }
@@ -21,18 +23,20 @@
       <path d="M 0,0 10,5 0,10 Z" fill="#59757a"/>
     </marker>
   </defs>
-  <rect width="940" height="974" rx="8" fill="#ffffff"/>
-  <text x="28" y="42" class="heading">How the models describe a gas mixture</text>
-  <g class="label">
-    <use xlink:href="#molecule-a" x="729" y="34"/><text x="749" y="39">Gas A</text>
-    <use xlink:href="#molecule-b" x="826" y="34"/><text x="846" y="39">Gas B</text>
+  <rect width="940" height="1108" rx="8" fill="#ffffff"/>
+  <text x="28" y="47" class="heading">How the models describe a gas mixture</text>
+  <text x="28" y="72" class="subheading">Eight families in the order of their first registered model</text>
+  <g id="legend" class="label">
+    <rect x="729" y="35" width="183" height="34" rx="5" fill="#ffffff" stroke="#9aafaf" stroke-width="1.2"/>
+    <use xlink:href="#molecule-a" x="751" y="52"/><text x="767" y="57">Gas A</text>
+    <use xlink:href="#molecule-b" x="841" y="52"/><text x="858" y="57">Gas B</text>
   </g>
-  <path class="rule" d="M 28,64 H 912 M 28,280 H 912 M 28,504 H 912 M 28,732 H 912 M 470,84 V 946"/>
+  <path class="rule" d="M 28,92 H 912 M 28,344 H 912 M 28,596 H 912 M 28,848 H 912 M 470,112 V 324 M 470,364 V 576 M 470,616 V 828 M 470,868 V 1080"/>
 
-  <g id="langmuir-type" transform="translate(28 93)">
+  <g id="langmuir-type" transform="translate(28 129)">
     <text class="family">Langmuir-type forms</text>
-    <text y="24" class="example">Extended Langmuir (1931)</text>
-    <g transform="translate(41 37)">
+    <text y="25" class="origin"><tspan class="year">1931</tspan> · Markham &amp; Benton</text>
+    <g transform="translate(48 49)">
       <use xlink:href="#molecule-a" x="108" y="16"/><use xlink:href="#molecule-b" x="215" y="16"/>
       <path class="guide" marker-end="url(#arrow)" d="M 120,19 Q 142,24 155,47"/>
       <path class="guide" marker-end="url(#arrow)" d="M 203,19 Q 179,24 166,47"/>
@@ -41,33 +45,51 @@
       <use xlink:href="#molecule-a" x="54" y="58"/><use xlink:href="#molecule-b" x="108" y="58"/>
       <use xlink:href="#molecule-a" x="216" y="58"/><use xlink:href="#molecule-b" x="270" y="58"/>
     </g>
-    <text y="156" class="caption">Either gas can occupy the same adsorption site.</text>
+    <text y="170" class="caption">Either gas can occupy the same adsorption site.</text>
   </g>
 
-  <g id="size-corrected" transform="translate(494 93)">
-    <text class="family">Size-corrected explicit forms</text>
-    <text y="24" class="example">Size-corrected extended Langmuir (2018)</text>
-    <g transform="translate(16 44)">
-      <text x="4" y="21" class="label">Pure A</text><text x="4" y="69" class="label">Pure B</text>
-      <path class="bed" d="M 93,27 h 193 v 7 H 93 Z M 93,75 h 193 v 7 H 93 Z"/>
-      <g transform="translate(100 17)">
-        <use xlink:href="#molecule-a" x="9"/><use xlink:href="#molecule-a" x="29"/><use xlink:href="#molecule-a" x="49"/>
-        <use xlink:href="#molecule-a" x="69"/><use xlink:href="#molecule-a" x="89"/><use xlink:href="#molecule-a" x="109"/>
-        <use xlink:href="#molecule-a" x="129"/><use xlink:href="#molecule-a" x="149"/><use xlink:href="#molecule-a" x="169"/>
-      </g>
-      <g transform="translate(93 65)">
-        <use xlink:href="#wide-b" x="20"/><use xlink:href="#wide-b" x="58"/><use xlink:href="#wide-b" x="96"/>
-        <use xlink:href="#wide-b" x="134"/><use xlink:href="#wide-b" x="172"/>
-      </g>
+  <g id="adsorbed-solution" transform="translate(494 129)">
+    <text class="family">Adsorbed solution theories</text>
+    <text y="25" class="origin"><tspan class="year">1965</tspan> · Myers &amp; Prausnitz</text>
+    <g transform="translate(39 51)">
+      <path class="guide" d="M 40,0 V 79 H 259"/>
+      <text x="14" y="14" class="label">Π</text><text x="268" y="83" class="label">Fugacity</text>
+      <path d="M 40,79 Q 74,37 159,2" fill="none" stroke="#177477" stroke-width="2.8"/>
+      <path d="M 40,79 Q 90,48 220,8" fill="none" stroke="#ac5836" stroke-width="2.8"/>
+      <text x="165" y="9" class="label" style="fill:#11595d">Pure A</text>
+      <text x="227" y="16" class="label" style="fill:#8a452b">Pure B</text>
+      <path d="M 40,39 H 127.62 M 86.36,39 V 79 M 127.62,39 V 79" fill="none" stroke="#748a8c" stroke-dasharray="4 3" stroke-width="1.4"/>
+      <circle cx="86.36" cy="39" r="4" fill="#177477"/><path d="M 127.62,34 132.62,39 127.62,44 122.62,39 Z" fill="#ac5836"/>
     </g>
-    <text y="156" class="caption">Different footprints can give different capacities</text>
-    <text y="177" class="caption">on the same surface.</text>
+    <text y="170" class="caption">Pure reference states share the temperature and</text>
+    <text y="191" class="caption">spreading pressure (Π) of the mixture.</text>
   </g>
 
-  <g id="lattice-and-exchange" transform="translate(28 313)">
+  <g id="equal-loading" transform="translate(28 381)">
+    <text class="family">Equal-loading correlations</text>
+    <text y="25" class="origin"><tspan class="year">1965</tspan> · Cook &amp; Basmadjian</text>
+    <g transform="translate(65 44)">
+      <path class="guide" d="M 46,2 V 78.5 H 230"/>
+      <text x="40" y="12" class="label" text-anchor="end">Uptake</text>
+      <text x="236" y="83" class="label">Pressure</text>
+      <path d="M 46,78.5 Q 59.3,50.5 81.9,36.9 Q 118.5,16.5 182.5,10.5" fill="none" stroke="#177477" stroke-width="2.8"/>
+      <path d="M 46,78.5 Q 88.9,55.6 141.2,36.9 Q 173.1,25.8 203.6,21.6" fill="none" stroke="#ac5836" stroke-width="2.8"/>
+      <text x="189" y="11" class="label" style="fill:#11595d">Pure A</text>
+      <text x="210" y="29" class="label" style="fill:#8a452b">Pure B</text>
+      <path d="M 46,36.9 H 141.2 M 81.9,36.9 V 78.5 M 141.2,36.9 V 78.5" fill="none" stroke="#748a8c" stroke-dasharray="4 3" stroke-width="1.4"/>
+      <circle cx="81.9" cy="36.9" r="4" fill="#177477"/>
+      <path d="M 141.2,31.9 146.2,36.9 141.2,41.9 136.2,36.9 Z" fill="#ac5836"/>
+      <text x="81.9" y="95" class="label" text-anchor="middle">p<tspan dy="3" font-size="11">A</tspan></text>
+      <text x="141.2" y="95" class="label" text-anchor="middle">p<tspan dy="3" font-size="11">B</tspan></text>
+    </g>
+    <text y="170" class="caption">At each loading, compare the pressures needed</text>
+    <text y="191" class="caption">to adsorb the same amount of either pure gas.</text>
+  </g>
+
+  <g id="lattice-and-exchange" transform="translate(494 381)">
     <text class="family">Lattice and exchange models</text>
-    <text y="24" class="example">Wilson vacancy solution theory (1980)</text>
-    <g transform="translate(64 46)">
+    <text y="25" class="origin"><tspan class="year">1973</tspan> · Lee</text>
+    <g transform="translate(72 61)">
       <rect x="0" y="0" width="192" height="64" fill="#f0f4f2" stroke="#8da3a4" stroke-width="1.2"/>
       <path d="M 32,0 v 64 M 64,0 v 64 M 96,0 v 64 M 128,0 v 64 M 160,0 v 64 M 0,32 h 192" fill="none" class="rule"/>
       <use xlink:href="#molecule-a" x="16" y="16"/><use xlink:href="#molecule-b" x="48" y="16"/>
@@ -78,14 +100,14 @@
       <use xlink:href="#vacant-cell" x="144" y="48"/><use xlink:href="#molecule-a" x="176" y="48"/>
       <path class="guide" d="M 185,16 H 210"/><text x="218" y="21" class="label">Vacancy</text>
     </g>
-    <text y="154" class="caption">Vacancy solution theory treats empty sites</text>
-    <text y="175" class="caption">as a component of the adsorbed phase.</text>
+    <text y="170" class="caption">Both gases and empty sites share one lattice.</text>
+    <text y="191" class="caption">Vacancy solution theory treats them as a component.</text>
   </g>
 
-  <g id="multilayer" transform="translate(494 313)">
+  <g id="multilayer" transform="translate(28 633)">
     <text class="family">Multilayer forms</text>
-    <text y="24" class="example">Competitive BET (2003 formulation)</text>
-    <g transform="translate(42 37)">
+    <text y="25" class="origin"><tspan class="year">1978</tspan> · Jaroniec</text>
+    <g transform="translate(35 35)">
       <path class="bed" d="M 19,83 H 211 V 94 H 19 Z"/>
       <g transform="translate(34 73)">
         <use xlink:href="#molecule-a"/><use xlink:href="#molecule-b" x="24"/><use xlink:href="#molecule-a" x="48"/>
@@ -100,31 +122,52 @@
       <path class="guide" d="M 217,73 h 18 M 190,53 h 45"/>
       <text x="242" y="78" class="label">First layer</text><text x="242" y="58" class="label">Second layer</text>
     </g>
-    <text y="154" class="caption">Further molecules can adsorb on top of</text>
-    <text y="175" class="caption">the first layer.</text>
+    <text y="170" class="caption">Further molecules can adsorb on top of</text>
+    <text y="191" class="caption">the first layer.</text>
   </g>
 
-  <g id="adsorbed-solution" transform="translate(28 537)">
-    <text class="family">Adsorbed solution theories</text>
-    <text y="24" class="example">Ideal adsorbed solution theory (1965)</text>
-    <g transform="translate(25 45)">
-      <path class="guide" d="M 40,0 V 79 H 259"/>
-      <text x="14" y="14" class="label">Π</text><text x="268" y="83" class="label">Fugacity</text>
-      <path d="M 40,79 Q 74,37 159,2" fill="none" stroke="#177477" stroke-width="2.8"/>
-      <path d="M 40,79 Q 90,48 220,8" fill="none" stroke="#ac5836" stroke-width="2.8"/>
-      <text x="165" y="9" class="label" style="fill:#11595d">Pure A</text>
-      <text x="227" y="16" class="label" style="fill:#8a452b">Pure B</text>
-      <path d="M 40,39 H 127.62 M 86.36,39 V 79 M 127.62,39 V 79" fill="none" stroke="#748a8c" stroke-dasharray="4 3" stroke-width="1.4"/>
-      <circle cx="86.36" cy="39" r="4" fill="#177477"/><path d="M 127.62,34 132.62,39 127.62,44 122.62,39 Z" fill="#ac5836"/>
+  <g id="size-corrected" transform="translate(494 633)">
+    <text class="family">Size-corrected explicit forms</text>
+    <text y="25" class="origin"><tspan class="year">1981</tspan> · LeVan &amp; Vermeulen</text>
+    <g transform="translate(50 48)">
+      <text x="30" y="21" class="label">Pure A</text><text x="30" y="69" class="label">Pure B</text>
+      <path class="bed" d="M 93,27 h 193 v 7 H 93 Z M 93,75 h 193 v 7 H 93 Z"/>
+      <g transform="translate(100 17)">
+        <use xlink:href="#molecule-a" x="9"/><use xlink:href="#molecule-a" x="29"/><use xlink:href="#molecule-a" x="49"/>
+        <use xlink:href="#molecule-a" x="69"/><use xlink:href="#molecule-a" x="89"/><use xlink:href="#molecule-a" x="109"/>
+        <use xlink:href="#molecule-a" x="129"/><use xlink:href="#molecule-a" x="149"/><use xlink:href="#molecule-a" x="169"/>
+      </g>
+      <g transform="translate(93 65)">
+        <use xlink:href="#wide-b" x="20"/><use xlink:href="#wide-b" x="58"/><use xlink:href="#wide-b" x="96"/>
+        <use xlink:href="#wide-b" x="134"/><use xlink:href="#wide-b" x="172"/>
+      </g>
     </g>
-    <text y="154" class="caption">Pure reference states share the temperature and</text>
-    <text y="175" class="caption">spreading pressure (Π) of the mixture.</text>
+    <text y="170" class="caption">Different footprints can give different capacities</text>
+    <text y="191" class="caption">on the same surface.</text>
   </g>
 
-  <g id="thermodynamic-langmuir" transform="translate(494 537)">
+  <g id="surface-equation-of-state" transform="translate(28 885)">
+    <text class="family">Surface equations of state</text>
+    <text y="25" class="origin"><tspan class="year">1991</tspan> · Nitta et al.</text>
+    <g transform="translate(32 39)">
+      <rect class="bed" x="0" y="66" width="262" height="17" rx="3"/>
+      <g transform="translate(0 55)">
+        <use xlink:href="#molecule-a" x="22"/><use xlink:href="#molecule-b" x="62"/><use xlink:href="#molecule-a" x="104"/>
+        <use xlink:href="#molecule-b" x="158"/><use xlink:href="#molecule-a" x="204"/><use xlink:href="#molecule-b" x="242"/>
+      </g>
+      <path class="guide" d="M 6,30 H 40" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+      <path class="guide" d="M 140,30 H 176" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+      <text x="268" y="34" class="label">Free to move</text>
+      <text x="268" y="80" class="label">Surface</text>
+    </g>
+    <text y="170" class="caption">Molecules move along the surface as a fluid</text>
+    <text y="191" class="caption">with their own size and mutual attraction.</text>
+  </g>
+
+  <g id="thermodynamic-langmuir" transform="translate(494 885)">
     <text class="family">Thermodynamic Langmuir models</text>
-    <text y="24" class="example">Generalized Langmuir (2022)</text>
-    <g transform="translate(31 45)">
+    <text y="25" class="origin"><tspan class="year">2022</tspan> · Hamid et al.</text>
+    <g transform="translate(50 57)">
       <rect x="0" y="0" width="203" height="85" rx="8" fill="#f1f5f3" stroke="#9aafaf" stroke-width="1.2"/>
       <circle cx="75" cy="42" r="38" fill="#f7eada" stroke="#8a643d" stroke-dasharray="4 3" stroke-width="1.3"/>
       <g transform="translate(21 17)">
@@ -141,46 +184,7 @@
       </g>
       <path class="guide" d="M 111,29 128,-7 h 74"/><text x="212" y="-2" class="label">Neighbours of A</text>
     </g>
-    <text y="154" class="caption">A molecule’s neighbours can differ in composition</text>
-    <text y="175" class="caption">from the adsorbed phase as a whole.</text>
-  </g>
-
-  <g id="equal-loading" transform="translate(28 768)">
-    <text class="family">Equal-loading correlations</text>
-    <text y="24" class="example">Cook and Basmadjian (1965)</text>
-    <g transform="translate(31 34)">
-      <path class="guide" d="M 46,2 V 78.5 H 230"/>
-      <text x="40" y="12" class="label" text-anchor="end">Uptake</text>
-      <text x="236" y="83" class="label">Pressure</text>
-      <path d="M 46,78.5 Q 59.3,50.5 81.9,36.9 Q 118.5,16.5 182.5,10.5" fill="none" stroke="#177477" stroke-width="2.8"/>
-      <path d="M 46,78.5 Q 88.9,55.6 141.2,36.9 Q 173.1,25.8 203.6,21.6" fill="none" stroke="#ac5836" stroke-width="2.8"/>
-      <text x="189" y="11" class="label" style="fill:#11595d">Pure A</text>
-      <text x="210" y="29" class="label" style="fill:#8a452b">Pure B</text>
-      <path d="M 46,36.9 H 141.2 M 81.9,36.9 V 78.5 M 141.2,36.9 V 78.5" fill="none" stroke="#748a8c" stroke-dasharray="4 3" stroke-width="1.4"/>
-      <circle cx="81.9" cy="36.9" r="4" fill="#177477"/>
-      <path d="M 141.2,31.9 146.2,36.9 141.2,41.9 136.2,36.9 Z" fill="#ac5836"/>
-      <text x="81.9" y="95" class="label" text-anchor="middle">p<tspan dy="3" font-size="11">A</tspan></text>
-      <text x="141.2" y="95" class="label" text-anchor="middle">p<tspan dy="3" font-size="11">B</tspan></text>
-    </g>
-    <text y="154" class="caption">At each loading, compare the pressures needed</text>
-    <text y="175" class="caption">to adsorb the same amount of either pure gas.</text>
-  </g>
-
-  <g id="surface-equation-of-state" transform="translate(494 768)">
-    <text class="family">Surface equations of state</text>
-    <text y="24" class="example">Two-dimensional equation of state (1994)</text>
-    <g transform="translate(31 45)">
-      <rect class="bed" x="0" y="66" width="262" height="17" rx="3"/>
-      <g transform="translate(0 55)">
-        <use xlink:href="#molecule-a" x="22"/><use xlink:href="#molecule-b" x="62"/><use xlink:href="#molecule-a" x="104"/>
-        <use xlink:href="#molecule-b" x="158"/><use xlink:href="#molecule-a" x="204"/><use xlink:href="#molecule-b" x="242"/>
-      </g>
-      <path class="guide" d="M 6,30 H 40" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
-      <path class="guide" d="M 140,30 H 176" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
-      <text x="268" y="34" class="label">Free to move</text>
-      <text x="268" y="80" class="label">Surface</text>
-    </g>
-    <text y="154" class="caption">Molecules move along the surface as a fluid</text>
-    <text y="175" class="caption">with their own size and mutual attraction.</text>
+    <text y="170" class="caption">A molecule’s neighbours can differ in composition</text>
+    <text y="191" class="caption">from the adsorbed phase as a whole.</text>
   </g>
 </svg>
