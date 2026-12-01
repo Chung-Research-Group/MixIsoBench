@@ -10,18 +10,21 @@ Units follow the CLI: fugacity and pressure in bar, absolute loading in mol/kg.
 """
 
 import csv
+import dataclasses
+import functools
 import io
 import json
 import math
 import tempfile
 import time
 import traceback
+import types
 import warnings
 from pathlib import Path
 
 import numpy as np
 
-from . import __version__, aif, cli, heatfit, model_inputs as supplied, temperature as temperature_fits
+from . import __version__, aif, cli, heatfit, model_inputs as supplied, models, temperature as temperature_fits
 from .comparison import common_summary
 from .registry import FAMILIES
 from .wilkins import select_dsbet
@@ -100,6 +103,48 @@ def _weighted_band(values, w, log=False):
     if log:
         low, high = np.exp(low), np.exp(high)
     return low, high
+
+
+def _parameters(obj, depth=0, seen=frozenset()):
+    """The values that a trained workflow keeps, as plain JSON: numbers, lists, names and nested records.
+
+    Functions give the values of their closure, records their fields. A numeric array of more than 200 values
+    (a table of data) gives its size only.
+    """
+    if isinstance(obj, models.FittedPure):
+        return {"equation": obj.method, "parameters": [float(v) for v in obj.parameters],
+                "fugacity_range_bar": [obj.f_min, obj.f_max]}
+    if obj is None or isinstance(obj, (bool, str)):
+        return obj
+    if isinstance(obj, (int, float, np.integer, np.floating)):
+        return float(obj)
+    if isinstance(obj, np.ndarray):
+        return obj.tolist() if obj.size <= 200 else f"array of {obj.size} values"
+    if depth > 8 or id(obj) in seen:
+        return None
+    seen = seen | {id(obj)}
+    if isinstance(obj, (list, tuple)):
+        if len(obj) > 200 and all(isinstance(v, (int, float)) for v in obj):
+            return f"list of {len(obj)} values"
+        return [_parameters(v, depth + 1, seen) for v in obj]
+    if isinstance(obj, dict):
+        return {str(k): _parameters(v, depth + 1, seen) for k, v in obj.items()}
+    if isinstance(obj, functools.partial):
+        return {"arguments": _parameters(list(obj.args), depth + 1, seen),
+                **{str(k): _parameters(v, depth + 1, seen) for k, v in obj.keywords.items()}}
+    if isinstance(obj, types.MethodType):
+        return _parameters(obj.__self__, depth + 1, seen)
+    if isinstance(obj, types.FunctionType):
+        out = {name: _parameters(cell.cell_contents, depth + 1, seen)
+               for name, cell in zip(obj.__code__.co_freevars, obj.__closure__ or ())}
+        return {k: v for k, v in out.items() if v not in (None, {}, [])} or None
+    if dataclasses.is_dataclass(obj):
+        return {"type": type(obj).__name__,
+                **{f.name: _parameters(getattr(obj, f.name), depth + 1, seen) for f in dataclasses.fields(obj)}}
+    if hasattr(obj, "__dict__"):
+        return {"type": type(obj).__name__,
+                **{k: _parameters(v, depth + 1, seen) for k, v in vars(obj).items() if not k.startswith("_")}}
+    return None
 
 
 def _csv_text(fields, rows):
@@ -961,14 +1006,16 @@ class Session:
                     uncertainty=(10.0, 10.0), binary_states=None, calibrated=False):
         """One workflow's surface, or the consensus surface if no workflow is named, as CSV text.
 
-        With ``calibrated`` and no workflow, the table has the calibrated consensus.
+        With ``calibrated`` and no workflow, the table has the calibrated consensus. The consensus and the
+        calibrated consensus also have the 16th to 84th percentile of each loading and of the selectivity.
 
         Without ``temperature`` the table has the rows of every analyzed temperature.
         """
         self._select(temperature)
         temperatures = sorted(self._analyses) if temperature is None else [temperature]
         fields = ["material", "component_1", "component_2", "T_K", "P_bar_abs", "y1", "f1_bar", "f2_bar",
-                  "source", "q1_mol_kg", "q2_mol_kg", "selectivity", "selectivity_low", "selectivity_high", "status"]
+                  "source", "q1_mol_kg", "q2_mol_kg", "q1_low_mol_kg", "q1_high_mol_kg", "q2_low_mol_kg", "q2_high_mol_kg",
+                  "selectivity", "selectivity_low", "selectivity_high", "status"]
         if workflow == "Wilkins_selected":
             fields += [*_WILKINS_RECORDED, *_WILKINS_BOUNDS, "wilkins_candidates"]
         names = {OK: "ok", EXTRAPOLATED: "extrapolated", NO_PREDICTION: "outside_pure_range",
@@ -981,10 +1028,12 @@ class Session:
                 if not report["calibrated"]:
                     raise ValueError(f"No calibrated consensus at {report['temperature']} K: it needs measured binary states")
                 q1, q2 = report["calibrated"]["q1"], report["calibrated"]["q2"]
+                band = (report["calibrated"]["low"], report["calibrated"]["high"])
                 sel = report["calibrated"]["selectivity"]
                 source, status = "calibrated consensus", None
             elif workflow is None:
                 q1, q2 = report["consensus"]["q1"], report["consensus"]["q2"]
+                band = (report["consensus"]["low"], report["consensus"]["high"])
                 sel = report["consensus"]["selectivity"]
                 source, status = "consensus", None
             else:
@@ -993,7 +1042,9 @@ class Session:
                 w = report["workflows"].index(workflow)
                 q1, q2, status, source = report["q1"][w], report["q2"][w], report["status"][w], workflow
                 sel = {"S": _plain(_selectivity(np.array([q1, q2], dtype=float), report["y1"])), "low": None, "high": None}
+                band = None
             cell = lambda key, i, j: "" if sel[key] is None or sel[key][i][j] is None else sel[key][i][j]
+            edge = lambda k, c, i, j: "" if band is None or band[k][c][i][j] is None else band[k][c][i][j]
             for i, pressure in enumerate(report["P"]):
                 for j, y in enumerate(report["y1"]):
                     provenance = {}
@@ -1006,9 +1057,76 @@ class Session:
                                  "f1_bar": pressure * y, "f2_bar": pressure * (1 - y), "source": source,
                                  "q1_mol_kg": "" if q1[i][j] is None else q1[i][j],
                                  "q2_mol_kg": "" if q2[i][j] is None else q2[i][j],
+                                 "q1_low_mol_kg": edge(0, 0, i, j), "q1_high_mol_kg": edge(1, 0, i, j),
+                                 "q2_low_mol_kg": edge(0, 1, i, j), "q2_high_mol_kg": edge(1, 1, i, j),
                                  "selectivity": cell("S", i, j), "selectivity_low": cell("low", i, j),
                                  "selectivity_high": cell("high", i, j), "status": state_status})
         return _csv_text(fields, rows)
+
+    def surfaces_csv(self, *, temperature=None, factor=2.0, floor=1.0, nrmse_limit=False, overrides=None):
+        """The surfaces of all analyzed workflows in one CSV table, one row for each workflow and grid state.
+
+        ``admitted`` gives the result of the screen with these limits. Without ``temperature`` the table has the
+        rows of every analyzed temperature.
+        """
+        self._select(temperature)
+        temperatures = sorted(self._analyses) if temperature is None else [temperature]
+        fields = ["material", "component_1", "component_2", "T_K", "workflow", "family", "form", "admitted",
+                  "P_bar_abs", "y1", "f1_bar", "f2_bar", "q1_mol_kg", "q2_mol_kg", "selectivity", "status"]
+        names = {OK: "ok", EXTRAPOLATED: "extrapolated", NO_PREDICTION: "outside_pure_range",
+                 FAILED: "unavailable", SELECTION_PENDING: "selection_pending"}
+        info = {row["workflow"]: row for row in self.catalog()}
+        text = lambda v: "" if v is None or not math.isfinite(v) else repr(float(v))
+        rows = []
+        for value in temperatures:
+            a = self._select(value)
+            table, _, _ = self._admit(a, float(factor), float(floor), dict(overrides or {}), bool(nrmse_limit))
+            sel = _selectivity(a["q"], a["y1"])
+            for w, workflow in enumerate(a["workflows"]):
+                head = {**self.labels, "T_K": a["temperature"], "workflow": workflow,
+                        "family": info.get(workflow, {}).get("family", ""), "form": table[w]["form"],
+                        "admitted": table[w]["admitted"]}
+                for i, pressure in enumerate(a["P"]):
+                    for j, y in enumerate(a["y1"]):
+                        rows.append({**head, "P_bar_abs": pressure, "y1": y, "f1_bar": pressure * y,
+                                     "f2_bar": pressure * (1 - y), "q1_mol_kg": text(a["q"][0, w, i, j]),
+                                     "q2_mol_kg": text(a["q"][1, w, i, j]), "selectivity": text(sel[w, i, j]),
+                                     "status": names[int(a["status"][w, i, j])]})
+        return _csv_text(fields, rows)
+
+    def parameters_json(self):
+        """The fitted parameters of each workflow in this session, as JSON text.
+
+        Each entry is one fit: the workflow, the temperatures of the pure data of the two gases, the temperature
+        of the binary calibration and the isobar, if any, and the parameters. The parameters are the values that
+        the trained workflow keeps, with the names that the implementation uses. A pure fit gives its equation
+        and its parameter vector: (q, b) for Langmuir, (q_high, b_high, q_low, b_low) for DSL, (q, b, t) for
+        Toth, with q in mol/kg and b in 1/bar. For the other workflows, ``module`` names the module whose
+        documentation gives the order and the units of the parameters. A long array (a table of data) is given by
+        its size only. A fit that failed gives its error.
+        """
+        info = {row["workflow"]: row for row in self.catalog()}
+        fits = []
+        for key, model in self._cache.get("trained", {}).items():
+            workflow = key[0]
+            entry = {"workflow": workflow, "family": info.get(workflow, {}).get("family", ""),
+                     "form": info.get(workflow, {}).get("form", ""), "fit": info.get(workflow, {}).get("fit", "")}
+            if len(key) == 2:
+                entry["mode"] = key[1]
+            else:
+                _, temps, calibration_t, isobar, input_t = key
+                entry.update({"pure_T_K": list(temps) if temps is not None else None,
+                              "calibration_T_K": calibration_t, "isobar_bar": isobar, "inputs_T_K": input_t})
+            if isinstance(model, (str, Exception)):
+                entry["error"] = str(model)
+            else:
+                # The module whose documentation gives the order and the units of the parameter vectors.
+                module = model.__module__ if isinstance(model, types.FunctionType) else type(model).__module__
+                entry["module"] = module.rsplit(".", 1)[-1]
+                entry["parameters"] = _parameters(model)
+            fits.append(entry)
+        fits.sort(key=lambda e: (e["workflow"], str(e.get("pure_T_K")), str(e.get("mode"))))
+        return json.dumps(_plain({"labels": self.labels, "fits": fits}), indent=1)
 
     def suggestions_csv(self, suggestions, *, temperature=None):
         """A states table for the suggested conditions, with empty reference columns to fill in."""
@@ -1053,6 +1171,11 @@ def _steps(method, args, progress):
     if method == "surface_csv":
         return {"text": _session.surface_csv(args.get("workflow"), temperature=args.get("temperature"),
                                              calibrated=bool(args.get("calibrated")), **args.get("screen", {}))}
+    if method == "surfaces_csv":
+        screen = {k: v for k, v in args.get("screen", {}).items() if k in ("factor", "floor", "nrmse_limit", "overrides")}
+        return {"text": _session.surfaces_csv(temperature=args.get("temperature"), **screen)}
+    if method == "parameters_json":
+        return {"text": _session.parameters_json()}
     if method == "suggestions_csv":
         return {"text": _session.suggestions_csv(args["suggestions"], temperature=args.get("temperature"))}
     raise ValueError(f"Unknown method {method}")

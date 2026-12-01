@@ -324,7 +324,8 @@ class WorkbenchDriver(unittest.TestCase):
     def test_exports(self):
         lines = self.session.surface_csv().strip().splitlines()
         self.assertEqual(lines[0], "material,component_1,component_2,T_K,P_bar_abs,y1,f1_bar,f2_bar,source,"
-                                   "q1_mol_kg,q2_mol_kg,selectivity,selectivity_low,selectivity_high,status")
+                                   "q1_mol_kg,q2_mol_kg,q1_low_mol_kg,q1_high_mol_kg,q2_low_mol_kg,q2_high_mol_kg,"
+                                   "selectivity,selectivity_low,selectivity_high,status")
         self.assertEqual(len(lines), 1 + 25)
         self.assertIn(",consensus,", lines[1])
         one = self.session.surface_csv("IAST_DSL").strip().splitlines()
@@ -338,6 +339,31 @@ class WorkbenchDriver(unittest.TestCase):
             else:
                 self.assertEqual(row["selectivity"], "")
             self.assertEqual((row["selectivity_low"], row["selectivity_high"]), ("", ""))
+            self.assertEqual(row["q1_low_mol_kg"], "")
+        # The consensus rows have the band of each loading: the 16th and 84th percentile of the form medians.
+        cons = list(csv.DictReader(io.StringIO(self.session.surface_csv(nrmse_limit=True))))
+        low, high = np.array(self.report["consensus"]["low"], dtype=float), np.array(self.report["consensus"]["high"], dtype=float)
+        self.assertAlmostEqual(float(cons[0]["q2_low_mol_kg"]), low[1][0][0])
+        self.assertAlmostEqual(float(cons[0]["q1_high_mol_kg"]), high[0][0][0])
+        for row in cons:
+            self.assertLessEqual(float(row["q1_low_mol_kg"]), float(row["q1_mol_kg"]) * (1 + 1e-12))
+            self.assertLessEqual(float(row["q1_mol_kg"]), float(row["q1_high_mol_kg"]) * (1 + 1e-12))
+        # All workflows in one table: one row for each workflow and grid state, with the screen and the selectivity.
+        every = list(csv.DictReader(io.StringIO(self.session.surfaces_csv(nrmse_limit=True))))
+        r = self.report
+        self.assertEqual(len(every), len(r["workflows"]) * len(r["P"]) * len(r["y1"]))
+        admitted = {row["workflow"]: row["admitted"] for row in r["table"]}
+        self.assertTrue(all(row["admitted"] == str(admitted[row["workflow"]]) for row in every))
+        w = r["workflows"].index("IAST_DSL")
+        first = next(row for row in every if row["workflow"] == "IAST_DSL")
+        self.assertAlmostEqual(float(first["q1_mol_kg"]), r["q1"][w][0][0])
+        # The fitted parameters: a pure DSL fit of each gas for IAST_DSL, with its fugacity range.
+        fits = json.loads(self.session.parameters_json())["fits"]
+        dsl = next(f for f in fits if f["workflow"] == "IAST_DSL")
+        self.assertEqual([p["equation"] for p in dsl["parameters"]["fitted"]], ["dsl", "dsl"])
+        self.assertEqual(len(dsl["parameters"]["fitted"][0]["parameters"]), 4)
+        self.assertEqual(dsl["pure_T_K"], [300.0, 300.0])
+        self.assertEqual({f["workflow"] for f in fits}, {wf for wf in r["workflows"]})
         with self.assertRaises(ValueError):
             self.session.surface_csv("LV2")
         states = self.session.suggestions_csv(self.report["suggestions"]).strip().splitlines()
@@ -484,6 +510,11 @@ class WorkbenchDriver(unittest.TestCase):
         self.assertEqual(seen[0][2], "IAST_L")
         self.assertEqual(seen[-1][0], seen[-1][1])
         self.assertIn("text", json.loads(web.call("surface_csv", json.dumps({"workflow": "RAST_DSL"}))))
+        # The page sends all its screen settings; the table of all workflows uses only the screen limits.
+        screen = {"floor": 10, "factor": 2, "nrmse_limit": False, "overrides": {}, "uncertainty": [10, 10]}
+        every = json.loads(web.call("surfaces_csv", json.dumps({"temperature": 300, "screen": screen})))
+        self.assertEqual(len(every["text"].strip().splitlines()), 1 + 2 * 9)
+        self.assertIn("IAST_L", json.loads(web.call("parameters_json"))["text"])
         self.assertIn("error", json.loads(web.call("open", json.dumps({"pure_1": "x", "pure_2": "y"}))))
         self.assertIn("error", json.loads(web.call("nothing")))
 
