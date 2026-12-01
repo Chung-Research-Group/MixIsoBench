@@ -34,6 +34,31 @@ model = train("EL_common", pure)
 q1, q2, outside = model((0.2, 0.8))
 ```
 
+## Two sites that the data do not separate
+
+The independent dual-site fits (`DSL`, used by `DSL_free_*`, `SIAST_DSL_*`, `SEI_DSL_*` and `IAST_DSL`, and `DBET`, used by `DBET_free_*`) apply one fixed rule. The rule applies only when the pure data show one site:
+
+- the coverage curves of the two terms, each divided by its capacity, differ by less than 0.1% over the fitted fugacities (the two affinities are equal), or
+- one term gives less than 0.1% of the loading at every fitted fugacity.
+
+Then each of the two sites gets half of the capacity and the same affinity. Two terms with the same curve keep their total capacity and get the capacity-weighted affinity (and, for BET, the capacity-weighted higher-layer affinity); this keeps the Henry constant. A negligible term is removed. In all other cases the fit is not changed. The code is `models.SAME_SITE` and `models.one_site`.
+
+**Why the rule exists.** When the data show one site, the pure isotherm fixes only the total capacity, so the split between the two sites is arbitrary. The least-squares solver then stops at a split that depends on the numpy and scipy versions. The split does not change the pure isotherm or the IAST workflows. It does change every workflow that pairs the sites of the two gases. With two identical sites, the aligned and the crossed pairings give the same loading of that gas, which is the only result that the pure data support.
+
+**When it applies.** It applies when the isotherm is nearly linear over the data, so that no curvature separates two sites, as for N₂ on CALF-20 at all five temperatures (b f_max = 0.03 at 298.15 K). It can also apply to a gas with a curved isotherm if the best dual-site fit is one Langmuir term, as for CO₂ on CALF-20 at 333.15 K and 353.15 K. For an isotherm with two distinguishable sites, such as CO₂ on CALF-20 at 298.15 K, the rule does not apply.
+
+**Example.** For N₂ on CALF-20 (`examples/calf20_co2_n2`, 298.15 K), both fitted affinities were 0.02452 1/bar, and the capacities summed to 10.28 mol/kg. The split depended on the environment:
+
+| Environment | Capacities of the two sites (mol/kg) |
+| --- | --- |
+| CPython, numpy 2.5, scipy 1.18 | 1.25 and 9.03 |
+| CPython, numpy 2.2.5, scipy 1.14.1 | 9.03 and 1.25 |
+| Browser app (Pyodide 0.29.5) | 0.81 and 9.47 |
+
+With these splits the N₂ loading of the aligned and the crossed pairings differed by up to a factor of 4.6 at the same state. With the rule, both N₂ sites have 5.14 mol/kg, and the aligned and crossed routes give the same N₂ loading. On the 7 binary states of the example, the mean absolute N₂ error of the independent-capacity pairing workflows (`DSL_free_*`, `SIAST_DSL_*`, `SEI_DSL_*`, `DBET_free_*`) changed from 38–68% to 5.8–10.5%. The CO₂ errors of the DSL workflows changed by less than 0.4 percentage points. The shared-capacity workflows (`DSL_common_*`, `DBET_common_*`) changed by less than 0.01%. A smaller error does not show that the rule is correct: the rule only removes a choice that the data do not make.
+
+**Why the low-pressure region cannot separate the sites.** In the Henry region a dual-site isotherm is (q₁ b₁ + q₂ b₂) f. The data in that region give only this sum. Two affinities can be found only from the curvature of the isotherm. A nearly linear isotherm has no measurable curvature, so a correction from the low-pressure data would add an assumption, not information.
+
 ## Checks against the source
 
 The saved-plane [benchmark](../paper-benchmark.md) reproduces the archived predictions with the original fits. A new regression on user data can give different parameters.

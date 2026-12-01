@@ -6,7 +6,7 @@ from scipy.optimize import least_squares
 from scipy.special import expit
 
 from ._cohort_equations import multisite_pure
-from .models import fit_pure
+from .models import fit_pure, one_site
 
 
 def data_key(pure):
@@ -90,6 +90,12 @@ def free(kind, data, limit):
         extra = [[*L, limit*e] for e in (1e-5, .8)]
     else:
         d = free("DSL", data, limit)
+        if d[1] == d[3]:
+            # The DSL fit has one site (models.SAME_SITE). Start from one term with nearly all the capacity:
+            # starts with two similar terms stop at the evaluation limit. The result goes through the same
+            # rule below.
+            total = d[0] + d[2]
+            d = np.array([(1 - 1e-4)*total, d[1], 1e-4*total, 1.01*d[3]])
         types = "qblqbl"
         start = [*d[:2], limit*.002, *d[2:], limit*.2]
         extra = [[*d[:2], limit*.2, *d[2:], limit*.002],
@@ -97,6 +103,13 @@ def free(kind, data, limit):
     p = _solve(lambda v: (_unary(kind, f, v)-q)/norm, start, types, limit, extra)
     if kind == "DBET" and p[1]-p[2] < p[4]-p[5]:
         p = np.r_[p[3:], p[:3]]
+    if kind == "DBET":
+        # Two BET terms that the data do not separate are one site (see models.SAME_SITE).
+        single = one_site(f, (p[0], p[3]), ((p[1], p[2]), (p[4], p[5])),
+                          lambda x, shape: _unary("BET", x, [1., *shape]))
+        if single is not None:
+            half, (b, ell) = single
+            p = np.array([half, b, ell, half, b, ell])
     return p
 
 

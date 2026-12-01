@@ -23,6 +23,39 @@ _METHODS = {
 }
 _PARAMETER_COUNTS = {"langmuir": 2, "dsl": 4, "toth": 3, "toth_wide": 3}
 
+# A dual-site fit has one site if the pure data show one site: the two coverage curves (each divided by its
+# capacity) differ by less than this fraction over the fitted fugacities, or one term gives less than this
+# fraction of the loading at every fitted fugacity. Then the pure data do not fix how the capacity is split
+# between the two sites, and the solver returns a split that depends on the numpy and scipy versions. The split
+# changes the mixture loadings of the workflows that pair the sites of the two gases. See
+# docs/models/site-models.md, "Two sites that the data do not separate".
+SAME_SITE = 1e-3
+
+
+def one_site(f, capacities, shapes, coverage):
+    """Equal capacities and one shape if the data show one site, else None.
+
+    capacities: (q1, q2). shapes: the shape parameters (affinity, ...) of each term. coverage(f, shape): the
+    loading of a term divided by its capacity. Two terms with the same curve become two halves of their sum,
+    with capacity-weighted shape parameters (this keeps the Henry constant q1 b1 + q2 b2 of a Langmuir pair).
+    A term with a negligible loading is dropped, and the other term is split into two halves.
+    """
+    f = np.asarray(f, dtype=float)
+    f = f[f > 0]
+    s1, s2 = coverage(f, shapes[0]), coverage(f, shapes[1])
+    scale = max(float(np.max(s1)), float(np.max(s2)))
+    if scale > 0 and float(np.max(np.abs(s1 - s2))) < SAME_SITE * scale:
+        total = capacities[0] + capacities[1]
+        merged = tuple((capacities[0]*a + capacities[1]*b) / total for a, b in zip(*shapes))
+        return total / 2, merged
+    load1, load2 = capacities[0] * s1, capacities[1] * s2
+    total = load1 + load2
+    if np.all(load2 <= SAME_SITE * total):
+        return capacities[0] / 2, tuple(shapes[0])
+    if np.all(load1 <= SAME_SITE * total):
+        return capacities[1] / 2, tuple(shapes[1])
+    return None
+
 
 def _name(value):
     return str(value).strip().lower().replace("-", "_").replace(" ", "_")
@@ -266,7 +299,14 @@ def fit_pure(method, f, q):
     if method == "dsl":
         theta[2] += math.log(q_scale)
         theta[3] -= log_mid
-    return FittedPure(method, tuple(np.exp(theta)), f[0], f[-1])
+    parameters = tuple(np.exp(theta))
+    if method == "dsl":
+        q1, b1, q2, b2 = parameters
+        single = one_site(f, (q1, q2), ((b1,), (b2,)), lambda x, shape: shape[0]*x/(1 + shape[0]*x))
+        if single is not None:
+            half, (b,) = single
+            parameters = (half, b, half, b)
+    return FittedPure(method, parameters, f[0], f[-1])
 
 
 def _iast(a, b, fa, fb):
