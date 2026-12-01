@@ -1,6 +1,6 @@
 # Workflows from the second literature search
 
-This note covers the 21 workflows that came from the [second search of the literature](../literature/century.md#second-search-1-december-2026), the two workflows with the Manz–Delgass isotherm (2026), and the nine workflows from the papers that were read later from the PDFs ([last section](#workflows-from-the-papers-read-later)). Of the 21, seventeen use pure isotherms only. Four also use binary data; their rows are marked **Binary data**. Each row gives the source and its equations, the pure isotherm, the check of the code against the source, and the conventions or limits that the source does not fix. The docstring of each module gives the equations.
+This note covers the 21 workflows that came from the [second search of the literature](../literature/century.md#second-search-1-december-2026), the two workflows with the Manz–Delgass isotherm (2026), and the twelve workflows from the papers and the thesis that were read later from the PDFs ([last section](#workflows-from-the-papers-read-later)). Of the 21, seventeen use pure isotherms only. Four also use binary data; their rows are marked **Binary data**. Each row gives the source and its equations, the pure isotherm, the check of the code against the source, and the conventions or limits that the source does not fix. The docstring of each module gives the equations.
 
 Fugacity is in bar and loading in mol/kg in all workflows. A workflow that has no solution at a state gives no result for that state.
 
@@ -72,7 +72,7 @@ The Padé approximation of Frey and Rodrigues for Langmuir isotherms (eq 18) is 
 
 ## Workflows from the papers read later
 
-These papers could not be opened during the search. They were read later from the PDFs. Rows marked **Binary data** fit one or two constants to binary data.
+These papers could not be opened during the search. They were read later from the PDFs, with the doctoral thesis of D. Wintgens (Université de Neuchâtel, 1999), which reprints [Stoeckli et al. (1997)](https://doi.org/10.1177/026361749701500904). Rows marked **Binary data** fit one or two constants to binary data.
 
 | Workflow | Source and equations | Pure isotherm | Check | Convention or limit |
 | --- | --- | --- | --- | --- |
@@ -84,6 +84,9 @@ These papers could not be opened during the search. They were read later from th
 | `IAST_kmer_1D` | [Dávila et al. (2009)](https://doi.org/10.1016/j.cplett.2009.07.031), eqs 14 and 15 | Exact rod isotherm on a one-dimensional lattice | Printed eqs 14 and 15 to 1e-15; the printed θ* = 0.4998; equal to the numerical IAST solution to 1e-9 | With one site density the mixture is IAST of the two rod isotherms. The paper sets integer lengths; the fit takes lengths from 1 to 20, or model inputs. On CALF-20 the CO₂ length reaches 20. |
 | `PT_DA` | [Rudziński et al. (1995)](https://doi.org/10.1016/0009-2509(95)00100-J), eq 111 with eqs 21 to 23 | Dubinin–Astakhov with a fitted limit pressure p' | Table 4 constants from Table 3 within 0.015; the curves of Fig. 5 | p' is a fitted constant, not the saturation pressure. Equal to IAST only for equal exponents and M₁E₁ = M₂E₂. The loadings are not reciprocal in general. The paper fits ln N; the code fits the loadings. |
 | `JR_Gaussian_rho` | [Jaroniec and Rudziński (1975)](https://doi.org/10.1016/0039-6028(75)90093-X), eqs 9 and 11 | Langmuir with a Gaussian energy distribution, one capacity | Eq 11 by quadrature; the low-coverage forms of eqs 22 and 23 | **Binary data.** The correlation rho of the two energies. The paper prints the total; the component loadings use the same integral. rho = 1 is the matched-energy rule of `HEL_matched_U` with Gaussian distributions. |
+| `IAST_DR` | Wintgens (1999), eqs 35, 38, 40 to 44: the Myers–Prausnitz–Dubinin (MPD) calculation | Dubinin–Radushkevich with a fitted saturation fugacity | All 18 rows of Table 6 of the thesis within 0.001 | The saturation fugacity is a fitted constant. For a gas far from saturation (N₂ at 298 K) the pure data do not fix it: on CALF-20 the N₂ fit error is the same for f_s from 1.2 to 10⁵ bar, and the mixture changes with it. |
+| `IAST_DA` | Wintgens (1999), eq 46: the MPDA calculation | Dubinin–Astakhov, 1 ≤ n ≤ 7 | All 15 rows of Table 11 within 0.001 | As `IAST_DR`. On CALF-20 the CO₂ exponent reaches 7. |
+| `ICA_DA` | Wintgens (1999), eqs 50 and 51; [Stoeckli et al. (1997)](https://doi.org/10.1177/026361749701500904) | Dubinin–Astakhov, 1 ≤ n ≤ 7 | Table 13 volumes within 0.0011 cm³/g | Vapours of immiscible liquids: each gas fills the pore volume that the other leaves free. Both pure limits fill one micropore volume. With Langmuir pure isotherms it is `EL_free`. Not thermodynamically consistent in general. The thesis variant in which the water constants change with the organic loading needs mixture data. |
 | `Nakahara_HdB` | [Nakahara (1986)](https://doi.org/10.1016/0009-2509(86)87126-3), eqs 1 to 6, Fig. 4 | Hill–de Boer on Gaussian energy patches | The patch counts and pair counts of Fig. 4; Table 1 against Fig. 2 within 0.03 in log₁₀ q | The paper takes the two-dimensional van der Waals constants from the gas; the fit takes them from the pure isotherm and the covolume ratio from the capacities, as `Nitta_mobile` does. Eq 6 prints β_m = β₂x₁ + β₂x₂; the code uses the linear rule. |
 
 | Paper | Result of the reading |

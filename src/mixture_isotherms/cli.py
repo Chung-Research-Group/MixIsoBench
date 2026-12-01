@@ -40,7 +40,7 @@ PROVIDER_MODULES = ("vacancy", "cohort", "activity", "literature", "heterogeneou
                     "kidnay_myers", "huttig", "jovanovic_mixture", "jaroniec_associates", "marczewski", "ruthven_wong",
                     "osmotic", "lee_lattice", "masukawa", "rast_hildebrand", "iast_modified_gamba", "manz_delgass",
                     "ilic_quadratic", "moon_tien", "martinez_basmadjian", "garbacz_bilayer", "kmer_1d", "rudzinski_pt",
-                    "jaroniec_rudzinski", "nakahara")
+                    "jaroniec_rudzinski", "nakahara", "dubinin_mixture")
 CAMT = {"CAMT_GM", "CAMT_AM"}
 # Absolute tolerances for temperatures shared across input files and for detecting overlapping observations.
 T_TOL_K = 1e-5

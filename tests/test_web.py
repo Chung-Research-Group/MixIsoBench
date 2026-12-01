@@ -86,7 +86,7 @@ class WorkbenchDriver(unittest.TestCase):
         self.assertEqual(info["state_pressures"], sorted({1.0, 2.0, 3.0, 5.0} & set(info["state_pressures"])))
         self.assertEqual(len(info["state_pressures"]), len({s["P_bar_abs"] for s in self.session.states}))
         catalog = {row["workflow"]: row for row in self.session.catalog()}
-        self.assertEqual(len(catalog), 109)
+        self.assertEqual(len(catalog), 112)
         margules = [row for row in catalog.values() if "Margules" in row["activity_label"]]
         self.assertEqual({row["row"] for row in margules}, {"55", "62", "68", "69", "70"})
         self.assertTrue(all(row["binary"] and not row["pure_preset"] for row in margules))

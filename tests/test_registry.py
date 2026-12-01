@@ -21,7 +21,7 @@ class Classification(unittest.TestCase):
     def test_families(self):
         self.assertEqual(len(registry.FAMILIES), 8)
         counts = Counter(row["model_family"] for row in self.rows.values())
-        self.assertEqual([counts[family] for family in registry.FAMILIES], [17, 42, 3, 15, 14, 7, 8, 2])
+        self.assertEqual([counts[family] for family in registry.FAMILIES], [18, 44, 3, 15, 14, 7, 8, 2])
 
     def test_readme_index_has_the_order_of_the_families(self):
         text = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -57,7 +57,7 @@ class Classification(unittest.TestCase):
                                                       "gBET_VLE", "RAST_DSL_SPD_aNRTL"})
         self.assertEqual(ids("nonideality", "Wilson"), {"VST_Wilson_original", "VST_Wilson_shared", "RAST_DSL", "RAST_T",
                                                        "RAST_T_generalized"})
-        self.assertEqual(Counter(row["nonideality"] for row in self.rows.values())["none"], 71)
+        self.assertEqual(Counter(row["nonideality"] for row in self.rows.values())["none"], 74)
         # A surface with two sites, regions or an energy distribution is in six families.
         self.assertEqual(len(ids("heterogeneity", "two-site")), 15)
         self.assertEqual(ids("heterogeneity", "regions"), {"MREL", "MR_MSL"})
@@ -91,7 +91,7 @@ class Classification(unittest.TestCase):
         done = subprocess.run([sys.executable, str(ROOT / "tools" / "render_catalog.py"), "--check"],
                               capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertIn("**108 workflows for 61 models in eight families**", (ROOT / "README.md").read_text(encoding="utf-8"))
+        self.assertIn("**111 workflows for 62 models in eight families**", (ROOT / "README.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

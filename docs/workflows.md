@@ -1,6 +1,6 @@
 # Binary adsorption models
 
-108 workflows for 61 models in 8 families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
+111 workflows for 62 models in 8 families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
 
 A family is the framework that builds the mixture equilibrium: an explicit equation for competition on sites, pure reference states at the spreading pressure of the mixture, pure gas pressures at equal uptake, a lattice or a solution with vacancies, successive layers, an explicit equation with a correction for unequal capacities, an equation of state for a mobile two-dimensional adsorbed phase, or a Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites. A variant stays in the family of its parent equation. Three ingredients occur in more than one family. The registry gives them as attributes; see [Attributes across families](#attributes-across-families).
 
@@ -18,6 +18,7 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | Heterogeneous extended Langmuir, matched energies | [Marczewski, Deryło-Marczewska & Jaroniec (1989)](https://doi.org/10.1007/BF00809278) | `HEL_matched_U` |
 | Heterogeneous extended Langmuir (AHEL, uniform energies) | [Kapoor, Ritter & Yang (1990)](https://doi.org/10.1021/la00093a022) | `AHEL_uniform` |
 | Extended dual-site Langmuir (EDSL) | [Mathias et al. (1996)](https://doi.org/10.1021/ie950291y) | `DSL_free_aligned`, `DSL_free_crossed`, `DSL_common_aligned`, `DSL_common_crossed`, `DSL_common_EES` |
+| Independent co-adsorption with volume exclusion (Dubinin) | [Stoeckli, Wintgens, Lavanchy & Stöckli (1997)](https://doi.org/10.1177/026361749701500904) | `ICA_DA` |
 | Multiregion extended Langmuir (MREL) | [Bai & Yang (2001)](https://doi.org/10.1006/jcis.2001.7563) | `MREL` |
 | Extended Sips–Henry | [Dilipkumar, Shukla, Zhao & Farooq (2025)](https://doi.org/10.1016/j.ces.2025.121663) | `SipsHenry_dry` |
 
@@ -25,7 +26,7 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 
 | Model | Formulation source | Workflow IDs |
 | --- | --- | --- |
-| Ideal adsorbed solution theory (IAST) | [Myers & Prausnitz (1965)](https://doi.org/10.1002/aic.690110125) | `IAST_L`, `IAST_DSL`, `IAST_S`, `IAST_T`, `IAST_T_generalized`, `IAST_tL`, `IAST_JS`, `IAST_U`, `IAST_OM`, `IAST_F`, `IAST_VSM`, `IAST_explicit_FR`, `IAST_explicit_TM`, `Franses_MLIAS`, `IAST_MD`, `IAST_MD2`, `IAST_explicit_IFS`, `IAST_kmer_1D` |
+| Ideal adsorbed solution theory (IAST) | [Myers & Prausnitz (1965)](https://doi.org/10.1002/aic.690110125) | `IAST_L`, `IAST_DSL`, `IAST_S`, `IAST_T`, `IAST_T_generalized`, `IAST_tL`, `IAST_JS`, `IAST_U`, `IAST_OM`, `IAST_F`, `IAST_VSM`, `IAST_explicit_FR`, `IAST_explicit_TM`, `Franses_MLIAS`, `IAST_MD`, `IAST_MD2`, `IAST_explicit_IFS`, `IAST_kmer_1D`, `IAST_DR`, `IAST_DA` |
 | RAST (Talu SPD) | [Talu & Zwiebel (1986)](https://doi.org/10.1002/aic.690320805) | `RAST_DSL_SPD` |
 | Heterogeneous ideal adsorbed solution (HIAS) | [Valenzuela, Myers, Talu & Zwiebel (1988)](https://doi.org/10.1002/aic.690340306) | `HIAS_binomial` |
 | Heterogeneous ideal adsorbed solution theory | [Moon & Tien (1988)](https://doi.org/10.1016/0009-2509(88)80050-2) | `HIAS_U_matched`, `HIAS_U_SM` |
