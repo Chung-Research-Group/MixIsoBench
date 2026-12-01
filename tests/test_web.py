@@ -56,7 +56,7 @@ class WorkbenchDriver(unittest.TestCase):
         cls.pressures = np.geomspace(0.05, 5.0, 5)
         cls.y1 = np.linspace(0.1, 0.9, 5)
         cls.session.analyze(WORKFLOWS, 300.0, cls.pressures, cls.y1)
-        cls.report = cls.session.report()
+        cls.report = cls.session.report(nrmse_limit=True)
 
     def test_benchmark_tables_equal_the_cli_files(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -187,13 +187,67 @@ class WorkbenchDriver(unittest.TestCase):
         self.assertEqual(len({(s["P"], s["y1"]) for s in suggestions}), 6)
         self.assertGreaterEqual(len({s["y1"] for s in suggestions}), 3)       # spread over composition
 
+    def test_pure_fit_limit_is_off_by_default(self):
+        # The pure-fit NRMSE is reported, but it excludes a workflow only with nrmse_limit.
+        report = self.session.report()
+        self.assertFalse(report["nrmse_limit"])
+        table = {row["workflow"]: row for row in report["table"]}
+        self.assertGreater(table["EL_free"]["nrmse_mean"], 2.0)
+        self.assertTrue(table["EL_free"]["admitted"])
+        self.assertFalse(any("NRMSE" in reason for row in report["table"] for reason in row["reasons"]))
+        self.assertAlmostEqual(report["limit"], self.report["limit"])
+        self.assertIn("Extended Langmuir", report["forms"])
+
+    def test_calibrated_consensus(self):
+        # The synthetic binary states come from the aligned dual-site Langmuir equation. With a very small
+        # uncertainty the aligned dual-site workflows get the weight: in DSL_free_aligned and SIAST_DSL_aligned
+        # each site has one capacity for both gases, so they give the loadings of the equation of the data.
+        # IAST_DSL differs by 0.1 to 0.2% and keeps a weight at an uncertainty of 1%.
+        self.assertGreater(next(row["weight"] for row in self.session.report(uncertainty=(1.0, 1.0))["calibrated"]
+                                ["workflows"] if row["workflow"] == "IAST_DSL"), 0.1)
+        report = self.session.report(uncertainty=(0.01, 0.01))
+        cal = report["calibrated"]
+        self.assertEqual([s["state_id"] for s in cal["states"]], ["check-1", "check-2", "check-3", "check-4"])
+        weights = [row["weight"] for row in cal["workflows"]]
+        self.assertAlmostEqual(sum(weights), 1.0)
+        self.assertEqual(weights, sorted(weights, reverse=True))
+        top = {row["workflow"] for row in cal["workflows"] if row["weight"] > 1e-6}
+        self.assertEqual(top, {"DSL_free_aligned", "SIAST_DSL_aligned"})
+        self.assertAlmostEqual(sum(row["weight"] for row in cal["forms"]), 1.0)
+        for row in cal["workflows"][:2]:
+            self.assertLess(max(row["error"]), 1e-3)
+        q, low, high = (np.array(cal[key], dtype=float) for key in ("q1", "low", "high"))
+        self.assertTrue((q > 0).all())
+        self.assertTrue(((low[0] <= q * (1 + 1e-9)) & (q <= high[0] * (1 + 1e-9))).all())
+        self.assertIn(cal["representative"], top)
+        # Each leave-one-out prediction uses the other states; the error at the left-out state is small here.
+        self.assertLess(cal["leave_one_out"][0], 0.1)
+        # A large uncertainty gives the prior: one vote per form, shared by the workflows of the form.
+        flat = self.session.report(uncertainty=(1e6, 1e6))["calibrated"]
+        forms = {row["form"]: row["weight"] for row in flat["forms"]}
+        self.assertTrue(np.allclose(list(forms.values()), 1 / len(report["forms"]), atol=1e-6))
+        # One state only: no leave-one-out error.
+        one = self.session.report(binary_states=["check-1"])["calibrated"]
+        self.assertEqual(len(one["states"]), 1)
+        self.assertEqual(one["leave_one_out"], [None, None])
+        self.assertIsNone(self.session.report(binary_states=["none"])["calibrated"])
+        rows = list(csv.DictReader(io.StringIO(self.session.surface_csv(calibrated=True, uncertainty=(0.01, 0.01)))))
+        self.assertEqual({row["source"] for row in rows}, {"calibrated consensus"})
+        self.assertAlmostEqual(float(rows[0]["q1_mol_kg"]), cal["q1"][0][0])
+        with self.assertRaises(ValueError):
+            self.session.report(uncertainty=(0.0, 1.0))
+        # Without measured binary states there is no calibrated consensus.
+        plain = Session(read("pure_1.csv"), read("pure_2.csv"))
+        plain.analyze(["IAST_L", "DSL_free_aligned"], 300.0, self.pressures, self.y1)
+        self.assertIsNone(plain.report()["calibrated"])
+
     def test_tabulated_pure_inputs_do_not_set_the_pure_fit_limit(self):
         # Cook_Basmadjian and the tabulated control reproduce the pure tables: their pure-fit NRMSE is zero.
         # The limit comes from the best workflow that fits an equation to the pure data.
         session = Session(read("pure_1.csv"), read("pure_2.csv"))
         fitted, tabulated = ["EL_free", "IAST_L"], ["Cook_Basmadjian", "IAST_tabulated"]
         session.analyze(fitted + tabulated, 300.0, self.pressures, self.y1)
-        report = session.report(floor=0.0)
+        report = session.report(floor=0.0, nrmse_limit=True)
         table = {row["workflow"]: row for row in report["table"]}
         langmuir = min(table[wf]["nrmse_mean"] for wf in fitted)
         self.assertGreater(langmuir, 0.1)
@@ -205,14 +259,14 @@ class WorkbenchDriver(unittest.TestCase):
         self.assertFalse(any("NRMSE" in reason for wf in tabulated for reason in table[wf]["reasons"]))
         # Without a fitted workflow the tabulated ones are the only reference.
         session.analyze(tabulated, 300.0, self.pressures, self.y1)
-        alone = session.report(floor=0.5)
+        alone = session.report(floor=0.5, nrmse_limit=True)
         self.assertLess(alone["best_nrmse"], 1e-6)
         self.assertEqual(alone["limit"], 0.5)
 
     def test_manual_choice_and_limit_change_the_admitted_set(self):
         wide = self.session.report(floor=10.0)
         self.assertTrue(all(row["admitted"] for row in wide["table"]))
-        forced = self.session.report(overrides={"EL_free": True, "IAST_DSL": False})
+        forced = self.session.report(overrides={"EL_free": True, "IAST_DSL": False}, nrmse_limit=True)
         table = {row["workflow"]: row for row in forced["table"]}
         self.assertTrue(table["EL_free"]["admitted"] and table["EL_free"]["overridden"])
         self.assertFalse(table["IAST_DSL"]["admitted"])
@@ -309,11 +363,11 @@ class WorkbenchDriver(unittest.TestCase):
         self.assertEqual(seen[0], (0, 1000, "EL_free at 320 K"))
         self.assertEqual(seen[-1][:2], (1000, 1000))
         self.assertTrue(all(a[0] <= b[0] for a, b in zip(seen, seen[1:])))
-        out = session.reports(floor=1.0)
+        out = session.reports(floor=1.0, nrmse_limit=True)
         self.assertEqual(out["temperatures"], temperatures)
         self.assertEqual([r["temperature"] for r in out["reports"]], temperatures)
         self.assertEqual(session.report()["temperature"], 320.0)          # the first temperature of the call
-        self.assertEqual(session.report(temperature=300.0), out["reports"][1])
+        self.assertEqual(session.report(temperature=300.0, nrmse_limit=True), out["reports"][1])
         # One state, three temperatures. The loading of the strongly adsorbed gas and the total loading decrease
         # with temperature. The loading of the weakly adsorbed gas can increase, because the other gas leaves sites.
         w = workflows.index("DSL_free_aligned")

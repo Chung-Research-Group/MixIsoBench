@@ -468,6 +468,11 @@ class Session:
             limit = 1.0 if c == 0 else 0.0
             states += [self._grid_state(at[k], f"p:{c}:{k}", v, limit) for k, v in enumerate(f)]
             states += [self._grid_state(temperature, f"c:{c}:{k}", v, limit) for k, v in enumerate(grid)]
+        # The measured binary states at this temperature. They are not grid states. The calibrated consensus
+        # compares the model forms with them.
+        binary = [s for s in self.states if abs(s["T_K"] - temperature) <= cli.T_TOL_K and 0 < s["y1"] < 1
+                  and s["P_bar_abs"] > 0]
+        states += [self._grid_state(temperature, f"m:{k}", s["P_bar_abs"], s["y1"]) for k, s in enumerate(binary)]
         workflows, rows = yield from self._evaluate_steps(workflows, states, progress)
 
         shape = (len(workflows), len(pressures), len(y1))
@@ -479,6 +484,7 @@ class Session:
         perturbed = np.full((len(workflows), len(pressures), len(y1), 4, 2), np.nan)   # [..., state, component]
         pure_at_data = [np.full((len(workflows), len(f)), np.nan) for _, f, _ in reference]
         pure_curve = [np.full((len(workflows), n_curve), np.nan) for _ in data]
+        q_binary = np.full((2, len(workflows), len(binary)), np.nan)
         index = {wf: n for n, wf in enumerate(workflows)}
         codes = {"ok": OK, "extrapolated": EXTRAPOLATED, "outside_pure_range": NO_PREDICTION,
                  "selection_pending": SELECTION_PENDING}
@@ -505,6 +511,9 @@ class Session:
             elif kind == "j":
                 i, j, which = map(int, where)
                 perturbed[w, i, j, which] = q1, q2
+            elif kind == "m":
+                if row["status"] in ("ok", "extrapolated"):
+                    q_binary[:, w, int(where[0])] = q1, q2
             else:
                 c, k = map(int, where)
                 target = pure_at_data if kind == "p" else pure_curve
@@ -544,6 +553,7 @@ class Session:
             "wilkins_choice": wilkins_choice, "wilkins_ranges": wilkins_ranges,
             "data": data, "curve_f": curve_f, "pure_curve": pure_curve, "measured": measured,
             "pure_at_data": pure_at_data if measured else [np.empty((len(workflows), 0)) for _ in data],
+            "binary": binary, "q_binary": q_binary,
         }
 
     def _select(self, temperature=None):
@@ -556,7 +566,7 @@ class Session:
                 return analysis
         raise ValueError(f"The analysis has no temperature {temperature} K")
 
-    def _admit(self, a, factor, floor, overrides):
+    def _admit(self, a, factor, floor, overrides, nrmse_limit=False):
         errors = a["nrmse"]
         n_errors = np.count_nonzero(~np.isnan(errors), axis=1)
         fit = np.divide(np.nansum(errors, axis=1), n_errors, out=np.full(len(errors), np.nan), where=n_errors > 0)
@@ -581,7 +591,7 @@ class Session:
                 if a["negative"][w].any():
                     reasons.append(f"negative eigenvalue at {int(a['negative'][w].sum())} of "
                                    f"{int(a['checked'][w].sum())} tested states")
-                if fit[w] > limit:
+                if nrmse_limit and fit[w] > limit:
                     reasons.append(f"pure-fit NRMSE {fit[w]:.2f}% above the limit {limit:.2f}%")
             admitted = not reasons
             if wf in overrides:
@@ -615,22 +625,33 @@ class Session:
         return {"delta_h": model.delta_h, "rmse": model.rmse, "t_ref": model.t_ref, "refitted": model.refitted,
                 "theta": [[{"T": t, "theta": v} for t, v in gas] for gas in model.factors]}
 
-    def report(self, *, temperature=None, factor=2.0, floor=1.0, overrides=None, n_suggest=6):
+    def report(self, *, temperature=None, factor=2.0, floor=1.0, nrmse_limit=False, overrides=None, n_suggest=6,
+               uncertainty=(10.0, 10.0), binary_states=None):
         """Screen the analyzed workflows at one temperature and summarize the admitted ones.
 
         Without ``temperature`` this is the first temperature of the last analysis.
 
-        A workflow passes the screen if it predicts every grid state, its response matrix has
-        no negative eigenvalue on the tested states, and its mean pure-fit NRMSE is at most
+        A workflow passes the screen if its calculation fails at no grid state and its response
+        matrix has no negative eigenvalue on the tested states. A workflow that reproduces the pure
+        tables gives no value at a state that needs the tables outside their range. With
+        ``nrmse_limit``, a workflow also needs a mean pure-fit NRMSE of at most
         max(factor x best NRMSE, floor in percent). The best NRMSE is the smallest value among the
         workflows that fit an equation to the pure data: the workflows in ``cli.TABULATED_PURE``
-        reproduce the pure tables and do not set it. ``overrides`` maps workflow IDs to True or
-        False and takes precedence. The consensus surface is the median over model forms of the
-        median over the admitted workflows of each form, so that a form with many variants has
-        one vote. Agreement between forms is not evidence of accuracy.
+        reproduce the pure tables and do not set it. The limit is off by default, because on the
+        measured example a small pure-fit error did not go with a small error in the mixture.
+        ``overrides`` maps workflow IDs to True or False and takes precedence.
+
+        The consensus surface is the median over model forms of the median over the admitted
+        workflows of each form, so that a form with many variants has one vote. Agreement between
+        forms is not evidence of accuracy.
+
+        If the session has measured binary states at this temperature, ``calibrated`` gives the
+        consensus with weights of the forms from these states (see ``_calibrate``). ``uncertainty``
+        is the relative uncertainty of the measured loadings of the two gases, in percent.
+        ``binary_states`` limits the measured states to these state IDs.
         """
         a = self._select(temperature)
-        table, limit, best = self._admit(a, float(factor), float(floor), dict(overrides or {}))
+        table, limit, best = self._admit(a, float(factor), float(floor), dict(overrides or {}), bool(nrmse_limit))
         admitted = [n for n, row in enumerate(table) if row["admitted"]]
         forms = {}
         voters = [n for n in admitted if table[n]["workflow"] != "Wilkins_selected"]
@@ -666,6 +687,7 @@ class Session:
             representative = table[min(candidates, key=lambda n: distance[n])]["workflow"]
         for n, row in enumerate(table):
             row["distance"], row["coverage"] = distance[n], coverage[n]
+        calibrated = self._calibrate(a, table, forms, voters, uncertainty, binary_states)
 
         finite = combined[np.isfinite(combined)]
         return _plain({
@@ -675,6 +697,7 @@ class Session:
             "reference_temperature": self.reference_temperature,
             "q1": a["q"][0], "q2": a["q"][1], "status": a["status"], "negative": a["negative"],
             "table": table, "limit": limit, "best_nrmse": best, "factor": factor, "floor": floor,
+            "nrmse_limit": bool(nrmse_limit), "calibrated": calibrated,
             "forms": {form: [table[n]["workflow"] for n in members] for form, members in forms.items()},
             "consensus": {"q1": consensus[0], "q2": consensus[1], "low": low, "high": high,
                           "spread": combined, "spread_1": spread[0], "spread_2": spread[1]},
@@ -686,7 +709,112 @@ class Session:
                       "at_data": a["pure_at_data"][c]} for c, (f, loading) in enumerate(a["data"])],
         })
 
-    def reports(self, *, factor=2.0, floor=1.0, overrides=None, n_suggest=6):
+    def _calibrate(self, a, table, forms, voters, uncertainty, binary_states):
+        """The consensus with weights of the admitted workflows from the measured binary states.
+
+        For workflow w, gas i and measured state k, r = ln(q_iw,k / q_i,k) is the misfit of the prediction to the
+        measured loading q. With the relative uncertainty s_i of gas i, the weight of w is proportional to
+        p_w exp(-1/2 sum_i,k (r / s_i)**2). The prior p_w is 1/n_F for the n_F admitted workflows of its form F, so
+        that each form has the same prior weight (one vote per form) and the data can still select a variant within
+        a form. The calibrated surface is the weighted geometric mean of the predictions, and the band is the
+        weighted 16th to 84th percentile. A workflow without a value at a measured state with a reference has no
+        weight. The leave-one-out error uses the weights from all other states for each state in turn.
+        Returns None without measured states at this temperature.
+        """
+        binary = a.get("binary") or []
+        use = None if binary_states is None else {str(s) for s in binary_states}
+        picked = [k for k, s in enumerate(binary) if use is None or str(s["state_id"]) in use]
+        if not forms or not picked:
+            return None
+        sigma = np.asarray(uncertainty, dtype=float).reshape(2) / 100.0
+        if not (np.isfinite(sigma).all() and (sigma > 0).all()):
+            raise ValueError("The uncertainty of each gas must be a positive number (percent)")
+        members = list(voters)
+        size = {form: len(group) for form, group in forms.items()}
+        prior = np.array([1.0 / size[table[n]["form"]] for n in members])
+        at = a["q_binary"][:, members][:, :, picked]                             # gas x workflow x state
+        grid = a["q"][:, members]                                                # gas x workflow x P x y
+        ref = np.array([[binary[k].get(cli.REFERENCE[q], np.nan) for k in picked] for q in ("q1", "q2")], float)
+        usable = np.isfinite(ref) & (ref > 0)                                    # gas x state
+        if not usable.any():
+            return None
+        present = np.isfinite(at) & (at > 0)
+        complete = np.all(present | ~usable[:, None, :], axis=(0, 2))            # a value at each used state
+        if not complete.any():
+            return None
+        both = usable[:, None, :] & present
+        misfit = np.zeros_like(at)
+        misfit[both] = np.log(at[both] / np.broadcast_to(ref[:, None, :], at.shape)[both])
+
+        def weights(states):
+            chi2 = np.sum((misfit[:, :, states] / sigma[:, None, None]) ** 2, axis=(0, 2))
+            log_w = np.where(complete, np.log(prior) - 0.5 * chi2, -np.inf)
+            w = np.exp(log_w - log_w[complete].max())
+            return w / w.sum()
+
+        def combine(values, w):
+            # Weighted geometric mean over the workflows (axis 1) of the positive finite values.
+            with np.errstate(divide="ignore", invalid="ignore"):
+                logs = np.log(np.where(values > 0, values, np.nan))
+            wt = np.where(np.isfinite(logs), w.reshape((1, -1) + (1,) * (values.ndim - 2)), 0.0)
+            total = wt.sum(axis=1)
+            mean = np.nansum(wt * np.nan_to_num(logs), axis=1) / np.where(total > 0, total, 1.0)
+            return np.where(total > 0, np.exp(mean), np.nan)
+
+        w = weights(list(range(len(picked))))
+        surface = combine(grid, w)                                               # gas x P x y
+        low = np.full_like(surface, np.nan)
+        high = np.full_like(surface, np.nan)
+        for index in np.ndindex(surface.shape):
+            values = grid[(index[0], slice(None)) + index[1:]]
+            keep = np.isfinite(values) & (w > 0)
+            if keep.any():
+                order = np.argsort(values[keep])
+                v, ww = values[keep][order], w[keep][order]
+                position = (np.cumsum(ww) - 0.5 * ww) / ww.sum()
+                low[index], high[index] = np.interp([0.16, 0.84], position, v)
+        # Leave one state out: the weights from the other states predict the left-out state.
+        held = np.full((2, len(picked)), np.nan)
+        if len(picked) > 1:
+            for k in range(len(picked)):
+                held[:, k] = combine(at[:, :, k:k + 1], weights([j for j in range(len(picked)) if j != k]))[:, 0]
+        with np.errstate(divide="ignore", invalid="ignore"):
+            held_error = np.where(usable, 100 * np.abs(held - ref) / ref, np.nan)
+            own_error = np.where(both, 100 * np.abs(at - ref[:, None, :]) / ref[:, None, :], np.nan)
+        mean = lambda x: float(np.nanmean(x)) if np.isfinite(x).any() else None
+        # The admitted workflow closest to the calibrated surface.
+        closest, best_distance = None, math.inf
+        valid = np.isfinite(surface).all(axis=0) & (surface > 0).all(axis=0)
+        if valid.any():
+            with np.errstate(divide="ignore", invalid="ignore"):
+                relative = (100 * np.abs(grid - surface[:, None]) / surface[:, None]).mean(axis=0)
+            for m, n in enumerate(members):
+                keep = valid & np.isfinite(relative[m])
+                if keep.sum() >= 0.95 * valid.sum() and relative[m][keep].mean() < best_distance:
+                    closest, best_distance = table[n]["workflow"], float(relative[m][keep].mean())
+        by_form = {}
+        for m, n in enumerate(members):
+            by_form.setdefault(table[n]["form"], 0.0)
+            by_form[table[n]["form"]] += float(w[m])
+        workflows = [{"workflow": table[n]["workflow"], "form": table[n]["form"], "weight": float(w[m]),
+                      "error": [mean(own_error[c, m]) for c in range(2)], "complete": bool(complete[m])}
+                     for m, n in enumerate(members)]
+        workflows.sort(key=lambda row: -row["weight"])
+        return {
+            "states": [{"state_id": binary[k]["state_id"], "P": binary[k]["P_bar_abs"], "y1": binary[k]["y1"],
+                        "q1": binary[k].get(cli.REFERENCE["q1"]), "q2": binary[k].get(cli.REFERENCE["q2"])}
+                       for k in picked],
+            "uncertainty": [float(v) for v in 100 * sigma],
+            "forms": sorted(({"form": f, "weight": v} for f, v in by_form.items()), key=lambda row: -row["weight"]),
+            "workflows": workflows, "n_effective": float(1.0 / np.sum(w ** 2)),
+            "q1": surface[0], "q2": surface[1], "low": low, "high": high,
+            "representative": closest, "representative_distance": best_distance if closest else None,
+            "leave_one_out": [mean(held_error[c]) for c in range(2)],
+            "held_out": held,
+        }
+
+    def reports(self, *, factor=2.0, floor=1.0, nrmse_limit=False, overrides=None, n_suggest=6,
+                uncertainty=(10.0, 10.0), binary_states=None):
         """The report at each analyzed temperature, and the screen across the temperatures.
 
         A process uses one model over its temperature range. ``across`` therefore lists, for each
@@ -697,7 +825,8 @@ class Session:
         if not self._analyses:
             raise ValueError("Run the analysis first")
         temperatures = sorted(self._analyses)
-        each = [self.report(temperature=t, factor=factor, floor=floor, overrides=overrides, n_suggest=n_suggest)
+        each = [self.report(temperature=t, factor=factor, floor=floor, nrmse_limit=nrmse_limit, overrides=overrides,
+                            n_suggest=n_suggest, uncertainty=uncertainty, binary_states=binary_states)
                 for t in temperatures]
         rows = []
         for w, workflow in enumerate(each[0]["workflows"]):
@@ -747,8 +876,11 @@ class Session:
                  "q1_range": [low[0, i, j], high[0, i, j]], "q2_range": [low[1, i, j], high[1, i, j]]}
                 for value, i, j in chosen[:count]]
 
-    def surface_csv(self, workflow=None, *, temperature=None, factor=2.0, floor=1.0, overrides=None):
+    def surface_csv(self, workflow=None, *, temperature=None, factor=2.0, floor=1.0, nrmse_limit=False, overrides=None,
+                    uncertainty=(10.0, 10.0), binary_states=None, calibrated=False):
         """One workflow's surface, or the consensus surface if no workflow is named, as CSV text.
+
+        With ``calibrated`` and no workflow, the table has the calibrated consensus.
 
         Without ``temperature`` the table has the rows of every analyzed temperature.
         """
@@ -762,8 +894,14 @@ class Session:
                  FAILED: "unavailable", SELECTION_PENDING: "selection_pending"}
         rows = []
         for value in temperatures:
-            report = self.report(temperature=value, factor=factor, floor=floor, overrides=overrides, n_suggest=0)
-            if workflow is None:
+            report = self.report(temperature=value, factor=factor, floor=floor, nrmse_limit=nrmse_limit,
+                                 overrides=overrides, n_suggest=0, uncertainty=uncertainty, binary_states=binary_states)
+            if workflow is None and calibrated:
+                if not report["calibrated"]:
+                    raise ValueError(f"No calibrated consensus at {report['temperature']} K: it needs measured binary states")
+                q1, q2 = report["calibrated"]["q1"], report["calibrated"]["q2"]
+                source, status = "calibrated consensus", None
+            elif workflow is None:
                 q1, q2 = report["consensus"]["q1"], report["consensus"]["q2"]
                 source, status = "consensus", None
             else:
@@ -828,7 +966,7 @@ def _steps(method, args, progress):
         return _session.reports(**args)
     if method == "surface_csv":
         return {"text": _session.surface_csv(args.get("workflow"), temperature=args.get("temperature"),
-                                             **args.get("screen", {}))}
+                                             calibrated=bool(args.get("calibrated")), **args.get("screen", {}))}
     if method == "suggestions_csv":
         return {"text": _session.suggestions_csv(args["suggestions"], temperature=args.get("temperature"))}
     raise ValueError(f"Unknown method {method}")

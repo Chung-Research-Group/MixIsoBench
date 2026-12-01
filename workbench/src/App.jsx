@@ -182,7 +182,7 @@ export default function App({ config }) {
   const [wf, setWf] = useState(null);
   const [source, setSource] = useState("workflow");
   const [pick, setPick] = useState([0, 0]);
-  const [screen, setScreen] = useState({ factor: 2, floor: 1 });
+  const [screen, setScreen] = useState({ factor: 2, floor: 1, nrmse_limit: false, uncertainty: [10, 10] });
   const [overrides, setOverrides] = useState({});
   const [view, setView] = useState(viewFromHash);
   const [progress, setProgress] = useState(null);
@@ -558,7 +558,7 @@ export default function App({ config }) {
         ) : view === "screen" ? (
           <ScreenView report={report} across={across} names={names2} wf={wf} onWorkflow={setWf} screen={screen} onScreen={(patch) => rescreen({ ...screen, ...patch }, overrides)} overrides={overrides} onOverride={(id, on) => rescreen(screen, { ...overrides, [id]: on })} onResetOverrides={() => rescreen(screen, {})} />
         ) : view === "surface" ? (
-          <SurfaceView report={report} across={across} names={names2} wf={wf} source={source} onSource={setSource} pick={pick} onPick={setPick} refs={refs} gridLog={gridLog} onDownload={(every) => download(`surface_${source === "consensus" ? "consensus" : wf}_${every ? "all_temperatures" : report.temperature + "K"}.csv`, "surface_csv", { workflow: source === "consensus" ? null : wf, temperature: every ? null : report.temperature, screen: screenArgs })} />
+          <SurfaceView report={report} across={across} names={names2} wf={wf} source={source} onSource={setSource} pick={pick} onPick={setPick} refs={refs} gridLog={gridLog} onDownload={(every) => download(`surface_${source === "workflow" ? wf : source}_${every ? "all_temperatures" : report.temperature + "K"}.csv`, "surface_csv", { workflow: source === "workflow" ? wf : null, calibrated: source === "calibrated", temperature: every ? null : report.temperature, screen: screenArgs })} />
         ) : view === "diagrams" ? (
           <DiagramsView report={report} names={names2} wf={wf} pick={pick} onPick={setPick} refs={refs} gridLog={gridLog} compare={compare} onCompare={setCompare} />
         ) : view === "consensus" ? (
@@ -569,8 +569,10 @@ export default function App({ config }) {
             wf={wf}
             onWorkflow={setWf}
             gridLog={gridLog}
+            screen={screen}
+            onScreen={(patch) => rescreen({ ...screen, ...patch }, overrides)}
             onOpenSurface={(target) => {
-              if (target === "consensus") setSource("consensus");
+              if (target === "consensus" || target === "calibrated") setSource(target);
               else {
                 setWf(target);
                 setSource("workflow");

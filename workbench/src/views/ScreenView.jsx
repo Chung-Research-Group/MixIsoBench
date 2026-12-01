@@ -109,15 +109,17 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
     <div className="view">
       <div className="view-controls screen-bar">
         <span id="screen-count">
-          {admitted} of {report.table.length} admitted, <Term id="limit">NRMSE limit</Term> {pct(report.limit)}
+          {admitted} of {report.table.length} admitted{report.nrmse_limit ? <>, <Term id="limit">NRMSE limit</Term> {pct(report.limit)}</> : <>, <Term id="limit">NRMSE limit</Term> off</>}
         </span>
-        <Disclosure id="screen-limits" label="Limits" summary={`factor ${screen.factor}, floor ${screen.floor}%` + (manual ? `, ${manual} manual ${manual > 1 ? "choices" : "choice"}` : "")}>
+        <Disclosure id="screen-limits" label="Limits" summary={(screen.nrmse_limit ? `NRMSE limit on, factor ${screen.factor}, floor ${screen.floor}%` : "NRMSE limit off") + (manual ? `, ${manual} manual ${manual > 1 ? "choices" : "choice"}` : "")}>
+          <Switch id="screen-nrmse-limit" label="Exclude by pure-fit NRMSE" checked={!!screen.nrmse_limit} onChange={(on) => onScreen({ nrmse_limit: on })} />
           <NumberField label={<Term id="limit">NRMSE factor</Term>} value={screen.factor} min={0} step={0.5} onCommit={(v) => parseFloat(v) >= 0 && onScreen({ factor: parseFloat(v) })} width={84} />
           <NumberField label={<Term id="limit">NRMSE floor (%)</Term>} value={screen.floor} min={0} step={0.25} onCommit={(v) => parseFloat(v) >= 0 && onScreen({ floor: parseFloat(v) })} width={84} />
           <p className="limit-line" id="screen-limit-line">
             {fin(report.best_nrmse) ? (
               <>
                 The best pure-fit NRMSE is {pct(report.best_nrmse)}. Limit = max({report.factor} × {pct(report.best_nrmse)}, {pct(report.floor)}) = <b>{pct(report.limit)}</b>.
+                {report.nrmse_limit ? "" : " The limit is off: it excludes no workflow."}
               </>
             ) : (
               "No workflow has a pure fit, so the screen has no limit."

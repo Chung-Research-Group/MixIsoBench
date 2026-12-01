@@ -105,3 +105,9 @@ th.num>.sort{flex-direction:row-reverse}
 
 /* Diagrams: a workflow in the comparison, with the sign to remove it. */
 .chip{padding:0 10px;font-weight:500}
+/* Calibrated consensus on the Consensus view */
+#calibrated-score dd.score-sub{margin:1px 0 0;font-size:13px;font-weight:400;letter-spacing:0;color:var(--ink-2)}
+#calibrated-score dd.score-name{font-size:18px}
+#calibrated-score dd.score-pair{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:17px}
+.calibrated-bar{align-items:flex-end;gap:12px;flex-wrap:wrap}
+#weight-table td:nth-child(2){color:var(--ink-2)}

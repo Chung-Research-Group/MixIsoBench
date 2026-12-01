@@ -83,13 +83,14 @@ A greyed workflow does not have all its inputs. The list names the missing input
 
 **Wilkins DSBET.** Select workflow 67 in Data to calculate the two mixture loadings. If a site pairing is unresolved, inspect the candidate predictions and their range. To use your own pure-fit assessment or coadsorption evidence, select **Wilkins fit and pairing options** in Data. A dialog opens. Record the assessment for the relevant temperature and select **Use in mixture predictions**. [Workflow and F-200 example](models/wilkins.md)
 
-**Screen.** The screen removes workflows that cannot be correct for these data. A workflow is admitted if it obeys all three conditions:
+**Screen.** The screen removes workflows that cannot be correct for these data. A workflow is admitted if it obeys the two conditions:
 
-- It gives a prediction at each grid state.
+- Its calculation fails at no grid state. A workflow that uses the pure tables directly gives no value at a state that needs the tables outside their range. This is not a failure.
 - Its response matrix has no negative eigenvalue at the tested states.
-- Its mean pure-fit NRMSE is not more than the larger of *factor* × best NRMSE and *floor*. The defaults are 2 and 1%. The best NRMSE is the smallest value of the workflows that fit an equation to the pure data. A workflow that uses the pure tables directly (`Cook_Basmadjian`, `IAST_tabulated`) has an NRMSE of zero and does not set it.
 
-You can change the two limits, and you can include or exclude a workflow by hand. **All columns** adds the number of grid states outside the pure range, the number of temperatures at which the workflow passes, and ΔH or ΔU of the temperature fit. Two charts show the pure-component limit of the selected workflow with the pure data. At a temperature without pure data, the pure-fit NRMSE compares the fit with the pure data of all temperatures.
+**Limits** has an optional third condition, **Exclude by pure-fit NRMSE**. It is off by default. When it is on, the mean pure-fit NRMSE of a workflow must not be more than the larger of *factor* × best NRMSE and *floor*. The defaults are 2 and 1%. The best NRMSE is the smallest value of the workflows that fit an equation to the pure data. A workflow that uses the pure tables directly (`Cook_Basmadjian`, `IAST_tabulated`) has an NRMSE of zero and does not set it. In the measured CALF-20 example, a small pure-fit error did not go with a small error in the mixture, and the limit removed the workflows that were nearest to the measured N2 loadings ([note](models/calibrated-consensus.md)). Thus the NRMSE is shown for each workflow, but by default it does not exclude a workflow.
+
+You can include or exclude a workflow by hand. **All columns** adds the number of grid states outside the pure range, the number of temperatures at which the workflow passes, and ΔH or ΔU of the temperature fit. Two charts show the pure-component limit of the selected workflow with the pure data. At a temperature without pure data, the pure-fit NRMSE compares the fit with the pure data of all temperatures.
 
 **Surface.** The two maps show the loading of each gas as a function of total pressure and composition, for the selected workflow or for the consensus. Click a map to move the cross-sections: loading as a function of pressure at one composition, and loading as a function of composition at one pressure. The downloads write the grid with the two loadings and the partial fugacities, for one temperature or for all temperatures. If the run has more than one temperature, two more charts show the loading at the selected state as a function of temperature.
 
@@ -103,6 +104,8 @@ You can change the two limits, and you can include or exclude a workflow by hand
 Rings show the binary reference loadings near the selected pressure or composition.
 
 **Consensus.** The consensus surface is the median over model forms. Each form first takes the median of its admitted workflows. Thus a form with many variants has one vote. The representative is the admitted workflow nearest to the consensus surface. The view shows a map of the spread between the forms, the distance of each workflow to the consensus, and the grid states with the largest spread (**States to measure**). If the run has more than one temperature, a table gives the result at each temperature. A process uses one model in its full temperature range. Thus the table also gives the number of workflows that pass the screen at each temperature and, of these, the workflow nearest to the consensus on average.
+
+**Calibrated with binary states.** If the **Binary states** table has measured loadings at the temperature of the view, the Consensus view also gives a calibrated consensus. Each admitted workflow gets a weight from its error at these states, compared with the relative uncertainty of the measured loadings that you give for each gas (default 10%). Before the comparison, each model form has the same weight, shared by its admitted workflows. The calibrated surface is the weighted geometric mean of the workflows. The panel gives the weight and the error of each workflow, the effective number of workflows, and the error at a left-out state: each state in turn is predicted with the weights from the other states. **Calibrated surface** opens the surface. The weights use only the binary states of the table, so check the result at the pressures and compositions that you will use. [Equations and the CALF-20 check](models/calibrated-consensus.md)
 
 **Ranking.** If the binary states have reference loadings, this view ranks the workflows on the states that all compared workflows support. It gives the MAPE or the MAE of each gas and of the total loading. The three downloads are the same tables as the output files of `mixisobench predict`.
 
@@ -132,7 +135,7 @@ Agreement between models is not evidence of accuracy. Many forms use the ideal-s
 1. Use the **Screen** view to remove the workflows that fail.
 2. Look at the spread on the **Consensus** view for your pressures and compositions. If the spread is small, the admitted forms give the same result. Then use the representative or the consensus surface.
 3. If the spread is large, get binary reference loadings at a small number of states. **States to measure** gives states with a large spread and a table for the results. Include the full range of pressures and compositions that you will use. A ranking at one composition does not always apply at a different composition.
-4. Load the completed table as **Binary states** and use the **Ranking** view.
+4. Load the completed table as **Binary states** and run again. The **Consensus** view then gives the calibrated consensus, and the **Ranking** view ranks the workflows on these states.
 
 A process calculation with each candidate workflow is the final test of a selection.
 
