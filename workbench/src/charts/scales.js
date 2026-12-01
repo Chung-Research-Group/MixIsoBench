@@ -13,26 +13,73 @@ export function ticksLinear(lo, hi, n = 5) {
   return out;
 }
 
-// Ticks of a logarithmic axis: the powers of ten. If the axis has less than two of them: 1, 2 and 5 in each decade.
-// If the axis is so short that it has less than two of these: each multiple (4, 5, 6, 7), then linear ticks.
+// Ticks of a logarithmic axis: the powers of ten, if the axis has two or more of them.
+// A shorter axis needs three ticks or more: 1, 2 and 5 in each decade, then each multiple (2, 3, 4),
+// then linear ticks (150, 200, 250, 300). The minor ticks (minorTicks) show the scale between them.
 export function ticksLog(lo, hi) {
+  if (!(lo > 0) || !(hi > lo)) return lo > 0 ? [lo] : [];
   const within = (v) => v >= lo * 0.999 && v <= hi * 1.001;
   const decade = (multiples) => {
     const out = [];
     for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++)
       for (const m of multiples) {
-        const v = m * Math.pow(10, e);
+        const v = +(m * Math.pow(10, e)).toPrecision(12);
         if (within(v) && !out.some((t) => Math.abs(t - v) < 1e-9 * v)) out.push(v);
       }
     return out;
   };
   let out = [];
-  for (let e = Math.ceil(Math.log10(lo) - 1e-9); e <= Math.floor(Math.log10(hi) + 1e-9); e++) out.push(Math.pow(10, e));
-  if (out.length < 2) out = decade([1, 2, 5]);
-  if (out.length < 2) out = decade([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-  if (out.length < 2) out = ticksLinear(lo, hi, 4).filter((v) => v > 0);
-  return out;
+  for (let e = Math.ceil(Math.log10(lo) - 1e-9); e <= Math.floor(Math.log10(hi) + 1e-9); e++) out.push(+Math.pow(10, e).toPrecision(12));
+  if (out.length >= 2) return out;
+  out = decade([1, 2, 5]);
+  if (out.length >= 3) return out;
+  out = decade([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  if (out.length >= 3 && out.length <= 7) return out;
+  const linear = ticksLinear(lo, hi, 4).filter((v) => v > 0);
+  return linear.length >= 2 ? linear : out;
 }
+
+// True if the value is a power of ten (0.01, 1, 100).
+const isPower = (v) => v > 0 && Math.abs(Math.log10(v) - Math.round(Math.log10(v))) < 1e-9;
+// True if the value is a one-digit multiple of a power of ten (0.02, 3, 500).
+const isMultiple = (v) => {
+  if (!(v > 0)) return false;
+  const m = v / Math.pow(10, Math.floor(Math.log10(v) + 1e-9));
+  return Math.abs(m - Math.round(m)) < 1e-6;
+};
+
+// Minor ticks of an axis. They have no text.
+// - Logarithmic axis with powers of ten: 2 to 9 in each decade.
+// - Logarithmic axis with one-digit multiples (1, 2, 5 or 1 to 9): the other multiples, or the half steps (1.5, 2.5).
+// - Linear ticks: the midpoints between the major ticks.
+export function minorTicks(domain, major, log) {
+  const [lo, hi] = domain;
+  const out = [];
+  const add = (v) => {
+    if (v >= lo * (log ? 0.999 : 1) - (log ? 0 : 1e-12) && v <= hi * (log ? 1.001 : 1) + (log ? 0 : 1e-12)) out.push(v);
+  };
+  if (log && major.length && major.every(isPower)) {
+    for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e += 1) for (let m = 2; m <= 9; m += 1) add(m * Math.pow(10, e));
+  } else if (log && major.length > 1 && major.every(isMultiple)) {
+    for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e += 1)
+      for (let m = 1; m <= 9; m += 1) add(m * Math.pow(10, e));
+    const rest = out.filter((v) => !major.some((t) => Math.abs(t - v) < 1e-9 * v));
+    if (rest.length) return rest;
+    out.length = 0;
+    for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e += 1) for (let m = 1; m <= 9; m += 1) add((m + 0.5) * Math.pow(10, e));
+  } else if (major.length > 1) {
+    let step = Infinity;
+    for (let i = 1; i < major.length; i += 1) step = Math.min(step, Math.abs(major[i] - major[i - 1]));
+    if (!(step > 0) || !Number.isFinite(step) || (hi - lo) / step > 200) return [];
+    for (let v = major[0] - step / 2; v <= hi + step * 1e-9; v += step) if (!log || v > 0) add(v);
+    for (let v = major[0] - step / 2; v >= lo - step * 1e-9; v -= step) if (!log || v > 0) add(v);
+  }
+  return out.filter((v, i) => !major.some((t) => Math.abs(t - v) < 1e-9 * Math.max(1e-300, Math.abs(v))) && out.indexOf(v) === i);
+}
+
+// Number of major ticks for an axis of this length in px: about one tick for each 70 px, 4 to 7 ticks.
+// ticksLinear rounds the step to 1, 2 or 5, so the axis can get some ticks more or less.
+export const tickCount = (length, room = 70) => Math.max(4, Math.min(7, Math.round(length / room)));
 
 export const tickText = (v) =>
   v === 0 ? "0" : Math.abs(v) >= 1e4 || Math.abs(v) < 1e-3 ? v.toExponential(0).replace("e+", "e") : String(+v.toPrecision(3));
@@ -165,7 +212,19 @@ export function useWidth(initial = 420) {
   return [ref, width];
 }
 
-export const COLORS = { c1: "#1f7fd6", c2: "#c47a00", ref: "#12a46f", ink: "#18212c", faint: "#b8c2ce", rule: "#9aa5b3", grid: "#e9edf2" };
+// Colours of the charts. Each gas has one colour in all charts: c1 (blue) for gas 1, c2 (orange) for gas 2.
+// ref: reference data (open circles). ink: consensus (dashed) and text. faint: the other admitted workflows.
+// wf: the selected workflow in a chart of mixture quantities (composition, selectivity), where no gas colour applies.
+// Blue, orange and bluish green stay different for readers with red-green colour blindness.
+export const COLORS = { c1: "#1f7fd6", c2: "#c47a00", ref: "#12a46f", ink: "#18212c", faint: "#b8c2ce", rule: "#9aa5b3", grid: "#e9edf2", wf: "#c0264e" };
+// Lines of the workflows that a chart compares with the selected workflow. Each line has its own colour and dash
+// pattern, so that the lines stay different without colour. The colours are not those of the gases.
+export const COMPARE = [
+  { color: "#6a3d9a", dash: "9 4" },
+  { color: "#56b4e9", dash: "2 4" },
+  { color: "#8f8f1f", dash: "10 3 2 3" },
+  { color: "#cc79a7", dash: "5 2" },
+];
 export const STOPS = {
   c1: [[247, 251, 255], [158, 202, 245], [47, 127, 214], [13, 43, 94]],
   c2: [[255, 251, 240], [252, 214, 130], [214, 137, 16], [102, 55, 0]],
