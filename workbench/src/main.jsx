@@ -22,7 +22,12 @@ class Boundary extends Component {
     if (!this.state.error) return this.props.children;
     return (
       <main className="content">
-        <p className="error" id="crash">The workbench stopped: {String(this.state.error.message || this.state.error)}. Reload the page.</p>
+        <div className="alert alert-error" id="crash" role="alert">
+          <p className="alert-title">The workbench stopped</p>
+          <p>{String(this.state.error.message || this.state.error)}</p>
+          <p>Reload the page to start again. The page does not keep your tables, so load them again after the reload.</p>
+          <button type="button" className="button" onClick={() => window.location.reload()}>Reload the page</button>
+        </div>
       </main>
     );
   }
