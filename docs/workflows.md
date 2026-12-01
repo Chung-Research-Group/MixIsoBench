@@ -1,6 +1,6 @@
 # Binary adsorption models
 
-114 workflows for 64 models in 8 families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
+114 workflows for 64 models in eight families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
 
 A family is the framework that builds the mixture equilibrium: an explicit equation for competition on sites, pure reference states at the spreading pressure of the mixture, pure gas pressures at equal uptake, a lattice or a solution with vacancies, successive layers, an explicit equation with a correction for unequal capacities, an equation of state for a mobile two-dimensional adsorbed phase, or a Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites. A variant stays in the family of its parent equation. Three ingredients occur in more than one family. The registry gives them as attributes; see [Attributes across families](#attributes-across-families).
 
@@ -172,7 +172,7 @@ For generalized BET supply `--gbet-input` with the temperature-specific first-la
 
 Supply two pure isotherms at one temperature, component fugacities in bar and absolute loadings in mol/kg. RAST and calibrated generalized Langmuir also need separate binary data. Both generalized Langmuir variants require molecular area ratios, and CAMT needs the shared site capacity. The [CSV registry](../src/mixture_isotherms/data/workflows.csv) lists inputs, calibration, fitting choices and sources by ID.
 
-Use `mixisobench workflows --format grouped` to browse the families or `mixisobench predict --workflow all` to select all numbered workflows. [Examples](../examples/synthetic/README.md) · [Saved paper benchmarks](paper-benchmark.md)
+Use `mixisobench workflows --format grouped` to browse the families or `mixisobench predict --workflow all` to select all numbered workflows. [Examples](../examples/synthetic/README.md) · [Saved paper benchmarks](guides/paper-benchmark.md)
 
 ## Model notes
 

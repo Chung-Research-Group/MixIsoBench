@@ -4,10 +4,10 @@ import numpy as np
 import pytest
 from scipy.integrate import quad
 
-from mixture_isotherms._solution import IASTModel
-from mixture_isotherms.heterogeneous import AHEL
-from mixture_isotherms.marczewski import MatchedUnilan, matched_coverage, pure_isotherms, train
-from mixture_isotherms.unilan import Unilan
+from mixture_isotherms.core._solution import IASTModel
+from mixture_isotherms.langmuir.heterogeneous import AHEL
+from mixture_isotherms.langmuir.marczewski import MatchedUnilan, matched_coverage, pure_isotherms, train
+from mixture_isotherms.adsorbed_solution.unilan import Unilan
 
 PRESSURES = np.geomspace(1e-3, 20., 25)
 WINDOWS = np.array([[1e-3, 20.], [1e-3, 20.]])

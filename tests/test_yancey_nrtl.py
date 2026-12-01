@@ -2,8 +2,8 @@ import unittest
 
 import numpy as np
 
-from mixture_isotherms._solution import IASTModel, PureIsotherm
-from mixture_isotherms.yancey_nrtl import DampedNRTLRAST, fit_parameters, train
+from mixture_isotherms.core._solution import IASTModel, PureIsotherm
+from mixture_isotherms.adsorbed_solution.yancey_nrtl import DampedNRTLRAST, fit_parameters, train
 
 
 class ModifiedNRTLTests(unittest.TestCase):

@@ -3,7 +3,7 @@ import unittest
 
 import numpy as np
 
-from mixture_isotherms.vacancy import IDS, VacancyPrediction, train
+from mixture_isotherms.lattice.vacancy import IDS, VacancyPrediction, train
 
 
 class VacancyTests(unittest.TestCase):

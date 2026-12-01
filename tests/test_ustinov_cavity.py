@@ -4,7 +4,7 @@ from itertools import product
 import numpy as np
 import pytest
 
-from mixture_isotherms.ustinov_cavity import UstinovCavity, train
+from mixture_isotherms.lattice.ustinov_cavity import UstinovCavity, train
 
 
 def test_source_nax_160k_nitrogen_argon():

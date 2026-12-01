@@ -8,7 +8,8 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from mixture_isotherms import cli, composer, web
+from mixture_isotherms import cli, web
+from mixture_isotherms.core import composer
 from mixture_isotherms.cli import main
 from mixture_isotherms.web import Session
 

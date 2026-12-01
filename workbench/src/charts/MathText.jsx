@@ -1,4 +1,4 @@
-import { formulaParts } from "../format.js";
+import { formulaParts } from "../shared/format.js";
 import { SCRIPT, mathRuns } from "./mathParse.js";
 
 // A label as SVG text, as LaTeX writes it: formulas with subscripts, italic variables, powers with superscripts.

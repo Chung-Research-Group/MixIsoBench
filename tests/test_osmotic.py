@@ -3,8 +3,8 @@ import math
 import numpy as np
 import pytest
 
-from mixture_isotherms._solution import IASTModel, PureIsotherm
-from mixture_isotherms.osmotic import OsmoticSolution, fit_pure, pure_loading, train
+from mixture_isotherms.core._solution import IASTModel, PureIsotherm
+from mixture_isotherms.lattice.osmotic import OsmoticSolution, fit_pure, pure_loading, train
 
 PRESSURES = np.geomspace(1e-3, 20., 25)
 WINDOWS = np.array([[1e-3, 20.], [1e-3, 20.]])

@@ -5,9 +5,9 @@ import pytest
 from scipy.integrate import quad
 from scipy.optimize import brentq, minimize_scalar
 
-from mixture_isotherms._solution import IASTModel, PureIsotherm
-from mixture_isotherms.iast_modified_gamba import (FIT_FRACTION, ModifiedIAST, fit_langmuir_upper_range, fit_model,
-                                                   train)
+from mixture_isotherms.core._solution import IASTModel, PureIsotherm
+from mixture_isotherms.adsorbed_solution.iast_modified_gamba import (FIT_FRACTION, ModifiedIAST,
+                                                                     fit_langmuir_upper_range, fit_model, train)
 
 PRESSURES = np.geomspace(1e-3, 20., 25)
 LANGMUIR = [PureIsotherm("L", (3.0, 2.0)), PureIsotherm("L", (1.6, 0.4))]

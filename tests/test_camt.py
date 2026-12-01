@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from mixture_isotherms import camt
+from mixture_isotherms.lattice import camt
 
 
 def test_linear_unary_fit_and_langmuir_limit():
@@ -39,7 +39,7 @@ def test_reported_mg_mof74_co2_ch4_selectivity():
 
 
 def test_arithmetic_geometric_controls_share_the_unary_fit():
-    from mixture_isotherms.literature import train
+    from mixture_isotherms.adsorbed_solution.literature import train
 
     theta = np.linspace(.05, .8, 10)
     for lateral in ((.4, .4), (.1, 1.4)):

@@ -1,25 +1,44 @@
 # Documentation
 
-Start with the [README](../README.md) for installation and a first run. The [examples](../examples/README.md) give input files for each kind of calculation.
+These pages show how to use MixIsoBench and give the equations and the sources of its models. Start with the [README](../README.md) for the installation and a first run. The [examples](../examples/README.md) give the input files for each kind of calculation.
 
-## Use the package
+## Folders
+
+```text
+docs/
+├── README.md      this index
+├── workflows.md   catalogue of all workflows by model family
+├── guides/        use the workbench and the command line tool
+├── models/        equations, inputs and source checks of each model
+├── literature/    literature survey and source catalogue
+└── assets/        logo and figures
+```
+
+The folders [guides](guides/README.md), [models](models/README.md) and [literature](literature/README.md) each have a README that lists their files.
+
+## Use the workbench or the command line tool
 
 | Document | What you find there |
 | --- | --- |
-| [Workbench](workbench.md) | The browser app: how to start it, the input tables, AIF files, the views, the temperature fit and the heat of adsorption, and how to select a workflow without binary data. |
-| [Binary adsorption models](workflows.md) | All workflows by model family, with the source paper of each model, the attributes across families and notes on the inputs. `tools/render_catalog.py` writes this file from the [workflow CSV](../src/mixture_isotherms/data/workflows.csv). |
-| [Paper benchmark](paper-benchmark.md) | How to rank, replay and verify the saved CO₂/CH₄ benchmark from its Supplementary Data 1 archive. |
-| [Prehydrated 13X](prehydrated-13x.md) | Specialist calculator: CO₂ uptake on zeolite 13X with a known initial water loading. |
-| [Streamlit app](../app/README.md) | A local Streamlit app with the same workflow IDs: installation, the synthetic example, CSV uploads and its test. |
+| [Workbench](guides/workbench.md) | The workbench in your browser: how to start it, the input tables, AIF files, the views, the temperature fit and the heat of adsorption, and how to select a workflow without binary data. |
+| [Composed workflows and the symmetry test](guides/composer.md) | A pure isotherm for each gas with a mixture rule and a fit, the composed IDs, and the test of the Gibbs adsorption equation in the screen. |
+| [Paper benchmark](guides/paper-benchmark.md) | How to rank, replay and verify the saved CO₂/CH₄ benchmark from its Supplementary Data 1 archive. |
+| [Streamlit demo](../app/README.md) | A local Streamlit demo with the same workflow IDs: installation, the synthetic example, CSV uploads and its test. |
 
-## Model notes
-
-Each note gives the equations, the inputs and the check against the source.
+## Understand the screen and the consensus
 
 | Document | What you find there |
 | --- | --- |
-| [Thermodynamic consistency of mixture models](thermodynamic-consistency.md) | Background on the spreading pressure and the Gibbs adsorption equation, the three consistency conditions, the tests of the screen, and the first and second screen on three CO2/N2 data sets. |
-| [Composed workflows and the symmetry test](composer.md) | A pure isotherm for each gas with a mixture rule and a fit, the composed IDs, and the test of the Gibbs adsorption equation in the screen. |
+| [Thermodynamic consistency of mixture models](guides/thermodynamic-consistency.md) | Background on the spreading pressure and the Gibbs adsorption equation, the three consistency conditions, the tests of the screen, and the first and second screen on three CO2/N2 data sets. |
+| [Calibrated consensus](guides/calibrated-consensus.md) | The equations of the calibrated consensus, the reason why the pure-fit NRMSE limit of the screen is off by default, and the check on the measured CALF-20 example. |
+
+## Find the equations and the source of a model
+
+Each model note gives the equations, the inputs and the check against the source.
+
+| Document | What you find there |
+| --- | --- |
+| [Binary adsorption models](workflows.md) | All workflows by model family, with the source paper of each model, the attributes across families and notes on the inputs. [`tools/render_catalog.py`](../tools/README.md) writes this file from the [workflow CSV](../src/mixture_isotherms/data/workflows.csv). |
 | [Site and occupancy models](models/site-models.md) | 30 workflows: extended Langmuir, LRC, competitive Toth, BET, dual-site pairings (aligned, crossed, EES, sequential), size-corrected forms, multisite Langmuir, IAST with Sips and segregated models, and the Python interface. |
 | [Wilkins workflow](models/wilkins.md) | Workflow 67 (`Wilkins_selected`): selection of the pure forms, site pairing, loading ranges for an unresolved pairing, pairing from binary calibration, and the F-200 example. |
 | [RAST with Margules activities](models/rast-margules.md) | Workflows 55 and 62 (fitted spreading-pressure damping), 68 and 69 (composition-only activities) and 70 (damping from the pure saturation capacities). All five fit binary calibration data and compare both gas loadings at held-out states. |
@@ -33,11 +52,21 @@ Each note gives the equations, the inputs and the check against the source.
 | [Cook–Basmadjian](models/equal-loading.md) | The equal-loading construction from pure gas pressures and its check against Danner's worked example. |
 | [Two-dimensional equations of state](models/surface-eos.md) | The `EOS2D` workflows: equations, inputs, fit, checks and limits. |
 | [Zeolite models](models/zeolite-models.md) | `Nitta_heterogeneous` and `Ruthven_cage`: structural inputs in a `--model-inputs` JSON file, fit and the 5A examples. |
-| [Workflows from the second literature search](models/literature-workflows.md) | 21 workflows: source equations, pure isotherm, check of the code and conventions. Also the papers that give no new workflow. |
-| [Grant–Manes](models/grant-manes.md) | Specialist calculator: adsorption potential for vapour mixtures, its JSON input and the BPL carbon example. |
-| [Wet activated carbon](models/wet-carbon.md) | Specialist calculator: the Okazaki model for solvent and water vapour, and its CSV inputs. |
+| [Multispace adsorption and cavity filling](models/multispace-and-cavity.md) | `MSAM_Jensen` and `Ustinov_cavity`: near-wall and outer-space adsorption with the BPL carbon example, and ordered filling in a zeolite cage with the N₂/Ar check on NaX. |
+| [Workflows from the second literature search](models/literature-workflows.md) | 21 workflows: source equations, pure isotherm, check of the code and conventions. Also the workflows from the papers read later, and the papers that give no new workflow. |
 
-## Literature survey
+## Use a specialist calculator
+
+These calculators are not workflows in the registry. Each calculator has its own inputs.
+
+| Document | What you find there |
+| --- | --- |
+| [Grant–Manes](models/grant-manes.md) | Adsorption potential for vapour mixtures, its JSON input and the BPL carbon example. |
+| [Wet activated carbon](models/wet-carbon.md) | The Okazaki model for solvent and water vapour, and its CSV inputs. |
+| [Prehydrated 13X](models/prehydrated-13x.md) | CO₂ uptake on zeolite 13X with a known initial water loading. |
+| [OFAST example](../examples/special/ofast/README.md) | OFAST for a flexible framework: the inputs of each phase and the stable phase of MIL-53(Al) with CO₂ and CH₄. |
+
+## Read the literature survey
 
 | Document | What you find there |
 | --- | --- |
@@ -49,4 +78,13 @@ Each note gives the equations, the inputs and the check against the source.
 | [Title follow-up](literature/title-followup.csv) | CSV, 136 titles: the title screen and the later equation checks. |
 | [Hamid–Chen reference screen](literature/hamid-reference-screen.csv) | CSV, each reference position of the two 2024 Hamid–Chen papers with its role and DOI. |
 
-The folder [assets](assets) contains the logo (`mixisobench-logo.png`, `mixisobench-logo.svg`) and the model-family figure (`model-families.svg`).
+## Change the workbench or the catalogue
+
+| Document | What you find there |
+| --- | --- |
+| [Workbench source](../workbench/README.md) | The React source of the workbench: its folders, how the page loads the Python package, the development server and the build of the page. |
+| [Tools](../tools/README.md) | `render_catalog.py`: writes the model index of the README and this `workflows.md` from the workflow CSV, and checks that they agree with it. |
+
+## Figures and logo
+
+The folder [assets](assets) contains the logo (`mixisobench-logo.png`, `mixisobench-logo.svg`), the model-family figure (`model-families.svg`) and the attribute figure (`model-attributes.svg`). The README and the catalogue show the two figures.

@@ -5,7 +5,7 @@ Run from an installed MixIsoBench checkout: python examples/special/ofast/mil53.
 from scipy.constants import Avogadro, R
 from scipy.optimize import brentq, root
 
-from mixture_isotherms.ofast import LangmuirPhase, equilibrium
+from mixture_isotherms.calculators.ofast import LangmuirPhase, equilibrium
 
 
 def phase_pair(delta_volume):

@@ -7,7 +7,8 @@ from pathlib import Path
 
 import numpy as np
 
-from mixture_isotherms import aif, web
+from mixture_isotherms.core import aif
+from mixture_isotherms import web
 from mixture_isotherms.cli import main
 from mixture_isotherms.web import Session
 

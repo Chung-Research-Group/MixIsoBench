@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from mixture_isotherms._solution import PureIsotherm
-from mixture_isotherms.vemc import VEMC, fit_model, train
+from mixture_isotherms.core._solution import PureIsotherm
+from mixture_isotherms.adsorbed_solution.vemc import VEMC, fit_model, train
 
 
 def test_exact_langmuir_inverse_and_forward_with_cross_virials():

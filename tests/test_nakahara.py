@@ -3,9 +3,9 @@ import math
 import numpy as np
 import pytest
 
-from mixture_isotherms.nakahara import (OFFSETS, GaussianHillDeBoer, RankMatchedHillDeBoer, fit_pure,
-                                        hill_de_boer, matched_patches, paper_patch_counts, patch_coverages,
-                                        patch_weights, train)
+from mixture_isotherms.surface_eos.nakahara import (OFFSETS, GaussianHillDeBoer, RankMatchedHillDeBoer, fit_pure,
+                                                    hill_de_boer, matched_patches, paper_patch_counts, patch_coverages,
+                                                    patch_weights, train)
 
 BOLTZMANN = 1.380649e-16          # erg/K
 TEMPERATURE = 303.15

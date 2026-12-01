@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from mixture_isotherms.garbacz_bilayer import GarbaczBilayer, fit_cross, train
-from mixture_isotherms.jaroniec_associates import AssociateBilayer, bilayer_coverage
+from mixture_isotherms.multilayer.garbacz_bilayer import GarbaczBilayer, fit_cross, train
+from mixture_isotherms.multilayer.jaroniec_associates import AssociateBilayer, bilayer_coverage
 
 PRESSURES = np.geomspace(2e-3, 20., 30)
 WINDOWS = np.array([[2e-3, 20.], [2e-3, 20.]])

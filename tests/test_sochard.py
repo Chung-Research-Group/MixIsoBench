@@ -4,8 +4,8 @@ import numpy as np
 from scipy.integrate import quad
 from scipy.optimize import brentq
 
-from mixture_isotherms._solution import IASTModel, PureIsotherm
-from mixture_isotherms.sochard import OrdinaryNRTLRAST, OrdinaryUNIQUACRAST, fit_model
+from mixture_isotherms.core._solution import IASTModel, PureIsotherm
+from mixture_isotherms.adsorbed_solution.sochard import OrdinaryNRTLRAST, OrdinaryUNIQUACRAST, fit_model
 
 
 def mek_ipa_reference():

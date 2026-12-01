@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from mixture_isotherms.huttig import FORMS, HuttigMixture, fit_huttig, huttig_loading, train
+from mixture_isotherms.multilayer.huttig import FORMS, HuttigMixture, fit_huttig, huttig_loading, train
 
 PRESSURES = np.geomspace(2e-3, 20., 30)
 WINDOWS = np.array([[2e-3, 20.], [2e-3, 20.]])

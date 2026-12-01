@@ -9,7 +9,7 @@ from zipfile import ZipFile
 
 import numpy as np
 
-from mixture_isotherms import benchmark as b
+from mixture_isotherms.core import benchmark as b
 
 
 class PaperBenchmarkTests(unittest.TestCase):

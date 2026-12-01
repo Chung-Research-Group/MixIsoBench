@@ -1,6 +1,6 @@
 import unittest
 
-from mixture_isotherms.wilkins import select_dsbet
+from mixture_isotherms.multilayer.wilkins import select_dsbet
 
 
 def component(name, kind, stage="unassessed", single=None):

@@ -36,7 +36,7 @@ Fugacities are in bar and absolute loadings in mol/kg. The nonlinear fits minimi
 - `AHEL_uniform` fits two capacities $m_i$, two central affinities $b_i$ and one common log-affinity half-width $s$.
 - `HIAS_binomial` fixes the binomial probability at 0.30. This is the value that Tables A1 and A2 of the original work give for every gas. The original model permits other probabilities. For each pure isotherm the routine tries $k_i^*=1,\ldots,40$, fits the capacity, the base affinity and the energy spacing, and keeps a least-squares solution.
 
-The numerical search in `heterogeneous.py` has these limits:
+The numerical search in `src/mixture_isotherms/langmuir/heterogeneous.py` has these limits:
 
 - For AHEL the shared half-width is from 0 to 30.
 - For the fixed-skew HIAS the energy spacing is from 0 to 12 in units of $RT$.
