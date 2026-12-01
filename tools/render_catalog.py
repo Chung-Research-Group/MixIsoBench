@@ -12,9 +12,10 @@ REGISTRY = ROOT / "src/mixture_isotherms/data/workflows.csv"
 README = ROOT / "README.md"
 GUIDE = ROOT / "docs/workflows.md"
 FAMILY_FIGURE_ALT = (
-    "Eight approaches to mixture adsorption: competition for sites, unequal molecular "
-    "footprints, lattice occupancy, successive layers, adsorbed solutions, local "
-    "composition, pure-gas pressures at equal uptake, and a mobile two-dimensional fluid."
+    "Eight approaches to mixture adsorption, in the order of the first registered model: competition for "
+    "sites (1931), adsorbed solutions (1965), pure-gas pressures at equal uptake (1965), lattice occupancy "
+    "(1973), successive layers (1978), unequal molecular footprints (1981), a mobile two-dimensional fluid "
+    "(1991) and local composition (2022)."
 )
 
 # Separate variants within a model form when a different paper supplied the equation.
@@ -44,21 +45,24 @@ DISPLAY = {
 }
 
 # For each family: the framework that builds the mixture equilibrium, and examples for the README.
+# The families in the order of registry.FAMILIES: the order of the earliest registered model.
 FAMILY_NOTES = {
-    "Equal-loading correlations": ("pure gas pressures at equal uptake", "Cook–Basmadjian, Kidnay–Myers, Masukawa–Kobayashi"),
-    "Surface equations of state": ("an equation of state for a mobile two-dimensional adsorbed phase",
-                                   "Two-dimensional van der Waals, ZGR, PR; scaled-particle hard discs"),
     "Langmuir-type forms": ("an explicit equation for competition on sites",
-                            "Extended Langmuir, competitive Toth, dual-site Langmuir"),
-    "Size-corrected explicit forms": ("an explicit equation with a correction for unequal capacities",
-                                      "LeVan–Vermeulen, segregated explicit isotherm"),
-    "Lattice and exchange models": ("a lattice or a solution with vacancies",
-                                    "Vacancy solution theory, multisite Langmuir, statistical cage models"),
-    "Multilayer forms": ("successive layers", "Extended BET, generalized BET, extended Hüttig"),
+                           "Extended Langmuir, competitive Toth, dual-site Langmuir"),
     "Adsorbed solution theories": ("pure reference states at the spreading pressure of the mixture",
-                                   "IAST, explicit IAST, RAST, segregated IAST"),
+                                  "IAST, explicit IAST, RAST, segregated IAST"),
+    "Equal-loading correlations": ("pure gas pressures at equal uptake",
+                                  "Cook–Basmadjian, Kidnay–Myers, Masukawa–Kobayashi"),
+    "Lattice and exchange models": ("a lattice or a solution with vacancies",
+                                   "Vacancy solution theory, multisite Langmuir, statistical cage models"),
+    "Multilayer forms": ("successive layers",
+                        "Extended BET, generalized BET, extended Hüttig"),
+    "Size-corrected explicit forms": ("an explicit equation with a correction for unequal capacities",
+                                     "LeVan–Vermeulen, segregated explicit isotherm"),
+    "Surface equations of state": ("an equation of state for a mobile two-dimensional adsorbed phase",
+                                  "Two-dimensional van der Waals, ZGR, PR; scaled-particle hard discs"),
     "Thermodynamic Langmuir models": ("a Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites",
-                                      "Generalized Langmuir"),
+                                     "Generalized Langmuir"),
 }
 
 # The rule for the families and the meaning of the three attribute columns of the registry.
@@ -103,6 +107,11 @@ Equations, inputs and the check against the source for these models: [site and o
 """
 
 
+def short_authors(authors):
+    """'A, B & C' -> 'A et al.'; one or two authors stay as they are."""
+    return authors.split(",")[0] + " et al." if "," in authors else authors
+
+
 def render():
     with REGISTRY.open(encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
@@ -115,9 +124,12 @@ def render():
     missing = set(lane_models) ^ set(FAMILY_NOTES)
     if missing:
         raise SystemExit(f"FAMILY_NOTES does not match the families of the registry: {sorted(missing)}")
+    # The families in the order of the registry: the order of the earliest registered model.
+    lane_models = {lane: lane_models[lane] for lane in FAMILY_NOTES}
+    first = {lane: min((int(g[2]), short_authors(g[1])) for g in groups) for lane, groups in lane_models.items()}
     index = [f"![{FAMILY_FIGURE_ALT}](docs/assets/model-families.svg)", "",
-             "| Family | Mixture equilibrium from | Models | Workflows | Examples |",
-             "| --- | --- | ---: | ---: | --- |"]
+             "| Family | First model | Mixture equilibrium from | Models | Workflows | Examples |",
+             "| --- | --- | --- | ---: | ---: | --- |"]
     n_models = sum(len(groups) for groups in lane_models.values())
     frameworks = [FAMILY_NOTES[lane][0] for lane in lane_models]
     classification = CLASSIFICATION.format(frameworks=", ".join(frameworks[:-1]) + ", or " + frameworks[-1])
@@ -136,7 +148,8 @@ def render():
             guide.append(f"| {name} | [{authors} ({year})]({url}) | {ids} |")
             count += len(members)
         framework, examples = FAMILY_NOTES[lane]
-        index.append(f"| [{lane}](docs/workflows.md#{anchor}) | {framework[0].upper()}{framework[1:]} | {len(groups)} | {count} | {examples} |")
+        year, authors = first[lane]
+        index.append(f"| [{lane}](docs/workflows.md#{anchor}) | {authors} ({year}) | {framework[0].upper()}{framework[1:]} | {len(groups)} | {count} | {examples} |")
         guide.append("")
     # The attributes: for each value other than "none", the workflows that have it.
     guide.extend(["## Attributes across families", ""])

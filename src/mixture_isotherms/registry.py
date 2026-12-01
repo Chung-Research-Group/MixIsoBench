@@ -3,15 +3,17 @@
 import csv
 from importlib.resources import files
 
+# The families in the order of the earliest registered model (origin_year of the registry). The adsorbed
+# solution theory (January 1965) is before the equal-loading correlation of Cook and Basmadjian (April 1965).
 FAMILIES = (
     "Langmuir-type forms",
-    "Size-corrected explicit forms",
+    "Adsorbed solution theories",
+    "Equal-loading correlations",
     "Lattice and exchange models",
     "Multilayer forms",
-    "Adsorbed solution theories",
-    "Thermodynamic Langmuir models",
-    "Equal-loading correlations",
+    "Size-corrected explicit forms",
     "Surface equations of state",
+    "Thermodynamic Langmuir models",
 )
 
 # A family is the framework that builds the mixture equilibrium. Three attributes describe ingredients that

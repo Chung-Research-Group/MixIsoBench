@@ -2,9 +2,9 @@
 
 97 workflows for 55 models in 8 families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
 
-A family is the framework that builds the mixture equilibrium: an explicit equation for competition on sites, an explicit equation with a correction for unequal capacities, a lattice or a solution with vacancies, successive layers, pure reference states at the spreading pressure of the mixture, a Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites, pure gas pressures at equal uptake, or an equation of state for a mobile two-dimensional adsorbed phase. A variant stays in the family of its parent equation. Three ingredients occur in more than one family. The registry gives them as attributes; see [Attributes across families](#attributes-across-families).
+A family is the framework that builds the mixture equilibrium: an explicit equation for competition on sites, pure reference states at the spreading pressure of the mixture, pure gas pressures at equal uptake, a lattice or a solution with vacancies, successive layers, an explicit equation with a correction for unequal capacities, an equation of state for a mobile two-dimensional adsorbed phase, or a Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites. A variant stays in the family of its parent equation. Three ingredients occur in more than one family. The registry gives them as attributes; see [Attributes across families](#attributes-across-families).
 
-![Eight approaches to mixture adsorption: competition for sites, unequal molecular footprints, lattice occupancy, successive layers, adsorbed solutions, local composition, pure-gas pressures at equal uptake, and a mobile two-dimensional fluid.](assets/model-families.svg)
+![Eight approaches to mixture adsorption, in the order of the first registered model: competition for sites (1931), adsorbed solutions (1965), pure-gas pressures at equal uptake (1965), lattice occupancy (1973), successive layers (1978), unequal molecular footprints (1981), a mobile two-dimensional fluid (1991) and local composition (2022).](assets/model-families.svg)
 
 ## Langmuir-type forms
 
@@ -20,14 +20,36 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | Multiregion extended Langmuir (MREL) | [Bai & Yang (2001)](https://doi.org/10.1006/jcis.2001.7563) | `MREL` |
 | Extended Sips–Henry | [Dilipkumar, Shukla, Zhao & Farooq (2025)](https://doi.org/10.1016/j.ces.2025.121663) | `SipsHenry_dry` |
 
-## Size-corrected explicit forms
+## Adsorbed solution theories
 
 | Model | Formulation source | Workflow IDs |
 | --- | --- | --- |
-| LeVan–Vermeulen approximation | [LeVan & Vermeulen (1981)](https://doi.org/10.1021/j150622a009) | `LV2` |
-| Size-corrected extended Langmuir | [Van Assche et al. (2018)](https://doi.org/10.1007/s10450-018-9962-1) | `dsEL_P1`, `dsEL_P2`, `dsEL_arithmetic` |
-| Size-corrected extended Langmuir (geometric mean) | [Van Assche et al. (2021)](https://doi.org/10.1021/acs.iecr.1c01657) | `dsEL_geometric` |
-| Segregated explicit isotherm (SEI) | [Sharma et al. (2023)](https://doi.org/10.1080/00268976.2023.2183721) | `SEI_DSL_aligned`, `SEI_DSL_crossed` |
+| Ideal adsorbed solution theory (IAST) | [Myers & Prausnitz (1965)](https://doi.org/10.1002/aic.690110125) | `IAST_L`, `IAST_DSL`, `IAST_S`, `IAST_T`, `IAST_T_generalized`, `IAST_tL`, `IAST_JS`, `IAST_U`, `IAST_OM`, `IAST_F`, `IAST_VSM`, `IAST_explicit_FR`, `IAST_explicit_TM`, `Franses_MLIAS` |
+| RAST (Talu SPD) | [Talu & Zwiebel (1986)](https://doi.org/10.1002/aic.690320805) | `RAST_DSL_SPD` |
+| Heterogeneous ideal adsorbed solution (HIAS) | [Valenzuela, Myers, Talu & Zwiebel (1988)](https://doi.org/10.1002/aic.690340306) | `HIAS_binomial` |
+| Real adsorbed solution theory (RAST), damped Wilson | [Talu & Myers (1988)](https://doi.org/10.1002/aic.690341114) | `RAST_DSL`, `RAST_T`, `RAST_T_generalized` |
+| Modified IAST (Gibbs integral from the working pressure) | [Gamba, Rota, Storti, Carrà & Morbidelli (1989)](https://doi.org/10.1002/aic.690350609) | `IAST_modified_Gamba` |
+| Real adsorbed solution theory (RAST) | [Gamba, Rota, Storti, Carrà & Morbidelli (1989)](https://doi.org/10.1002/aic.690350609) | `RAST_Hildebrand` |
+| RAST (symmetric Margules with damping, ABC) | [Siperstein & Myers (2001)](https://doi.org/10.1002/aic.690470520) | `RAST_DSL_ABC` |
+| RAST (asymmetric Margules without damping) | [Tondeur, Bonnot & Luo (2004)](https://doi.org/10.1023/B:ADSO.0000039871.54178.1b) | `RAST_DSL_Margules3_const` |
+| Virial excess mixing coefficient model (VEMC) | [Qi & LeVan (2005)](https://doi.org/10.1021/ie049110v) | `VEMC_T` |
+| RAST (UNIQUAC) | [Sochard et al. (2010)](https://doi.org/10.1002/aic.12220) | `RAST_T_Sochard_UNIQUAC` |
+| RAST (ordinary NRTL) | [Sochard et al. (2010)](https://doi.org/10.1002/aic.12220) | `RAST_T_Sochard_NRTL` |
+| Segregated IAST (SIAST) | [Swisher, Lin, Kim & Smit (2013)](https://doi.org/10.1002/aic.14058) | `SIAST_DSL_aligned`, `SIAST_DSL_crossed` |
+| Adsorbed solution theory (AST-aNRTL) | [Tun & Chen (2020)](https://doi.org/10.1002/aic.16243) | `aNRTL_tL_predictive` |
+| RAST (asymmetric Margules with damping) | [Krishna & van Baten (2020)](https://doi.org/10.1021/acsomega.0c04491) | `RAST_DSL_Margules3`, `RAST_DSL_Margules3_capacity` |
+| RAST (damped van Laar) | [Luberti et al. (2021)](https://doi.org/10.1007/s10450-021-00324-w) | `RAST_DSL_vanLaar` |
+| RAST (modified NRTL) | [Yancey et al. (2022)](https://doi.org/10.1021/acs.langmuir.2c01491) | `RAST_DSL_mNRTL` |
+| RAST (spreading-pressure-dependent aNRTL) | [Vyawahare et al. (2023)](https://doi.org/10.1007/s10450-023-00414-x) | `RAST_DSL_SPD_aNRTL` |
+| RAST (symmetric Margules without damping) | [Kaur & Marshall (2023)](https://doi.org/10.26434/chemrxiv-2023-2cp2c) | `RAST_DSL_Margules1_const` |
+
+## Equal-loading correlations
+
+| Model | Formulation source | Workflow IDs |
+| --- | --- | --- |
+| Cook–Basmadjian correlation | [Cook & Basmadjian (1965)](https://doi.org/10.1002/cjce.5450430208) | `Cook_Basmadjian` |
+| Kidnay–Myers simplified method | [Kidnay & Myers (1966)](https://doi.org/10.1002/aic.690120525) | `KidnayMyers` |
+| Masukawa–Kobayashi equal-coverage correlation | [Masukawa & Kobayashi (1968)](https://doi.org/10.1002/aic.690140512) | `Masukawa` |
 
 ## Lattice and exchange models
 
@@ -56,42 +78,14 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | Generalized BET (gBET) | [Hamid & Chen (2024)](https://doi.org/10.1021/acs.iecr.4c00666) | `gBET_VLE` |
 | Extended dual-site BET (DSBET) | [Wilkins et al. (2025)](https://doi.org/10.1021/acs.iecr.5c02627) | `DBET_free_aligned`, `DBET_free_crossed`, `DBET_common_aligned`, `DBET_common_crossed`, `DBET_common_EES`, `Wilkins_selected` |
 
-## Adsorbed solution theories
+## Size-corrected explicit forms
 
 | Model | Formulation source | Workflow IDs |
 | --- | --- | --- |
-| Ideal adsorbed solution theory (IAST) | [Myers & Prausnitz (1965)](https://doi.org/10.1002/aic.690110125) | `IAST_L`, `IAST_DSL`, `IAST_S`, `IAST_T`, `IAST_T_generalized`, `IAST_tL`, `IAST_JS`, `IAST_U`, `IAST_OM`, `IAST_F`, `IAST_VSM`, `IAST_explicit_FR`, `IAST_explicit_TM`, `Franses_MLIAS` |
-| RAST (Talu SPD) | [Talu & Zwiebel (1986)](https://doi.org/10.1002/aic.690320805) | `RAST_DSL_SPD` |
-| Heterogeneous ideal adsorbed solution (HIAS) | [Valenzuela, Myers, Talu & Zwiebel (1988)](https://doi.org/10.1002/aic.690340306) | `HIAS_binomial` |
-| Real adsorbed solution theory (RAST), damped Wilson | [Talu & Myers (1988)](https://doi.org/10.1002/aic.690341114) | `RAST_DSL`, `RAST_T`, `RAST_T_generalized` |
-| Modified IAST (Gibbs integral from the working pressure) | [Gamba, Rota, Storti, Carrà & Morbidelli (1989)](https://doi.org/10.1002/aic.690350609) | `IAST_modified_Gamba` |
-| Real adsorbed solution theory (RAST) | [Gamba, Rota, Storti, Carrà & Morbidelli (1989)](https://doi.org/10.1002/aic.690350609) | `RAST_Hildebrand` |
-| RAST (symmetric Margules with damping, ABC) | [Siperstein & Myers (2001)](https://doi.org/10.1002/aic.690470520) | `RAST_DSL_ABC` |
-| RAST (asymmetric Margules without damping) | [Tondeur, Bonnot & Luo (2004)](https://doi.org/10.1023/B:ADSO.0000039871.54178.1b) | `RAST_DSL_Margules3_const` |
-| Virial excess mixing coefficient model (VEMC) | [Qi & LeVan (2005)](https://doi.org/10.1021/ie049110v) | `VEMC_T` |
-| RAST (UNIQUAC) | [Sochard et al. (2010)](https://doi.org/10.1002/aic.12220) | `RAST_T_Sochard_UNIQUAC` |
-| RAST (ordinary NRTL) | [Sochard et al. (2010)](https://doi.org/10.1002/aic.12220) | `RAST_T_Sochard_NRTL` |
-| Segregated IAST (SIAST) | [Swisher, Lin, Kim & Smit (2013)](https://doi.org/10.1002/aic.14058) | `SIAST_DSL_aligned`, `SIAST_DSL_crossed` |
-| Adsorbed solution theory (AST-aNRTL) | [Tun & Chen (2020)](https://doi.org/10.1002/aic.16243) | `aNRTL_tL_predictive` |
-| RAST (asymmetric Margules with damping) | [Krishna & van Baten (2020)](https://doi.org/10.1021/acsomega.0c04491) | `RAST_DSL_Margules3`, `RAST_DSL_Margules3_capacity` |
-| RAST (damped van Laar) | [Luberti et al. (2021)](https://doi.org/10.1007/s10450-021-00324-w) | `RAST_DSL_vanLaar` |
-| RAST (modified NRTL) | [Yancey et al. (2022)](https://doi.org/10.1021/acs.langmuir.2c01491) | `RAST_DSL_mNRTL` |
-| RAST (spreading-pressure-dependent aNRTL) | [Vyawahare et al. (2023)](https://doi.org/10.1007/s10450-023-00414-x) | `RAST_DSL_SPD_aNRTL` |
-| RAST (symmetric Margules without damping) | [Kaur & Marshall (2023)](https://doi.org/10.26434/chemrxiv-2023-2cp2c) | `RAST_DSL_Margules1_const` |
-
-## Thermodynamic Langmuir models
-
-| Model | Formulation source | Workflow IDs |
-| --- | --- | --- |
-| Generalized Langmuir (gL) | [Hamid, Vyawahare, Tun & Chen (2022)](https://doi.org/10.1002/aic.17663) | `Chen_gL_predictive`, `Chen_gL` |
-
-## Equal-loading correlations
-
-| Model | Formulation source | Workflow IDs |
-| --- | --- | --- |
-| Cook–Basmadjian correlation | [Cook & Basmadjian (1965)](https://doi.org/10.1002/cjce.5450430208) | `Cook_Basmadjian` |
-| Kidnay–Myers simplified method | [Kidnay & Myers (1966)](https://doi.org/10.1002/aic.690120525) | `KidnayMyers` |
-| Masukawa–Kobayashi equal-coverage correlation | [Masukawa & Kobayashi (1968)](https://doi.org/10.1002/aic.690140512) | `Masukawa` |
+| LeVan–Vermeulen approximation | [LeVan & Vermeulen (1981)](https://doi.org/10.1021/j150622a009) | `LV2` |
+| Size-corrected extended Langmuir | [Van Assche et al. (2018)](https://doi.org/10.1007/s10450-018-9962-1) | `dsEL_P1`, `dsEL_P2`, `dsEL_arithmetic` |
+| Size-corrected extended Langmuir (geometric mean) | [Van Assche et al. (2021)](https://doi.org/10.1021/acs.iecr.1c01657) | `dsEL_geometric` |
+| Segregated explicit isotherm (SEI) | [Sharma et al. (2023)](https://doi.org/10.1080/00268976.2023.2183721) | `SEI_DSL_aligned`, `SEI_DSL_crossed` |
 
 ## Surface equations of state
 
@@ -100,6 +94,12 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | Mobile patchwise model | [Nitta, Yamaguchi, Tokunaga & Katayama (1991)](https://doi.org/10.1252/jcej.24.312) | `Nitta_mobile` |
 | Two-dimensional equation of state | [Zhou, Hall, Gasem & Robinson (1994)](https://doi.org/10.1021/ie00029a026) | `EOS2D_vdW`, `EOS2D_ZGR`, `EOS2D_Eyring`, `EOS2D_SRK`, `EOS2D_PR` |
 | Scaled-particle hard-disc mixture | [Franses, Siddiqui, Ahn, Chang & Wang (1995)](https://doi.org/10.1021/la00008a050) | `Franses_SPT` |
+
+## Thermodynamic Langmuir models
+
+| Model | Formulation source | Workflow IDs |
+| --- | --- | --- |
+| Generalized Langmuir (gL) | [Hamid, Vyawahare, Tun & Chen (2022)](https://doi.org/10.1002/aic.17663) | `Chen_gL_predictive`, `Chen_gL` |
 
 ## Attributes across families
 
