@@ -30,6 +30,9 @@ ROUTES = {
     "IAST_tabulated": ("interpolated", "iast"),
 }
 CONTROL = "IAST_tabulated"
+# These workflows take the pure isotherms as tables. They fit no equation to the pure data, thus their
+# pure-component limit has no fit error and is not a reference for the pure-fit error of other workflows.
+TABULATED_PURE = frozenset({CONTROL, "Cook_Basmadjian"})
 CHEN = {"Chen_gL_predictive", "Chen_gL"}
 PROVIDER_MODULES = ("vacancy", "cohort", "activity", "literature", "heterogeneous", "sochard", "vemc",
                     "zeolite_models", "cook_basmadjian", "sips_henry", "wilkins_prediction", "unilan", "surface_eos")

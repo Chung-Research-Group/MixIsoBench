@@ -489,7 +489,10 @@ class Session:
         n_errors = np.count_nonzero(~np.isnan(errors), axis=1)
         fit = np.divide(np.nansum(errors, axis=1), n_errors, out=np.full(len(errors), np.nan), where=n_errors > 0)
         runnable = [w for w, wf in enumerate(a["workflows"]) if np.isfinite(fit[w])]
-        fixed = [w for w in runnable if a["workflows"][w] != "Wilkins_selected"]
+        # The reference is the best fitted pure equation. A workflow that takes the pure tables has no fit
+        # error, and Wilkins_selected selects its pure forms.
+        fixed = [w for w in runnable
+                 if a["workflows"][w] != "Wilkins_selected" and a["workflows"][w] not in cli.TABULATED_PURE]
         best = float(np.min(fit[fixed or runnable])) if runnable else math.nan
         limit = max(factor * best, floor) if runnable else math.nan
         table = []
@@ -547,7 +550,9 @@ class Session:
 
         A workflow passes the screen if it predicts every grid state, its response matrix has
         no negative eigenvalue on the tested states, and its mean pure-fit NRMSE is at most
-        max(factor x best NRMSE, floor in percent). ``overrides`` maps workflow IDs to True or
+        max(factor x best NRMSE, floor in percent). The best NRMSE is the smallest value among the
+        workflows that fit an equation to the pure data: the workflows in ``cli.TABULATED_PURE``
+        reproduce the pure tables and do not set it. ``overrides`` maps workflow IDs to True or
         False and takes precedence. The consensus surface is the median over model forms of the
         median over the admitted workflows of each form, so that a form with many variants has
         one vote. Agreement between forms is not evidence of accuracy.

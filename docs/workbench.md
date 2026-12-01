@@ -87,7 +87,7 @@ A greyed workflow does not have all its inputs. Its tag shows the input that is 
 
 - It gives a prediction at each grid state.
 - Its response matrix has no negative eigenvalue at the tested states.
-- Its mean pure-fit NRMSE is not more than the larger of *factor* × best NRMSE and *floor*. The defaults are 2 and 1%.
+- Its mean pure-fit NRMSE is not more than the larger of *factor* × best NRMSE and *floor*. The defaults are 2 and 1%. The best NRMSE is the smallest value of the workflows that fit an equation to the pure data. A workflow that uses the pure tables directly (`Cook_Basmadjian`, `IAST_tabulated`) has an NRMSE of zero and does not set it.
 
 You can change the two limits, and you can include or exclude a workflow by hand. **All columns** adds the number of grid states outside the pure range, the number of temperatures at which the workflow passes, and ΔH or ΔU of the temperature fit. Two charts show the pure-component limit of the selected workflow with the pure data. At a temperature without pure data, the pure-fit NRMSE compares the fit with the pure data of all temperatures.
 
