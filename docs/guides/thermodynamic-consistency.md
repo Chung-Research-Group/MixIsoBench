@@ -1,8 +1,8 @@
 # Thermodynamic consistency of mixture models
 
-A binary mixture model gives two loadings, $q_1(f_1, f_2)$ and $q_2(f_1, f_2)$, from the fugacities of the two gases. Measured mixture loadings are rare. Thus, the screen of MixIsoBench uses conditions that thermodynamics sets for every equilibrium model. These conditions do not need mixture data. They need only the model.
-
 This guide gives the background, the three conditions, the tests in MixIsoBench and the results of the tests on three CO2/N2 data sets.
+
+A binary mixture model gives two loadings, $q_1(f_1, f_2)$ and $q_2(f_1, f_2)$, from the fugacities of the two gases. Measured mixture loadings are rare. Thus, the screen of MixIsoBench uses conditions that thermodynamics sets for every equilibrium model. These conditions do not need mixture data. They need only the model.
 
 ## Contents
 
@@ -43,7 +43,7 @@ A mixture model that comes from one function $\psi(\ln f_1, \ln f_2)$, or from a
 
 If gas 2 is absent ($f_2 = 0$), then $q_2 = 0$ and $q_1$ is the pure isotherm of gas 1. The same applies for gas 1 absent.
 
-This condition looks trivial, but some published equations do not obey it. For example, eq 5 of Chilev, Langlois and Lamari (2022) gives a nonzero loading for a gas that is absent (see the [mixture model audit](literature/mixture-model-audit.md)).
+This condition looks trivial, but some published equations do not obey it. For example, eq 5 of Chilev, Langlois and Lamari (2022) gives a nonzero loading for a gas that is absent (see the [mixture model audit](../literature/mixture-model-audit.md)).
 
 ## 3. Condition 2: a symmetric response matrix
 

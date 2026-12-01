@@ -1,6 +1,6 @@
 # Calibrated consensus
 
-The consensus of the workbench uses the pure isotherms only. This note gives the equations of the calibrated consensus, which also uses a small number of measured binary states, and the check on the measured CALF-20 example. It also gives the reason why the pure-fit NRMSE limit of the screen is off by default.
+The consensus of the workbench uses the pure isotherms only. This guide gives the equations of the calibrated consensus, which also uses a small number of measured binary states, and the check on the measured CALF-20 example. It also gives the reason why the pure-fit NRMSE limit of the screen is off by default.
 
 ## Equations
 

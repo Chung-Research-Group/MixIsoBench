@@ -1,4 +1,6 @@
-# Reproducing the paper benchmark
+# Paper benchmark
+
+This guide shows how to rank, replay and verify the saved CO₂/CH₄ benchmark from its Supplementary Data 1 archive.
 
 Supply the v173 Supplementary Data 1 ZIP of the CO₂/CH₄ study. The command below reads the component scores, checks their eligibility counts and ranks the workflows with the selected grid and bed metrics. The v173 archive has grid and bed scores for 53 workflows.
 

@@ -66,7 +66,7 @@ Markham and Benton compared mixture measurements with predictions from pure curv
 
 Three specialist calculations require additional information about the adsorbent or fluid.
 
-- Given the initial water fraction of zeolite 13X, the [prehydrated 13X calculator](../prehydrated-13x.md) returns the CO₂ uptake. The water loading is an input. [13X study](https://doi.org/10.1021/acs.iecr.6c01757)
+- Given the initial water fraction of zeolite 13X, the [prehydrated 13X calculator](../models/prehydrated-13x.md) returns the CO₂ uptake. The water loading is an input. [13X study](https://doi.org/10.1021/acs.iecr.6c01757)
 - For solvent and water vapour on activated carbon, the [Okazaki model](../models/wet-carbon.md) predicts both loadings from the capillary state, wet area and independent liquid-phase data on the selected adsorption or desorption branch. [Okazaki et al.](https://doi.org/10.1252/jcej.11.209)
 - Grant and Manes predict vapour mixture loading from a common adsorption characteristic curve, saturation fugacities and volume data. A [worked ethane/ethylene example](../models/grant-manes.md) gives the pure-component properties and compares against measured binary adsorption on BPL carbon. [Grant & Manes](https://doi.org/10.1021/i160020a010)
 
