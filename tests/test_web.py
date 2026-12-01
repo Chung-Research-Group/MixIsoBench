@@ -1,3 +1,4 @@
+import contextlib
 import csv
 import io
 import json
@@ -11,9 +12,21 @@ import numpy as np
 from mixture_isotherms import web
 from mixture_isotherms.cli import main
 from mixture_isotherms.web import FAILED, Session
+from mixture_isotherms.workbench import examples
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "synthetic"
 WORKFLOWS = ["EL_free", "DSL_free_aligned", "DSL_free_crossed", "IAST_L", "IAST_DSL", "SIAST_DSL_aligned"]
+# One workflow of each model form that runs on the bundled synthetic example with its calibration. A form is left
+# out if its fastest workflow takes more than about 1 s on one state: RAST with fitted activity coefficients
+# other than the one-constant Margules form, Masukawa, Lee lattice, the generalized statistical model, VST with
+# Wilson coefficients, the two-dimensional equations of state and the modified IAST. All the entries take about
+# 2 to 3 minutes; workbench/scripts/pyodide_check.py runs them.
+SMOKE = ["EL_common", "LRC_consistent", "Toth_consistent", "DSL_common_EES", "MREL", "AHEL_uniform",
+         "SipsHenry_dry", "Jovanovic_mixture", "HEL_matched_U", "IAST_tabulated", "SIAST_DSL_aligned",
+         "RAST_DSL_Margules1_const", "aNRTL_tL_predictive", "HIAS_binomial", "VEMC_T", "Cook_Basmadjian",
+         "KidnayMyers", "VST_FH_shared", "multisite_Langmuir", "MR_MSL", "VSM_aNRTL", "Osmotic_BSY", "BET_common",
+         "DBET_free_crossed", "Huttig_layerwise", "Jovanovic_multilayer", "Jaroniec_associates", "LV2",
+         "dsEL_arithmetic", "SEI_DSL_aligned", "Franses_SPT", "Nitta_mobile"]
 
 
 def read(name):
@@ -248,6 +261,43 @@ class WorkbenchDriver(unittest.TestCase):
         self.assertEqual(table["IAST_DSL"]["n_negative"], 0)
         self.assertEqual(report["representative"], "IAST_DSL")
 
+    def test_defect_in_one_workflow_does_not_stop_the_others(self):
+        # An error that the CLI does not expect (a defect) gives failed rows with its message.
+        # The other workflows continue, and a fit that failed is not repeated at each state.
+        session = Session(read("pure_1.csv"), read("pure_2.csv"), states=read("validation.csv"))
+        fits = []
+
+        def broken_fit(key, pure, calibration=None):
+            fits.append(key)
+            raise TypeError("broken fit")
+
+        def broken_prediction(key, pure, calibration=None):
+            def predict(f):
+                if f[0] > 0.5:
+                    raise AttributeError("broken prediction")
+                return f[0] / (1 + f[0]), f[1] / (1 + f[1]), False
+            return predict
+
+        session.available = {**session.available, "EL_free": SimpleNamespace(train=broken_fit),
+                             "EL_common": SimpleNamespace(train=broken_prediction)}
+        session.analyze(["EL_free", "EL_common", "IAST_DSL"], 300.0, self.pressures, self.y1)
+        self.assertEqual(fits, ["EL_free"])
+        table = {row["workflow"]: row for row in session.report(floor=1e6)["table"]}
+        self.assertRegex(table["EL_free"]["reasons"][0], r"^fit_failed: TypeError: broken fit \(\w+\.py line \d+\)$")
+        self.assertTrue(0 < table["EL_common"]["n_failed"] < table["EL_common"]["n_states"])
+        self.assertIn("prediction_failed: AttributeError: broken prediction", table["EL_common"]["reasons"][0])
+        self.assertTrue(table["IAST_DSL"]["admitted"])
+        _, rows = session.evaluate(["EL_free", "IAST_DSL"], session.states)
+        self.assertEqual([row["workflow"] for row in rows], ["EL_free", "IAST_DSL"] * len(session.states))
+        self.assertEqual({row["status"] for row in rows[::2]}, {"fit_failed"})
+        self.assertEqual({row["status"] for row in rows[1::2]}, {"ok"})
+        # A defect outside the rows also comes back as one line, with its place.
+        web.call("open", json.dumps({"pure_1": read("pure_1.csv"), "pure_2": read("pure_2.csv")}))
+        with contextlib.redirect_stderr(io.StringIO()) as stderr:
+            answer = json.loads(web.call("analyze", json.dumps({"temperature": 300})))
+        self.assertRegex(answer["error"], r"^KeyError: 'workflows' \(web\.py line \d+\)$")
+        self.assertIn("Traceback", stderr.getvalue())
+
     def test_several_temperatures(self):
         temperatures = [280.0, 300.0, 320.0]
         session = Session(*pure_tables(temperatures))
@@ -355,6 +405,27 @@ class WorkbenchDriver(unittest.TestCase):
         self.assertIn("error", sliced("analyze", json.dumps({"workflows": ["IAST_L"], "temperature": 300, "pressures": [1.0], "y1": [0.5]}))[0])
         with self.assertRaises(RuntimeError):
             web.step()
+
+
+class BundledExample(unittest.TestCase):
+    def test_one_workflow_of_each_form_runs_through_the_bridge(self):
+        # The page opens the bundled example and calls the bridge, as here, with one binary state.
+        files = {entry["id"]: entry for entry in examples()}["synthetic"]["files"]
+        state = "material,state_id,T_K,P_bar_abs,y1,q1_ref_mol_kg,q2_ref_mol_kg\nsynthetic,one,300,1,0.15,0.33,0.37\n"
+        opened = json.loads(web.call("open", json.dumps({"pure_1": files["pure_1"], "pure_2": files["pure_2"],
+                                                         "calibration": files["calibration"], "states": state})))
+        catalog = {row["workflow"]: row for row in opened["catalog"]}
+        runnable = {key for key, row in catalog.items() if not row["missing"]}
+        self.assertLessEqual(set(SMOKE), runnable)
+        self.assertEqual({catalog[key]["family"] for key in SMOKE}, {catalog[key]["family"] for key in runnable})
+        self.assertIn("RAST_DSL_Margules1_const", SMOKE)          # a workflow with a binary calibration
+        result = json.loads(web.call("benchmark", json.dumps({"workflows": SMOKE})))
+        self.assertEqual([row["workflow"] for row in result["rows"]], SMOKE)
+        for row in result["rows"]:
+            with self.subTest(workflow=row["workflow"]):
+                self.assertIn(row["status"], ("ok", "extrapolated"), row.get("detail"))
+                self.assertGreater(row["q1_pred_mol_kg"], 0)
+                self.assertGreater(row["q2_pred_mol_kg"], 0)
 
 
 if __name__ == "__main__":
