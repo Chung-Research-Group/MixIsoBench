@@ -166,7 +166,7 @@ function Composer({ options, onCompose, names }) {
   );
 }
 
-export default function DataView({ tfit, onTfit, tref, onTref, files, names, onFile, onSave, examples, example, onExample, onClear, areas, onAreas, session, dataError, selected, onSelect, grid, onGrid, onRun, onStop, canRun, runNote, progress, runError, onWilkins, onClearWilkins, composerOptions, onCompose }) {
+export default function DataView({ tfit, onTfit, tref, onTref, files, names, onFile, onSave, examples, example, onExample, onClear, areas, onAreas, session, dataError, selected, onSelect, grid, onGrid, onRun, onStop, canRun, runNote, progress, runError, onWilkins, onClearWilkins, composerOptions, onCompose, onGuide }) {
   const info = session && session.info;
   const [choice, setChoice] = useState(examples[0].id);
   const [axes, setAxes] = useState("lin");
@@ -267,6 +267,13 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
           <button type="button" className="button" id="clear" onClick={onClear}>Clear</button>
           <button type="button" className="text-button" id="formats-open" onClick={() => setFormats(true)}>Table formats</button>
         </div>
+        {/* The start text: shown until a table is loaded. */}
+        {!SLOTS.some((slot) => files[slot.key]) ? (
+          <p className="list-caption" id="start-note">
+            The screen tests the thermodynamic consistency of each workflow. It tests the pure-component limits, the stability of the response matrix and the symmetry that the Gibbs adsorption equation requires.
+            {onGuide ? <>{" "}<button type="button" className="text-button" id="start-consistency" aria-haspopup="dialog" onClick={onGuide}>How the tests work</button></> : null}
+          </p>
+        ) : null}
         <div className="slots">
           {SLOTS.map((slot) => (
             <Slot

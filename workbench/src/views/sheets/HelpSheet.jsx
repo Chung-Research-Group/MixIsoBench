@@ -25,8 +25,9 @@ export default function HelpSheet({ config, runtime, onClose, onGuide }) {
   return (
     <Sheet id="help" title="Help" onClose={onClose}>
       <p className="help-intro">
-        The page runs the MixIsoBench package in this browser tab. The fits and scores are those of <code>mixisobench predict</code>. Your tables stay in the browser. Click a word with a dotted line on the page to read its entry.
-        {onGuide ? <>{" "}<button type="button" className="text-button" id="help-consistency" onClick={onGuide}>Thermodynamic consistency of the models</button> explains the tests of the screen.</> : null}
+        The page runs the MixIsoBench package in this browser tab. The fits and scores are those of <code>mixisobench predict</code>. Your tables stay in the browser. The screen tests the thermodynamic consistency of each workflow. It tests the pure-component limits, the stability of the response matrix and the symmetry that the Gibbs adsorption equation requires.
+        {onGuide ? <>{" "}<button type="button" className="text-button" id="help-consistency" onClick={onGuide}>Thermodynamic consistency of the models</button> explains these tests.</> : null}{" "}
+        Click a word with a dotted line on the page to read its entry.
       </p>
       {groups().map(([title, keys]) => (
         <section key={title} className="help-group" data-group={title.toLowerCase()}>
