@@ -1,6 +1,6 @@
 # Binary adsorption models
 
-97 workflows for 55 models in 8 families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
+99 workflows for 55 models in 8 families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
 
 A family is the framework that builds the mixture equilibrium: an explicit equation for competition on sites, pure reference states at the spreading pressure of the mixture, pure gas pressures at equal uptake, a lattice or a solution with vacancies, successive layers, an explicit equation with a correction for unequal capacities, an equation of state for a mobile two-dimensional adsorbed phase, or a Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites. A variant stays in the family of its parent equation. Three ingredients occur in more than one family. The registry gives them as attributes; see [Attributes across families](#attributes-across-families).
 
@@ -24,7 +24,7 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 
 | Model | Formulation source | Workflow IDs |
 | --- | --- | --- |
-| Ideal adsorbed solution theory (IAST) | [Myers & Prausnitz (1965)](https://doi.org/10.1002/aic.690110125) | `IAST_L`, `IAST_DSL`, `IAST_S`, `IAST_T`, `IAST_T_generalized`, `IAST_tL`, `IAST_JS`, `IAST_U`, `IAST_OM`, `IAST_F`, `IAST_VSM`, `IAST_explicit_FR`, `IAST_explicit_TM`, `Franses_MLIAS` |
+| Ideal adsorbed solution theory (IAST) | [Myers & Prausnitz (1965)](https://doi.org/10.1002/aic.690110125) | `IAST_L`, `IAST_DSL`, `IAST_S`, `IAST_T`, `IAST_T_generalized`, `IAST_tL`, `IAST_JS`, `IAST_U`, `IAST_OM`, `IAST_F`, `IAST_VSM`, `IAST_explicit_FR`, `IAST_explicit_TM`, `Franses_MLIAS`, `IAST_MD`, `IAST_MD2` |
 | RAST (Talu SPD) | [Talu & Zwiebel (1986)](https://doi.org/10.1002/aic.690320805) | `RAST_DSL_SPD` |
 | Heterogeneous ideal adsorbed solution (HIAS) | [Valenzuela, Myers, Talu & Zwiebel (1988)](https://doi.org/10.1002/aic.690340306) | `HIAS_binomial` |
 | Real adsorbed solution theory (RAST), damped Wilson | [Talu & Myers (1988)](https://doi.org/10.1002/aic.690341114) | `RAST_DSL`, `RAST_T`, `RAST_T_generalized` |
