@@ -2,8 +2,8 @@ import unittest
 
 import numpy as np
 
-from mixture_isotherms.activity import CHEN, RAST, train
-from mixture_isotherms._solution import DampedWilsonRAST, PureIsotherm
+from mixture_isotherms.adsorbed_solution.activity import CHEN, RAST, train
+from mixture_isotherms.core._solution import DampedWilsonRAST, PureIsotherm
 
 
 class ActivityRoutes(unittest.TestCase):

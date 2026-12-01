@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from mixture_isotherms.wilkins_prediction import SelectionPending, fit_pure_terms, pure_loadings, train
+from mixture_isotherms.multilayer.wilkins_prediction import SelectionPending, fit_pure_terms, pure_loadings, train
 
 
 WF = "Wilkins_selected"

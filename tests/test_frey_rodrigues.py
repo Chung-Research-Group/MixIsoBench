@@ -4,8 +4,8 @@ import numpy as np
 import pytest
 from scipy.integrate import quad
 
-from mixture_isotherms._solution import IASTModel, PureIsotherm
-from mixture_isotherms.frey_rodrigues import ExplicitIAS, MONOTONE, PadeIsotherm, fit_pade, train
+from mixture_isotherms.core._solution import IASTModel, PureIsotherm
+from mixture_isotherms.adsorbed_solution.frey_rodrigues import ExplicitIAS, MONOTONE, PadeIsotherm, fit_pade, train
 
 PRESSURES = np.geomspace(1e-3, 4., 25)
 WINDOWS = np.array([[1e-3, 4.], [1e-3, 4.]])

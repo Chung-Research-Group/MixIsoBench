@@ -4,8 +4,8 @@ import numpy as np
 import pytest
 from scipy.optimize import brentq
 
-from mixture_isotherms._solution import IASTModel, PureIsotherm
-from mixture_isotherms.kidnay_myers import DualSite, EqualLoading, train
+from mixture_isotherms.core._solution import IASTModel, PureIsotherm
+from mixture_isotherms.equal_loading.kidnay_myers import DualSite, EqualLoading, train
 
 PRESSURES = np.geomspace(1e-3, 20., 25)
 WINDOWS = np.array([[1e-3, 20.], [1e-3, 20.]])

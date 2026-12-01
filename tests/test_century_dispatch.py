@@ -6,7 +6,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from mixture_isotherms import cli, cook_basmadjian, model_inputs, web
+from mixture_isotherms import cli, web
+from mixture_isotherms.equal_loading import cook_basmadjian
+from mixture_isotherms.core import model_inputs
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE = ROOT / "examples/synthetic"

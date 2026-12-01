@@ -4,7 +4,7 @@ import math
 from pathlib import Path
 import unittest
 
-from mixture_isotherms.grant_manes import predict
+from mixture_isotherms.calculators.grant_manes import predict
 
 
 class GrantManesTests(unittest.TestCase):

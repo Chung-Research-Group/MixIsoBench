@@ -3,9 +3,9 @@ import math
 import numpy as np
 import pytest
 
-from mixture_isotherms._cohort_equations import multisite
-from mixture_isotherms.martinez_basmadjian import (Interacting, critical_interaction, fit_interaction, fit_pure,
-                                                   pure_coverage, pure_log_fugacity, train)
+from mixture_isotherms.core._cohort_equations import multisite
+from mixture_isotherms.lattice.martinez_basmadjian import (Interacting, critical_interaction, fit_interaction, fit_pure,
+                                                           pure_coverage, pure_log_fugacity, train)
 
 PRESSURES = np.geomspace(1e-3, 20., 25)
 WINDOWS = np.array([[1e-3, 20.], [1e-3, 20.]])

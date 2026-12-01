@@ -7,7 +7,8 @@ from pathlib import Path
 
 import numpy as np
 
-from mixture_isotherms import temperature, web
+from mixture_isotherms.core import temperature
+from mixture_isotherms import web
 from mixture_isotherms.cli import main, read_pure_pair
 from mixture_isotherms.web import Session
 

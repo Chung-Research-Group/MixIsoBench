@@ -3,11 +3,12 @@ import math
 import numpy as np
 import pytest
 
-from mixture_isotherms._solution import IASTModel, PureIsotherm
-from mixture_isotherms.ilic_quadratic import (ExplicitQuadratic, adsorbed_fractions, cubic_coefficients,
-                                              explicit_binary, fit_pair, paper_fraction, train)
-from mixture_isotherms.tarafder_mazzotti import Quadratic
-from mixture_isotherms import tarafder_mazzotti
+from mixture_isotherms.core._solution import IASTModel, PureIsotherm
+from mixture_isotherms.adsorbed_solution.ilic_quadratic import (ExplicitQuadratic, adsorbed_fractions,
+                                                                cubic_coefficients, explicit_binary, fit_pair,
+                                                                paper_fraction, train)
+from mixture_isotherms.adsorbed_solution.tarafder_mazzotti import Quadratic
+from mixture_isotherms.adsorbed_solution import tarafder_mazzotti
 
 PRESSURES = np.geomspace(1e-3, 20., 25)
 WINDOWS = np.array([[1e-3, 20.], [1e-3, 20.]])

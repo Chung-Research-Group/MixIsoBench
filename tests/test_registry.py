@@ -7,7 +7,7 @@ from collections import Counter
 from contextlib import redirect_stdout
 from pathlib import Path
 
-from mixture_isotherms import registry
+from mixture_isotherms.core import registry
 from mixture_isotherms.cli import catalog, main
 
 ROOT = Path(__file__).resolve().parents[1]

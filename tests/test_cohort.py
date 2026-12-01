@@ -2,8 +2,8 @@ import unittest
 
 import numpy as np
 
-from mixture_isotherms.cohort import IDS, TrainedModel, train
-from mixture_isotherms._cohort_equations import evaluate, multisite_pure
+from mixture_isotherms.langmuir.cohort import IDS, TrainedModel, train
+from mixture_isotherms.core._cohort_equations import evaluate, multisite_pure
 
 
 class CohortTests(unittest.TestCase):
@@ -100,7 +100,7 @@ class SameSiteTests(unittest.TestCase):
                      (self.f, 10.*0.0245*self.f/(1+0.0245*self.f))]
 
     def test_identical_sites_get_equal_capacities(self):
-        from mixture_isotherms.models import fit_pure
+        from mixture_isotherms.core.models import fit_pure
         q1, b1, q2, b2 = fit_pure("dsl", *self.pure[1]).parameters
         self.assertEqual((q1, b1), (q2, b2))
         np.testing.assert_allclose(q1 + q2, 10., rtol=1e-3)
@@ -109,7 +109,7 @@ class SameSiteTests(unittest.TestCase):
         self.assertGreater(p[1] / p[3], 10.)
 
     def test_pairing_does_not_change_the_loading_of_a_gas_with_identical_sites(self):
-        from mixture_isotherms.models import fit_pure, predict
+        from mixture_isotherms.core.models import fit_pure, predict
         fits = [fit_pure("dsl", f, q) for f, q in self.pure]
         for state in ((.2, .8), (.5, .5), (.9, .1)):
             np.testing.assert_allclose(predict("edsl_aligned", fits, state)[:2],

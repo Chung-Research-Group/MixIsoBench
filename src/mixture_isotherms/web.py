@@ -24,10 +24,11 @@ from pathlib import Path
 
 import numpy as np
 
-from . import __version__, aif, cli, composer, heatfit, model_inputs as supplied, models, temperature as temperature_fits
-from .comparison import common_summary
-from .registry import FAMILIES
-from .wilkins import select_dsbet
+from . import __version__, cli
+from .core import aif, composer, heatfit, model_inputs as supplied, models, temperature as temperature_fits
+from .core.comparison import common_summary
+from .core.registry import FAMILIES
+from .multilayer.wilkins import select_dsbet
 
 
 # Status codes of a surface node.
@@ -358,7 +359,7 @@ class Session:
         }
 
     def compose(self, rule, pure_1, pure_2, fit):
-        """Make a composed workflow (see composer.py) and return its catalog entry.
+        """Make a composed workflow (see core/composer.py) and return its catalog entry.
 
         A combination that is a registered workflow returns the entry of that workflow, with ``registered``.
         """
@@ -761,7 +762,7 @@ class Session:
         differ by more than _SYMMETRY_TOL of the largest element. With ``gibbs_check``, a workflow with such a
         state does not pass the screen. The test is off by default.
 
-        A composed workflow (composer.py) passes the screen as the others do, but it does not vote in the
+        A composed workflow (core/composer.py) passes the screen as the others do, but it does not vote in the
         consensus unless ``composed_votes``. It then votes with the model form of its rule.
 
         The consensus surface is the median over model forms of the median over the admitted

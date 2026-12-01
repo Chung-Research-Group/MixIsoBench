@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-from mixture_isotherms.zeolite_models import NittaSurface, RuthvenCage
+from mixture_isotherms.lattice.zeolite_models import NittaSurface, RuthvenCage
 
 HERE = Path(__file__).resolve().parent
 ATM_BAR = 1.01325

@@ -4,8 +4,8 @@ import numpy as np
 import pytest
 from scipy.integrate import quad
 
-from mixture_isotherms._solution import IASTModel, PureIsotherm
-from mixture_isotherms.fastias import MONOTONE_VARIANCE, OBrienMyers, fastias_state, fit_obrien_myers, train
+from mixture_isotherms.core._solution import IASTModel, PureIsotherm
+from mixture_isotherms.adsorbed_solution.fastias import MONOTONE_VARIANCE, OBrienMyers, fastias_state, fit_obrien_myers, train
 
 PRESSURES = np.geomspace(1e-3, 20., 25)
 GASES = [OBrienMyers(2.2, 1.25, 1.4), OBrienMyers(3.1, 0.25, 0.7)]

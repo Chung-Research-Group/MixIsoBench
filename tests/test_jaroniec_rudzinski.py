@@ -5,8 +5,8 @@ import pytest
 from scipy.integrate import dblquad, quad
 from scipy.special import ndtri
 
-from mixture_isotherms.jaroniec_rudzinski import (GaussianLangmuirMixture, fit_correlation, fit_pure,
-                                                  gaussian_langmuir, mixture_coverage, train)
+from mixture_isotherms.langmuir.jaroniec_rudzinski import (GaussianLangmuirMixture, fit_correlation, fit_pure,
+                                                           gaussian_langmuir, mixture_coverage, train)
 
 PRESSURES = np.geomspace(1e-3, 10., 30)
 WIDE = np.array([[1e-12, 1e12], [1e-12, 1e12]])

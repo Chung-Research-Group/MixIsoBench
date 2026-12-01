@@ -3,7 +3,7 @@ from math import isinf, log
 
 import pytest
 
-from mixture_isotherms import okazaki
+from mixture_isotherms.calculators import okazaki
 
 
 BASE = dict(pure_solvent_g_g=.2, liquid_isotherm_g_g=.1, condensed_volume_cm3_g=.3,

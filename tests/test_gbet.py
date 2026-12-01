@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 from scipy.optimize import least_squares
 
-from mixture_isotherms.gbet import GBETDomainError, predict
+from mixture_isotherms.multilayer.gbet import GBETDomainError, predict
 
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "special" / "gbet_anatase"

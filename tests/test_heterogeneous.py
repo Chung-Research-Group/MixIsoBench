@@ -4,8 +4,8 @@ import numpy as np
 import pytest
 from numpy.polynomial.legendre import leggauss
 
-from mixture_isotherms.heterogeneous import AHEL, HIAS, BinomialPure, hel_patch_average, train
-from mixture_isotherms.models import FittedPure, predict
+from mixture_isotherms.langmuir.heterogeneous import AHEL, HIAS, BinomialPure, hel_patch_average, train
+from mixture_isotherms.core.models import FittedPure, predict
 
 
 BOUNDS = np.array([[.001, 100.], [.001, 100.]])

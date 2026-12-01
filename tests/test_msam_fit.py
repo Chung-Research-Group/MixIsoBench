@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from mixture_isotherms.msam import MSAMModel, MSAMPure
-from mixture_isotherms.msam_fit import fit_pure, train
+from mixture_isotherms.adsorbed_solution.msam import MSAMModel, MSAMPure
+from mixture_isotherms.adsorbed_solution.msam_fit import fit_pure, train
 
 
 @pytest.mark.parametrize("kappa", [0., 0.003])

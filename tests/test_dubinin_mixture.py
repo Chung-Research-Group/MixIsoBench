@@ -5,8 +5,8 @@ import pytest
 from scipy.integrate import quad
 from scipy.special import erf
 
-from mixture_isotherms._solution import IASTModel
-from mixture_isotherms.dubinin_mixture import DubininAstakhov, fit_dubinin, independent_coadsorption, train
+from mixture_isotherms.core._solution import IASTModel
+from mixture_isotherms.adsorbed_solution.dubinin_mixture import DubininAstakhov, fit_dubinin, independent_coadsorption, train
 
 PRESSURES = np.geomspace(1e-3, 20., 30)
 GASES = [DubininAstakhov(4.0, 30.0, 2.5, 2.0), DubininAstakhov(3.0, 80.0, 1.6, 1.5)]

@@ -4,9 +4,9 @@ import unittest
 import numpy as np
 from scipy.optimize import brentq
 
-from mixture_isotherms._solution import IASTModel, PureIsotherm
-from mixture_isotherms._thermodynamic_langmuir import ThermodynamicLangmuir
-from mixture_isotherms.rast_reference import ABCRAST, Margules3RAST, SPDaNRTLRAST, VanLaarRAST, fit_model
+from mixture_isotherms.core._solution import IASTModel, PureIsotherm
+from mixture_isotherms.thermodynamic_langmuir._thermodynamic_langmuir import ThermodynamicLangmuir
+from mixture_isotherms.adsorbed_solution.rast_reference import ABCRAST, Margules3RAST, SPDaNRTLRAST, VanLaarRAST, fit_model
 
 
 class TestLiteratureRAST(unittest.TestCase):
@@ -110,7 +110,7 @@ class TestLiteratureRAST(unittest.TestCase):
             self.assertAlmostEqual(model.state([pressure/2]*2)["x"][0], expected, delta=.005)
 
     def test_constant_margules_published_parameters_and_dilute_limit(self):
-        from mixture_isotherms.rast_reference import CompositionMargulesRAST
+        from mixture_isotherms.adsorbed_solution.rast_reference import CompositionMargulesRAST
         pure = [PureIsotherm("L", [1., 1.]), PureIsotherm("L", [1., 1.])]
         # Kaur & Marshall Table 2, H2O/CO2 on CALF-20 at 295 K: A=4000 J/mol.
         # Jung et al. Table 2, CH4/C2H6. At equimolar adsorbed composition
@@ -136,7 +136,7 @@ class TestLiteratureRAST(unittest.TestCase):
         np.testing.assert_allclose(CompositionMargulesRAST(pure, 0., 0.)(f), IASTModel(pure)(f))
 
     def test_constant_margules_phase_selection(self):
-        from mixture_isotherms.rast_reference import CompositionMargulesRAST
+        from mixture_isotherms.adsorbed_solution.rast_reference import CompositionMargulesRAST
         pure = [PureIsotherm("L", [1., 1.]), PureIsotherm("L", [1., 1.])]
         model = CompositionMargulesRAST(pure, 3., 3.)
         with self.assertRaisesRegex(ValueError, "Coexisting"):
@@ -148,7 +148,7 @@ class TestLiteratureRAST(unittest.TestCase):
         self.assertGreater(left["composition_curvature_factor"], 0.)
 
     def test_capacity_damping_and_fitted_margules_workflows(self):
-        from mixture_isotherms.rast_reference import CompositionMargulesRAST, capacity_damping
+        from mixture_isotherms.adsorbed_solution.rast_reference import CompositionMargulesRAST, capacity_damping
         pure = [PureIsotherm("DSL", [1., 1.9, 1.26, .7]),
                 PureIsotherm("DSL", [1., 3.8, 2.26, .2])]
         c = capacity_damping(pure)
@@ -180,7 +180,7 @@ class TestLiteratureRAST(unittest.TestCase):
                 capacity_damping([invalid, pure[1]])
 
     def test_published_day13_reference(self):
-        from mixture_isotherms.rast_reference import capacity_damping
+        from mixture_isotherms.adsorbed_solution.rast_reference import capacity_damping
         # S13 gives LF parameters in Pa**(-nu); this API uses (b*f_bar)**nu.
         pure = [PureIsotherm("S", [q, 1.e5*b**(1/nu), nu])
                 for q, b, nu in [(2.26, .2585, .74), (3.26, .09743, .56)]]

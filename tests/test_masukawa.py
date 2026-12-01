@@ -4,8 +4,8 @@ import numpy as np
 import pytest
 from scipy.integrate import quad
 
-from mixture_isotherms._solution import PureIsotherm
-from mixture_isotherms.masukawa import MasukawaKobayashi, fit_model, train, xi_deviation
+from mixture_isotherms.core._solution import PureIsotherm
+from mixture_isotherms.equal_loading.masukawa import MasukawaKobayashi, fit_model, train, xi_deviation
 
 PRESSURES = np.geomspace(1e-3, 20., 25)
 TOTH = [PureIsotherm("T", (3.0, 2.0, 0.6)), PureIsotherm("T", (2.2, 9.0, 0.8))]

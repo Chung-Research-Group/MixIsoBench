@@ -4,13 +4,13 @@ import unittest
 import numpy as np
 from scipy.integrate import quad
 
-from mixture_isotherms._solution import IASTModel, PureIsotherm
-from mixture_isotherms.jensen_seaton import JensenSeaton, fit_jensen_seaton, train
+from mixture_isotherms.core._solution import IASTModel, PureIsotherm
+from mixture_isotherms.adsorbed_solution.jensen_seaton import JensenSeaton, fit_jensen_seaton, train
 
 
 class JensenSeatonTests(unittest.TestCase):
     def test_published_refrigerant_selectivities(self):
-        from mixture_isotherms._solution import IASTModel
+        from mixture_isotherms.core._solution import IASTModel
         # Yancey et al., Tables S5/S6. Convert MPa^-1 to bar^-1.
         model = IASTModel([JensenSeaton(6908.8, 2.81, .0078, .49),
                            JensenSeaton(6732., 5.42, .0073, .41)])
