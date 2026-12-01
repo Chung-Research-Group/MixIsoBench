@@ -5,9 +5,9 @@ import pytest
 from scipy.integrate import quad
 from scipy.optimize import brentq
 
-from mixture_isotherms._cohort_equations import multisite
-from mixture_isotherms._solution import IASTModel
-from mixture_isotherms.kmer_1d import KmerLattice, RodIsotherm, fit_pure_pair, train
+from mixture_isotherms.core._cohort_equations import multisite
+from mixture_isotherms.core._solution import IASTModel
+from mixture_isotherms.adsorbed_solution.kmer_1d import KmerLattice, RodIsotherm, fit_pure_pair, train
 
 OPEN = [[0., np.inf], [0., np.inf]]
 PRESSURES = np.geomspace(1e-3, 30., 24)

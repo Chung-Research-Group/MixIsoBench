@@ -27,8 +27,10 @@ class WorkbenchPage(unittest.TestCase):
         config = config_of(page)
         self.assertEqual(config["version"], __version__)
         self.assertEqual(config["pyodide"], PYODIDE_URL)
-        modules = {path.name for path in PACKAGE.glob("*.py")} - {"workbench.py"}
-        self.assertEqual({name.split("/")[-1] for name in config["package"] if name.endswith(".py")}, modules)
+        # Every .py file of the package, also in the subpackages, keyed by its path below src.
+        modules = {path.relative_to(PACKAGE.parent).as_posix() for path in PACKAGE.rglob("*.py")}
+        modules -= {"mixture_isotherms/workbench.py"}
+        self.assertEqual({name for name in config["package"] if name.endswith(".py")}, modules)
         for name, text in config["package"].items():
             self.assertEqual(text, (ROOT / "src" / name).read_text(encoding="utf-8"), name)
         self.assertIn("mixture_isotherms/data/workflows.csv", config["package"])

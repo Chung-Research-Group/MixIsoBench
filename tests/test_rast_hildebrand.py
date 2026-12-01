@@ -3,8 +3,8 @@ import math
 import numpy as np
 import pytest
 
-from mixture_isotherms._solution import IASTModel, PureIsotherm
-from mixture_isotherms.rast_hildebrand import HildebrandRAST, fit_model, train
+from mixture_isotherms.core._solution import IASTModel, PureIsotherm
+from mixture_isotherms.adsorbed_solution.rast_hildebrand import HildebrandRAST, fit_model, train
 
 PRESSURES = np.geomspace(1e-3, 20., 25)
 DSL = [PureIsotherm("DSL", (2.0, 3.0, 1.5, 0.2)), PureIsotherm("DSL", (1.2, 0.8, 2.4, 0.05))]

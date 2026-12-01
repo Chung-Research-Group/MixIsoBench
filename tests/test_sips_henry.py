@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from mixture_isotherms.sips_henry import train
+from mixture_isotherms.langmuir.sips_henry import train
 
 
 PRESSURES = np.geomspace(.002, 25., 30)

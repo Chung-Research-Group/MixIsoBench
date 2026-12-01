@@ -8,13 +8,24 @@ export const PLACEHOLDER = "__MIXISOBENCH_CONFIG__";
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const packageDir = path.resolve(here, "../../src/mixture_isotherms");
 
+// The .py files of the package, also in subfolders, as paths relative to the package with "/" separators.
+function pythonFiles(parts = []) {
+  const found = [];
+  for (const entry of fs.readdirSync(path.join(packageDir, ...parts), { withFileTypes: true })) {
+    if (entry.isDirectory()) {
+      if (entry.name !== "__pycache__") found.push(...pythonFiles([...parts, entry.name]));
+    } else if (entry.name.endsWith(".py")) found.push([...parts, entry.name].join("/"));
+  }
+  return found;
+}
+
 export function pythonConfig() {
   const read = (...parts) => fs.readFileSync(path.join(packageDir, ...parts), "utf8");
   const builder = read("workbench.py");
   const pick = (name) => builder.match(new RegExp(`^${name} = "([^"]+)"`, "m"))[1];
   const files = {};
-  for (const name of fs.readdirSync(packageDir).sort())
-    if (name.endsWith(".py") && name !== "workbench.py") files[`mixture_isotherms/${name}`] = read(name);
+  for (const name of pythonFiles().sort())
+    if (name !== "workbench.py") files[`mixture_isotherms/${name}`] = read(...name.split("/"));
   files["mixture_isotherms/data/workflows.csv"] = read("data", "workflows.csv");
   return {
     version: read("__init__.py").match(/__version__ = "([^"]+)"/)[1],

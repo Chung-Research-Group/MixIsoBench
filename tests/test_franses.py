@@ -4,9 +4,9 @@ import numpy as np
 import pytest
 from scipy.integrate import quad
 
-from mixture_isotherms._solution import IASTModel
-from mixture_isotherms.franses import (IDS, ModifiedLangmuir, ModifiedLangmuirIAS, ScaledParticleMixture, fit_pure,
-                                       train)
+from mixture_isotherms.core._solution import IASTModel
+from mixture_isotherms.adsorbed_solution.franses import (IDS, ModifiedLangmuir, ModifiedLangmuirIAS,
+                                                         ScaledParticleMixture, fit_pure, train)
 
 PRESSURES = np.geomspace(1e-3, 20., 25)
 WINDOWS = np.array([[1e-3, 20.], [1e-3, 20.]])

@@ -3,8 +3,9 @@ import math
 import numpy as np
 import pytest
 
-from mixture_isotherms.nitta_mobile import (FRACTIONS, NODES, PACKING, SUBCRITICAL, MobilePatchwise,
-                                            critical_attraction, fit_pure, patch_log_affinity, pure_loading, train)
+from mixture_isotherms.surface_eos.nitta_mobile import (FRACTIONS, NODES, PACKING, SUBCRITICAL, MobilePatchwise,
+                                                        critical_attraction, fit_pure, patch_log_affinity, pure_loading,
+                                                        train)
 
 PRESSURES = np.geomspace(1e-3, 20., 25)
 WINDOWS = np.array([[1e-3, 20.], [1e-3, 20.]])

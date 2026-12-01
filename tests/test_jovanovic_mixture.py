@@ -4,8 +4,8 @@ import numpy as np
 import pytest
 from scipy.special import exp1
 
-from mixture_isotherms._solution import IASTModel
-from mixture_isotherms.jovanovic_mixture import FORMS, JovanovicMixture, fit_jovanovic, jovanovic_loading, train
+from mixture_isotherms.core._solution import IASTModel
+from mixture_isotherms.langmuir.jovanovic_mixture import FORMS, JovanovicMixture, fit_jovanovic, jovanovic_loading, train
 
 PRESSURES = np.geomspace(2e-3, 20., 30)
 WINDOWS = np.array([[2e-3, 20.], [2e-3, 20.]])

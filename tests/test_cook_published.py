@@ -6,7 +6,7 @@ https://preserve.lehigh.edu/system/files/derivatives/coverpage/427064.pdf
 import numpy as np
 import pytest
 
-from mixture_isotherms.cook_basmadjian import _mean_log_pressure, train
+from mixture_isotherms.equal_loading.cook_basmadjian import _mean_log_pressure, train
 
 
 def test_danner_5a_oxygen_carbon_monoxide_published_construction():

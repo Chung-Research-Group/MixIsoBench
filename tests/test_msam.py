@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from numpy.testing import assert_allclose
 
-from mixture_isotherms.msam import MSAMModel, MSAMPure, MSAMTemperatureLaw
+from mixture_isotherms.adsorbed_solution.msam import MSAMModel, MSAMPure, MSAMTemperatureLaw
 
 
 # CH4 and C2H6 on BPL carbon. The 1997 figure captions print negative

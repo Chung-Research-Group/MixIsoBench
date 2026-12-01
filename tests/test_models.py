@@ -5,7 +5,7 @@ import unittest
 import numpy as np
 from scipy.integrate import quad
 
-from mixture_isotherms.models import FittedPure, fit_pure, predict
+from mixture_isotherms.core.models import FittedPure, fit_pure, predict
 
 
 class PureIsothermTests(unittest.TestCase):

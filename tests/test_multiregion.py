@@ -2,8 +2,8 @@ import unittest
 
 import numpy as np
 
-from mixture_isotherms._cohort_equations import multisite, multisite_pure, sized_langmuir
-from mixture_isotherms.multiregion import fit_multisite_pure, mrel, mr_msl, train
+from mixture_isotherms.core._cohort_equations import multisite, multisite_pure, sized_langmuir
+from mixture_isotherms.langmuir.multiregion import fit_multisite_pure, mrel, mr_msl, train
 
 
 class MultiregionLangmuirTests(unittest.TestCase):

@@ -4,7 +4,7 @@ import pytest
 from scipy.constants import R
 from scipy.integrate import quad
 
-from mixture_isotherms.ofast import LangmuirPhase, equilibrium
+from mixture_isotherms.calculators.ofast import LangmuirPhase, equilibrium
 
 
 def test_single_phase_potential_matches_integral_of_total_loading():

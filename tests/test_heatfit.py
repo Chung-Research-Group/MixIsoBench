@@ -8,7 +8,8 @@ from pathlib import Path
 import numpy as np
 from scipy.optimize import least_squares
 
-from mixture_isotherms import heatfit, web
+from mixture_isotherms.core import heatfit
+from mixture_isotherms import web
 from mixture_isotherms.cli import main, read_pure_pair
 from mixture_isotherms.web import Session
 

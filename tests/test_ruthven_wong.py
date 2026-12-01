@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 from scipy.optimize import brentq
 
-from mixture_isotherms.ruthven_wong import RuthvenWong, fit_pure_pair, train
+from mixture_isotherms.lattice.ruthven_wong import RuthvenWong, fit_pure_pair, train
 
 PRESSURES = np.geomspace(1e-3, 20., 25)
 # Density (mol/kg), K (per bar) and R_2, R_3 of two gases.

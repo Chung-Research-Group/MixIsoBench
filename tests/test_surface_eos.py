@@ -3,7 +3,7 @@ import math
 import numpy as np
 import pytest
 
-from mixture_isotherms.surface_eos import FORMS, SurfaceEOS, critical_attraction, pure_loading, train
+from mixture_isotherms.surface_eos.surface_eos import FORMS, SurfaceEOS, critical_attraction, pure_loading, train
 
 PRESSURES = np.geomspace(1e-3, 20., 25)
 WINDOWS = np.array([[1e-3, 20.], [1e-3, 20.]])

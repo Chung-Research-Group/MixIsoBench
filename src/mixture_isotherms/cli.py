@@ -14,10 +14,11 @@ from pathlib import Path
 
 import numpy as np
 
-from . import __version__, aif, composer, heatfit, model_inputs as supplied, temperature
-from .models import fit_pure, predict
-from .gbet_input import read_conditions as read_gbet_conditions
-from .registry import FAMILIES, numbered_workflows
+from . import __version__
+from .core import aif, composer, heatfit, model_inputs as supplied, temperature
+from .core.models import fit_pure, predict
+from .multilayer.gbet_input import read_conditions as read_gbet_conditions
+from .core.registry import FAMILIES, numbered_workflows
 
 
 ROUTES = {
@@ -34,13 +35,22 @@ CONTROL = "IAST_tabulated"
 # pure-component limit has no fit error and is not a reference for the pure-fit error of other workflows.
 TABULATED_PURE = frozenset({CONTROL, "Cook_Basmadjian"})
 CHEN = {"Chen_gL_predictive", "Chen_gL"}
-PROVIDER_MODULES = ("vacancy", "cohort", "activity", "literature", "heterogeneous", "sochard", "vemc",
-                    "zeolite_models", "ustinov_cavity", "msam_fit", "cook_basmadjian", "sips_henry", "wilkins_prediction", "unilan", "surface_eos",
-                    "fastias", "iast_freundlich", "kaul", "frey_rodrigues", "tarafder_mazzotti", "franses", "nitta_mobile",
-                    "kidnay_myers", "huttig", "jovanovic_mixture", "jaroniec_associates", "marczewski", "ruthven_wong",
-                    "osmotic", "lee_lattice", "masukawa", "rast_hildebrand", "iast_modified_gamba",
-                    "ilic_quadratic", "moon_tien", "martinez_basmadjian", "garbacz_bilayer", "kmer_1d", "rudzinski_pt",
-                    "jaroniec_rudzinski", "nakahara", "dubinin_mixture")
+# Modules that train registered workflows, as dotted paths below this package. Each has IDS and train.
+PROVIDER_MODULES = ("lattice.vacancy", "langmuir.cohort", "adsorbed_solution.activity",
+                    "adsorbed_solution.literature", "langmuir.heterogeneous", "adsorbed_solution.sochard",
+                    "adsorbed_solution.vemc", "lattice.zeolite_models", "lattice.ustinov_cavity",
+                    "adsorbed_solution.msam_fit", "equal_loading.cook_basmadjian", "langmuir.sips_henry",
+                    "multilayer.wilkins_prediction", "adsorbed_solution.unilan", "surface_eos.surface_eos",
+                    "adsorbed_solution.fastias", "adsorbed_solution.iast_freundlich", "adsorbed_solution.kaul",
+                    "adsorbed_solution.frey_rodrigues", "adsorbed_solution.tarafder_mazzotti",
+                    "adsorbed_solution.franses", "surface_eos.nitta_mobile", "equal_loading.kidnay_myers",
+                    "multilayer.huttig", "langmuir.jovanovic_mixture", "multilayer.jaroniec_associates",
+                    "langmuir.marczewski", "lattice.ruthven_wong", "lattice.osmotic", "lattice.lee_lattice",
+                    "equal_loading.masukawa", "adsorbed_solution.rast_hildebrand",
+                    "adsorbed_solution.iast_modified_gamba", "adsorbed_solution.ilic_quadratic",
+                    "adsorbed_solution.moon_tien", "lattice.martinez_basmadjian", "multilayer.garbacz_bilayer",
+                    "adsorbed_solution.kmer_1d", "adsorbed_solution.rudzinski_pt",
+                    "langmuir.jaroniec_rudzinski", "surface_eos.nakahara", "adsorbed_solution.dubinin_mixture")
 CAMT = {"CAMT_GM", "CAMT_AM"}
 # Absolute tolerances for temperatures shared across input files and for detecting overlapping observations.
 T_TOL_K = 1e-5
@@ -271,7 +281,7 @@ def read_calibration(path, labels, states):
 
 
 def select_workflows(requested, registry, has_calibration=False, available=None):
-    """The workflow IDs to run. A composed ID (see composer.py) is added to ``registry`` and ``available``;
+    """The workflow IDs to run. A composed ID (see core/composer.py) is added to ``registry`` and ``available``;
     a composed ID that equals a registered workflow becomes the registered ID."""
     if not requested:
         allowed = {"portable_model_form", "adaptive_selection"}
@@ -360,8 +370,8 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
         cache = {}
     mode = fit_mode(temperature_fit)
     model_inputs = model_inputs or {}
-    from .wilkins_auto import assess_pure_inputs, describe_candidates
-    from .wilkins_prediction import SelectionPending
+    from .multilayer.wilkins_auto import assess_pure_inputs, describe_candidates
+    from .multilayer.wilkins_prediction import SelectionPending
 
     unary = cache.setdefault("unary", {})
     trained = cache.setdefault("trained", {})
@@ -546,7 +556,7 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
                     yield row
                     continue
                 if workflow == "gBET_VLE":
-                    from .gbet import predict as gbet_predict, GBETDomainError
+                    from .multilayer.gbet import predict as gbet_predict, GBETDomainError
                     matched = matching_temperature(gbet_tables, temp)
                     node = None
                     if matched is not None:
@@ -725,7 +735,7 @@ def run_predictions(args):
         with output_file(args.summary) as out:
             write_rows(out, SUMMARY_FIELDS, scores.values())
     if args.comparison:
-        from .comparison import common_summary
+        from .core.comparison import common_summary
 
         fields, records = common_summary(lambda: prediction_rows(args.output), workflows)
         with output_file(args.comparison) as out:
@@ -870,7 +880,7 @@ def main(argv=None):
                           "origin_year", "origin_authors", "origin_role", "origin_url", "provenance", "source_urls"]
                 write_rows(sys.stdout, fields, registry.values())
         elif args.command == "wilkins":
-            from .wilkins import select_dsbet
+            from .multilayer.wilkins import select_dsbet
 
             inputs = json.loads(args.input.read_text(encoding="utf-8-sig"))
             if isinstance(inputs, dict) and "inputs" in inputs:

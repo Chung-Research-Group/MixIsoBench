@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from mixture_isotherms.models import FittedPure, predict
-from mixture_isotherms.yancey_spd import SingleIsobarSPD, train
+from mixture_isotherms.core.models import FittedPure, predict
+from mixture_isotherms.adsorbed_solution.yancey_spd import SingleIsobarSPD, train
 
 
 def published_model():

@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from mixture_isotherms.zeolite_models import NittaSurface, RuthvenCage, train
+from mixture_isotherms.lattice.zeolite_models import NittaSurface, RuthvenCage, train
 
 
 def at(geometry, k, f):

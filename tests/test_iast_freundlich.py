@@ -5,8 +5,8 @@ import pytest
 from scipy.integrate import quad
 from scipy.optimize import brentq
 
-from mixture_isotherms._solution import IASTModel
-from mixture_isotherms.iast_freundlich import Freundlich, fit_freundlich, iast_state, train
+from mixture_isotherms.core._solution import IASTModel
+from mixture_isotherms.adsorbed_solution.iast_freundlich import Freundlich, fit_freundlich, iast_state, train
 
 PRESSURES = np.geomspace(1e-3, 20., 25)
 GASES = [Freundlich(2.4, 3.2), Freundlich(0.9, 1.7)]

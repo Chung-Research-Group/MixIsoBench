@@ -5,8 +5,8 @@ import pytest
 from scipy.integrate import quad
 from scipy.optimize import brentq
 
-from mixture_isotherms._solution import IASTModel, PureIsotherm
-from mixture_isotherms.tarafder_mazzotti import ExplicitBinary, Quadratic, explicit_binary, fit_pair, train
+from mixture_isotherms.core._solution import IASTModel, PureIsotherm
+from mixture_isotherms.adsorbed_solution.tarafder_mazzotti import ExplicitBinary, Quadratic, explicit_binary, fit_pair, train
 
 PRESSURES = np.geomspace(1e-3, 20., 25)
 WINDOWS = np.array([[1e-3, 20.], [1e-3, 20.]])

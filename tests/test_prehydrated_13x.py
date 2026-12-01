@@ -1,6 +1,6 @@
 import unittest
 
-from mixture_isotherms.prehydrated_13x import co2_loading
+from mixture_isotherms.calculators.prehydrated_13x import co2_loading
 
 
 class PrehydratedZeoliteTests(unittest.TestCase):

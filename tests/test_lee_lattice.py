@@ -3,8 +3,8 @@ import math
 import numpy as np
 import pytest
 
-from mixture_isotherms._solution import PureIsotherm
-from mixture_isotherms.lee_lattice import LeeLattice, fit_model, interchange_from_point, train
+from mixture_isotherms.core._solution import PureIsotherm
+from mixture_isotherms.lattice.lee_lattice import LeeLattice, fit_model, interchange_from_point, train
 
 PRESSURES = np.geomspace(1e-3, 20., 25)
 # Gas 1 is the more volatile gas, as in the figures of the paper.

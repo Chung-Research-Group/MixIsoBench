@@ -3,7 +3,7 @@
 import csv
 from pathlib import Path
 
-from mixture_isotherms.msam import MSAMModel, MSAMTemperatureLaw
+from mixture_isotherms.adsorbed_solution.msam import MSAMModel, MSAMTemperatureLaw
 
 
 HERE = Path(__file__).resolve().parent

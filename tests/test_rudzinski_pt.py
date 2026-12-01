@@ -5,8 +5,8 @@ import pytest
 from scipy.integrate import quad
 from scipy.optimize import brentq
 
-from mixture_isotherms.rudzinski_pt import (DubininAstakhov, PotentialTheory, coalescence_constants,
-                                            fit_dubinin_astakhov, train)
+from mixture_isotherms.adsorbed_solution.rudzinski_pt import (DubininAstakhov, PotentialTheory, coalescence_constants,
+                                                              fit_dubinin_astakhov, train)
 
 PRESSURES = np.geomspace(1e-3, 8., 30)
 WIDE = np.array([[1e-12, 1e12], [1e-12, 1e12]])

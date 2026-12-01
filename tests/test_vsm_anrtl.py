@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from mixture_isotherms.vsm_anrtl import Prediction, UnaryVSM, train
+from mixture_isotherms.lattice.vsm_anrtl import Prediction, UnaryVSM, train
 
 
 PARAMETERS = ((4.2065, 4214.3, 5042.5, 655.88), (6.5743, 383.7, 4483.3, 679.16))

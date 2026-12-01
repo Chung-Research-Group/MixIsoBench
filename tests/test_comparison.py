@@ -1,7 +1,7 @@
 """Fair common-state scores on synthetic binary observations."""
 import unittest
 
-from mixture_isotherms.comparison import common_summary
+from mixture_isotherms.core.comparison import common_summary
 
 
 def observation(number, outcomes, refs=(1., 1., 2.)):

@@ -111,8 +111,8 @@ def test_multi_temperature_override_applies_only_at_its_temperature(tmp_path):
 
 
 def test_sparse_unary_requests_fit_assessment():
-    from mixture_isotherms.wilkins_auto import assess_pure_inputs
-    from mixture_isotherms.wilkins_prediction import SelectionPending
+    from mixture_isotherms.multilayer.wilkins_auto import assess_pure_inputs
+    from mixture_isotherms.multilayer.wilkins_prediction import SelectionPending
     f = np.array([0., .1, .5, 1., 2.])
     data = (f, 2*f/(1+f))
     with pytest.raises(SelectionPending, match="AICc"):
