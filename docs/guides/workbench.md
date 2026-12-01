@@ -13,7 +13,7 @@ python -m pip install .
 mixisobench app
 ```
 
-The command writes `mixisobench-workbench.html` and opens it in your browser. The file contains the app and the package source. You can copy it to another computer or put it on a web server.
+The command writes `mixisobench-workbench.html` and opens it in your browser. The file contains the workbench and the package source. You can copy it to another computer or put it on a web server.
 
 | Option | Use |
 | --- | --- |
@@ -203,13 +203,13 @@ report = session.report(gibbs_check=True)               # EL_free fails the symm
 
 ## Change the app
 
-The app is a React project in `workbench/`. It is built with Vite into one HTML file, `src/mixture_isotherms/app/workbench.html`. `mixisobench app` adds the package source to this file. Node.js 22 is necessary to change the app. It is not necessary to use the app.
+The workbench is a React project in `workbench/`. Vite builds it into one HTML file, `src/mixture_isotherms/app/workbench.html`. `mixisobench app` adds the package source to this file. Node.js 22 is necessary to change the workbench. It is not necessary to use the workbench.
 
 ```sh
 cd workbench
-npm install
+npm ci
 npm run dev      # development server, uses the package source in ../src
 npm run build    # writes ../src/mixture_isotherms/app/workbench.html
 ```
 
-Commit the built file together with the React source. The test workflow builds the app and fails if the committed file is not the same as the build.
+Commit the built file together with the React source. The test workflow builds the page again and fails if the committed file is not the same as the build. The [workbench source README](../../workbench/README.md) gives the folders of the source, how the page loads the Python package and the build steps.

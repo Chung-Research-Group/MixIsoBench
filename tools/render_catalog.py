@@ -96,7 +96,7 @@ For generalized BET supply `--gbet-input` with the temperature-specific first-la
 
 Supply two pure isotherms at one temperature, component fugacities in bar and absolute loadings in mol/kg. RAST and calibrated generalized Langmuir also need separate binary data. Both generalized Langmuir variants require molecular area ratios, and CAMT needs the shared site capacity. The [CSV registry](../src/mixture_isotherms/data/workflows.csv) lists inputs, calibration, fitting choices and sources by ID.
 
-Use `mixisobench workflows --format grouped` to browse the families or `mixisobench predict --workflow all` to select all numbered workflows. [Examples](../examples/synthetic/README.md) · [Saved paper benchmarks](paper-benchmark.md)
+Use `mixisobench workflows --format grouped` to browse the families or `mixisobench predict --workflow all` to select all numbered workflows. [Examples](../examples/synthetic/README.md) · [Saved paper benchmarks](guides/paper-benchmark.md)
 
 ## Model notes
 
@@ -147,7 +147,7 @@ def render():
     frameworks = [FAMILY_NOTES[lane][0] for lane in lane_models]
     classification = CLASSIFICATION.format(frameworks=", ".join(frameworks[:-1]) + ", or " + frameworks[-1])
     guide = ["# Binary adsorption models", "",
-             f"{len(rows)} workflows for {n_models} models in {len(lane_models)} families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.", "",
+             f"{len(rows)} workflows for {n_models} models in {WORDS.get(len(lane_models), len(lane_models))} families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.", "",
              classification, "",
              f"![{FAMILY_FIGURE_ALT}](assets/model-families.svg)", ""]
     for lane, groups in lane_models.items():

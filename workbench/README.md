@@ -2,7 +2,7 @@
 
 This folder holds the source of the MixIsoBench workbench. The workbench is a browser page that fits the mixture workflows to two pure isotherms, screens the workflows, draws the loading surfaces and ranks the workflows against binary reference loadings. The screen tests the thermodynamic consistency of each workflow: the pure-component limits, the stability of the response matrix and the symmetry that the Gibbs adsorption equation requires. The **Thermodynamic consistency** sheet of the page explains these tests.
 
-The page is one HTML file. It runs the Python package `mixture_isotherms` in the browser with [Pyodide](https://pyodide.org), so the fits and the scores are those of `mixisobench predict`. For the use of the page, see the [workbench guide](../docs/workbench.md).
+The page is one HTML file. It runs the Python package `mixture_isotherms` in the browser with [Pyodide](https://pyodide.org), so the fits and the scores are those of `mixisobench predict`. For the use of the page, see the [workbench guide](../docs/guides/workbench.md).
 
 ## Folders
 

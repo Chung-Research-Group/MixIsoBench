@@ -20,10 +20,10 @@ The folders [guides](guides/README.md), [models](models/README.md) and [literatu
 
 | Document | What you find there |
 | --- | --- |
-| [Workbench](guides/workbench.md) | The browser app: how to start it, the input tables, AIF files, the views, the temperature fit and the heat of adsorption, and how to select a workflow without binary data. |
+| [Workbench](guides/workbench.md) | The workbench in your browser: how to start it, the input tables, AIF files, the views, the temperature fit and the heat of adsorption, and how to select a workflow without binary data. |
 | [Composed workflows and the symmetry test](guides/composer.md) | A pure isotherm for each gas with a mixture rule and a fit, the composed IDs, and the test of the Gibbs adsorption equation in the screen. |
 | [Paper benchmark](guides/paper-benchmark.md) | How to rank, replay and verify the saved CO₂/CH₄ benchmark from its Supplementary Data 1 archive. |
-| [Streamlit app](../app/README.md) | A local Streamlit app with the same workflow IDs: installation, the synthetic example, CSV uploads and its test. |
+| [Streamlit demo](../app/README.md) | A local Streamlit demo with the same workflow IDs: installation, the synthetic example, CSV uploads and its test. |
 
 ## Understand the screen and the consensus
 
@@ -38,7 +38,7 @@ Each model note gives the equations, the inputs and the check against the source
 
 | Document | What you find there |
 | --- | --- |
-| [Binary adsorption models](workflows.md) | All workflows by model family, with the source paper of each model, the attributes across families and notes on the inputs. `tools/render_catalog.py` writes this file from the [workflow CSV](../src/mixture_isotherms/data/workflows.csv). |
+| [Binary adsorption models](workflows.md) | All workflows by model family, with the source paper of each model, the attributes across families and notes on the inputs. [`tools/render_catalog.py`](../tools/README.md) writes this file from the [workflow CSV](../src/mixture_isotherms/data/workflows.csv). |
 | [Site and occupancy models](models/site-models.md) | 30 workflows: extended Langmuir, LRC, competitive Toth, BET, dual-site pairings (aligned, crossed, EES, sequential), size-corrected forms, multisite Langmuir, IAST with Sips and segregated models, and the Python interface. |
 | [Wilkins workflow](models/wilkins.md) | Workflow 67 (`Wilkins_selected`): selection of the pure forms, site pairing, loading ranges for an unresolved pairing, pairing from binary calibration, and the F-200 example. |
 | [RAST with Margules activities](models/rast-margules.md) | Workflows 55 and 62 (fitted spreading-pressure damping), 68 and 69 (composition-only activities) and 70 (damping from the pure saturation capacities). All five fit binary calibration data and compare both gas loadings at held-out states. |
@@ -64,6 +64,7 @@ These calculators are not workflows in the registry. Each calculator has its own
 | [Grant–Manes](models/grant-manes.md) | Adsorption potential for vapour mixtures, its JSON input and the BPL carbon example. |
 | [Wet activated carbon](models/wet-carbon.md) | The Okazaki model for solvent and water vapour, and its CSV inputs. |
 | [Prehydrated 13X](models/prehydrated-13x.md) | CO₂ uptake on zeolite 13X with a known initial water loading. |
+| [OFAST example](../examples/special/ofast/README.md) | OFAST for a flexible framework: the inputs of each phase and the stable phase of MIL-53(Al) with CO₂ and CH₄. |
 
 ## Read the literature survey
 
@@ -76,6 +77,13 @@ These calculators are not workflows in the registry. Each calculator has its own
 | [Second search screen](literature/second-search-screen.csv) | CSV, the papers of the second search: DOI, year, authors, title, how the search found it and whether it is in the catalogue. |
 | [Title follow-up](literature/title-followup.csv) | CSV, 136 titles: the title screen and the later equation checks. |
 | [Hamid–Chen reference screen](literature/hamid-reference-screen.csv) | CSV, each reference position of the two 2024 Hamid–Chen papers with its role and DOI. |
+
+## Change the workbench or the catalogue
+
+| Document | What you find there |
+| --- | --- |
+| [Workbench source](../workbench/README.md) | The React source of the workbench: its folders, how the page loads the Python package, the development server and the build of the page. |
+| [Tools](../tools/README.md) | `render_catalog.py`: writes the model index of the README and this `workflows.md` from the workflow CSV, and checks that they agree with it. |
 
 ## Figures and logo
 
