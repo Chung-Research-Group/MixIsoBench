@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Chem } from "../charts/MathText.jsx";
+import { Chem } from "../../charts/MathText.jsx";
 
 const FIGURES = "https://ndownloader.figshare.com/files/60275904";
 const TYPES = [["unknown", "Unclassified"], ["I", "Type I"], ["II", "Type II"], ["III", "Type III"]];
@@ -41,7 +41,7 @@ function Field({ label, value, options, onChange, disabled = false }) {
   );
 }
 
-export default function WilkinsView({ inputs, onChange, names, evaluate, runtime, onSave, info, temperature, onTemperature, onApply, onData }) {
+export default function WilkinsSheet({ inputs, onChange, names, evaluate, runtime, onSave, info, temperature, onTemperature, onApply, onData }) {
   const [answer, setAnswer] = useState(null);
   const [error, setError] = useState("");
   const name1 = names?.[0] || "Component 1";

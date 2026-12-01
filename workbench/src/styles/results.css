@@ -1,4 +1,4 @@
-/* Styles of the Screen, Consensus, Ranking, Surface and Diagrams views. The shared styles are in ../styles.css. */
+/* Styles of the Screen, Consensus, Ranking, Surface and Diagrams views. The shared styles are in base.css. */
 
 /* The heading of a second part of a view, with its control on the same line. */
 .section-bar{margin:20px 0 8px;align-items:center}

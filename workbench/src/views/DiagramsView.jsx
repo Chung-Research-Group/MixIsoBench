@@ -1,7 +1,7 @@
 import LineChart from "../charts/LineChart.jsx";
 import { COLORS, COMPARE } from "../charts/scales.js";
-import { fin, halfGap, num, selectivity } from "../format.js";
-import { Switch, Term } from "../ui.jsx";
+import { fin, halfGap, num, selectivity } from "../shared/format.js";
+import { Switch, Term } from "../shared/ui.jsx";
 
 const STYLES = COMPARE;
 const fraction = (q1, q2) => (fin(q1) && fin(q2) && q1 + q2 > 0 ? q1 / (q1 + q2) : NaN);

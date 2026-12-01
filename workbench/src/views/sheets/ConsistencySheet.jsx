@@ -1,4 +1,4 @@
-import { Sheet } from "../ui.jsx";
+import { Sheet } from "../../shared/ui.jsx";
 
 // An explanation of the three thermodynamic consistency conditions and of the tests of the screen.
 // The full text is docs/thermodynamic-consistency.md in the repository.
@@ -14,7 +14,7 @@ function Eq({ children }) {
   return <p className="guide-eq math">{children}</p>;
 }
 
-export default function Consistency({ repository, onClose }) {
+export default function ConsistencySheet({ repository, onClose }) {
   return (
     <Sheet id="consistency-guide" title="Thermodynamic consistency" onClose={onClose}>
       <div className="guide">

@@ -1,6 +1,6 @@
-import DATA_ENTRIES from "../glossary-data.js";
-import { GLOSSARY } from "../glossary.js";
-import { Sheet } from "../ui.jsx";
+import DATA_ENTRIES from "../../help/glossary-data.js";
+import { GLOSSARY } from "../../help/glossary.js";
+import { Sheet } from "../../shared/ui.jsx";
 
 // The Help sheet lists the entries below the view that uses them. An entry with no place here goes to
 // Data if it is in glossary-data.js, and to General if not, so that the sheet shows each entry.
@@ -21,12 +21,13 @@ function groups() {
   return GROUPS.map(([title, keys]) => [title, [...keys.filter((key) => GLOSSARY[key]), ...rest.filter((key) => home(key) === title)]]).filter(([, keys]) => keys.length);
 }
 
-export default function About({ config, runtime, onClose, onGuide }) {
+export default function HelpSheet({ config, runtime, onClose, onGuide }) {
   return (
     <Sheet id="help" title="Help" onClose={onClose}>
       <p className="help-intro">
-        The page runs the MixIsoBench package in this browser tab. The fits and scores are those of <code>mixisobench predict</code>. Your tables stay in the browser. Click a word with a dotted line on the page to read its entry.
-        {onGuide ? <>{" "}<button type="button" className="text-button" id="help-consistency" onClick={onGuide}>Thermodynamic consistency of the models</button> explains the tests of the screen.</> : null}
+        The page runs the MixIsoBench package in this browser tab. The fits and scores are those of <code>mixisobench predict</code>. Your tables stay in the browser. The screen tests the thermodynamic consistency of each workflow. It tests the pure-component limits, the stability of the response matrix and the symmetry that the Gibbs adsorption equation requires.
+        {onGuide ? <>{" "}<button type="button" className="text-button" id="help-consistency" onClick={onGuide}>Thermodynamic consistency of the models</button> explains these tests.</> : null}{" "}
+        Click a word with a dotted line on the page to read its entry.
       </p>
       {groups().map(([title, keys]) => (
         <section key={title} className="help-group" data-group={title.toLowerCase()}>

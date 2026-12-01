@@ -2,9 +2,9 @@ import { useMemo, useState } from "react";
 import HeatMap, { MapKey } from "../charts/HeatMap.jsx";
 import LineChart from "../charts/LineChart.jsx";
 import { COLORS, STOPS } from "../charts/scales.js";
-import { fin, halfGap, num, pct, selectivity } from "../format.js";
-import { Disclosure, Segmented, Switch, Term } from "../ui.jsx";
 import { Chem } from "../charts/MathText.jsx";
+import { fin, halfGap, num, pct, selectivity } from "../shared/format.js";
+import { Disclosure, Segmented, Switch, Term } from "../shared/ui.jsx";
 
 // Text of the status codes of a grid state. Code 1: a prediction from a pure fugacity outside the measured range.
 const STATUS = ["", "Outside pure range", "No prediction", "No prediction", "Selection pending"];

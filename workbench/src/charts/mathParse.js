@@ -1,6 +1,6 @@
 // Chart text as LaTeX writes it. A plain label string becomes a list of runs: upright text, italic variables,
 // subscripts and superscripts. MathText.jsx draws the runs. This file has no React, so that a test can call it.
-import { formulaParts } from "../format.js";
+import { formulaParts } from "../shared/format.js";
 
 export const MINUS = "−";
 // Size of a subscript or a superscript, and the shift of its baseline, in em of the text size. The values are those of TeX.

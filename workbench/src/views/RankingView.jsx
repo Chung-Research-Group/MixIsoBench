@@ -1,10 +1,10 @@
 import { useState } from "react";
 import LineChart from "../charts/LineChart.jsx";
 import { COLORS } from "../charts/scales.js";
-import { fin, num, screenReason } from "../format.js";
-import { Disclosure, Empty, Segmented, Tag, Term } from "../ui.jsx";
 import { Chem } from "../charts/MathText.jsx";
-import { Num, RowPick, SortTh, pctValue, sortRows, useKeepInView, useSort } from "./ScreenView.jsx";
+import { fin, num, screenReason } from "../shared/format.js";
+import { Num, RowPick, SortTh, pctValue, sortRows, useKeepInView, useSort } from "../shared/table.jsx";
+import { Disclosure, Empty, Segmented, Tag, Term } from "../shared/ui.jsx";
 
 const DOWNLOADS = [["predictions.csv", "predictions_csv"], ["scores.csv", "scores_csv"], ["comparison.csv", "comparison_csv"]];
 

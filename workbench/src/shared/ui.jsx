@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { GLOSSARY } from "./glossary.js";
+import { GLOSSARY } from "../help/glossary.js";
 
 // A word that opens its explanation in a bubble. Click the word; click elsewhere or press Escape to close.
 // ``note`` is a sentence about this one item, shown before the general entry.

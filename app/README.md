@@ -1,6 +1,12 @@
-# MixIsoBench local workbench
+# Streamlit demo
 
-From a checkout of MixIsoBench, install the package and browser dependencies in the same Python environment. Then run
+This folder holds a small local app for MixIsoBench, made with Streamlit. The app calls the same function as `mixisobench predict`. It fits the selected workflows to two pure isotherms, predicts the binary loadings at the states of a table and shows the results in your browser.
+
+For the full browser app, use the workbench (`mixisobench app`). Its screen tests the thermodynamic consistency of each workflow: the pure-component limits, the stability of the response matrix and the symmetry that the Gibbs adsorption equation requires. The table below gives the differences.
+
+## Run the demo
+
+From the repository root:
 
 ```bash
 python -m pip install -e .
@@ -8,15 +14,34 @@ python -m pip install -r app/requirements.txt
 python -m streamlit run app/workbench.py --server.address=127.0.0.1 --browser.gatherUsageStats=false
 ```
 
-Open the localhost address printed by Streamlit. Select **Synthetic example** and **Calculate predictions**. The example uses nine binary calibration compositions and seven separate evaluation compositions at 300 K and 1 bar. All four example input CSVs can be downloaded. The two-site generating equation and parameters appear in `demo.py`.
+Open the local address that Streamlit prints.
 
-Select generalized BET to upload first-layer parameters and composition-specific dew points. The [anatase example](../examples/special/gbet_anatase) provides files for an O₂/N₂ mixture. The spreading-pressure-dependent adsorption NRTL and ordinary UNIQUAC routes accept their independent vacancy capacity and molecular structure parameters, respectively.
+## Use the demo
 
-For a material of interest, select **Upload CSV files**. Supply two pure-component isotherms at the evaluation temperature and a table of mixture pressures and gas compositions. Binary-fitted models also need a separate calibration table. Input columns, units and the ideal-gas convention are shown in the app. Enter physical molecular-area ratios to evaluate the Chen forms. The catalog uses the same workflow IDs as the CLI.
+1. Select the input data:
+   - **Synthetic example**: two Langmuir sites, components A and B, 300 K and 1 bar. Nine binary compositions are for the calibration and seven other compositions are for the evaluation. `demo.py` gives the equation and the parameters. You can download the four input tables. The example shows how the app works. It gives no experimental evidence about the models.
+   - **Upload CSV files**: two pure isotherms at the evaluation temperature and a table of mixture states (pressure and gas composition). The binary-fitted workflows also need a separate calibration table. The app shows the columns and the units.
+2. Select the workflows. The workflow IDs are the same as in the command line tool.
+3. Give the additional inputs that the app asks for. Some workflows need them: the molecular-area ratios of the Chen forms, a gBET file with the first-layer parameters and the dew points (the [anatase example](../examples/special/gbet_anatase/README.md) has one), the reference vacancy capacity of SPD-aNRTL, the UNIQUAC volume and surface parameters, the CAMT site capacity, or a Wilkins assessment (optional).
+4. Select **Calculate predictions**.
 
-Select a temperature, pressure and quantity to compare component loadings or adsorbed mole fractions. The detailed table and prediction CSV retain solver failures, missing inputs and extrapolation flags. The Talu SPD fit requires component-resolved calibration at four or more distinct binary compositions of one isobar, and produces adsorbed mole fractions on that isobar. The app reports loading errors when the evaluation table supplies held-out loadings. The synthetic example illustrates the interface; it supplies no experimental evidence about the models.
+The plot shows a component loading or an adsorbed mole fraction against the gas mole fraction, at the temperature and pressure that you select. The table and the prediction CSV keep the status of each row: solver failures, missing inputs and extrapolation. If the evaluation table has reference loadings, the app also shows the loading errors on the common held-out states. The Talu SPD fit needs component-resolved calibration at four or more different binary compositions on one isobar. It gives adsorbed mole fractions on that isobar only.
 
-To run the browser smoke test and compare the example CSV byte-for-byte with the CLI output:
+## Demo and browser workbench
+
+| | Streamlit demo (`app/`) | Browser workbench (`mixisobench app`) |
+| --- | --- | --- |
+| Where it runs | A local Python process with Streamlit | The browser, with Pyodide. One HTML file, no server. |
+| What it calculates | The predictions of `mixisobench predict` at the states of a table, and the errors against reference loadings | Fits, loading surfaces on a grid, the screen, the consensus of the model forms and the ranking against binary data |
+| Thermodynamic consistency | No test | The screen tests each workflow: the pure-component limits, the stability of the response matrix and the symmetry that the Gibbs adsorption equation requires |
+| Additional inputs | Dew points for gBET, UNIQUAC parameters and the other inputs in step 3 | Some of these inputs only. The command line tool takes all of them. |
+| Installation | Streamlit and its dependencies | Nothing in addition to MixIsoBench |
+
+See the [workbench guide](../docs/workbench.md) for the browser workbench.
+
+## Test the demo
+
+The test runs the app without a browser. It also makes sure that the predictions of the app are byte for byte the same as the CLI output. Install Streamlit first (see above), then run:
 
 ```bash
 python -m pip install -e ".[test]"

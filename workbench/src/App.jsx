@@ -1,17 +1,18 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createEngine, offerDesktopInstall, saveText } from "./engine.js";
-import { pct, screenReason, shortForm } from "./format.js";
-import Mark from "./Mark.jsx";
-import { Empty, ModelLink, Segmented, Sheet, Tag, Term } from "./ui.jsx";
-import About from "./views/About.jsx";
-import Consistency from "./views/Consistency.jsx";
+import { createEngine } from "./python/engine.js";
+import { pct, screenReason, shortForm } from "./shared/format.js";
+import { offerDesktopInstall, saveText } from "./shared/host.js";
+import Mark from "./shared/Mark.jsx";
+import { Empty, ModelLink, Segmented, Sheet, Tag, Term } from "./shared/ui.jsx";
 import ConsensusView from "./views/ConsensusView.jsx";
 import DataView from "./views/DataView.jsx";
 import DiagramsView from "./views/DiagramsView.jsx";
 import RankingView from "./views/RankingView.jsx";
 import ScreenView from "./views/ScreenView.jsx";
 import SurfaceView from "./views/SurfaceView.jsx";
-import WilkinsView, { initialWilkinsInputs } from "./views/WilkinsView.jsx";
+import ConsistencySheet from "./views/sheets/ConsistencySheet.jsx";
+import HelpSheet from "./views/sheets/HelpSheet.jsx";
+import WilkinsSheet, { initialWilkinsInputs } from "./views/sheets/WilkinsSheet.jsx";
 
 const VIEWS = [
   ["data", "Data"],
@@ -581,7 +582,7 @@ export default function App({ config }) {
       <TabBar view={view} onGo={go} progress={barProgress} />
       <main className="content" id={"view-" + view}>
         {view === "data" ? (
-          <DataView tfit={tfit} onTfit={setTfit} tref={tref} onTref={setTref} files={files} names={names} onFile={onFile} onSave={save} examples={config.examples} example={example} onExample={onExample} onClear={onClear} areas={areas} onAreas={setAreas} session={session} dataError={dataError} selected={selected} onSelect={setSelected} grid={grid} onGrid={onGrid} onRun={run} onStop={stopRun} canRun={canRun} runNote={runNote} progress={progress} runError={runError} onWilkins={() => editWilkins(chosenWilkinsT)} onClearWilkins={appliedWilkins ? () => { setSession(null); resetWilkins(); } : null} composerOptions={composerOptions} onCompose={runtime.ready && session ? compose : null} />
+          <DataView tfit={tfit} onTfit={setTfit} tref={tref} onTref={setTref} files={files} names={names} onFile={onFile} onSave={save} examples={config.examples} example={example} onExample={onExample} onClear={onClear} areas={areas} onAreas={setAreas} session={session} dataError={dataError} selected={selected} onSelect={setSelected} grid={grid} onGrid={onGrid} onRun={run} onStop={stopRun} canRun={canRun} runNote={runNote} progress={progress} runError={runError} onWilkins={() => editWilkins(chosenWilkinsT)} onClearWilkins={appliedWilkins ? () => { setSession(null); resetWilkins(); } : null} composerOptions={composerOptions} onCompose={runtime.ready && session ? compose : null} onGuide={() => setGuide(true)} />
 
         ) : !report ? (
           needRun
@@ -618,13 +619,13 @@ export default function App({ config }) {
       </main>
       {wilkinsOpen ? (
         <Sheet id="wilkins-sheet" title="Wilkins DSBET: fit and pairing options for Wilkins_selected" wide onClose={() => setWilkinsOpen(false)}>
-          <WilkinsView inputs={wilkins} onChange={setWilkins} names={info ? names2 : null}
+          <WilkinsSheet inputs={wilkins} onChange={setWilkins} names={info ? names2 : null}
             evaluate={evaluateWilkins} runtime={runtime} onSave={save} info={info} temperature={chosenWilkinsT}
             onTemperature={editWilkins} onApply={applyWilkins} onData={() => { setWilkinsOpen(false); go("data"); }} />
         </Sheet>
       ) : null}
-      {about ? <About config={config} runtime={runtime} onClose={() => setAbout(false)} onGuide={() => { setAbout(false); setGuide(true); }} /> : null}
-      {guide ? <Consistency repository={config.repository} onClose={() => setGuide(false)} /> : null}
+      {about ? <HelpSheet config={config} runtime={runtime} onClose={() => setAbout(false)} onGuide={() => { setAbout(false); setGuide(true); }} /> : null}
+      {guide ? <ConsistencySheet repository={config.repository} onClose={() => setGuide(false)} /> : null}
       {copy ? (
         <Sheet title={copy.filename} onClose={() => setCopy(null)}>
           <textarea className="copy-text" readOnly aria-label={copy.filename} value={copy.text} />

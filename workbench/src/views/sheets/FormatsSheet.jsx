@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Tag } from "../ui.jsx";
+import { Tag } from "../../shared/ui.jsx";
 
 // The layout of each table that the page reads. The samples and the templates are rows of the synthetic example.
 export const TABLES = [
@@ -45,7 +45,7 @@ export const TABLES = [
   },
 ];
 
-export default function Formats({ onSave, onClose }) {
+export default function FormatsSheet({ onSave, onClose }) {
   const close = useRef(null);
   const latest = useRef(onClose);
   useEffect(() => {

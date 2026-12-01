@@ -1,5 +1,5 @@
 /* Styles of the frame: the header, the tabs, the states of the page (loading, empty, error) and the dialogs.
-   Below them are the styles of the Consensus and Ranking views and the Help sheet. The shared styles are in ../styles.css. */
+   Below them are the styles of the Consensus and Ranking views and the Help sheet. The shared styles are in base.css. */
 
 /* Header. The brand bar, then the selected workflow: the selection and the model on the left, the four scores on the right. */
 .top{background:var(--surface)}

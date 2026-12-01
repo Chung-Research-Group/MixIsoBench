@@ -1,10 +1,10 @@
 import { useState } from "react";
 import HeatMap from "../charts/HeatMap.jsx";
 import { STOPS } from "../charts/scales.js";
-import { fin, num, pct, screenReason } from "../format.js";
-import { Disclosure, NumberField, Segmented, Tag, Term } from "../ui.jsx";
 import { Chem } from "../charts/MathText.jsx";
-import { Num, RowPick, pctValue, useKeepInView } from "./ScreenView.jsx";
+import { fin, num, pct, screenReason } from "../shared/format.js";
+import { Num, RowPick, pctValue, useKeepInView } from "../shared/table.jsx";
+import { Disclosure, NumberField, Segmented, Tag, Term } from "../shared/ui.jsx";
 
 // The smallest and the largest value of a list, as one text.
 const range = (values, show) => {
