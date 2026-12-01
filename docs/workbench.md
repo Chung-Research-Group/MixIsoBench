@@ -73,7 +73,7 @@ The page shows what the reader changed. **Save as CSV** writes the table that th
 
 **Data.** Load the tables, select the workflows and select **Run**. The default selection is the workflows that need only the pure isotherms. **Run** fits the workflows, calculates the surfaces and, if binary states are loaded, scores them. Each temperature has its own fits, thus the time of a run increases with the number of temperatures. The default pressure range is the range that the two pure isotherms cover at each selected temperature. If the binary states have six pressures or fewer, the grid also contains these pressures. The name of a model form is a link to the paper that first gave the model.
 
-A greyed workflow does not have all its inputs. Its tag shows the input that is necessary:
+A greyed workflow does not have all its inputs. The list names the missing input under the workflow ID, and the tag shows the kind of input. The filter box above the list finds a workflow by ID, model form, fit or family.
 
 | Tag | Necessary input |
 | --- | --- |
