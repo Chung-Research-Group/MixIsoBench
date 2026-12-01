@@ -111,7 +111,62 @@ function WorkflowCheck({ c, checked, sites, onToggle }) {
   );
 }
 
-export default function DataView({ tfit, onTfit, tref, onTref, files, names, onFile, onSave, examples, example, onExample, onClear, areas, onAreas, session, dataError, selected, onSelect, grid, onGrid, onRun, onStop, canRun, runNote, progress, runError, onWilkins, onClearWilkins }) {
+// The composer: a pure isotherm for each gas, a mixture rule and a fit make one workflow. A combination that is a
+// registered workflow selects that workflow. A new combination joins the list under Composed workflows.
+function Composer({ options, onCompose, names }) {
+  const [rule, setRule] = useState("IAST");
+  const [pure, setPure] = useState(["DSL", "L"]);
+  const [fit, setFit] = useState("free");
+  const [note, setNote] = useState(null);
+  if (!options) return null;
+  const spec = options.rules.find((r) => r.key === rule) || options.rules[0];
+  const label = (list, key) => (list.find((x) => x.key === key) || { label: key }).label;
+  const pick = (next) => {
+    const r = options.rules.find((x) => x.key === next);
+    setRule(next);
+    setPure((p) => p.map((v) => (r.pure.includes(v) ? v : r.pure[0])));
+    setFit((f) => (r.fits.includes(f) ? f : r.fits[0]));
+    setNote(null);
+  };
+  const add = async () => {
+    try {
+      const entry = await onCompose({ rule, pure_1: pure[0], pure_2: pure[1], fit });
+      setNote({ ok: true, text: entry.registered ? `This combination is the registered workflow ${entry.workflow}. It is selected.` : `${entry.workflow} is in the list under Composed workflows and is selected.` });
+    } catch (err) {
+      setNote({ ok: false, text: err.message });
+    }
+  };
+  return (
+    <div className="composer" id="composer">
+      <div className="view-controls">
+        <label className="field">
+          <span><Term id="composer">Mixture rule</Term></span>
+          <select id="composer-rule" value={rule} onChange={(e) => pick(e.target.value)}>
+            {options.rules.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
+          </select>
+        </label>
+        {[0, 1].map((g) => (
+          <label className="field" key={g}>
+            <span>Pure isotherm, <Chem text={names[g]} /></span>
+            <select id={`composer-pure-${g + 1}`} value={pure[g]} disabled={spec.pure.length < 2} onChange={(e) => { setPure((p) => p.map((v, i) => (i === g ? e.target.value : v))); setNote(null); }}>
+              {spec.pure.map((k) => <option key={k} value={k}>{label(options.pure, k)}</option>)}
+            </select>
+          </label>
+        ))}
+        <label className="field">
+          <span>Fit</span>
+          <select id="composer-fit" value={fit} disabled={spec.fits.length < 2} onChange={(e) => { setFit(e.target.value); setNote(null); }}>
+            {spec.fits.map((k) => <option key={k} value={k}>{label(options.fits, k)}</option>)}
+          </select>
+        </label>
+        <button type="button" className="button" id="composer-add" onClick={add}>Add and select</button>
+      </div>
+      {note ? <p className={note.ok ? "list-caption" : "error"} id="composer-note" aria-live="polite">{note.text}</p> : null}
+    </div>
+  );
+}
+
+export default function DataView({ tfit, onTfit, tref, onTref, files, names, onFile, onSave, examples, example, onExample, onClear, areas, onAreas, session, dataError, selected, onSelect, grid, onGrid, onRun, onStop, canRun, runNote, progress, runError, onWilkins, onClearWilkins, composerOptions, onCompose }) {
   const info = session && session.info;
   const [choice, setChoice] = useState(examples[0].id);
   const [axes, setAxes] = useState("lin");
@@ -122,7 +177,7 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
   const catalog = session ? session.catalog : [];
 
   // The families in the order of the engine (the order of their first model; the control is last).
-  const familyOf = (c) => (c.control ? "Control" : c.family);
+  const familyOf = (c) => (c.control ? "Control" : c.composed ? "Composed workflows" : c.family);
   const families = new Map();
   for (const c of catalog) {
     if (!families.has(familyOf(c))) families.set(familyOf(c), []);
@@ -373,6 +428,11 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
             {!shown.length ? <p className="wf-none">No workflow matches the filter.</p> : null}
             {areasFamily === null ? areaRow : null}
           </Disclosure>
+          {onCompose ? (
+            <Disclosure id="compose" label="Compose a workflow" summary="A pure isotherm for each gas, a mixture rule and a fit">
+              <Composer options={composerOptions} onCompose={onCompose} names={info ? [info.labels.component_1, info.labels.component_2] : ["gas 1", "gas 2"]} />
+            </Disclosure>
+          ) : null}
         </section>
       ) : null}
 

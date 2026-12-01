@@ -195,7 +195,8 @@ export default function App({ config }) {
   const [wf, setWf] = useState(null);
   const [source, setSource] = useState("workflow");
   const [pick, setPick] = useState([0, 0]);
-  const [screen, setScreen] = useState({ factor: 2, floor: 1, nrmse_limit: false, uncertainty: [10, 10] });
+  const [screen, setScreen] = useState({ factor: 2, floor: 1, nrmse_limit: false, uncertainty: [10, 10], gibbs_check: false, composed_votes: false });
+  const [composerOptions, setComposerOptions] = useState(null);
   const [overrides, setOverrides] = useState({});
   const [view, setView] = useState(viewFromHash);
   const [progress, setProgress] = useState(null);
@@ -241,6 +242,20 @@ export default function App({ config }) {
     }
     window.scrollTo(0, 0);
   }, []);
+
+  // The parts of the composer. They do not depend on the data.
+  useEffect(() => {
+    if (!runtime.ready || composerOptions) return;
+    engine.current.call("composer_options", {}).then(setComposerOptions).catch(() => setComposerOptions(null));
+  }, [runtime.ready, composerOptions]);
+
+  // Make a composed workflow, add it to the list and select it. A registered combination selects that workflow.
+  const compose = async (parts) => {
+    const entry = await engine.current.call("compose", parts);
+    setSession((s) => (s && !s.catalog.some((c) => c.workflow === entry.workflow) ? { ...s, catalog: [...s.catalog, entry] } : s));
+    setSelected((previous) => new Set([...previous, entry.workflow]));
+    return entry;
+  };
 
   // Open a session whenever the tables or the area ratios change.
   useEffect(() => {
@@ -564,7 +579,7 @@ export default function App({ config }) {
       <TabBar view={view} onGo={go} progress={barProgress} />
       <main className="content" id={"view-" + view}>
         {view === "data" ? (
-          <DataView tfit={tfit} onTfit={setTfit} tref={tref} onTref={setTref} files={files} names={names} onFile={onFile} onSave={save} examples={config.examples} example={example} onExample={onExample} onClear={onClear} areas={areas} onAreas={setAreas} session={session} dataError={dataError} selected={selected} onSelect={setSelected} grid={grid} onGrid={onGrid} onRun={run} onStop={stopRun} canRun={canRun} runNote={runNote} progress={progress} runError={runError} onWilkins={() => editWilkins(chosenWilkinsT)} onClearWilkins={appliedWilkins ? () => { setSession(null); resetWilkins(); } : null} />
+          <DataView tfit={tfit} onTfit={setTfit} tref={tref} onTref={setTref} files={files} names={names} onFile={onFile} onSave={save} examples={config.examples} example={example} onExample={onExample} onClear={onClear} areas={areas} onAreas={setAreas} session={session} dataError={dataError} selected={selected} onSelect={setSelected} grid={grid} onGrid={onGrid} onRun={run} onStop={stopRun} canRun={canRun} runNote={runNote} progress={progress} runError={runError} onWilkins={() => editWilkins(chosenWilkinsT)} onClearWilkins={appliedWilkins ? () => { setSession(null); resetWilkins(); } : null} composerOptions={composerOptions} onCompose={runtime.ready && session ? compose : null} />
 
         ) : !report ? (
           needRun

@@ -105,6 +105,8 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
   const order = new Map(report.table.map((t, i) => [t.workflow, i]));
   const value = { order: (t) => order.get(t.workflow), n1: (t) => t.nrmse[0], n2: (t) => t.nrmse[1] }[sort[0]];
   const rows = sortRows(report.table, value, sort[1]);
+  const nAsym = report.table.filter((t) => t.n_asymmetric > 0).length;
+  const nComposed = report.table.filter((t) => t.composed).length;
   return (
     <div className="view">
       <div className="view-controls screen-bar">
@@ -117,7 +119,7 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
             <button type="button" className="text-button" id="fit-parameters" title="The fitted parameters of every workflow, as JSON" onClick={onDownloadParameters}>Fit parameters</button>
           </span>
         ) : null}
-        <Disclosure id="screen-limits" label="Limits" summary={(screen.nrmse_limit ? `NRMSE limit on, factor ${screen.factor}, floor ${screen.floor}%` : "NRMSE limit off") + (manual ? `, ${manual} manual ${manual > 1 ? "choices" : "choice"}` : "")}>
+        <Disclosure id="screen-limits" label="Limits" summary={(screen.nrmse_limit ? `NRMSE limit on, factor ${screen.factor}, floor ${screen.floor}%` : "NRMSE limit off") + (screen.gibbs_check ? ", symmetry test on" : "") + (manual ? `, ${manual} manual ${manual > 1 ? "choices" : "choice"}` : "")}>
           <Switch id="screen-nrmse-limit" label="Exclude by pure-fit NRMSE" checked={!!screen.nrmse_limit} onChange={(on) => onScreen({ nrmse_limit: on })} />
           <NumberField label={<Term id="limit">NRMSE factor</Term>} value={screen.factor} min={0} step={0.5} onCommit={(v) => parseFloat(v) >= 0 && onScreen({ factor: parseFloat(v) })} width={84} />
           <NumberField label={<Term id="limit">NRMSE floor (%)</Term>} value={screen.floor} min={0} step={0.25} onCommit={(v) => parseFloat(v) >= 0 && onScreen({ floor: parseFloat(v) })} width={84} />
@@ -131,6 +133,11 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
               "No workflow has a pure fit, so the screen has no limit."
             )}
           </p>
+          <Switch id="screen-gibbs" label={<>Exclude if the <Term id="symmetry">response matrix is not symmetric</Term></>} checked={!!screen.gibbs_check} onChange={(on) => onScreen({ gibbs_check: on })} />
+          <p className="limit-line" id="screen-symmetry-line">
+            {nAsym} of {report.table.length} workflows fail the symmetry test at one tested state or more.{screen.gibbs_check ? "" : " The test is off: it excludes no workflow."}
+          </p>
+          {nComposed ? <Switch id="screen-composed-votes" label={<><Term id="composed">Composed workflows</Term> vote in the consensus</>} checked={!!screen.composed_votes} onChange={(on) => onScreen({ composed_votes: on })} /> : null}
           {manual ? <button type="button" className="text-button" id="screen-reset" onClick={onResetOverrides}>Reset manual choices</button> : null}
         </Disclosure>
         <Switch
@@ -155,6 +162,7 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
                 <span><Term id="nrmse">Pure-fit NRMSE</Term> (%)</span>
               </th>
               {all ? <th rowSpan={2} className="num"><Term id="outside">Outside pure range</Term></th> : null}
+              {all ? <th rowSpan={2} className="num"><Term id="symmetry">Not symmetric</Term></th> : null}
               {all && across ? <th rowSpan={2} className="num"><Term id="passed">Temperatures passed</Term></th> : null}
               {all && fit === "sites" ? <th rowSpan={2}><Term id="energy">ΔU</Term> (kJ/mol)</th> : null}
               {all && fit === "heat" ? <th rowSpan={2}><Term id="heat" note={`Reference temperature of this run: ${report.reference_temperature} K.`}>ΔH</Term> (kJ/mol)</th> : null}
@@ -175,6 +183,7 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
                   <span className="wf-line">
                     <RowPick id={t.workflow} />
                     {t.workflow === report.representative ? <Tag kind="rep">representative</Tag> : null}
+                    {t.composed ? <Tag><Term id="composed">composed</Term></Tag> : null}
                   </span>
                   {t.workflow === "Wilkins_selected" && report.wilkins_choice?.wilkins_pure_models && <small className="wf-family">
                     {[report.wilkins_choice.wilkins_pure_models, report.wilkins_choice.wilkins_pure_basis, report.wilkins_choice.wilkins_pairing, report.wilkins_choice.wilkins_selection_basis].filter(Boolean).map((x) => String(x).replaceAll("_", " ")).join(", ")}
@@ -185,6 +194,7 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
                 <td className="num">{pctValue(t.nrmse[0])}</td>
                 <td className="num">{pctValue(t.nrmse[1])}</td>
                 {all ? <td className="num">{t.n_extrapolated} / {t.n_states}</td> : null}
+                {all ? <td className="num" title={t.max_asymmetry != null ? `Largest |J12 − J21| / max |J|: ${t.max_asymmetry.toExponential(1)}` : undefined}>{t.n_asymmetric} / {t.n_checked}</td> : null}
                 {all && across ? <td className="num">{passed[t.workflow]} / {across.temperatures.length}</td> : null}
                 {all && fit === "sites" ? <td className="energy">{t.energy ? <Chem text={t.energy.map((sites, c) => `${names[c]} ${sites.map(kj).join(", ")}`).join("; ")} /> : "–"}</td> : null}
                 {all && fit === "heat" ? <td className="energy">{t.heat ? <Chem text={t.heat.delta_h.map((v, c) => `${names[c]} ${kj(v)}`).join("; ")} /> : "–"}</td> : null}

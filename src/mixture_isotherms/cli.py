@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import __version__, aif, heatfit, model_inputs as supplied, temperature
+from . import __version__, aif, composer, heatfit, model_inputs as supplied, temperature
 from .models import fit_pure, predict
 from .gbet_input import read_conditions as read_gbet_conditions
 from .registry import FAMILIES, numbered_workflows
@@ -270,7 +270,9 @@ def read_calibration(path, labels, states):
     return pairs
 
 
-def select_workflows(requested, registry, has_calibration=False):
+def select_workflows(requested, registry, has_calibration=False, available=None):
+    """The workflow IDs to run. A composed ID (see composer.py) is added to ``registry`` and ``available``;
+    a composed ID that equals a registered workflow becomes the registered ID."""
     if not requested:
         allowed = {"portable_model_form", "adaptive_selection"}
         if has_calibration:
@@ -286,10 +288,25 @@ def select_workflows(requested, registry, has_calibration=False):
         raise ValueError("Use the collection selector 'all', 'extended' or 'legacy44' by itself.")
     numbers = {row["row"]: key for key, row in registry.items() if row["row"]}
     selected = [numbers.get(value, value) for value in requested]
+    selected = [add_composed(value, registry, available) if composer.is_composed(value) else value
+                for value in selected]
     unknown = [value for value in selected if value not in registry]
     if unknown:
         raise ValueError(f"Unknown workflow(s) {', '.join(unknown)}. Use 'mixisobench workflows' to list IDs.")
     return list(dict.fromkeys(selected))
+
+
+def add_composed(key, registry, available=None):
+    """Register a composed workflow ID in ``registry`` (and ``available``). Return the ID to run."""
+    rule, pure_1, pure_2, fit = composer.parse(key)
+    target, registered = composer.resolve(rule, pure_1, pure_2, fit)
+    if registered:
+        return target
+    if target not in registry:
+        registry[target] = composer.registry_row(target, registry[composer.RULES[rule]["template"]])
+    if available is not None:
+        available[target] = composer
+    return target
 
 
 def wet_components(labels):
@@ -659,7 +676,7 @@ def run_predictions(args):
         raise ValueError("--vacancy-capacity requires a positive finite capacity in mol/kg")
     available = providers()
     registry = catalog(available)
-    workflows = select_workflows(args.workflow, registry, args.calibration is not None)
+    workflows = select_workflows(args.workflow, registry, args.calibration is not None, available)
     model_inputs = supplied.parse(json.loads(parameters_path.read_text(encoding="utf-8-sig")), labels, T_TOL_K) if parameters_path else {}
     if decision_path:
         if supplied.WILKINS in model_inputs:
@@ -770,7 +787,7 @@ def run_heat(args):
         raise ValueError("--virial requires one a and one b coefficient or more")
     available = providers()
     registry = catalog(available)
-    workflows = select_workflows(args.workflow, registry, args.calibration is not None)
+    workflows = select_workflows(args.workflow, registry, args.calibration is not None, available)
     calibration = read_calibration(args.calibration, labels, [])
     labels["component_1"] = labels["component_1"] or "1"
     labels["component_2"] = labels["component_2"] or "2"
