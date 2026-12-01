@@ -73,11 +73,46 @@ export function Tag({ kind, children }) {
   return <span className={"tag" + (kind ? " tag-" + kind : "")}>{children}</span>;
 }
 
-export function Empty({ title, children }) {
+// A view without content: a title, one or two sentences, and optional parts below them (a progress bar or a button).
+// ``action`` is { label, onClick } for one button. ``tone`` "error" gives the panel the colour of an error.
+export function Empty({ title, children, action, footer, tone }) {
   return (
-    <div className="empty">
+    <div className={"empty" + (tone ? " empty-" + tone : "")} role={tone === "error" ? "alert" : undefined}>
       <p className="empty-title">{title}</p>
       {children ? <p>{children}</p> : null}
+      {footer}
+      {action ? (
+        <button type="button" className="button primary empty-action" onClick={action.onClick}>{action.label}</button>
+      ) : null}
+    </div>
+  );
+}
+
+// A dialog over the page. Escape or a click on the backdrop closes it. The Close button gets the focus when the
+// dialog opens, and the focus goes back to the control that opened it when the dialog closes.
+export function Sheet({ id, title, label, onClose, wide, children }) {
+  const close = useRef(onClose);
+  close.current = onClose;
+  const button = useRef(null);
+  useEffect(() => {
+    const before = document.activeElement;
+    if (button.current) button.current.focus({ preventScroll: true });
+    const onKey = (event) => event.key === "Escape" && close.current();
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      if (before && typeof before.focus === "function" && document.contains(before)) before.focus({ preventScroll: true });
+    };
+  }, []);
+  return (
+    <div className="sheet-backdrop" onClick={(e) => e.target === e.currentTarget && close.current()}>
+      <div className={"sheet" + (wide ? " sheet-wide" : "")} role="dialog" aria-modal="true" aria-label={label || title} id={id}>
+        <div className="sheet-head">
+          <h2>{title}</h2>
+          <button type="button" className="text-button sheet-close" ref={button} onClick={() => close.current()}>Close</button>
+        </div>
+        {children}
+      </div>
     </div>
   );
 }
