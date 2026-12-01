@@ -10,7 +10,7 @@ from mixture_isotherms.wilkins_prediction import SelectionPending, fit_pure_term
 
 
 WF = "Wilkins_selected"
-F200 = Path(__file__).resolve().parents[1] / "examples" / "wilkins" / "f200"
+F200 = Path(__file__).resolve().parents[1] / "examples" / "special" / "wilkins_f200"
 
 
 def tables(name):

@@ -8,7 +8,7 @@ import pytest
 from mixture_isotherms.cli import main
 
 
-EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "gbet_anatase"
+EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "special" / "gbet_anatase"
 
 
 def run(tmp_path, doc, states=None, *extra):

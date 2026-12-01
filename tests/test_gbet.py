@@ -9,7 +9,7 @@ from scipy.optimize import least_squares
 from mixture_isotherms.gbet import GBETDomainError, predict
 
 
-EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "gbet_anatase"
+EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "special" / "gbet_anatase"
 MODEL = dict(capacity_phi_mol_kg=1.8, area_ratios=[0.8, 1.3],
              affinity_bar_inv=[2., 3.], tau_phi=[-.7, .4], tau12=1.2)
 

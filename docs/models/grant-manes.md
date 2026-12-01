@@ -3,7 +3,7 @@
 The Grant–Manes method predicts individual uptakes using a single characteristic curve for the adsorbent. At a given occupied volume, every vapour has the same adsorption potential per unit normal-boiling liquid molar volume. This condition gives the adsorbed mole fractions. The characteristic curve then gives the occupied volume, from which additivity of the component volumes gives the individual amounts. MPTA instead evaluates local fluid densities from an equation of state and a solid potential. [Grant & Manes (1966)](https://doi.org/10.1021/i160020a010) · [Reich, Chapter IV, equations 38–47](https://repository.gatech.edu/bitstreams/98103fc8-9dea-4f09-9930-3b116dbf6221/download)
 
 ```bash
-python -m mixture_isotherms.grant_manes examples/grant_manes/bpl_ethane_ethylene.json
+python -m mixture_isotherms.grant_manes examples/special/grant_manes/bpl_ethane_ethylene.json
 ```
 
 Use the example JSON as the input specification. The Python API is `mixture_isotherms.grant_manes.predict(**state)`.
