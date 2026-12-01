@@ -4,6 +4,7 @@ import { pct, screenReason, shortForm } from "./format.js";
 import Mark from "./Mark.jsx";
 import { Empty, ModelLink, Segmented, Sheet, Tag, Term } from "./ui.jsx";
 import About from "./views/About.jsx";
+import Consistency from "./views/Consistency.jsx";
 import ConsensusView from "./views/ConsensusView.jsx";
 import DataView from "./views/DataView.jsx";
 import DiagramsView from "./views/DiagramsView.jsx";
@@ -202,6 +203,7 @@ export default function App({ config }) {
   const [progress, setProgress] = useState(null);
   const [runError, setRunError] = useState("");
   const [about, setAbout] = useState(false);
+  const [guide, setGuide] = useState(false);
   const [copy, setCopy] = useState(null);
   const [install, setInstall] = useState(null);
   const [example, setExample] = useState(null);
@@ -584,7 +586,7 @@ export default function App({ config }) {
         ) : !report ? (
           needRun
         ) : view === "screen" ? (
-          <ScreenView report={report} across={across} names={names2} wf={wf} onWorkflow={setWf} onDownloadParameters={() => download("fit_parameters.json", "parameters_json", {})} screen={screen} onScreen={(patch) => rescreen({ ...screen, ...patch }, overrides)} overrides={overrides} onOverride={(id, on) => rescreen(screen, { ...overrides, [id]: on })} onResetOverrides={() => rescreen(screen, {})} />
+          <ScreenView report={report} across={across} names={names2} wf={wf} onWorkflow={setWf} onDownloadParameters={() => download("fit_parameters.json", "parameters_json", {})} onGuide={() => setGuide(true)} screen={screen} onScreen={(patch) => rescreen({ ...screen, ...patch }, overrides)} overrides={overrides} onOverride={(id, on) => rescreen(screen, { ...overrides, [id]: on })} onResetOverrides={() => rescreen(screen, {})} />
         ) : view === "surface" ? (
           <SurfaceView report={report} across={across} names={names2} wf={wf} source={source} onSource={setSource} pick={pick} onPick={setPick} refs={refs} gridLog={gridLog} showBand={showBand} onShowBand={setShowBand} onDownloadAll={(every) => download(`all_workflows_${every ? "all_temperatures" : report.temperature + "K"}.csv`, "surfaces_csv", { temperature: every ? null : report.temperature, screen: screenArgs })} onDownload={(every) => download(`surface_${source === "workflow" ? wf : source}_${every ? "all_temperatures" : report.temperature + "K"}.csv`, "surface_csv", { workflow: source === "workflow" ? wf : null, calibrated: source === "calibrated", temperature: every ? null : report.temperature, screen: screenArgs })} />
         ) : view === "diagrams" ? (
@@ -621,7 +623,8 @@ export default function App({ config }) {
             onTemperature={editWilkins} onApply={applyWilkins} onData={() => { setWilkinsOpen(false); go("data"); }} />
         </Sheet>
       ) : null}
-      {about ? <About config={config} runtime={runtime} onClose={() => setAbout(false)} /> : null}
+      {about ? <About config={config} runtime={runtime} onClose={() => setAbout(false)} onGuide={() => { setAbout(false); setGuide(true); }} /> : null}
+      {guide ? <Consistency repository={config.repository} onClose={() => setGuide(false)} /> : null}
       {copy ? (
         <Sheet title={copy.filename} onClose={() => setCopy(null)}>
           <textarea className="copy-text" readOnly aria-label={copy.filename} value={copy.text} />

@@ -5,8 +5,8 @@ import { Sheet } from "../ui.jsx";
 // The Help sheet lists the entries below the view that uses them. An entry with no place here goes to
 // Data if it is in glossary-data.js, and to General if not, so that the sheet shows each entry.
 const GROUPS = [
-  ["Data", ["example", "dashed", "purefit", "tref", "othertemps", "grid", "binary", "areas", "cli"]],
-  ["Screen", ["screen", "nrmse", "limit", "eigenvalue", "outside", "passed", "heat", "energy"]],
+  ["Data", ["example", "dashed", "purefit", "tref", "othertemps", "grid", "binary", "areas", "cli", "composer", "composed"]],
+  ["Screen", ["screen", "nrmse", "limit", "eigenvalue", "symmetry", "outside", "passed", "heat", "energy"]],
   ["Surface", ["maps", "against"]],
   ["Diagrams", ["composition", "selectivity", "spreading"]],
   ["Consensus", ["consensus", "representative", "spread", "distance", "measure"]],
@@ -21,11 +21,12 @@ function groups() {
   return GROUPS.map(([title, keys]) => [title, [...keys.filter((key) => GLOSSARY[key]), ...rest.filter((key) => home(key) === title)]]).filter(([, keys]) => keys.length);
 }
 
-export default function About({ config, runtime, onClose }) {
+export default function About({ config, runtime, onClose, onGuide }) {
   return (
     <Sheet id="help" title="Help" onClose={onClose}>
       <p className="help-intro">
         The page runs the MixIsoBench package in this browser tab. The fits and scores are those of <code>mixisobench predict</code>. Your tables stay in the browser. Click a word with a dotted line on the page to read its entry.
+        {onGuide ? <>{" "}<button type="button" className="text-button" id="help-consistency" onClick={onGuide}>Thermodynamic consistency of the models</button> explains the tests of the screen.</> : null}
       </p>
       {groups().map(([title, keys]) => (
         <section key={title} className="help-group" data-group={title.toLowerCase()}>
