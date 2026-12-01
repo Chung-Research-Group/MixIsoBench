@@ -16,12 +16,22 @@ REPOSITORY = "https://github.com/Chung-Research-Group/MixIsoBench"
 _PLACEHOLDER = "__MIXISOBENCH_CONFIG__"
 
 
+def _python_files(folder, prefix=""):
+    """The .py files below a folder of the package, also in subfolders: (path relative to the package, file)."""
+    for item in folder.iterdir():
+        if item.is_dir():
+            if item.name != "__pycache__":
+                yield from _python_files(item, f"{prefix}{item.name}/")
+        elif item.name.endswith(".py"):
+            yield f"{prefix}{item.name}", item
+
+
 def package_sources():
     """Source files the page needs, keyed by their path below the import root."""
     root = files("mixture_isotherms")
-    sources = {f"mixture_isotherms/{item.name}": item.read_text(encoding="utf-8")
-               for item in sorted(root.iterdir(), key=lambda entry: entry.name)
-               if item.name.endswith(".py") and item.name != "workbench.py"}
+    sources = {f"mixture_isotherms/{name}": item.read_text(encoding="utf-8")
+               for name, item in sorted(_python_files(root), key=lambda entry: entry[0])
+               if name != "workbench.py"}
     sources["mixture_isotherms/data/workflows.csv"] = root.joinpath("data", "workflows.csv").read_text(encoding="utf-8")
     return sources
 
