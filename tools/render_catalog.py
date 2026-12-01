@@ -107,6 +107,17 @@ Equations, inputs and the check against the source for these models: [site and o
 """
 
 
+# Publication months of the first models that share a year with another first model. Ties in a year are broken
+# by the month: Myers and Prausnitz (January 1965) before Cook and Basmadjian (April 1965); Ruthven, Loughlin
+# and Holborow (March 1973) before Lee (December 1973). Sources: the issue dates of the journals (Crossref).
+FIRST_MONTH = {
+    "https://doi.org/10.1002/aic.690110125": 1,
+    "https://doi.org/10.1002/cjce.5450430208": 4,
+    "https://doi.org/10.1016/0009-2509(77)80004-3": 3,
+    "https://doi.org/10.1002/cjce.5450510611": 12,
+}
+
+
 def short_authors(authors):
     """'A, B & C' -> 'A et al.'; one or two authors stay as they are."""
     return authors.split(",")[0] + " et al." if "," in authors else authors
@@ -126,7 +137,8 @@ def render():
         raise SystemExit(f"FAMILY_NOTES does not match the families of the registry: {sorted(missing)}")
     # The families in the order of the registry: the order of the earliest registered model.
     lane_models = {lane: lane_models[lane] for lane in FAMILY_NOTES}
-    first = {lane: min((int(g[2]), short_authors(g[1])) for g in groups) for lane, groups in lane_models.items()}
+    first = {lane: min((int(g[2]), FIRST_MONTH.get(g[3], 13), short_authors(g[1])) for g in groups)[::2]
+             for lane, groups in lane_models.items()}
     index = [f"![{FAMILY_FIGURE_ALT}](docs/assets/model-families.svg)", "",
              "| Family | First model | Mixture equilibrium from | Models | Workflows | Examples |",
              "| --- | --- | --- | ---: | ---: | --- |"]

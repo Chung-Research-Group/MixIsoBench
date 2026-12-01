@@ -3,8 +3,9 @@
 import csv
 from importlib.resources import files
 
-# The families in the order of the earliest registered model (origin_year of the registry). The adsorbed
-# solution theory (January 1965) is before the equal-loading correlation of Cook and Basmadjian (April 1965).
+# The families in the order of the earliest registered model (origin_year of the registry). A tie in a year is
+# broken by the month: the adsorbed solution theory (January 1965) is before the equal-loading correlation of
+# Cook and Basmadjian (April 1965).
 FAMILIES = (
     "Langmuir-type forms",
     "Adsorbed solution theories",

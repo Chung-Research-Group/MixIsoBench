@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="940" height="1108" viewBox="0 0 940 1108" role="img" aria-labelledby="overview-title overview-description">
   <title id="overview-title">How eight model families describe a gas mixture, 1931 to 2022</title>
-  <desc id="overview-description">Eight model families, in the order of the first registered model of each family. The panels read from left to right and from top to bottom: Langmuir-type forms (Markham &amp; Benton, 1931), adsorbed solution theories (Myers &amp; Prausnitz, 1965), equal-loading correlations (Cook &amp; Basmadjian, 1965), lattice and exchange models (Lee, 1973), multilayer forms (Jaroniec, 1978), size-corrected explicit forms (LeVan &amp; Vermeulen, 1981), surface equations of state (Nitta et al., 1991) and thermodynamic Langmuir models (Hamid et al., 2022). Teal circles and rust diamonds represent two gases. The drawings show competition for sites, adsorbed solutions, pure-gas pressures at equal uptake, lattice occupancy, successive layers, unequal molecular footprints, a mobile two-dimensional fluid and local composition.</desc>
+  <desc id="overview-description">Eight model families, in the order of the first registered model of each family. The panels read from left to right and from top to bottom: Langmuir-type forms (Markham &amp; Benton, 1931), adsorbed solution theories (Myers &amp; Prausnitz, 1965), equal-loading correlations (Cook &amp; Basmadjian, 1965), lattice and exchange models (Ruthven, Loughlin &amp; Holborow, 1973), multilayer forms (Jaroniec, 1978), size-corrected explicit forms (LeVan &amp; Vermeulen, 1981), surface equations of state (Nitta et al., 1991) and thermodynamic Langmuir models (Hamid et al., 2022). Teal circles and rust diamonds represent two gases. The drawings show competition for sites, adsorbed solutions, pure-gas pressures at equal uptake, lattice occupancy, successive layers, unequal molecular footprints, a mobile two-dimensional fluid and local composition.</desc>
   <defs>
     <style>
       text { font-family: Arial, Helvetica, sans-serif; fill: #193744; }
@@ -88,7 +88,7 @@
 
   <g id="lattice-and-exchange" transform="translate(494 381)">
     <text class="family">Lattice and exchange models</text>
-    <text y="25" class="origin"><tspan class="year">1973</tspan> · Lee</text>
+    <text y="25" class="origin"><tspan class="year">1973</tspan> · Ruthven et al.</text>
     <g transform="translate(72 61)">
       <rect x="0" y="0" width="192" height="64" fill="#f0f4f2" stroke="#8da3a4" stroke-width="1.2"/>
       <path d="M 32,0 v 64 M 64,0 v 64 M 96,0 v 64 M 128,0 v 64 M 160,0 v 64 M 0,32 h 192" fill="none" class="rule"/>
