@@ -100,6 +100,52 @@ function Calibrated({ cal, names, wf, onWorkflow, screen, onScreen, onOpenSurfac
   );
 }
 
+// The consensus selectivity and its band at the measured binary states, with the measured selectivity. With
+// calibration, the last column is the selectivity at the state from the weights of the other states.
+function AtStates({ r }) {
+  const states = r.consensus.at_states || [];
+  const cal = r.calibrated;
+  const held = {};
+  if (cal) cal.states.forEach((s, k) => (held[s.state_id] = cal.held_out_selectivity[k]));
+  const measured = states.filter((s) => fin(s.S_ref));
+  const inside = measured.filter((s) => s.S_ref >= s.S_range[0] && s.S_ref <= s.S_range[1]).length;
+  return (
+    <>
+      <p className="part-note" id="at-states-note">
+        {measured.length
+          ? `The measured selectivity is inside the consensus band at ${inside} of ${measured.length} binary states.`
+          : "No binary state has measured loadings of both gases."}
+      </p>
+      <div className="table-wrap">
+        <table className="grid-table result-table" id="at-states-table">
+          <thead>
+            <tr>
+              <th className="num">P (bar)</th>
+              <th className="num">y<sub>1</sub></th>
+              <th className="num">Measured</th>
+              <th className="num"><Term id="consensus">Consensus</Term></th>
+              <th className="num"><Term id="selectivity">Band</Term></th>
+              {cal ? <th className="num"><Term id="loo">Calibrated, state left out</Term></th> : null}
+            </tr>
+          </thead>
+          <tbody>
+            {states.map((s) => (
+              <tr key={s.state_id}>
+                <td className="num"><Num v={s.P} /></td>
+                <td className="num"><Num v={s.y1} /></td>
+                <td className="num">{fin(s.S_ref) ? <Num v={s.S_ref} /> : "–"}</td>
+                <td className="num"><Num v={s.S} /></td>
+                <td className="num"><Num v={s.S_range[0]} /> to <Num v={s.S_range[1]} /></td>
+                {cal ? <td className="num">{fin(held[s.state_id]) ? <Num v={held[s.state_id]} /> : "–"}</td> : null}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
 export default function ConsensusView({ report, across, names, wf, onWorkflow, gridLog, onOpenSurface, onDownloadStates, screen, onScreen }) {
   const [which, setWhich] = useState("spread");
   const box = useKeepInView(wf);
@@ -231,6 +277,17 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
           </p>
         )}
       </Disclosure>
+
+      {r.consensus.at_states && r.consensus.at_states.length ? (
+        <Disclosure
+          id="consensus-at-states"
+          label="Selectivity at the binary states"
+          summary={`${plural(r.consensus.at_states.length, "state")}, (x1/x2) / (y1/y2)`}
+          defaultOpen
+        >
+          <AtStates r={r} />
+        </Disclosure>
+      ) : null}
 
       {across ? (
         <Disclosure id="consensus-across" label="Across temperatures" summary={`${across.temperatures.length} temperatures, median spread ${range(across.reports.map((t) => (t.spread_summary ? t.spread_summary.median : null)), spread1) || "–"}`}>

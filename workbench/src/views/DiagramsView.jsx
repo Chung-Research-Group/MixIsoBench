@@ -45,6 +45,24 @@ export default function DiagramsView({ report, names, wf, pick, onPick, refs, gr
   const alongP = (fn) => sources.map((s) => line(s, r.P, r.P.map((_, i) => fn(s.q[0][i][pj], s.q[1][i][pj], r.y1[pj]))));
   const points = (list, x, y) => (list.length ? [{ label: "Reference", color: COLORS.ref, points: true, x: list.map(x), y: list.map(y) }] : []);
   const atY = both.filter((s) => Math.abs(s.y1 - r.y1[pj]) <= dy);
+
+  // Selectivity: the consensus is the vote on the selectivity of each workflow, not the selectivity of the
+  // consensus loadings. The bands are the 16th to 84th percentile of the form medians and, with binary states,
+  // of the calibrated weights.
+  const sel = r.consensus.selectivity;
+  const cal = r.calibrated ? r.calibrated.selectivity : null;
+  const pickAlong = (along, m) => (along === "y" ? m[pi] : r.P.map((_, i) => m[i][pj]));
+  const selSeries = (along) => {
+    const x = along === "y" ? r.y1 : r.P;
+    const fn = along === "y" ? alongY : alongP;
+    const lines = fn(selectivity).map((s) => (s.label === "Consensus" ? { ...s, y: pickAlong(along, sel.S) } : s));
+    const bands = [{ label: "Consensus, 16–84%", color: COLORS.ink, band: true, opacity: 0.13, x, lo: pickAlong(along, sel.low), hi: pickAlong(along, sel.high) }];
+    if (cal) {
+      bands.push({ label: "Calibrated, 16–84%", color: COLORS.cal, band: true, x, lo: pickAlong(along, cal.low), hi: pickAlong(along, cal.high) });
+      lines.splice(2, 0, { label: "Calibrated", color: COLORS.cal, dash: "2 3", width: 2.2, x, y: pickAlong(along, cal.S) });
+    }
+    return [...bands, ...lines];
+  };
   const rest = r.workflows.filter((k) => k !== wf && !shown.includes(k));
   const psi = r.pure.map((p) => spreading(p.curve_f, p.curve[w]));
 
@@ -91,7 +109,7 @@ export default function DiagramsView({ report, names, wf, pick, onPick, refs, gr
           xdomain={[0, 1]}
           ylog
           legendAt="below"
-          series={[...alongY(selectivity), ...points(here, (s) => s.y1, (s) => selectivity(s.q1_ref_mol_kg, s.q2_ref_mol_kg, s.y1))]}
+          series={[...selSeries("y"), ...points(here, (s) => s.y1, (s) => selectivity(s.q1_ref_mol_kg, s.q2_ref_mol_kg, s.y1))]}
         />
         <LineChart
           title={<><Term id="selectivity">Selectivity</Term> at y1 = {num(r.y1[pj])}</>}
@@ -100,7 +118,7 @@ export default function DiagramsView({ report, names, wf, pick, onPick, refs, gr
           xlog={gridLog}
           ylog
           legendAt="below"
-          series={[...alongP(selectivity), ...points(atY, (s) => s.P_bar_abs, (s) => selectivity(s.q1_ref_mol_kg, s.q2_ref_mol_kg, s.y1))]}
+          series={[...selSeries("P"), ...points(atY, (s) => s.P_bar_abs, (s) => selectivity(s.q1_ref_mol_kg, s.q2_ref_mol_kg, s.y1))]}
         />
         <LineChart
           title={<><Term id="spreading">Spreading pressure</Term> of the pure gases, {wf}</>}

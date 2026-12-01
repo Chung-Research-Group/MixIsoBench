@@ -34,7 +34,7 @@ const BASE = {
   maps: ["Maps", "Loading of each gas against total pressure and composition. Click a map to move the cross-sections. The key below the maps explains the marks. In the cross-sections, grey lines are the other admitted workflows."],
   against: ["Against temperature", "Loading at the selected state at each temperature of the run. Grey lines: workflows admitted at every temperature. With the temperature fit off, there is no interpolation between temperatures."],
   composition: ["Adsorbed-phase composition", "x1 = q1 / (q1 + q2) against the gas mole fraction y1. Rings: binary states near this pressure."],
-  selectivity: ["Selectivity", "(x1/x2) / (y1/y2). Rings: binary states near this pressure or composition."],
+  selectivity: ["Selectivity", "(x1/x2) / (y1/y2). The consensus selectivity is the median over model forms of the median selectivity of the admitted workflows of each form. The grey band is the 16th to 84th percentile of the form medians. With binary states, the calibrated selectivity uses the weights of the workflows. Rings: binary states near this pressure or composition."],
   spreading: ["Spreading pressure", "ψ = integral of q d ln f over the pure-component limit of the workflow, linear below the first data point. Ideal adsorbed solution theory needs both pure gases at the same ψ."],
   order: ["Component order", "The EES and generalized Langmuir workflows treat components 1 and 2 differently."],
 };

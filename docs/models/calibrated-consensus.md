@@ -17,6 +17,7 @@ $$Q^*_i(P, y) = \exp\left[\sum_w \omega_w \ln q_{i,w}(P, y)\right]$$
 - $Z$ makes the sum of the weights equal to 1.
 - A workflow without a value at a measured state that has a reference loading gets no weight.
 - The band of the calibrated surface is the weighted 16th to 84th percentile of the workflow loadings.
+- The calibrated selectivity is $S^* = \exp\left[\sum_w \omega_w \ln S_w\right]$, with $S_w = (q_{1,w}/q_{2,w})/(y_1/y_2)$ of each workflow. Its band is the weighted 16th to 84th percentile of $\ln S_w$. The error at a left-out state is also given for the selectivity.
 - The effective number of workflows is $1/\sum_w \omega_w^2$.
 - The error at a left-out state: each measured state in turn is left out, and the weights from the other states predict it. The value is the mean absolute percentage error of these predictions.
 
@@ -47,6 +48,18 @@ The seven binary states are at 0.97 bar from one breakthrough experiment at 22 �
 | Heat fit, 22 째C | 1 | 1.85 (1.61 to 2.23) | 6.5 (6.2 to 25.6) |
 | Heat fit, 22 째C | 2 | 1.95 (1.25 to 2.67) | 7.1 (3.1 to 9.5) |
 | Heat fit, 22 째C | 7, error at a left-out state | 1.96 | 6.5 |
+
+The selectivity (x1/x2)/(y1/y2) at the same states, with the 25 째C fits and the same uncertainties:
+
+| Prediction | Selectivity error (%) |
+| --- | --- |
+| Consensus, no binary state | 100 |
+| `IAST_DSL`, no binary state | 92.6 |
+| Calibrated, 1 state | 7.3 (4.9 to 8.5) |
+| Calibrated, 2 states | 6.2 (3.7 to 10.9) |
+| Calibrated, 7 states, error at a left-out state | 5.8 |
+
+The measured selectivity falls from 162 at y1 = 0.05 to 25.9 at y1 = 0.8. The consensus band contains the measured value at all seven states, but its width (84th divided by 16th percentile) increases from 2.0 at y1 = 0.05 to 18.8 at y1 = 0.8. Thus without binary states the band shows how much the choice of model changes the selectivity, and the consensus selectivity is not more accurate than IAST. The admitted IAST workflows use the IAST mixing rule, or an explicit approximation of it, with different pure isotherms. The 17 of them that give a value at y1 = 0.5 give N2 loadings from 1e-7 to 0.037 mol/kg; the measured value is 0.060 mol/kg. `IAST_tabulated` gives no value at these states.
 
 With 10% for both gases at 25 째C, one state gives an N2 error of 6.9% (5.2 to 11.0). With all seven states, the largest weights at 25 째C go to `SIAST_DSL_aligned` and `SIAST_DSL_crossed` (0.29 each), `HIAS_binomial` (0.23) and `MR_MSL` (0.11). The effective number of workflows is 4.3.
 

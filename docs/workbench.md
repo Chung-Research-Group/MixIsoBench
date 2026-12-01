@@ -103,9 +103,13 @@ You can include or exclude a workflow by hand. **All columns** adds the number o
 
 Rings show the binary reference loadings near the selected pressure or composition.
 
+In the two selectivity charts, the consensus line is the consensus selectivity. Each workflow gives its own selectivity. Each model form takes the median of the selectivities of its admitted workflows, and the consensus is the median of these form medians. The medians and percentiles use the logarithm of the selectivity. The grey band is the 16th to 84th percentile of the form medians. The consensus selectivity is not the selectivity of the consensus loadings: each loading has its own median. If the run has binary states at this temperature, the charts also show the calibrated selectivity and its band, with the weights of the calibrated consensus.
+
 **Consensus.** The consensus surface is the median over model forms. Each form first takes the median of its admitted workflows. Thus a form with many variants has one vote. The representative is the admitted workflow nearest to the consensus surface. The view shows a map of the spread between the forms, the distance of each workflow to the consensus, and the grid states with the largest spread (**States to measure**). If the run has more than one temperature, a table gives the result at each temperature. A process uses one model in its full temperature range. Thus the table also gives the number of workflows that pass the screen at each temperature and, of these, the workflow nearest to the consensus on average.
 
 **Calibrated with binary states.** If the **Binary states** table has measured loadings at the temperature of the view, the Consensus view also gives a calibrated consensus. Each admitted workflow gets a weight from its error at these states, compared with the relative uncertainty of the measured loadings that you give for each gas (default 10%). Before the comparison, each model form has the same weight, shared by its admitted workflows. The calibrated surface is the weighted geometric mean of the workflows. The panel gives the weight and the error of each workflow, the effective number of workflows, and the error at a left-out state: each state in turn is predicted with the weights from the other states. **Calibrated surface** opens the surface. The weights use only the binary states of the table, so check the result at the pressures and compositions that you will use. [Equations and the CALF-20 check](models/calibrated-consensus.md)
+
+**Selectivity at the binary states.** This table of the Consensus view gives, for each binary state at this temperature, the measured selectivity, the consensus selectivity and its band. With calibration, the last column is the selectivity at the state from the weights of the other states. The note above the table counts the states where the measured selectivity is inside the band.
 
 **Ranking.** If the binary states have reference loadings, this view ranks the workflows on the states that all compared workflows support. It gives the MAPE or the MAE of each gas and of the total loading. The three downloads are the same tables as the output files of `mixisobench predict`.
 
@@ -147,6 +151,7 @@ A process calculation with each candidate workflow is the final test of a select
 | Negative eigenvalue | The symmetric part of the response matrix ∂n_i/∂ln f_j has a negative eigenvalue. The page calculates the matrix by central differences at each second grid node. |
 | Outside pure range | The prediction uses a pure-component fugacity outside the measured range of that gas. |
 | Spread | Half the difference between the 84th and the 16th percentile of the form medians, as a percentage of the consensus loading. |
+| Selectivity band | The 16th to 84th percentile of the form medians of the selectivity, found in the logarithm of the selectivity. |
 | Distance | Mean over the grid of the two component deviations from the consensus surface. |
 
 ## Limits
