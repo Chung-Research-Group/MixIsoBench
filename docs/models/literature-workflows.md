@@ -1,6 +1,6 @@
 # Workflows from the second literature search
 
-These 21 workflows came from the [second search of the literature](../literature/century.md#second-search-1-december-2026). Each row gives the equations of the source, the pure isotherm, the check of the code and the conventions that the source does not fix. The docstring of each module gives the equations.
+This note covers the 21 workflows that came from the [second search of the literature](../literature/century.md#second-search-1-december-2026). Seventeen use pure isotherms only. Four also use binary data; their rows are marked **Binary data**. Each row gives the source and its equations, the pure isotherm, the check of the code against the source, and the conventions or limits that the source does not fix. The docstring of each module gives the equations.
 
 Fugacity is in bar and loading in mol/kg in all workflows. A workflow that has no solution at a state gives no result for that state.
 
@@ -39,7 +39,7 @@ The Padé approximation of Frey and Rodrigues for Langmuir isotherms (eq 18) is 
 | --- | --- | --- | --- | --- |
 | `Jovanovic_mixture` | [Jabłoński (1984)](https://doi.org/10.1007/BF00810002), eq 10 | Jovanović, q = q_m[1 − exp(−a f)] | Printed eqs 9 and 10; IAST of the two pure isotherms for one capacity | Independent capacities. The paper has no numerical example. |
 | `Jovanovic_multilayer` | [Jabłoński (1984)](https://doi.org/10.1007/BF00810002), eq 14 | Jovanović with the factor exp(b f) | Printed eq 14 | With one capacity the loadings are reciprocal only if a₁b₂ = a₂b₁. |
-| `Huttig_mixture` | [Jabłoński and Paderewski (1981)](https://doi.org/10.1007/BF00901833), eq 13 | Hüttig, q = q_m a f (1 + b f)/(1 + a f) | Printed eqs 7 to 13 | The paper states that eq 13 is the equation of Gonzalez and Holland. With b = 0 the workflow is `EL_free`. |
+| `Huttig_mixture` | [Jabłoński and Paderewski (1981)](https://doi.org/10.1007/BF00901833), eq 13 | Hüttig, q = q_m a f (1 + b f)/(1 + a f) | Printed eqs 7 to 13 | The paper states that eq 13 is the Gonzalez–Holland equation for an infinite number of layers. With b = 0 the workflow is `EL_free`. |
 | `Huttig_layerwise` | [Jabłoński and Paderewski (1981)](https://doi.org/10.1007/BF00901833), eq 11 | Hüttig | Printed eqs 7 to 11 | The same total loading as `Huttig_mixture`, divided differently between the gases. |
 | `Jaroniec_associates` | [Jaroniec (1978)](https://doi.org/10.1007/BF01638300), eqs 3 and 12 to 21, closure eq 28 | Single and double associates, eq 21 | Total coverage of eq 29 | The paper prints the total coverage. The workflow takes each loading from the derivative of the partition function. The two gases have one monolayer capacity. |
 | `HEL_matched_U` | [Marczewski et al. (1989)](https://doi.org/10.1007/BF00809278), eqs 5 to 12 | UNILAN | Printed integral of eq 11; the Langmuir mixture for zero widths | The paper leaves the energy distribution open. The workflow uses the uniform distribution of the UNILAN isotherm. |
