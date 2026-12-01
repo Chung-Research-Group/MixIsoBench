@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="569" viewBox="0 0 424.8 257.00" version="1.1" role="img"><title>Three ingredients of the mixture models</title>
+<rect width="424.8" height="257.00" fill="white"/>
+<text id="txt_1" x="0.00" y="9.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="bold" text-anchor="start" fill="#1F1F1F" xml:space="preserve">(a) Three ingredients that occur in several families</text>
+<path d="M 0.00,12.50 L 424.80,12.50" fill="none" stroke="#1F1F1F" stroke-width="0.6" stroke-linecap="butt" stroke-linejoin="round"/>
+<rect x="0.00" y="18.00" width="136.27" height="66.00" rx="3.0" fill="#F7F8FA" stroke="#D5DAE1" stroke-width="0.5"/>
+<text id="txt_2" x="6.00" y="28.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="bold" text-anchor="start" fill="#1F1F1F" xml:space="preserve">Non-ideal mixing</text>
+<text id="txt_3" x="6.00" y="36.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#3E4C5E" xml:space="preserve">26 of 64 models</text>
+<g transform="translate(15.13,41.00)"><path d="M 7.00,14.00 L 21.00,14.00" fill="none" stroke="#5A6878" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="7.00" cy="14.00" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="21.00" cy="14.00" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<text id="txt_pic0_1" x="14.00" y="25.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">A–A</text>
+<path d="M 43.00,14.00 L 57.00,14.00" fill="none" stroke="#5A6878" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="43.00" cy="14.00" r="3.0" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<circle cx="57.00" cy="14.00" r="3.0" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<text id="txt_pic0_2" x="50.00" y="25.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">B–B</text>
+<path d="M 79.00,14.00 L 93.00,14.00" fill="none" stroke="#1F1F1F" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="79.00" cy="14.00" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="93.00" cy="14.00" r="3.0" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<text id="txt_pic0_3" x="86.00" y="25.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">A–B</text>
+<text id="txt_pic0_4" x="53.00" y="36.40" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">Unlike pairs differ from like pairs</text></g>
+<rect x="144.27" y="18.00" width="136.27" height="66.00" rx="3.0" fill="#F7F8FA" stroke="#D5DAE1" stroke-width="0.5"/>
+<text id="txt_4" x="150.27" y="28.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="bold" text-anchor="start" fill="#1F1F1F" xml:space="preserve">Surface heterogeneity</text>
+<text id="txt_5" x="150.27" y="36.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#3E4C5E" xml:space="preserve">16 of 64 models</text>
+<g transform="translate(159.40,41.00)"><path d="M 17.00,28.00 L 17.00,23.00 L 17.90,23.00 Q 21.00,27.80 24.10,23.00 L 25.00,23.00 L 25.00,28.00 Z" fill="#B9C0CA" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 25.00,28.00 L 25.00,23.00 L 25.90,23.00 Q 29.00,27.80 32.10,23.00 L 33.00,23.00 L 33.00,28.00 Z" fill="#B9C0CA" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 33.00,28.00 L 33.00,23.00 L 33.90,23.00 Q 37.00,27.80 40.10,23.00 L 41.00,23.00 L 41.00,28.00 Z" fill="#B9C0CA" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 41.00,28.00 L 41.00,23.00 L 41.90,23.00 Q 45.00,24.20 48.10,23.00 L 49.00,23.00 L 49.00,28.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 49.00,28.00 L 49.00,23.00 L 49.90,23.00 Q 53.00,27.80 56.10,23.00 L 57.00,23.00 L 57.00,28.00 Z" fill="#B9C0CA" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 57.00,28.00 L 57.00,23.00 L 57.90,23.00 Q 61.00,24.20 64.10,23.00 L 65.00,23.00 L 65.00,28.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 65.00,28.00 L 65.00,23.00 L 65.90,23.00 Q 69.00,24.20 72.10,23.00 L 73.00,23.00 L 73.00,28.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 73.00,28.00 L 73.00,23.00 L 73.90,23.00 Q 77.00,24.20 80.10,23.00 L 81.00,23.00 L 81.00,28.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 81.00,28.00 L 81.00,23.00 L 81.90,23.00 Q 85.00,24.20 88.10,23.00 L 89.00,23.00 L 89.00,28.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="21.00" cy="22.40" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="29.00" cy="22.40" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="37.00" cy="22.40" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="53.00" cy="22.40" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<circle cx="61.00" cy="20.60" r="3.0" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<circle cx="77.00" cy="20.60" r="3.0" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<text id="txt_pic1_1" x="29.00" y="11.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">Strong</text>
+<text id="txt_pic1_2" x="77.00" y="11.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">Weak</text>
+<text id="txt_pic1_3" x="53.00" y="36.40" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">Sites of different energy</text></g>
+<rect x="288.53" y="18.00" width="136.27" height="66.00" rx="3.0" fill="#F7F8FA" stroke="#D5DAE1" stroke-width="0.5"/>
+<text id="txt_6" x="294.53" y="28.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="bold" text-anchor="start" fill="#1F1F1F" xml:space="preserve">Size effect</text>
+<text id="txt_7" x="294.53" y="36.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#3E4C5E" xml:space="preserve">18 of 64 models</text>
+<g transform="translate(303.67,41.00)"><path d="M 17.00,27.00 L 17.00,23.00 L 17.90,23.00 Q 21.00,25.60 24.10,23.00 L 25.00,23.00 L 25.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 25.00,27.00 L 25.00,23.00 L 25.90,23.00 Q 29.00,25.60 32.10,23.00 L 33.00,23.00 L 33.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 33.00,27.00 L 33.00,23.00 L 33.90,23.00 Q 37.00,25.60 40.10,23.00 L 41.00,23.00 L 41.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 41.00,27.00 L 41.00,23.00 L 41.90,23.00 Q 45.00,25.60 48.10,23.00 L 49.00,23.00 L 49.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 49.00,27.00 L 49.00,23.00 L 49.90,23.00 Q 53.00,25.60 56.10,23.00 L 57.00,23.00 L 57.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 57.00,27.00 L 57.00,23.00 L 57.90,23.00 Q 61.00,25.60 64.10,23.00 L 65.00,23.00 L 65.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 65.00,27.00 L 65.00,23.00 L 65.90,23.00 Q 69.00,25.60 72.10,23.00 L 73.00,23.00 L 73.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 73.00,27.00 L 73.00,23.00 L 73.90,23.00 Q 77.00,25.60 80.10,23.00 L 81.00,23.00 L 81.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 81.00,27.00 L 81.00,23.00 L 81.90,23.00 Q 85.00,25.60 88.10,23.00 L 89.00,23.00 L 89.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="29.00" cy="21.30" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<rect x="41.60" y="18.30" width="22.80" height="6.00" rx="3.00" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
+<circle cx="77.00" cy="21.30" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
+<text id="txt_pic2_1" x="29.00" y="10.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">1 site</text>
+<text id="txt_pic2_2" x="53.00" y="10.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">3 sites</text>
+<text id="txt_pic2_3" x="53.00" y="36.40" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">Unequal footprints or capacities</text></g>
+<text id="txt_8" x="0.00" y="106.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="bold" text-anchor="start" fill="#1F1F1F" xml:space="preserve">(b) Models with each ingredient, by family</text>
+<path d="M 0.00,109.50 L 256.00,109.50" fill="none" stroke="#1F1F1F" stroke-width="0.6" stroke-linecap="butt" stroke-linejoin="round"/>
+<text id="txt_9" x="142.00" y="120.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="middle" fill="#1F1F1F" xml:space="preserve">Non-ideal</text>
+<text id="txt_10" x="142.00" y="128.20" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="middle" fill="#1F1F1F" xml:space="preserve">mixing</text>
+<text id="txt_11" x="190.00" y="120.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="middle" fill="#1F1F1F" xml:space="preserve">Surface</text>
+<text id="txt_12" x="190.00" y="128.20" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="middle" fill="#1F1F1F" xml:space="preserve">heterogeneity</text>
+<text id="txt_13" x="237.00" y="120.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="middle" fill="#1F1F1F" xml:space="preserve">Size</text>
+<text id="txt_14" x="237.00" y="128.20" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="middle" fill="#1F1F1F" xml:space="preserve">effect</text>
+<rect x="0.00" y="132.50" width="256.00" height="13.00" rx="0.0" fill="#F3F4F6" stroke="none"/>
+<text id="txt_15" x="2.00" y="141.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#1F1F1F" xml:space="preserve">Langmuir-type forms</text>
+<text id="txt_16" x="119.00" y="141.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="end" fill="#3E4C5E" xml:space="preserve">11</text>
+<text id="txt_17" x="143.50" y="141.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#78828E" xml:space="preserve">0</text>
+<circle cx="182.00" cy="139.00" r="3.35" fill="#959DA6" stroke="none"/>
+<text id="txt_18" x="191.50" y="141.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#1F1F1F" xml:space="preserve">5</text>
+<circle cx="229.00" cy="139.00" r="1.50" fill="#959DA6" stroke="none"/>
+<text id="txt_19" x="238.50" y="141.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#1F1F1F" xml:space="preserve">1</text>
+<text id="txt_20" x="2.00" y="154.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#1F1F1F" xml:space="preserve">Adsorbed solution theories</text>
+<text id="txt_21" x="119.00" y="154.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="end" fill="#3E4C5E" xml:space="preserve">21</text>
+<circle cx="134.00" cy="152.00" r="5.60" fill="#959DA6" stroke="none"/>
+<text id="txt_22" x="143.50" y="154.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#1F1F1F" xml:space="preserve">14</text>
+<circle cx="182.00" cy="152.00" r="2.99" fill="#959DA6" stroke="none"/>
+<text id="txt_23" x="191.50" y="154.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#1F1F1F" xml:space="preserve">4</text>
+<circle cx="229.00" cy="152.00" r="1.50" fill="#959DA6" stroke="none"/>
+<text id="txt_24" x="238.50" y="154.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#1F1F1F" xml:space="preserve">1</text>
+<rect x="0.00" y="158.50" width="256.00" height="13.00" rx="0.0" fill="#F3F4F6" stroke="none"/>
+<text id="txt_25" x="2.00" y="167.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#1F1F1F" xml:space="preserve">Equal-loading correlations</text>
+<text id="txt_26" x="119.00" y="167.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="end" fill="#3E4C5E" xml:space="preserve">3</text>
+<text id="txt_27" x="143.50" y="167.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#78828E" xml:space="preserve">0</text>
+<text id="txt_28" x="191.50" y="167.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#78828E" xml:space="preserve">0</text>
+<circle cx="229.00" cy="165.00" r="1.50" fill="#959DA6" stroke="none"/>
+<text id="txt_29" x="238.50" y="167.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#1F1F1F" xml:space="preserve">1</text>
+<text id="txt_30" x="2.00" y="180.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#1F1F1F" xml:space="preserve">Lattice and exchange models</text>
+<text id="txt_31" x="119.00" y="180.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="end" fill="#3E4C5E" xml:space="preserve">13</text>
+<circle cx="134.00" cy="178.00" r="3.96" fill="#959DA6" stroke="none"/>
+<text id="txt_32" x="143.50" y="180.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#1F1F1F" xml:space="preserve">7</text>
+<circle cx="182.00" cy="178.00" r="2.59" fill="#959DA6" stroke="none"/>
+<text id="txt_33" x="191.50" y="180.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#1F1F1F" xml:space="preserve">3</text>
+<circle cx="229.00" cy="178.00" r="3.35" fill="#959DA6" stroke="none"/>
+<text id="txt_34" x="238.50" y="180.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#1F1F1F" xml:space="preserve">5</text>
+<rect x="0.00" y="184.50" width="256.00" height="13.00" rx="0.0" fill="#F3F4F6" stroke="none"/>
+<text id="txt_35" x="2.00" y="193.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#1F1F1F" xml:space="preserve">Multilayer forms</text>
+<text id="txt_36" x="119.00" y="193.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="end" fill="#3E4C5E" xml:space="preserve">7</text>
+<circle cx="134.00" cy="191.00" r="1.50" fill="#959DA6" stroke="none"/>
+<text id="txt_37" x="143.50" y="193.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#1F1F1F" xml:space="preserve">1</text>
+<circle cx="182.00" cy="191.00" r="1.50" fill="#959DA6" stroke="none"/>
+<text id="txt_38" x="191.50" y="193.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#1F1F1F" xml:space="preserve">1</text>
+<circle cx="229.00" cy="191.00" r="1.50" fill="#959DA6" stroke="none"/>
+<text id="txt_39" x="238.50" y="193.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#1F1F1F" xml:space="preserve">1</text>
+<text id="txt_40" x="2.00" y="206.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#1F1F1F" xml:space="preserve">Size-corrected explicit forms</text>
+<text id="txt_41" x="119.00" y="206.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="end" fill="#3E4C5E" xml:space="preserve">4</text>
+<text id="txt_42" x="143.50" y="206.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#78828E" xml:space="preserve">0</text>
+<circle cx="182.00" cy="204.00" r="1.50" fill="#959DA6" stroke="none"/>
+<text id="txt_43" x="191.50" y="206.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#1F1F1F" xml:space="preserve">1</text>
+<circle cx="229.00" cy="204.00" r="2.99" fill="#959DA6" stroke="none"/>
+<text id="txt_44" x="238.50" y="206.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#1F1F1F" xml:space="preserve">4</text>
+<rect x="0.00" y="210.50" width="256.00" height="13.00" rx="0.0" fill="#F3F4F6" stroke="none"/>
+<text id="txt_45" x="2.00" y="219.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#1F1F1F" xml:space="preserve">Surface equations of state</text>
+<text id="txt_46" x="119.00" y="219.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="end" fill="#3E4C5E" xml:space="preserve">4</text>
+<circle cx="134.00" cy="217.00" r="2.59" fill="#959DA6" stroke="none"/>
+<text id="txt_47" x="143.50" y="219.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#1F1F1F" xml:space="preserve">3</text>
+<circle cx="182.00" cy="217.00" r="2.12" fill="#959DA6" stroke="none"/>
+<text id="txt_48" x="191.50" y="219.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#1F1F1F" xml:space="preserve">2</text>
+<circle cx="229.00" cy="217.00" r="2.99" fill="#959DA6" stroke="none"/>
+<text id="txt_49" x="238.50" y="219.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#1F1F1F" xml:space="preserve">4</text>
+<text id="txt_50" x="2.00" y="232.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#1F1F1F" xml:space="preserve">Thermodynamic Langmuir models</text>
+<text id="txt_51" x="119.00" y="232.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="end" fill="#3E4C5E" xml:space="preserve">1</text>
+<circle cx="134.00" cy="230.00" r="1.50" fill="#959DA6" stroke="none"/>
+<text id="txt_52" x="143.50" y="232.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#1F1F1F" xml:space="preserve">1</text>
+<text id="txt_53" x="191.50" y="232.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#78828E" xml:space="preserve">0</text>
+<circle cx="229.00" cy="230.00" r="1.50" fill="#959DA6" stroke="none"/>
+<text id="txt_54" x="238.50" y="232.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#1F1F1F" xml:space="preserve">1</text>
+<path d="M 0.00,241.00 L 256.00,241.00" fill="none" stroke="#1F1F1F" stroke-width="0.5" stroke-linecap="butt" stroke-linejoin="round"/>
+<text id="txt_55" x="2.00" y="250.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="bold" text-anchor="start" fill="#1F1F1F" xml:space="preserve">All families</text>
+<text id="txt_56" x="119.00" y="250.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="bold" text-anchor="end" fill="#1F1F1F" xml:space="preserve">64</text>
+<text id="txt_57" x="143.50" y="250.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="bold" text-anchor="start" fill="#1F1F1F" xml:space="preserve">26</text>
+<text id="txt_58" x="191.50" y="250.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="bold" text-anchor="start" fill="#1F1F1F" xml:space="preserve">16</text>
+<text id="txt_59" x="238.50" y="250.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="bold" text-anchor="start" fill="#1F1F1F" xml:space="preserve">18</text>
+<text id="txt_60" x="119.00" y="128.20" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="end" fill="#3E4C5E" xml:space="preserve">Models</text>
+<text id="txt_61" x="272.00" y="106.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="bold" text-anchor="start" fill="#1F1F1F" xml:space="preserve">(c) Combinations over the models</text>
+<path d="M 272.00,109.50 L 424.80,109.50" fill="none" stroke="#1F1F1F" stroke-width="0.6" stroke-linecap="butt" stroke-linejoin="round"/>
+<rect x="338.01" y="141.40" width="6.57" height="69.60" rx="0.0" fill="white" stroke="#3E4C5E" stroke-width="0.5"/>
+<text id="txt_62" x="341.30" y="138.90" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="middle" fill="#1F1F1F" xml:space="preserve">16</text>
+<rect x="348.61" y="124.00" width="6.57" height="87.00" rx="0.0" fill="#959DA6" stroke="none"/>
+<text id="txt_63" x="351.90" y="121.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="middle" fill="#1F1F1F" xml:space="preserve">20</text>
+<rect x="359.21" y="167.50" width="6.57" height="43.50" rx="0.0" fill="#959DA6" stroke="none"/>
+<text id="txt_64" x="362.50" y="165.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="middle" fill="#1F1F1F" xml:space="preserve">10</text>
+<rect x="369.81" y="176.20" width="6.57" height="34.80" rx="0.0" fill="#959DA6" stroke="none"/>
+<text id="txt_65" x="373.10" y="173.70" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="middle" fill="#1F1F1F" xml:space="preserve">8</text>
+<rect x="380.41" y="211.00" width="6.57" height="0.00" rx="0.0" fill="#959DA6" stroke="none"/>
+<text id="txt_66" x="383.70" y="208.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="middle" fill="#1F1F1F" xml:space="preserve">0</text>
+<rect x="391.01" y="193.60" width="6.57" height="17.40" rx="0.0" fill="#959DA6" stroke="none"/>
+<text id="txt_67" x="394.30" y="191.10" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="middle" fill="#1F1F1F" xml:space="preserve">4</text>
+<rect x="401.61" y="193.60" width="6.57" height="17.40" rx="0.0" fill="#959DA6" stroke="none"/>
+<text id="txt_68" x="404.90" y="191.10" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="middle" fill="#1F1F1F" xml:space="preserve">4</text>
+<rect x="412.21" y="202.30" width="6.57" height="8.70" rx="0.0" fill="#959DA6" stroke="none"/>
+<text id="txt_69" x="415.50" y="199.80" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="middle" fill="#1F1F1F" xml:space="preserve">2</text>
+<path d="M 336.00,211.00 L 424.80,211.00" fill="none" stroke="#3E4C5E" stroke-width="0.5" stroke-linecap="butt" stroke-linejoin="round"/>
+<text id="txt_70" x="333.00" y="222.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="end" fill="#1F1F1F" xml:space="preserve">Non-ideal mixing</text>
+<circle cx="341.30" cy="220.00" r="2.10" fill="#D5DAE1" stroke="none"/>
+<circle cx="351.90" cy="220.00" r="2.10" fill="#1F1F1F" stroke="none"/>
+<circle cx="362.50" cy="220.00" r="2.10" fill="#D5DAE1" stroke="none"/>
+<circle cx="373.10" cy="220.00" r="2.10" fill="#D5DAE1" stroke="none"/>
+<circle cx="383.70" cy="220.00" r="2.10" fill="#1F1F1F" stroke="none"/>
+<circle cx="394.30" cy="220.00" r="2.10" fill="#1F1F1F" stroke="none"/>
+<circle cx="404.90" cy="220.00" r="2.10" fill="#D5DAE1" stroke="none"/>
+<circle cx="415.50" cy="220.00" r="2.10" fill="#1F1F1F" stroke="none"/>
+<text id="txt_71" x="333.00" y="231.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="end" fill="#1F1F1F" xml:space="preserve">Surface heterogeneity</text>
+<circle cx="341.30" cy="229.00" r="2.10" fill="#D5DAE1" stroke="none"/>
+<circle cx="351.90" cy="229.00" r="2.10" fill="#D5DAE1" stroke="none"/>
+<circle cx="362.50" cy="229.00" r="2.10" fill="#1F1F1F" stroke="none"/>
+<circle cx="373.10" cy="229.00" r="2.10" fill="#D5DAE1" stroke="none"/>
+<circle cx="383.70" cy="229.00" r="2.10" fill="#1F1F1F" stroke="none"/>
+<circle cx="394.30" cy="229.00" r="2.10" fill="#D5DAE1" stroke="none"/>
+<circle cx="404.90" cy="229.00" r="2.10" fill="#1F1F1F" stroke="none"/>
+<circle cx="415.50" cy="229.00" r="2.10" fill="#1F1F1F" stroke="none"/>
+<text id="txt_72" x="333.00" y="240.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="end" fill="#1F1F1F" xml:space="preserve">Size effect</text>
+<circle cx="341.30" cy="238.00" r="2.10" fill="#D5DAE1" stroke="none"/>
+<circle cx="351.90" cy="238.00" r="2.10" fill="#D5DAE1" stroke="none"/>
+<circle cx="362.50" cy="238.00" r="2.10" fill="#D5DAE1" stroke="none"/>
+<circle cx="373.10" cy="238.00" r="2.10" fill="#1F1F1F" stroke="none"/>
+<circle cx="383.70" cy="238.00" r="2.10" fill="#D5DAE1" stroke="none"/>
+<circle cx="394.30" cy="238.00" r="2.10" fill="#1F1F1F" stroke="none"/>
+<circle cx="404.90" cy="238.00" r="2.10" fill="#1F1F1F" stroke="none"/>
+<circle cx="415.50" cy="238.00" r="2.10" fill="#1F1F1F" stroke="none"/>
+<path d="M 383.70,220.00 L 383.70,229.00" fill="none" stroke="#1F1F1F" stroke-width="0.8" stroke-linecap="butt" stroke-linejoin="round"/>
+<path d="M 394.30,220.00 L 394.30,238.00" fill="none" stroke="#1F1F1F" stroke-width="0.8" stroke-linecap="butt" stroke-linejoin="round"/>
+<path d="M 404.90,229.00 L 404.90,238.00" fill="none" stroke="#1F1F1F" stroke-width="0.8" stroke-linecap="butt" stroke-linejoin="round"/>
+<path d="M 415.50,220.00 L 415.50,238.00" fill="none" stroke="#1F1F1F" stroke-width="0.8" stroke-linecap="butt" stroke-linejoin="round"/>
+<text id="txt_73" x="333.00" y="128.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="end" fill="#3E4C5E" xml:space="preserve">Models</text>
+</svg>
