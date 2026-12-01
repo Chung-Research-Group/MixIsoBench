@@ -99,11 +99,12 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
             z={z}
             xlog={gridLog}
             xlabel="Total pressure (bar)"
-            ylabel={`Gas mole fraction of ${names[0]}`}
+            ylabel={`Gas mole fraction of ${names[0]}, y1`}
             stops={STOPS.spread}
             unit="%"
             zmax={Math.min(100, Math.max(5, ...flat))}
             marks={states.map((s) => ({ x: s.P, y: s.y1 }))}
+            keys={states.length ? [{ kind: "ring", label: "State to measure" }] : undefined}
           />
         </div>
         <Disclosure id="consensus-distance" label="Distance to consensus" summary={`${plural(ranked.length, "workflow")}${ranked.length ? ", " + range(ranked.map((t) => t.distance), pct) : ""}`} defaultOpen>

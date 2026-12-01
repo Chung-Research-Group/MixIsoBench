@@ -183,8 +183,8 @@ export default function RankingView({ report, bench, names, wf, onWorkflow, onSa
                   <LineChart
                     key={c}
                     title={`${names[c]} (mol/kg)`}
-                    xlabel="Reference"
-                    ylabel="Predicted"
+                    xlabel="Reference (mol/kg)"
+                    ylabel="Predicted (mol/kg)"
                     xdomain={[0, hi]}
                     ydomain={[0, hi]}
                     height={300}
