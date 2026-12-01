@@ -4,7 +4,7 @@ Predict binary adsorption from two pure isotherms. Add independent mixture measu
 
 ## Models
 
-The catalogue contains **97 workflows for 55 models in eight families**. Each workflow specifies its pure inputs, mixing rule and any independent measurements it requires. [Workflows and original papers](docs/workflows.md) · [Literature survey](docs/literature/README.md) · [Workflow CSV](src/mixture_isotherms/data/workflows.csv)
+The catalogue contains **99 workflows for 55 models in eight families**. Each workflow specifies its pure inputs, mixing rule and any independent measurements it requires. [Workflows and original papers](docs/workflows.md) · [Literature survey](docs/literature/README.md) · [Workflow CSV](src/mixture_isotherms/data/workflows.csv)
 
 <!-- model-index:start -->
 ![Eight approaches to mixture adsorption, in the order of the first registered model: competition for sites (1931), adsorbed solutions (1965), pure-gas pressures at equal uptake (1965), lattice occupancy (1973), successive layers (1978), unequal molecular footprints (1981), a mobile two-dimensional fluid (1991) and local composition (2022).](docs/assets/model-families.svg)
@@ -12,7 +12,7 @@ The catalogue contains **97 workflows for 55 models in eight families**. Each wo
 | Family | First model | Mixture equilibrium from | Models | Workflows | Examples |
 | --- | --- | --- | ---: | ---: | --- |
 | [Langmuir-type forms](docs/workflows.md#langmuir-type-forms) | Markham & Benton (1931) | An explicit equation for competition on sites | 9 | 16 | Extended Langmuir, competitive Toth, dual-site Langmuir |
-| [Adsorbed solution theories](docs/workflows.md#adsorbed-solution-theories) | Myers & Prausnitz (1965) | Pure reference states at the spreading pressure of the mixture | 18 | 35 | IAST, explicit IAST, RAST, segregated IAST |
+| [Adsorbed solution theories](docs/workflows.md#adsorbed-solution-theories) | Myers & Prausnitz (1965) | Pure reference states at the spreading pressure of the mixture | 18 | 37 | IAST, explicit IAST, RAST, segregated IAST |
 | [Equal-loading correlations](docs/workflows.md#equal-loading-correlations) | Cook & Basmadjian (1965) | Pure gas pressures at equal uptake | 3 | 3 | Cook–Basmadjian, Kidnay–Myers, Masukawa–Kobayashi |
 | [Lattice and exchange models](docs/workflows.md#lattice-and-exchange-models) | Lee (1973) | A lattice or a solution with vacancies | 11 | 14 | Vacancy solution theory, multisite Langmuir, statistical cage models |
 | [Multilayer forms](docs/workflows.md#multilayer-forms) | Jaroniec (1978) | Successive layers | 6 | 13 | Extended BET, generalized BET, extended Hüttig |
