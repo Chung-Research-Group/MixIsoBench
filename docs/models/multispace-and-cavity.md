@@ -1,4 +1,6 @@
-# Two ways to represent where gases adsorb
+# Multispace adsorption and cavity filling
+
+This note covers two workflows: `MSAM_Jensen` (multispace adsorption model) and `Ustinov_cavity` (heterogeneous zeolite cavity model). They represent in two different ways where the gases adsorb.
 
 ## Near-wall and outer-space adsorption in noncrystalline pores
 

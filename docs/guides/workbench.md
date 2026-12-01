@@ -1,5 +1,7 @@
 # Workbench
 
+This guide shows how to start the workbench and load your tables. It also explains each view, the temperature fit and how to select a workflow without binary data.
+
 The workbench is a browser app for MixIsoBench. It fits the selected workflows to two pure isotherms and shows the binary loading surfaces. It also helps you to select a workflow when you have no binary data, and it ranks the workflows when you have binary reference loadings.
 
 The page runs this package in the browser with [Pyodide](https://pyodide.org). The fits and the scores are those of `mixisobench predict`. Your tables stay in the browser.
@@ -21,7 +23,7 @@ The command writes `mixisobench-workbench.html` and opens it in your browser. Th
 
 On the first start, the page downloads the Python runtime (about 35 MB) from jsDelivr. The browser keeps a copy for later starts. Use a web browser (Chrome, Edge, Firefox or Safari) with internet access. If a file viewer blocks the download or the web worker, download the file and open it in a web browser.
 
-The **Model-specific inputs** disclosure accepts a CAMT site capacity (mol/kg) and a JSON file of material-, component- and temperature-specific structural inputs. The [CAMT note](models/camt-vsm-anrtl.md) and the [note on heterogeneous sites and zeolite cages](models/zeolite-models.md) give these inputs.
+The **Model-specific inputs** disclosure accepts a CAMT site capacity (mol/kg) and a JSON file of material-, component- and temperature-specific structural inputs. The [CAMT note](../models/camt-vsm-anrtl.md) and the [note on heterogeneous sites and zeolite cages](../models/zeolite-models.md) give these inputs.
 
 ### Publish the workbench with GitHub Pages
 
@@ -35,7 +37,7 @@ GitHub Pages for a private repository needs a paid GitHub plan. The test workflo
 
 ## Input tables
 
-All tables are CSV files in the formats of the command line tool. **Table formats** on the page gives the columns, a sample and a template of each table. See also the [measured CALF-20 example](../examples/calf20_co2_n2/README.md) and the [synthetic example](../examples/synthetic/README.md).
+All tables are CSV files in the formats of the command line tool. **Table formats** on the page gives the columns, a sample and a template of each table. See also the [measured CALF-20 example](../../examples/calf20_co2_n2/README.md) and the [synthetic example](../../examples/synthetic/README.md).
 
 | Table | Columns | Use |
 | --- | --- | --- |
@@ -83,7 +85,7 @@ A greyed workflow does not have all its inputs. The list names the missing input
 
 **Compose a workflow.** Below the list, **Compose a workflow** makes a workflow from three parts: a mixture rule, a pure isotherm for each gas and a fit. Select **Add and select**. If the combination is a registered workflow, the page selects that workflow. Otherwise the new workflow goes into the list under **Composed workflows**. Its ID starts with `C-`. [Rules, parts and IDs](composer.md)
 
-**Wilkins DSBET.** Select workflow 67 in Data to calculate the two mixture loadings. If a site pairing is unresolved, inspect the candidate predictions and their range. To use your own pure-fit assessment or coadsorption evidence, select **Wilkins fit and pairing options** in Data. A dialog opens. Record the assessment for the relevant temperature and select **Use in mixture predictions**. [Workflow and F-200 example](models/wilkins.md)
+**Wilkins DSBET.** Select workflow 67 in Data to calculate the two mixture loadings. If a site pairing is unresolved, inspect the candidate predictions and their range. To use your own pure-fit assessment or coadsorption evidence, select **Wilkins fit and pairing options** in Data. A dialog opens. Record the assessment for the relevant temperature and select **Use in mixture predictions**. [Workflow and F-200 example](../models/wilkins.md)
 
 **Screen.** The screen removes workflows that cannot be correct for these data. A workflow is admitted if it obeys the two conditions:
 
@@ -94,7 +96,7 @@ A greyed workflow does not have all its inputs. The list names the missing input
 
 **Exclude if the response matrix is not symmetric.** The Gibbs adsorption equation makes ∂n1/∂ln f2 equal to ∂n2/∂ln f1. The test uses the response matrix of the eigenvalue test, at the same states. A workflow fails at a state if the two values differ by more than 0.1% of the largest element of the matrix. **All columns** shows the number of states where a workflow fails (**Not symmetric**). The line below the switch gives the number of workflows that fail at one state or more. When the switch is on, these workflows are excluded (the second screen). **How the tests work** in **Limits** opens an explanation of the three consistency conditions. [Thermodynamic consistency](thermodynamic-consistency.md)
 
-**Exclude by pure-fit NRMSE.** When it is on, the mean pure-fit NRMSE of a workflow must not be more than the larger of *factor* × best NRMSE and *floor*. The defaults are 2 and 1%. The best NRMSE is the smallest value of the workflows that fit an equation to the pure data. A workflow that uses the pure tables directly (`Cook_Basmadjian`, `IAST_tabulated`) has an NRMSE of zero and does not set it. In the measured CALF-20 example, a small pure-fit error did not go with a small error in the mixture, and the limit removed the workflows that were nearest to the measured N2 loadings ([note](models/calibrated-consensus.md)). Thus the NRMSE is shown for each workflow, but by default it does not exclude a workflow.
+**Exclude by pure-fit NRMSE.** When it is on, the mean pure-fit NRMSE of a workflow must not be more than the larger of *factor* × best NRMSE and *floor*. The defaults are 2 and 1%. The best NRMSE is the smallest value of the workflows that fit an equation to the pure data. A workflow that uses the pure tables directly (`Cook_Basmadjian`, `IAST_tabulated`) has an NRMSE of zero and does not set it. In the measured CALF-20 example, a small pure-fit error did not go with a small error in the mixture, and the limit removed the workflows that were nearest to the measured N2 loadings ([calibrated consensus](calibrated-consensus.md)). Thus the NRMSE is shown for each workflow, but by default it does not exclude a workflow.
 
 **Fit parameters** downloads the fitted parameters of every workflow of the run as JSON: the equation and parameters of each pure fit (Langmuir (q, b), DSL (q_high, b_high, q_low, b_low), Toth (q, b, t), with q in mol/kg and b in 1/bar), the parameters of the other workflows with the names of the implementation, and the module whose documentation gives their order and units. You can include or exclude a workflow by hand. **All columns** adds the number of grid states outside the pure range, the number of temperatures at which the workflow passes, and ΔH or ΔU of the temperature fit. Two charts show the pure-component limit of the selected workflow with the pure data. At a temperature without pure data, the pure-fit NRMSE compares the fit with the pure data of all temperatures.
 
@@ -113,7 +115,7 @@ In the two selectivity charts, the consensus line is the consensus selectivity. 
 
 **Consensus.** The consensus surface is the median over model forms. Each form first takes the median of its admitted workflows. Thus a form with many variants has one vote. The representative is the admitted workflow nearest to the consensus surface. The view shows a map of the spread between the forms, the distance of each workflow to the consensus, and the grid states with the largest spread (**States to measure**). If the run has more than one temperature, a table gives the result at each temperature. A process uses one model in its full temperature range. Thus the table also gives the number of workflows that pass the screen at each temperature and, of these, the workflow nearest to the consensus on average.
 
-**Calibrated with binary states.** If the **Binary states** table has measured loadings at the temperature of the view, the Consensus view also gives a calibrated consensus. Each admitted workflow gets a weight from its error at these states, compared with the relative uncertainty of the measured loadings that you give for each gas (default 10%). Before the comparison, each model form has the same weight, shared by its admitted workflows. The calibrated surface is the weighted geometric mean of the workflows. The panel gives the weight and the error of each workflow, the effective number of workflows, and the error at a left-out state: each state in turn is predicted with the weights from the other states. **Calibrated surface** opens the surface. The weights use only the binary states of the table, so check the result at the pressures and compositions that you will use. [Equations and the CALF-20 check](models/calibrated-consensus.md)
+**Calibrated with binary states.** If the **Binary states** table has measured loadings at the temperature of the view, the Consensus view also gives a calibrated consensus. Each admitted workflow gets a weight from its error at these states, compared with the relative uncertainty of the measured loadings that you give for each gas (default 10%). Before the comparison, each model form has the same weight, shared by its admitted workflows. The calibrated surface is the weighted geometric mean of the workflows. The panel gives the weight and the error of each workflow, the effective number of workflows, and the error at a left-out state: each state in turn is predicted with the weights from the other states. **Calibrated surface** opens the surface. The weights use only the binary states of the table, so check the result at the pressures and compositions that you will use. [Equations and the CALF-20 check](calibrated-consensus.md)
 
 **Selectivity at the binary states.** This table of the Consensus view (with a CSV download) gives, for each binary state at this temperature, the measured selectivity, the consensus selectivity and its band. With calibration, the last column is the selectivity at the state from the weights of the other states. The note above the table counts the states where the measured selectivity is inside the band.
 

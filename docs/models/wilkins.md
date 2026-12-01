@@ -1,4 +1,4 @@
-# Predicting mixture adsorption with the Wilkins workflow
+# Wilkins workflow
 
 This note covers workflow 67, `Wilkins_selected`. Select it together with the other mixture workflows. For each temperature with two pure isotherms, the workflow fits a pure form to each gas, pairs their sites and calculates the two component loadings. A recorded decision can be used for previously assessed pure fits. [Wilkins et al.](https://doi.org/10.1021/acs.iecr.5c02627) · [SI, Figs. S3–S4](https://ndownloader.figshare.com/files/60275904#page=20)
 

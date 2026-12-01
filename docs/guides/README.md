@@ -1,0 +1,18 @@
+# Guides
+
+These guides show how to use the workbench and the command line tool. They also explain how the screen and the consensus of the workbench work.
+
+## Use the tools
+
+| File | Content |
+| --- | --- |
+| [workbench.md](workbench.md) | The browser app: how to start it, the input tables, AIF files, the views, the temperature fit and the heat of adsorption, and how to select a workflow without binary data. |
+| [composer.md](composer.md) | Composed workflows: a mixture rule, a pure isotherm for each gas and a fit, the composed IDs, and the symmetry test of the screen. |
+| [paper-benchmark.md](paper-benchmark.md) | The commands that rank, replay and verify the saved CO₂/CH₄ benchmark from its Supplementary Data 1 archive. |
+
+## How the screen and the consensus work
+
+| File | Content |
+| --- | --- |
+| [thermodynamic-consistency.md](thermodynamic-consistency.md) | The spreading pressure and the Gibbs adsorption equation, the three consistency conditions, the tests of the screen, and the first and second screen on three CO2/N2 data sets. |
+| [calibrated-consensus.md](calibrated-consensus.md) | The equations of the calibrated consensus, the reason why the pure-fit NRMSE limit of the screen is off by default, and the check on the measured CALF-20 example. |

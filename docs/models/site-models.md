@@ -1,4 +1,4 @@
-# Fitting occupancy and site models
+# Site and occupancy models
 
 This note covers the 30 workflows of `mixture_isotherms.cohort`: `EL_free`, `EL_common`, `LRC_free`, `LRC_consistent`, `Toth_common_exponent_free_q`, `Toth_consistent`, `BET_free`, `BET_common`, `DSL_common_aligned`, `DSL_common_crossed`, `DSL_common_EES`, `DBET_free_aligned`, `DBET_free_crossed`, `DBET_common_aligned`, `DBET_common_crossed`, `DBET_common_EES`, `dsEL_P1`, `dsEL_P2`, `dsEL_arithmetic`, `dsEL_geometric`, `LV2`, `multisite_Langmuir`, `IAST_S`, `SIAST_DSL_aligned`, `SIAST_DSL_crossed`, `SEI_DSL_aligned`, `SEI_DSL_crossed`, `DSL_sequential_EES`, `DSL_sequential_PP` and `DSL_sequential_PN`. Each takes two measured absolute pure-component isotherms at one temperature.
 
@@ -62,7 +62,7 @@ With these splits the N₂ loading of the aligned and the crossed pairings diffe
 
 ## Checks against the source
 
-The saved-plane [benchmark](../paper-benchmark.md) reproduces the archived predictions with the original fits. A new regression on user data can give different parameters.
+The saved-plane [benchmark](../guides/paper-benchmark.md) reproduces the archived predictions with the original fits. A new regression on user data can give different parameters.
 
 ## Limits
 

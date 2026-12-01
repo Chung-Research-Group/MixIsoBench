@@ -1,5 +1,7 @@
 # Composed workflows and the symmetry test
 
+This guide shows how to make a workflow from a mixture rule, a pure isotherm for each gas and a fit. It also gives the ID of a composed workflow and the symmetry test of the screen.
+
 ## Composed workflows
 
 A composed workflow has three parts: a mixture rule, a pure isotherm for each gas and a fit. The two gases can have different pure isotherms. For example, IAST with a dual-site Langmuir fit of CO2 and a Langmuir fit of N2 is the IAST calculation of Nguyen et al. (2022) for CALF-20.
@@ -39,7 +41,7 @@ q_i = q_si u_i / (1 + u_1 + u_2), with u_i = (b_i f_i)^n_i.
 
 A Langmuir isotherm has n_i = 1. The fit `free` fits each gas alone. The fit `consistent` fits the two gases together with q_s1/n_1 = q_s2/n_2. Then ∂q_1/∂ln f_2 = ∂q_2/∂ln f_1, and the loadings obey the Gibbs adsorption equation. With two Langmuir isotherms this is `EL_common`, and with two Sips isotherms it is `LRC_consistent`.
 
-The fits `joint` and `sequential` are those of the registered EDSL workflows. [Site models](models/site-models.md)
+The fits `joint` and `sequential` are those of the registered EDSL workflows. [Site models](../models/site-models.md)
 
 ### Composed workflows in the workbench
 
