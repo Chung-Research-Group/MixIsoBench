@@ -1,0 +1,3 @@
+component,K0_I_printed_mol_kg_bar,epsilon_I_printed_J_mol,K0_II_printed_mol_kg_bar,epsilon_II_printed_J_mol,c_mol_kg,d_mol_kg_K,b_mol_kg_bar,figure
+methane,-0.00282103,14578,-0.01276325,1830.7,53.63455,-0.110767,0.0429604,3
+ethane,-0.00007960,32871,-0.00069753,22609,14.7145,-0.027962,0.0094424,4

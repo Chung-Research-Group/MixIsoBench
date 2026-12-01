@@ -1,10 +1,10 @@
 """Material-, component- and temperature-specific inputs for literature models."""
 import math
 
-ZEOLITE = frozenset({"Nitta_heterogeneous", "Ruthven_cage"})
+ZEOLITE = frozenset({"Nitta_heterogeneous", "Ruthven_cage", "Ustinov_cavity"})
 WILKINS = "Wilkins_selected"
-REQUIRED = ZEOLITE
-SUPPORTED = ZEOLITE | {WILKINS}
+REQUIRED = ZEOLITE | {"MSAM_Jensen"}
+SUPPORTED = REQUIRED | {WILKINS}
 
 
 def parse(data, labels, tolerance):

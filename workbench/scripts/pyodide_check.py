@@ -11,7 +11,7 @@ The times in the table are processor times (``time.process_time`` in CPython, ``
 Pyodide), so that other programs on the computer change them less than the elapsed times.
 
 Each case opens one bundled example, as the page does, and gives it the inputs that some workflows need
-(area ratios, a shared site capacity and zeolite parameters). The zeolite parameters and the two values
+(area ratios, a shared site capacity and model-specific parameters). These inputs
 only make the code run. They are not data of the example material. Each workflow then runs ``analyze`` on a
 3 x 3 grid at the first temperature and ``benchmark`` on the binary states of the example.
 """
@@ -32,7 +32,10 @@ def _zeolite_inputs(material, components, temperature):
             "site_capacity_mol_kg": 6.0, "site_fractions": [0.67, 0.33], "occupancies": [[1.375, 0], [0, 1.624]],
             "energy_offsets_K": [[0, 0], [0, 326.5]]}},
         {"workflow": "Ruthven_cage", "T_K": temperature, "parameters": {
-            "cage_density_mol_kg": 0.45, "molecular_volume_fractions": [0.0769, 0.0741]}}]}
+            "cage_density_mol_kg": 0.45, "molecular_volume_fractions": [0.0769, 0.0741]}},
+        {"workflow": "Ustinov_cavity", "T_K": temperature, "parameters": {
+            "cage_density_mol_kg": 0.8, "max_occupancy": 24, "free_energy_degree": 2}},
+        {"workflow": "MSAM_Jensen", "T_K": temperature, "parameters": {"wall_fraction": 0.65}}]}
 
 
 # Case ID, example ID, the inputs of the other fields of the page.
