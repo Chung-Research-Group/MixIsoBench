@@ -79,7 +79,6 @@ export default function WilkinsView({ inputs, onChange, names, evaluate, runtime
   return (
     <div className="view stack wilkins-view">
       <header>
-        <h1>Wilkins mixture prediction</h1>
         <p>Run <code>Wilkins_selected</code> from Data to compare pure fits by AICc. Record an assessment here to use a specific pure fit or site pairing at one temperature. <a href={FIGURES + "#page=20"} target="_blank" rel="noreferrer">Wilkins et al., SI Figs. S3–S4</a></p>
       </header>
       <section aria-labelledby="wilkins-pure-title">

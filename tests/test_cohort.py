@@ -88,3 +88,33 @@ class CohortTests(unittest.TestCase):
             val = multisite_pure(test_f,2.,a,.3)
             theta = a*val/2.
             np.testing.assert_allclose(theta,a*.3*test_f*(1-theta)**a,rtol=1e-11)
+
+
+class SameSiteTests(unittest.TestCase):
+    """Two sites with the same affinity are one site (models.SAME_SITE, docs/models/site-models.md)."""
+
+    def setUp(self):
+        self.f = np.geomspace(.01, 1.1, 40)
+        # Gas 1 has two distinct sites. Gas 2 is nearly linear: one Langmuir term with b f_max = 0.03.
+        self.pure = [(self.f, 2.5*30*self.f/(1+30*self.f) + 0.6*self.f),
+                     (self.f, 10.*0.0245*self.f/(1+0.0245*self.f))]
+
+    def test_identical_sites_get_equal_capacities(self):
+        from mixture_isotherms.models import fit_pure
+        q1, b1, q2, b2 = fit_pure("dsl", *self.pure[1]).parameters
+        self.assertEqual((q1, b1), (q2, b2))
+        np.testing.assert_allclose(q1 + q2, 10., rtol=1e-3)
+        # A fit with two distinguishable sites is not changed.
+        p = fit_pure("dsl", *self.pure[0]).parameters
+        self.assertGreater(p[1] / p[3], 10.)
+
+    def test_pairing_does_not_change_the_loading_of_a_gas_with_identical_sites(self):
+        from mixture_isotherms.models import fit_pure, predict
+        fits = [fit_pure("dsl", f, q) for f, q in self.pure]
+        for state in ((.2, .8), (.5, .5), (.9, .1)):
+            np.testing.assert_allclose(predict("edsl_aligned", fits, state)[:2],
+                                       predict("edsl_crossed", fits, state)[:2], rtol=1e-9)
+        for kind in ("DBET_free", "SIAST_DSL", "SEI_DSL"):
+            aligned, crossed = train(kind + "_aligned", self.pure), train(kind + "_crossed", self.pure)
+            for state in ((.2, .8), (.5, .5), (.9, .1)):
+                np.testing.assert_allclose(aligned(state)[:2], crossed(state)[:2], rtol=1e-9, err_msg=kind)

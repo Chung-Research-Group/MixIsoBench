@@ -14,15 +14,14 @@ import WilkinsView, { initialWilkinsInputs } from "./views/WilkinsView.jsx";
 
 const VIEWS = [
   ["data", "Data"],
-  ["wilkins", "Wilkins DSBET"],
   ["screen", "Screen"],
   ["surface", "Surface"],
   ["diagrams", "Diagrams"],
   ["consensus", "Consensus"],
   ["ranking", "Ranking"],
 ];
-// The tab bar puts a divider after the last view of the inputs.
-const LAST_INPUT_VIEW = "wilkins";
+// The tab bar puts a divider after the last view of the inputs. The Wilkins DSBET options open in a dialog.
+const LAST_INPUT_VIEW = "data";
 const viewFromHash = () => {
   const id = typeof window !== "undefined" ? window.location.hash.slice(1) : "";
   return VIEWS.some(([v]) => v === id) ? id : "data";
@@ -196,6 +195,7 @@ export default function App({ config }) {
   const [wilkins, setWilkins] = useState(initialWilkinsInputs);
   const [wilkinsTemperature, setWilkinsTemperature] = useState("");
   const [appliedWilkins, setAppliedWilkins] = useState(null);
+  const [wilkinsOpen, setWilkinsOpen] = useState(false);
   const evaluateWilkins = useCallback((args) => engine.current.call("wilkins_guide", args), []);
   // The pure fit: "" (each temperature), "heat" (heat fit, with a reference temperature) or "sites" (site energies).
   const [tfit, setTfit] = useState("");
@@ -394,7 +394,7 @@ export default function App({ config }) {
     setWilkinsTemperature(t);
     const entry = Object.entries(info?.wilkins_conditions || {}).find(([key]) => Math.abs(Number(key) - Number(t)) <= 1e-5);
     setWilkins({ ...initialWilkinsInputs(), ...entry?.[1] });
-    go("wilkins");
+    setWilkinsOpen(true);
   };
   const applyWilkins = (parameters) => {
     const T_K = Number(chosenWilkinsT);
@@ -405,6 +405,7 @@ export default function App({ config }) {
       conditions: [...(previous?.conditions || []).filter((c) => Math.abs(c.T_K - T_K) > 1e-5), condition],
     }));
     setSelected((previous) => new Set([...previous, "Wilkins_selected"]));
+    setWilkinsOpen(false);
     go("data");
   };
   const row = report && wf ? report.table.find((t) => t.workflow === wf) : null;
@@ -484,7 +485,7 @@ export default function App({ config }) {
             </div>
           </div>
         ) : null}
-        {row && view !== "wilkins" ? (
+        {row ? (
           <div className="top-inner wf-head" id="wf-head">
             <div className="wf-main">
               {/* The selection. The name is the workflow list: the select lies on the name. */}
@@ -551,10 +552,7 @@ export default function App({ config }) {
       <main className="content" id={"view-" + view}>
         {view === "data" ? (
           <DataView tfit={tfit} onTfit={setTfit} tref={tref} onTref={setTref} files={files} names={names} onFile={onFile} onSave={save} examples={config.examples} example={example} onExample={onExample} onClear={onClear} areas={areas} onAreas={setAreas} session={session} dataError={dataError} selected={selected} onSelect={setSelected} grid={grid} onGrid={onGrid} onRun={run} onStop={stopRun} canRun={canRun} runNote={runNote} progress={progress} runError={runError} onWilkins={() => editWilkins(chosenWilkinsT)} onClearWilkins={appliedWilkins ? () => { setSession(null); resetWilkins(); } : null} />
-        ) : view === "wilkins" ? (
-          <WilkinsView inputs={wilkins} onChange={setWilkins} names={info ? names2 : null}
-            evaluate={evaluateWilkins} runtime={runtime} onSave={save} info={info} temperature={chosenWilkinsT}
-            onTemperature={editWilkins} onApply={applyWilkins} onData={() => go("data")} />
+
         ) : !report ? (
           needRun
         ) : view === "screen" ? (
@@ -585,6 +583,13 @@ export default function App({ config }) {
           <RankingView report={report} bench={bench} names={names2} wf={wf} onWorkflow={setWf} onSave={save} />
         )}
       </main>
+      {wilkinsOpen ? (
+        <Sheet id="wilkins-sheet" title="Wilkins DSBET: fit and pairing options for Wilkins_selected" wide onClose={() => setWilkinsOpen(false)}>
+          <WilkinsView inputs={wilkins} onChange={setWilkins} names={info ? names2 : null}
+            evaluate={evaluateWilkins} runtime={runtime} onSave={save} info={info} temperature={chosenWilkinsT}
+            onTemperature={editWilkins} onApply={applyWilkins} onData={() => { setWilkinsOpen(false); go("data"); }} />
+        </Sheet>
+      ) : null}
       {about ? <About config={config} runtime={runtime} onClose={() => setAbout(false)} /> : null}
       {copy ? (
         <Sheet title={copy.filename} onClose={() => setCopy(null)}>

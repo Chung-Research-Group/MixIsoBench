@@ -81,7 +81,7 @@ A greyed workflow does not have all its inputs. The list names the missing input
 | *areas* | Two area ratios, for the Chen generalized Langmuir workflows. R1 is the surface area that one adsorbed molecule of gas 1 covers, divided by the area of one vacant site. R2 is the same for gas 2. The page has no values for a gas. Use 1 and 1 for molecules that cover one site each. |
 | *CLI* | An input that the page does not take. Use the command line tool. |
 
-**Wilkins DSBET.** Select workflow 67 in Data to calculate the two mixture loadings. If a site pairing is unresolved, inspect the candidate predictions and their range. To use your own pure-fit assessment or coadsorption evidence, record it for the relevant temperature in the Wilkins DSBET tab. [Workflow and F-200 example](models/wilkins.md)
+**Wilkins DSBET.** Select workflow 67 in Data to calculate the two mixture loadings. If a site pairing is unresolved, inspect the candidate predictions and their range. To use your own pure-fit assessment or coadsorption evidence, select **Wilkins fit and pairing options** in Data. A dialog opens. Record the assessment for the relevant temperature and select **Use in mixture predictions**. [Workflow and F-200 example](models/wilkins.md)
 
 **Screen.** The screen removes workflows that cannot be correct for these data. A workflow is admitted if it obeys all three conditions:
 
