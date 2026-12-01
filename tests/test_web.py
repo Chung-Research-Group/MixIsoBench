@@ -174,6 +174,28 @@ class WorkbenchDriver(unittest.TestCase):
         self.assertEqual(len({(s["P"], s["y1"]) for s in suggestions}), 6)
         self.assertGreaterEqual(len({s["y1"] for s in suggestions}), 3)       # spread over composition
 
+    def test_tabulated_pure_inputs_do_not_set_the_pure_fit_limit(self):
+        # Cook_Basmadjian and the tabulated control reproduce the pure tables: their pure-fit NRMSE is zero.
+        # The limit comes from the best workflow that fits an equation to the pure data.
+        session = Session(read("pure_1.csv"), read("pure_2.csv"))
+        fitted, tabulated = ["EL_free", "IAST_L"], ["Cook_Basmadjian", "IAST_tabulated"]
+        session.analyze(fitted + tabulated, 300.0, self.pressures, self.y1)
+        report = session.report(floor=0.0)
+        table = {row["workflow"]: row for row in report["table"]}
+        langmuir = min(table[wf]["nrmse_mean"] for wf in fitted)
+        self.assertGreater(langmuir, 0.1)
+        for wf in tabulated:
+            self.assertLess(table[wf]["nrmse_mean"], 1e-6)
+        self.assertAlmostEqual(report["best_nrmse"], langmuir)
+        self.assertAlmostEqual(report["limit"], 2 * langmuir)
+        self.assertTrue(all(table[wf]["admitted"] for wf in fitted))
+        self.assertFalse(any("NRMSE" in reason for wf in tabulated for reason in table[wf]["reasons"]))
+        # Without a fitted workflow the tabulated ones are the only reference.
+        session.analyze(tabulated, 300.0, self.pressures, self.y1)
+        alone = session.report(floor=0.5)
+        self.assertLess(alone["best_nrmse"], 1e-6)
+        self.assertEqual(alone["limit"], 0.5)
+
     def test_manual_choice_and_limit_change_the_admitted_set(self):
         wide = self.session.report(floor=10.0)
         self.assertTrue(all(row["admitted"] for row in wide["table"]))
