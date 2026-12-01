@@ -24,7 +24,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import __version__, aif, cli, heatfit, model_inputs as supplied, models, temperature as temperature_fits
+from . import __version__, aif, cli, composer, heatfit, model_inputs as supplied, models, temperature as temperature_fits
 from .comparison import common_summary
 from .registry import FAMILIES
 from .wilkins import select_dsbet
@@ -38,6 +38,10 @@ _WILKINS_BOUNDS = ("wilkins_q1_min_mol_kg", "wilkins_q1_max_mol_kg", "wilkins_q2
 # negative below -_EIGEN_TOL times the largest matrix element, which is above the difference error.
 _STEP = 1e-3
 _EIGEN_TOL = 1e-4
+# The Gibbs adsorption equation makes the response matrix dn_i/dln f_j symmetric. A workflow fails the symmetry test
+# at a state if |J_12 - J_21| is more than this fraction of the largest |J_ij|. With the central differences of
+# _STEP, the symmetric workflows of the CALF-20 example give less than 1e-7.
+_SYMMETRY_TOL = 1e-3
 # Least time in seconds between two progress messages of the predictions.
 _PROGRESS_S = 0.25
 
@@ -311,43 +315,57 @@ class Session:
 
     def catalog(self):
         """The workflow registry in order, with what each entry needs from this session."""
-        rows = []
-        for key, row in self.registry.items():
-            binary = row["binary_calibration"].lower() == "true"
-            areas = row["area_ratios_required"] == "true"
-            missing = []
-            if binary and not self.calibration:
-                missing.append("binary calibration")
-            if areas and self.area_ratios is None:
-                missing.append("area ratios")
-            # Inputs that this driver does not take. The command line tool takes them.
-            other = [name for flag, name in _OTHER_INPUTS if row.get(flag) == "true"]
-            if row.get("observable", "loadings") != "loadings":
-                other.append("a result as loadings (this workflow gives adsorbed compositions)")
-            if key in cli.CAMT and self.site_capacity is None:
-                missing.append("a shared site capacity")
-            if key in supplied.REQUIRED and key not in self.model_inputs:
-                missing.append("temperature-specific model parameters")
-            if key == "SipsHenry_dry" and cli.wet_components(self.labels):
-                missing.append("a dry mixture")
-            missing += other
-            wilkins_with_binary = key == supplied.WILKINS and (bool(self.calibration) or any(
-                choice.get("evidence") == "observed" for choice in self.model_inputs.get(key, {}).values()))
-            rows.append({
-                "workflow": key, "row": row["row"], "family": row["model_family"], "form": row["model_form"],
-                "fit": row["fit"], "binary": binary, "areas": areas, "control": key == cli.CONTROL,
-                "activity_label": row["origin_role"] if row["nonideality"] in {"ABC", "Margules"} else "",
-                "pure_preset": not (binary or wilkins_with_binary or key == cli.CONTROL),
-                "other": bool(other), "temperature": key in temperature_fits.IDS,
-                "sources": [u for u in row.get("source_urls", "").split(";") if u], "missing": missing,
-                # Primary source for the model or its adsorption application.
-                "origin": {"url": row.get("origin_url", ""), "year": row.get("origin_year", ""),
-                           "authors": row.get("origin_authors", ""), "role": row.get("origin_role", "")},
-            })
-        # The families in the order of registry.FAMILIES (the order of the first model); the control is last.
+        rows = [self._catalog_row(key, row) for key, row in self.registry.items()]
+        # The families in the order of registry.FAMILIES (the order of the first model); the composed workflows
+        # and then the control are last.
         order = {family: i for i, family in enumerate(FAMILIES)}
-        rows.sort(key=lambda r: (r["control"], order.get(r["family"], len(order))))
+        rows.sort(key=lambda r: (r["control"], r["composed"], order.get(r["family"], len(order))))
         return rows
+
+    def _catalog_row(self, key, row):
+        """What one registry entry needs from this session."""
+        binary = row["binary_calibration"].lower() == "true"
+        areas = row["area_ratios_required"] == "true"
+        missing = []
+        if binary and not self.calibration:
+            missing.append("binary calibration")
+        if areas and self.area_ratios is None:
+            missing.append("area ratios")
+        # Inputs that this driver does not take. The command line tool takes them.
+        other = [name for flag, name in _OTHER_INPUTS if row.get(flag) == "true"]
+        if row.get("observable", "loadings") != "loadings":
+            other.append("a result as loadings (this workflow gives adsorbed compositions)")
+        if key in cli.CAMT and self.site_capacity is None:
+            missing.append("a shared site capacity")
+        if key in supplied.REQUIRED and key not in self.model_inputs:
+            missing.append("temperature-specific model parameters")
+        if key == "SipsHenry_dry" and cli.wet_components(self.labels):
+            missing.append("a dry mixture")
+        missing += other
+        wilkins_with_binary = key == supplied.WILKINS and (bool(self.calibration) or any(
+            choice.get("evidence") == "observed" for choice in self.model_inputs.get(key, {}).values()))
+        return {
+            "workflow": key, "row": row["row"], "family": row["model_family"], "form": row["model_form"],
+            "fit": row["fit"], "binary": binary, "areas": areas, "control": key == cli.CONTROL,
+            "activity_label": row["origin_role"] if row["nonideality"] in {"ABC", "Margules"} else "",
+            "pure_preset": not (binary or wilkins_with_binary or key == cli.CONTROL),
+            "other": bool(other), "temperature": key in temperature_fits.IDS,
+            "sources": [u for u in row.get("source_urls", "").split(";") if u], "missing": missing,
+            # Primary source for the model or its adsorption application.
+            "origin": {"url": row.get("origin_url", ""), "year": row.get("origin_year", ""),
+                       "authors": row.get("origin_authors", ""), "role": row.get("origin_role", "")},
+            "composed": row.get("composed") == "true",
+        }
+
+    def compose(self, rule, pure_1, pure_2, fit):
+        """Make a composed workflow (see composer.py) and return its catalog entry.
+
+        A combination that is a registered workflow returns the entry of that workflow, with ``registered``.
+        """
+        key, registered = composer.resolve(rule, pure_1, pure_2, fit)
+        if not registered:
+            cli.add_composed(key, self.registry, self.available)
+        return {**self._catalog_row(key, self.registry[key]), "registered": registered}
 
     # -------------------------------------------------------------- evaluation
 
@@ -359,7 +377,7 @@ class Session:
         # Generator form of evaluate. It yields after each row, so that a caller can run it in time slices.
         # Each workflow has its own stream of rows. An unexpected error in one workflow then gives a failed row
         # with the error message, and the other workflows continue.
-        workflows = cli.select_workflows(list(workflows), self.registry)
+        workflows = cli.select_workflows(list(workflows), self.registry, available=self.available)
         states = list(states)
         total = len(states) * len(workflows)
         rows = []
@@ -620,6 +638,8 @@ class Session:
 
         # Response matrix J_ij = dn_i/dln f_j by central differences; test its symmetric part.
         negative = np.zeros(shape, dtype=bool)
+        asymmetric = np.zeros(shape, dtype=bool)
+        asymmetry = np.full(shape, np.nan)
         checked = np.zeros(shape, dtype=bool)
         for i, j in nodes:
             moved = perturbed[:, i, j]                                 # workflow x (f1 up, f1 down, f2 up, f2 down) x n
@@ -628,11 +648,16 @@ class Session:
             sym = 0.5 * (jac + np.swapaxes(jac, 1, 2))
             for w in np.flatnonzero(finite):
                 lowest = np.linalg.eigvalsh(sym[w])[0]
+                scale = np.abs(jac[w]).max()
                 checked[w, i, j] = True
-                negative[w, i, j] = lowest < -_EIGEN_TOL * np.abs(jac[w]).max()
+                negative[w, i, j] = lowest < -_EIGEN_TOL * scale
+                if scale > 0:
+                    asymmetry[w, i, j] = abs(jac[w, 0, 1] - jac[w, 1, 0]) / scale
+                    asymmetric[w, i, j] = asymmetry[w, i, j] > _SYMMETRY_TOL
         return {
             "temperature": float(temperature), "workflows": workflows, "P": pressures, "y1": y1, "q": q,
             "status": status, "detail": detail, "nrmse": nrmse, "negative": negative, "checked": checked,
+            "asymmetric": asymmetric, "asymmetry": asymmetry,
             "wilkins_choice": wilkins_choice, "wilkins_ranges": wilkins_ranges,
             "data": data, "curve_f": curve_f, "pure_curve": pure_curve, "measured": measured,
             "pure_at_data": pure_at_data if measured else [np.empty((len(workflows), 0)) for _ in data],
@@ -649,7 +674,7 @@ class Session:
                 return analysis
         raise ValueError(f"The analysis has no temperature {temperature} K")
 
-    def _admit(self, a, factor, floor, overrides, nrmse_limit=False):
+    def _admit(self, a, factor, floor, overrides, nrmse_limit=False, gibbs_check=False):
         errors = a["nrmse"]
         n_errors = np.count_nonzero(~np.isnan(errors), axis=1)
         fit = np.divide(np.nansum(errors, axis=1), n_errors, out=np.full(len(errors), np.nan), where=n_errors > 0)
@@ -674,6 +699,9 @@ class Session:
                 if a["negative"][w].any():
                     reasons.append(f"negative eigenvalue at {int(a['negative'][w].sum())} of "
                                    f"{int(a['checked'][w].sum())} tested states")
+                if gibbs_check and a["asymmetric"][w].any():
+                    reasons.append(f"response matrix not symmetric (Gibbs adsorption equation) at "
+                                   f"{int(a['asymmetric'][w].sum())} of {int(a['checked'][w].sum())} tested states")
                 if nrmse_limit and fit[w] > limit:
                     reasons.append(f"pure-fit NRMSE {fit[w]:.2f}% above the limit {limit:.2f}%")
             admitted = not reasons
@@ -686,6 +714,10 @@ class Session:
                 "nrmse": a["nrmse"][w], "nrmse_mean": fit[w], "n_states": n, "n_failed": failed,
                 "n_extrapolated": int(np.isin(a["status"][w], (EXTRAPOLATED, NO_PREDICTION)).sum()),
                 "n_negative": int(a["negative"][w].sum()), "n_checked": int(a["checked"][w].sum()),
+                "n_asymmetric": int(a["asymmetric"][w].sum()),
+                "max_asymmetry": (float(np.nanmax(a["asymmetry"][w])) if np.isfinite(a["asymmetry"][w]).any()
+                                  else None),
+                "composed": self.registry[wf].get("composed") == "true",
                 "reasons": reasons, "admitted": admitted, "overridden": wf in overrides,
                 "energy": self._energy(wf), "heat": self._heat(wf),
             })
@@ -709,7 +741,7 @@ class Session:
                 "theta": [[{"T": t, "theta": v} for t, v in gas] for gas in model.factors]}
 
     def report(self, *, temperature=None, factor=2.0, floor=1.0, nrmse_limit=False, overrides=None, n_suggest=6,
-               uncertainty=(10.0, 10.0), binary_states=None):
+               uncertainty=(10.0, 10.0), binary_states=None, gibbs_check=False, composed_votes=False):
         """Screen the analyzed workflows at one temperature and summarize the admitted ones.
 
         Without ``temperature`` this is the first temperature of the last analysis.
@@ -723,6 +755,14 @@ class Session:
         reproduce the pure tables and do not set it. The limit is off by default, because on the
         measured example a small pure-fit error did not go with a small error in the mixture.
         ``overrides`` maps workflow IDs to True or False and takes precedence.
+
+        Each workflow also gets the symmetry test of its response matrix: the Gibbs adsorption equation
+        makes dn_1/dln f_2 equal to dn_2/dln f_1. ``n_asymmetric`` counts the tested states where the two
+        differ by more than _SYMMETRY_TOL of the largest element. With ``gibbs_check``, a workflow with such a
+        state does not pass the screen. The test is off by default.
+
+        A composed workflow (composer.py) passes the screen as the others do, but it does not vote in the
+        consensus unless ``composed_votes``. It then votes with the model form of its rule.
 
         The consensus surface is the median over model forms of the median over the admitted
         workflows of each form, so that a form with many variants has one vote. Agreement between
@@ -740,10 +780,12 @@ class Session:
         ``binary_states`` limits the measured states to these state IDs.
         """
         a = self._select(temperature)
-        table, limit, best = self._admit(a, float(factor), float(floor), dict(overrides or {}), bool(nrmse_limit))
+        table, limit, best = self._admit(a, float(factor), float(floor), dict(overrides or {}), bool(nrmse_limit),
+                                         bool(gibbs_check))
         admitted = [n for n, row in enumerate(table) if row["admitted"]]
         forms = {}
-        voters = [n for n in admitted if table[n]["workflow"] != "Wilkins_selected"]
+        voters = [n for n in admitted if table[n]["workflow"] != "Wilkins_selected"
+                  and (composed_votes or not table[n]["composed"])]
         for n in voters:
             forms.setdefault(table[n]["form"], []).append(n)
         shape = a["q"].shape[2:]
@@ -814,7 +856,8 @@ class Session:
             "reference_temperature": self.reference_temperature,
             "q1": a["q"][0], "q2": a["q"][1], "status": a["status"], "negative": a["negative"],
             "table": table, "limit": limit, "best_nrmse": best, "factor": factor, "floor": floor,
-            "nrmse_limit": bool(nrmse_limit), "calibrated": calibrated,
+            "nrmse_limit": bool(nrmse_limit), "calibrated": calibrated, "gibbs_check": bool(gibbs_check),
+            "composed_votes": bool(composed_votes), "symmetry_tol": _SYMMETRY_TOL,
             "forms": {form: [table[n]["workflow"] for n in members] for form, members in forms.items()},
             "consensus": {"q1": consensus[0], "q2": consensus[1], "low": low, "high": high,
                           "spread": combined, "spread_1": spread[0], "spread_2": spread[1],
@@ -940,7 +983,7 @@ class Session:
         }
 
     def reports(self, *, factor=2.0, floor=1.0, nrmse_limit=False, overrides=None, n_suggest=6,
-                uncertainty=(10.0, 10.0), binary_states=None):
+                uncertainty=(10.0, 10.0), binary_states=None, gibbs_check=False, composed_votes=False):
         """The report at each analyzed temperature, and the screen across the temperatures.
 
         A process uses one model over its temperature range. ``across`` therefore lists, for each
@@ -952,7 +995,8 @@ class Session:
             raise ValueError("Run the analysis first")
         temperatures = sorted(self._analyses)
         each = [self.report(temperature=t, factor=factor, floor=floor, nrmse_limit=nrmse_limit, overrides=overrides,
-                            n_suggest=n_suggest, uncertainty=uncertainty, binary_states=binary_states)
+                            n_suggest=n_suggest, uncertainty=uncertainty, binary_states=binary_states,
+                            gibbs_check=gibbs_check, composed_votes=composed_votes)
                 for t in temperatures]
         rows = []
         for w, workflow in enumerate(each[0]["workflows"]):
@@ -1003,7 +1047,8 @@ class Session:
                 for value, i, j in chosen[:count]]
 
     def surface_csv(self, workflow=None, *, temperature=None, factor=2.0, floor=1.0, nrmse_limit=False, overrides=None,
-                    uncertainty=(10.0, 10.0), binary_states=None, calibrated=False):
+                    uncertainty=(10.0, 10.0), binary_states=None, calibrated=False, gibbs_check=False,
+                    composed_votes=False):
         """One workflow's surface, or the consensus surface if no workflow is named, as CSV text.
 
         With ``calibrated`` and no workflow, the table has the calibrated consensus. The consensus and the
@@ -1023,7 +1068,8 @@ class Session:
         rows = []
         for value in temperatures:
             report = self.report(temperature=value, factor=factor, floor=floor, nrmse_limit=nrmse_limit,
-                                 overrides=overrides, n_suggest=0, uncertainty=uncertainty, binary_states=binary_states)
+                                 overrides=overrides, n_suggest=0, uncertainty=uncertainty, binary_states=binary_states,
+                                 gibbs_check=gibbs_check, composed_votes=composed_votes)
             if workflow is None and calibrated:
                 if not report["calibrated"]:
                     raise ValueError(f"No calibrated consensus at {report['temperature']} K: it needs measured binary states")
@@ -1063,7 +1109,8 @@ class Session:
                                  "selectivity_high": cell("high", i, j), "status": state_status})
         return _csv_text(fields, rows)
 
-    def surfaces_csv(self, *, temperature=None, factor=2.0, floor=1.0, nrmse_limit=False, overrides=None):
+    def surfaces_csv(self, *, temperature=None, factor=2.0, floor=1.0, nrmse_limit=False, overrides=None,
+                     gibbs_check=False):
         """The surfaces of all analyzed workflows in one CSV table, one row for each workflow and grid state.
 
         ``admitted`` gives the result of the screen with these limits. Without ``temperature`` the table has the
@@ -1080,7 +1127,8 @@ class Session:
         rows = []
         for value in temperatures:
             a = self._select(value)
-            table, _, _ = self._admit(a, float(factor), float(floor), dict(overrides or {}), bool(nrmse_limit))
+            table, _, _ = self._admit(a, float(factor), float(floor), dict(overrides or {}), bool(nrmse_limit),
+                                      bool(gibbs_check))
             sel = _selectivity(a["q"], a["y1"])
             for w, workflow in enumerate(a["workflows"]):
                 head = {**self.labels, "T_K": a["temperature"], "workflow": workflow,
@@ -1158,8 +1206,12 @@ def _steps(method, args, progress):
                            reference_temperature=args.get("reference_temperature"),
                            equal_weights=bool(args.get("equal_weights")))
         return {"info": _session.info(), "catalog": _session.catalog(), "converted": _session.converted}
+    if method == "composer_options":
+        return composer.options()
     if _session is None:
         raise ValueError("Load both pure isotherms first")
+    if method == "compose":
+        return _session.compose(args["rule"], args["pure_1"], args["pure_2"], args["fit"])
     if method == "benchmark":
         return (yield from _session._benchmark_steps(args.get("workflows"), progress))
     if method == "analyze":
@@ -1172,7 +1224,8 @@ def _steps(method, args, progress):
         return {"text": _session.surface_csv(args.get("workflow"), temperature=args.get("temperature"),
                                              calibrated=bool(args.get("calibrated")), **args.get("screen", {}))}
     if method == "surfaces_csv":
-        screen = {k: v for k, v in args.get("screen", {}).items() if k in ("factor", "floor", "nrmse_limit", "overrides")}
+        screen = {k: v for k, v in args.get("screen", {}).items()
+                  if k in ("factor", "floor", "nrmse_limit", "overrides", "gibbs_check")}
         return {"text": _session.surfaces_csv(temperature=args.get("temperature"), **screen)}
     if method == "parameters_json":
         return {"text": _session.parameters_json()}

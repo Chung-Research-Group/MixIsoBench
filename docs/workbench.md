@@ -81,6 +81,8 @@ A greyed workflow does not have all its inputs. The list names the missing input
 | *areas* | Two area ratios, for the Chen generalized Langmuir workflows. R1 is the surface area that one adsorbed molecule of gas 1 covers, divided by the area of one vacant site. R2 is the same for gas 2. The page has no values for a gas. Use 1 and 1 for molecules that cover one site each. |
 | *CLI* | An input that the page does not take. Use the command line tool. |
 
+**Compose a workflow.** Below the list, **Compose a workflow** makes a workflow from three parts: a mixture rule, a pure isotherm for each gas and a fit. Select **Add and select**. If the combination is a registered workflow, the page selects that workflow. Otherwise the new workflow goes into the list under **Composed workflows**. Its ID starts with `C-`. [Rules, parts and IDs](composer.md)
+
 **Wilkins DSBET.** Select workflow 67 in Data to calculate the two mixture loadings. If a site pairing is unresolved, inspect the candidate predictions and their range. To use your own pure-fit assessment or coadsorption evidence, select **Wilkins fit and pairing options** in Data. A dialog opens. Record the assessment for the relevant temperature and select **Use in mixture predictions**. [Workflow and F-200 example](models/wilkins.md)
 
 **Screen.** The screen removes workflows that cannot be correct for these data. A workflow is admitted if it obeys the two conditions:
@@ -88,7 +90,11 @@ A greyed workflow does not have all its inputs. The list names the missing input
 - Its calculation fails at no grid state. A workflow that uses the pure tables directly gives no value at a state that needs the tables outside their range. This is not a failure.
 - Its response matrix has no negative eigenvalue at the tested states.
 
-**Limits** has an optional third condition, **Exclude by pure-fit NRMSE**. It is off by default. When it is on, the mean pure-fit NRMSE of a workflow must not be more than the larger of *factor* × best NRMSE and *floor*. The defaults are 2 and 1%. The best NRMSE is the smallest value of the workflows that fit an equation to the pure data. A workflow that uses the pure tables directly (`Cook_Basmadjian`, `IAST_tabulated`) has an NRMSE of zero and does not set it. In the measured CALF-20 example, a small pure-fit error did not go with a small error in the mixture, and the limit removed the workflows that were nearest to the measured N2 loadings ([note](models/calibrated-consensus.md)). Thus the NRMSE is shown for each workflow, but by default it does not exclude a workflow.
+**Limits** has two optional conditions. Both are off by default.
+
+**Exclude if the response matrix is not symmetric.** The Gibbs adsorption equation makes ∂n1/∂ln f2 equal to ∂n2/∂ln f1. The test uses the response matrix of the eigenvalue test, at the same states. A workflow fails at a state if the two values differ by more than 0.1% of the largest element of the matrix. **All columns** shows the number of states where a workflow fails (**Not symmetric**). The line below the switch gives the number of workflows that fail at one state or more. When the switch is on, these workflows are excluded. [Symmetry test](composer.md#symmetry-test)
+
+**Exclude by pure-fit NRMSE.** When it is on, the mean pure-fit NRMSE of a workflow must not be more than the larger of *factor* × best NRMSE and *floor*. The defaults are 2 and 1%. The best NRMSE is the smallest value of the workflows that fit an equation to the pure data. A workflow that uses the pure tables directly (`Cook_Basmadjian`, `IAST_tabulated`) has an NRMSE of zero and does not set it. In the measured CALF-20 example, a small pure-fit error did not go with a small error in the mixture, and the limit removed the workflows that were nearest to the measured N2 loadings ([note](models/calibrated-consensus.md)). Thus the NRMSE is shown for each workflow, but by default it does not exclude a workflow.
 
 **Fit parameters** downloads the fitted parameters of every workflow of the run as JSON: the equation and parameters of each pure fit (Langmuir (q, b), DSL (q_high, b_high, q_low, b_low), Toth (q, b, t), with q in mol/kg and b in 1/bar), the parameters of the other workflows with the names of the implementation, and the module whose documentation gives their order and units. You can include or exclude a workflow by hand. **All columns** adds the number of grid states outside the pure range, the number of temperatures at which the workflow passes, and ΔH or ΔU of the temperature fit. Two charts show the pure-component limit of the selected workflow with the pure data. At a temperature without pure data, the pure-fit NRMSE compares the fit with the pure data of all temperatures.
 
@@ -149,6 +155,8 @@ A process calculation with each candidate workflow is the final test of a select
 | --- | --- |
 | Pure-fit NRMSE | Root-mean-square deviation between the pure data and the workflow with the other gas absent, divided by the largest pure loading of that gas. |
 | Negative eigenvalue | The symmetric part of the response matrix ∂n_i/∂ln f_j has a negative eigenvalue. The page calculates the matrix by central differences at each second grid node. |
+| Not symmetric | \|∂n1/∂ln f2 − ∂n2/∂ln f1\| is more than 0.1% of the largest element of the response matrix. |
+| Composed workflow | A workflow from **Compose a workflow**. It does not vote in the consensus unless you switch on **Composed workflows vote in the consensus** in **Limits**. It then votes with the model form of its mixture rule. |
 | Outside pure range | The prediction uses a pure-component fugacity outside the measured range of that gas. |
 | Spread | Half the difference between the 84th and the 16th percentile of the form medians, as a percentage of the consensus loading. |
 | Selectivity band | The 16th to 84th percentile of the form medians of the selectivity, found in the logarithm of the selectivity. |
@@ -180,6 +188,15 @@ session.analyze(["IAST_DSL", "DSL_free_aligned", "VST_Wilson_shared"], 300.0,
 report = session.report()
 print(report["representative"], report["spread_summary"])
 Path("surface.csv").write_text(session.surface_csv("IAST_DSL"))
+```
+
+A composed workflow and the symmetry test are also available from Python:
+
+```python
+entry = session.compose("IAST", "DSL", "L", "free")     # the catalog entry of C-IAST-DSL-L-free
+session.analyze(["IAST_DSL", entry["workflow"], "EL_free"], 300.0,
+                pressures=np.geomspace(0.05, 5.0, 9), y1=np.linspace(0.1, 0.9, 9))
+report = session.report(gibbs_check=True)               # EL_free fails the symmetry test on these data
 ```
 
 ## Change the app
