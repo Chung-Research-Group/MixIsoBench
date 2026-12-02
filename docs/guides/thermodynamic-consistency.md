@@ -129,9 +129,9 @@ The errors are mean absolute logarithmic errors of the two loadings at the measu
 
 | | CALF-20, 25 °C | ZSM-5, 25 °C | ZSM-5, 45 °C |
 | --- | --- | --- | --- |
-| Retained workflows, stability test / with symmetry test | 77 / 60 | 71 / 55 | 72 / 55 |
+| Retained workflows, stability test / with symmetry test | 76 / 59 | 71 / 55 | 71 / 54 |
 | Workflows that the stability test retains and the symmetry test removes | 17 | 16 | 17 |
-| Model forms, stability test / with symmetry test | 35 / 27 | 33 / 26 | 34 / 26 |
+| Model forms, stability test / with symmetry test | 34 / 26 | 33 / 26 | 33 / 25 |
 | Selectivity band $S_{84}/S_{16}$ at the binary data points, median | 9.95 / 8.13 | 1.55 / 1.35 | 1.56 / 1.26 |
 | Measured selectivities inside the band | 7 of 7 / 7 of 7 | 7 of 10 / 6 of 10 | 10 of 13 / 8 of 13 |
 | Error of the consensus | 0.314 / 0.268 | 0.089 / 0.099 | 0.063 / 0.064 |
@@ -155,7 +155,7 @@ On CALF-20 the symmetry test moved the consensus closer to the measured loadings
 
 ## 8. Limits of the tests
 
-- The tests use the grid points of the run. A workflow can fail between the grid points or outside the grid. Thus the counts of section 6 change with the grid. With the default pressure range of the workbench, which is the range of the pure isotherms, two counts on ZSM-5 change. At 25 °C (0.1 to 10 bar), `KidnayMyers` has no negative eigenvalue at the tested grid points, so the stability test retains 72 workflows. At 45 °C (0.246 to 9.9 bar), `Cook_Basmadjian` gives a Jacobian matrix at 16 tested grid points and fails the symmetry test there, so the symmetry test retains 54 workflows.
+- The tests use the grid points of the run. A workflow can fail between the grid points or outside the grid. Thus the counts of section 6 change with the grid. With the default pressure range of the workbench, which is the range of the pure isotherms, two counts on ZSM-5 change. At 25 °C (0.1 to 10 bar), `KidnayMyers` has no negative eigenvalue at the tested grid points, so the stability test retains 72 workflows. At 45 °C (0.246 to 9.9 bar), `Cook_Basmadjian` gives values at part of the grid, so the stability test retains 72 workflows. It fails the symmetry test at 16 tested grid points, so the symmetry test retains 54 workflows, as on the benchmark grid.
 - The central differences have a numerical error. A model whose capacities are almost equal can pass the symmetry test although it is not exactly symmetric.
 - The tests are for binary mixtures at one temperature. They do not test the temperature dependence, for example the consistency of the isosteric heats of the two gases.
 - A workflow that fails at the tested grid points gets no Jacobian matrix there. Screening then excludes it as a failure, not as an asymmetry.
