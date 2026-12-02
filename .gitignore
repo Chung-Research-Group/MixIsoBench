@@ -17,8 +17,10 @@ dist/
 node_modules/
 npm-debug.log*
 
-# Output of the command line tool, the browser app and GitHub Pages
+# Output of the command line tool, the browser app and GitHub Pages.
+# The commands of the guides write their tables in the current directory, usually the repository root.
 results/
+/*.csv
 predictions.csv
 scores.csv
 comparison.csv

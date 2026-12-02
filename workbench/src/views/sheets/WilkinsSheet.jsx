@@ -79,7 +79,7 @@ export default function WilkinsSheet({ inputs, onChange, names, evaluate, runtim
   return (
     <div className="view stack wilkins-view">
       <header>
-        <p>Run <code>Wilkins_selected</code> from Data to compare pure fits by AICc. Record an assessment here to use a specific pure fit or site pairing at one temperature. <a href={FIGURES + "#page=20"} target="_blank" rel="noreferrer">Wilkins et al., SI Figs. S3–S4</a></p>
+        <p>Run <code>Wilkins_selected</code> from Data to compare pure-component fits by AICc. Record an assessment here to use a specific pure-component fit or site pairing at one temperature. <a href={FIGURES + "#page=20"} target="_blank" rel="noreferrer">Wilkins et al., SI Figs. S3–S4</a></p>
       </header>
       <section aria-labelledby="wilkins-pure-title">
         <h2 id="wilkins-pure-title" className="row-title">Pure isotherms</h2>
@@ -96,7 +96,7 @@ export default function WilkinsSheet({ inputs, onChange, names, evaluate, runtim
                 <div className="view-controls">
                   <Field label="Isotherm shape" value={type} options={TYPES}
                     onChange={(next) => changeComponent(i, { ...blankComponent(), isotherm_type: next })} />
-                  <Field label="Pure fit" value={stage} options={FITS} disabled={type === "unknown"}
+                  <Field label="Pure-component fit" value={stage} options={FITS} disabled={type === "unknown"}
                     onChange={(next) => changeComponent(i, { isotherm_type: type, fit_stage: next })} />
                   {stage === "single_ok" && (type === "II" || type === "III") ? (
                     <Field label="Accepted single-site fit" value={component.single_model || ""}
@@ -146,7 +146,7 @@ export default function WilkinsSheet({ inputs, onChange, names, evaluate, runtim
           <>
             <p>{result.next_action}</p>
             {result.eligible_pairings.length ? <p>Applicable pairings: {result.eligible_pairings.map((p) => PAIRINGS[p]).join(", ")}.</p> : null}
-            {result.used_binary_data ? <p>Keep the states used for this decision separate from the binary states used for scoring.</p> : null}
+            {result.used_binary_data ? <p>Keep the data points used for this decision separate from the binary data points used for scoring.</p> : null}
             {hasCalibration && result.stage === "pairing" && <p>The calibration loadings at {temperature} K can select among the eligible pairings.</p>}
             {info ? <>
               {!info.labels.material ? <p>The pure tables need a material name to attach a temperature-specific selection.</p> : null}

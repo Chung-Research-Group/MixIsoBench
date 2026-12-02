@@ -10,7 +10,7 @@ Synthetic. All values in `states.csv` are the input values of `tests/test_okazak
 
 | File | Contents | Columns and units |
 | --- | --- | --- |
-| `states.csv` | One state, `synthetic_1`, on the adsorption branch | `state_id`, `branch` (`adsorption` or `desorption`), `pure_solvent_g_g` (solvent uptake on dry carbon, g/g), `liquid_isotherm_g_g` (solvent adsorption from the bulk liquid, g/g), `condensed_volume_cm3_g` (condensed pore volume, cm³/g of dry carbon), `wet_area_fraction`, `liquid_solvent_volume_fraction` (solvent volume fraction of the free liquid), `solvent_density_g_cm3` and `water_density_g_cm3` (g/cm³), `solvent_molar_mass_g_mol` (g/mol) |
+| `states.csv` | One data point, `synthetic_1`, on the adsorption branch | `state_id`, `branch` (`adsorption` or `desorption`), `pure_solvent_g_g` (solvent uptake on dry carbon, g/g), `liquid_isotherm_g_g` (solvent adsorption from the bulk liquid, g/g), `condensed_volume_cm3_g` (condensed pore volume, cm³/g of dry carbon), `wet_area_fraction`, `liquid_solvent_volume_fraction` (solvent volume fraction of the free liquid), `solvent_density_g_cm3` and `water_density_g_cm3` (g/cm³), `solvent_molar_mass_g_mol` (g/mol) |
 
 ## Run
 
@@ -24,4 +24,4 @@ The output gives 0.1975 g/g (3.95 mol/kg) solvent and 0.178125 g/g water. Of the
 
 ## Notes
 
-A real prediction needs measured values for each state: the pure solvent isotherm, the solvent isotherm from the liquid, the condensed volume, the wetted area fraction and the vapour–liquid equilibrium. See [solvent and water vapour on activated carbon](../../../docs/models/wet-carbon.md) for the columns and the equations.
+A real prediction needs measured values for each data point: the pure solvent isotherm, the solvent isotherm from the liquid, the condensed volume, the wetted area fraction and the vapour–liquid equilibrium. See [solvent and water vapour on activated carbon](../../../docs/models/wet-carbon.md) for the columns and the equations.

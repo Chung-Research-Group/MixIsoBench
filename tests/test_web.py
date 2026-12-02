@@ -168,11 +168,11 @@ class WorkbenchDriver(unittest.TestCase):
     def test_screen_and_consensus(self):
         report = self.report
         table = {row["workflow"]: row for row in report["table"]}
-        self.assertFalse(table["EL_free"]["admitted"])
+        self.assertFalse(table["EL_free"]["retained"])
         self.assertIn("NRMSE", table["EL_free"]["reasons"][0])
-        self.assertFalse(table["IAST_L"]["admitted"])
-        admitted = [wf for wf, row in table.items() if row["admitted"]]
-        self.assertEqual(admitted, ["DSL_free_aligned", "DSL_free_crossed", "IAST_DSL", "SIAST_DSL_aligned"])
+        self.assertFalse(table["IAST_L"]["retained"])
+        retained = [wf for wf, row in table.items() if row["retained"]]
+        self.assertEqual(retained, ["DSL_free_aligned", "DSL_free_crossed", "IAST_DSL", "SIAST_DSL_aligned"])
         # One vote per model form: EDSL (two workflows), IAST and SIAST.
         self.assertEqual({form: len(members) for form, members in report["forms"].items()},
                          {"Extended dual-site Langmuir (EDSL)": 2, "Ideal adsorbed solution theory (IAST)": 1,
@@ -180,9 +180,9 @@ class WorkbenchDriver(unittest.TestCase):
         consensus = np.array(report["consensus"]["q1"])
         low, high = np.array(report["consensus"]["low"])[0], np.array(report["consensus"]["high"])[0]
         self.assertTrue(((consensus >= low - 1e-12) & (consensus <= high + 1e-12)).all())
-        self.assertIn(report["representative"], admitted)
+        self.assertIn(report["representative"], retained)
         self.assertEqual(table[report["representative"]]["distance"],
-                         min(table[wf]["distance"] for wf in admitted))
+                         min(table[wf]["distance"] for wf in retained))
         self.assertTrue((np.array(report["consensus"]["spread"]) >= 0).all())
         suggestions = report["suggestions"]
         self.assertEqual(len(suggestions), 6)
@@ -195,7 +195,7 @@ class WorkbenchDriver(unittest.TestCase):
         self.assertFalse(report["nrmse_limit"])
         table = {row["workflow"]: row for row in report["table"]}
         self.assertGreater(table["EL_free"]["nrmse_mean"], 2.0)
-        self.assertTrue(table["EL_free"]["admitted"])
+        self.assertTrue(table["EL_free"]["retained"])
         self.assertFalse(any("NRMSE" in reason for row in report["table"] for reason in row["reasons"]))
         self.assertAlmostEqual(report["limit"], self.report["limit"])
         self.assertIn("Extended Langmuir", report["forms"])
@@ -304,7 +304,7 @@ class WorkbenchDriver(unittest.TestCase):
             self.assertLess(table[wf]["nrmse_mean"], 1e-6)
         self.assertAlmostEqual(report["best_nrmse"], langmuir)
         self.assertAlmostEqual(report["limit"], 2 * langmuir)
-        self.assertTrue(all(table[wf]["admitted"] for wf in fitted))
+        self.assertTrue(all(table[wf]["retained"] for wf in fitted))
         self.assertFalse(any("NRMSE" in reason for wf in tabulated for reason in table[wf]["reasons"]))
         # Without a fitted workflow the tabulated ones are the only reference.
         session.analyze(tabulated, 300.0, self.pressures, self.y1)
@@ -312,13 +312,13 @@ class WorkbenchDriver(unittest.TestCase):
         self.assertLess(alone["best_nrmse"], 1e-6)
         self.assertEqual(alone["limit"], 0.5)
 
-    def test_manual_choice_and_limit_change_the_admitted_set(self):
+    def test_manual_choice_and_limit_change_the_retained_set(self):
         wide = self.session.report(floor=10.0)
-        self.assertTrue(all(row["admitted"] for row in wide["table"]))
+        self.assertTrue(all(row["retained"] for row in wide["table"]))
         forced = self.session.report(overrides={"EL_free": True, "IAST_DSL": False}, nrmse_limit=True)
         table = {row["workflow"]: row for row in forced["table"]}
-        self.assertTrue(table["EL_free"]["admitted"] and table["EL_free"]["overridden"])
-        self.assertFalse(table["IAST_DSL"]["admitted"])
+        self.assertTrue(table["EL_free"]["retained"] and table["EL_free"]["overridden"])
+        self.assertFalse(table["IAST_DSL"]["retained"])
         self.assertIn("Extended Langmuir", forced["forms"])
 
     def test_exports(self):
@@ -348,12 +348,12 @@ class WorkbenchDriver(unittest.TestCase):
         for row in cons:
             self.assertLessEqual(float(row["q1_low_mol_kg"]), float(row["q1_mol_kg"]) * (1 + 1e-12))
             self.assertLessEqual(float(row["q1_mol_kg"]), float(row["q1_high_mol_kg"]) * (1 + 1e-12))
-        # All workflows in one table: one row for each workflow and grid state, with the screen and the selectivity.
+        # All workflows in one table: one row for each workflow and grid state, with the screening result and the selectivity.
         every = list(csv.DictReader(io.StringIO(self.session.surfaces_csv(nrmse_limit=True))))
         r = self.report
         self.assertEqual(len(every), len(r["workflows"]) * len(r["P"]) * len(r["y1"]))
-        admitted = {row["workflow"]: row["admitted"] for row in r["table"]}
-        self.assertTrue(all(row["admitted"] == str(admitted[row["workflow"]]) for row in every))
+        retained = {row["workflow"]: row["retained"] for row in r["table"]}
+        self.assertTrue(all(row["retained"] == str(retained[row["workflow"]]) for row in every))
         w = r["workflows"].index("IAST_DSL")
         first = next(row for row in every if row["workflow"] == "IAST_DSL")
         self.assertAlmostEqual(float(first["q1_mol_kg"]), r["q1"][w][0][0])
@@ -424,7 +424,7 @@ class WorkbenchDriver(unittest.TestCase):
         self.assertRegex(table["EL_free"]["reasons"][0], r"^fit_failed: TypeError: broken fit \(\w+\.py line \d+\)$")
         self.assertTrue(0 < table["EL_common"]["n_failed"] < table["EL_common"]["n_states"])
         self.assertIn("prediction_failed: AttributeError: broken prediction", table["EL_common"]["reasons"][0])
-        self.assertTrue(table["IAST_DSL"]["admitted"])
+        self.assertTrue(table["IAST_DSL"]["retained"])
         _, rows = session.evaluate(["EL_free", "IAST_DSL"], session.states)
         self.assertEqual([row["workflow"] for row in rows], ["EL_free", "IAST_DSL"] * len(session.states))
         self.assertEqual({row["status"] for row in rows[::2]}, {"fit_failed"})
@@ -466,13 +466,13 @@ class WorkbenchDriver(unittest.TestCase):
         across = out["across"]
         self.assertEqual([row["workflow"] for row in across["workflows"]], workflows)
         row = across["workflows"][w]
-        self.assertEqual(row["admitted"], [True, True, True])
-        self.assertEqual(row["n_admitted"], 3)
+        self.assertEqual(row["retained"], [True, True, True])
+        self.assertEqual(row["n_retained"], 3)
         self.assertAlmostEqual(row["distance_mean"], sum(row["distance"]) / 3)
-        self.assertEqual(across["n_everywhere"], sum(r["n_admitted"] == 3 for r in across["workflows"]))
-        self.assertIn(across["representative"], [r["workflow"] for r in across["workflows"] if r["n_admitted"] == 3])
+        self.assertEqual(across["n_everywhere"], sum(r["n_retained"] == 3 for r in across["workflows"]))
+        self.assertIn(across["representative"], [r["workflow"] for r in across["workflows"] if r["n_retained"] == 3])
         single = [r for r in across["workflows"] if r["workflow"] == "EL_free"][0]
-        self.assertEqual(single["admitted"], [False, False, False])       # one Langmuir site cannot fit two
+        self.assertEqual(single["retained"], [False, False, False])       # one Langmuir site cannot fit two
         # Exports
         n = len(self.pressures) * len(self.y1)
         self.assertEqual(len(session.surface_csv("IAST_DSL").splitlines()), 1 + 3 * n)
@@ -503,16 +503,16 @@ class WorkbenchDriver(unittest.TestCase):
         seen = []
         result = json.loads(web.call("analyze", json.dumps({
             "workflows": ["IAST_L", "RAST_DSL"], "temperature": 300, "pressures": [0.1, 1.0, 3.0],
-            "y1": [0.2, 0.5, 0.8], "screen": {"floor": 10}}), lambda done, total, label: seen.append((done, total, label))))
+            "y1": [0.2, 0.5, 0.8], "screening": {"floor": 10}}), lambda done, total, label: seen.append((done, total, label))))
         self.assertEqual(result["temperatures"], [300.0])
         self.assertEqual(result["reports"][0]["workflows"], ["IAST_L", "RAST_DSL"])
         self.assertEqual(json.loads(web.call("report", json.dumps({"floor": 10}))), result)
         self.assertEqual(seen[0][2], "IAST_L")
         self.assertEqual(seen[-1][0], seen[-1][1])
         self.assertIn("text", json.loads(web.call("surface_csv", json.dumps({"workflow": "RAST_DSL"}))))
-        # The page sends all its screen settings; the table of all workflows uses only the screen limits.
-        screen = {"floor": 10, "factor": 2, "nrmse_limit": False, "overrides": {}, "uncertainty": [10, 10]}
-        every = json.loads(web.call("surfaces_csv", json.dumps({"temperature": 300, "screen": screen})))
+        # The page sends all its screening settings. The table of all workflows uses only the screening limits.
+        screening = {"floor": 10, "factor": 2, "nrmse_limit": False, "overrides": {}, "uncertainty": [10, 10]}
+        every = json.loads(web.call("surfaces_csv", json.dumps({"temperature": 300, "screening": screening})))
         self.assertEqual(len(every["text"].strip().splitlines()), 1 + 2 * 9)
         self.assertIn("IAST_L", json.loads(web.call("parameters_json"))["text"])
         self.assertIn("error", json.loads(web.call("open", json.dumps({"pure_1": "x", "pure_2": "y"}))))
@@ -521,7 +521,7 @@ class WorkbenchDriver(unittest.TestCase):
     def test_time_sliced_bridge_equals_one_call(self):
         opened = json.dumps({"pure_1": read("pure_1.csv"), "pure_2": read("pure_2.csv"), "states": read("validation.csv")})
         analysis = json.dumps({"workflows": ["IAST_L", "DSL_common_EES", "EL_free"], "temperature": 300,
-                               "pressures": [0.1, 1.0, 3.0], "y1": [0.2, 0.5, 0.8], "screen": {"floor": 10}})
+                               "pressures": [0.1, 1.0, 3.0], "y1": [0.2, 0.5, 0.8], "screening": {"floor": 10}})
         scored = json.dumps({"workflows": ["IAST_L", "EL_free"]})
 
         def sliced(method, payload, progress=None):

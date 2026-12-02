@@ -187,7 +187,7 @@ class Workflows(unittest.TestCase):
         self.assertEqual(table["DSL_free_aligned"]["heat"]["t_ref"], 280.0)
         self.assertEqual([entry["T"] for entry in table["DSL_free_aligned"]["heat"]["theta"][0]], TEMPERATURES)
         self.assertIsNone(table["DSL_free_aligned"]["energy"])
-        self.assertTrue(table["DSL_free_aligned"]["admitted"])
+        self.assertTrue(table["DSL_free_aligned"]["retained"])
         # A workflow without a Langmuir isotherm also has a heat and a pure-fit error at 290 K.
         np.testing.assert_allclose(table["Toth_consistent"]["heat"]["delta_h"], [-30.0, -18.0], rtol=0.05)
         self.assertIsNotNone(table["Toth_consistent"]["nrmse_mean"])

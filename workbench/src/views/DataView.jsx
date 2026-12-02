@@ -11,11 +11,11 @@ const tone = (i, n) => `hsl(${Math.round(215 + (n > 1 ? (155 * i) / (n - 1) : 0)
 const SLOTS = [
   { key: "pure_1", title: "Pure isotherm 1", required: true, many: true, table: 0 },
   { key: "pure_2", title: "Pure isotherm 2", required: true, many: true, table: 0 },
-  { key: "states", title: "Binary states", table: 1 },
+  { key: "states", title: "Binary data", table: 1 },
   { key: "calibration", title: "Binary calibration", table: 2 },
 ];
 
-// The tag of each state of a table slot: [kind of the tag, text].
+// The tag of each status of a table slot: [kind of the tag, text].
 const SLOT_TAGS = {
   example: ["ok", "example"],
   uploaded: ["ok", "uploaded"],
@@ -38,7 +38,7 @@ function brief(notes) {
 }
 
 // A table slot in one compact box. The file input covers the box, so a click or a dropped file goes to it.
-// The tag gives the state: example, uploaded, error, required (no table yet) or optional.
+// The tag gives the status: example, uploaded, error, required (no table yet) or optional.
 // While no table is loaded, each slot shows the header line of its table. The Table formats sheet shows the full layout.
 // A pure isotherm can be several files.
 function Slot({ slot, value, converted, name, error, sample, onFile }) {
@@ -111,7 +111,7 @@ function WorkflowCheck({ c, checked, sites, onToggle }) {
   );
 }
 
-// The composer: a pure isotherm for each gas, a mixture rule and a fit make one workflow. A combination that is a
+// The composer: a mixture model, a pure isotherm for each gas and a fitting procedure make one workflow. A combination that is a
 // registered workflow selects that workflow. A new combination joins the list under Composed workflows.
 function Composer({ options, onCompose, names }) {
   const [rule, setRule] = useState("IAST");
@@ -140,7 +140,7 @@ function Composer({ options, onCompose, names }) {
     <div className="composer" id="composer">
       <div className="view-controls">
         <label className="field">
-          <span><Term id="composer">Mixture rule</Term></span>
+          <span><Term id="composer">Mixture model</Term></span>
           <select id="composer-rule" value={rule} onChange={(e) => pick(e.target.value)}>
             {options.rules.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
           </select>
@@ -154,7 +154,7 @@ function Composer({ options, onCompose, names }) {
           </label>
         ))}
         <label className="field">
-          <span>Fit</span>
+          <span>Fitting procedure</span>
           <select id="composer-fit" value={fit} disabled={spec.fits.length < 2} onChange={(e) => { setFit(e.target.value); setNote(null); }}>
             {spec.fits.map((k) => <option key={k} value={k}>{label(options.fits, k)}</option>)}
           </select>
@@ -270,7 +270,7 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
         {/* The start text: shown until a table is loaded. */}
         {!SLOTS.some((slot) => files[slot.key]) ? (
           <p className="list-caption" id="start-note">
-            Screening tests the thermodynamic consistency of each workflow. It tests the pure-component limits, the stability of the response matrix and the symmetry that the Gibbs adsorption equation requires.
+            Screening uses the pure isotherms only. The stability test excludes a workflow whose calculation fails or whose Jacobian matrix has a negative eigenvalue. The optional symmetry test also excludes a workflow whose Jacobian matrix does not have the symmetry that the Gibbs adsorption equation requires.
             {onGuide ? <>{" "}<button type="button" className="text-button" id="start-consistency" aria-haspopup="dialog" onClick={onGuide}>How the tests work</button></> : null}
           </p>
         ) : null}
@@ -336,8 +336,8 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
               <p id="data-summary">
                 {info.labels.material ? info.labels.material + ": " : ""}
                 <Chem text={info.labels.component_1} /> (1) and <Chem text={info.labels.component_2} /> (2) at {info.temperatures.join(", ") || "no common"} K
-                {info.n_states ? `, ${info.n_states} binary states` : ""}
-                {Object.keys(info.calibration).length ? `, ${Object.values(info.calibration).reduce((a, b) => a + b, 0)} calibration states` : ""}
+                {info.n_states ? `, ${plural(info.n_states, "binary data point")}` : ""}
+                {Object.keys(info.calibration).length ? `, ${plural(Object.values(info.calibration).reduce((a, b) => a + b, 0), "calibration data point")}` : ""}
               </p>
             ) : null}
             {loaded ? (
@@ -385,7 +385,7 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
         <section aria-labelledby="workflows-title">
           <div className="view-controls head-row">
             <h2 className="row-title" id="workflows-title"><Term id="workflow">Workflows</Term></h2>
-            <button type="button" className="button" id="preset-pure" onClick={() => preset("pure")}>Pure data</button>
+            <button type="button" className="button" id="preset-pure" onClick={() => preset("pure")}>Pure-component data</button>
             <button type="button" className="button" id="preset-all" onClick={() => preset("all")}>All</button>
             <button type="button" className="button" id="preset-none" onClick={() => preset("none")}>None</button>
             <span className="hint"><Term id="presets">About these buttons</Term></span>
@@ -436,7 +436,7 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
             {areasFamily === null ? areaRow : null}
           </Disclosure>
           {onCompose ? (
-            <Disclosure id="compose" label="Compose a workflow" summary="A pure isotherm for each gas, a mixture rule and a fit">
+            <Disclosure id="compose" label="Compose a workflow" summary="A mixture model, a pure isotherm for each gas and a fitting procedure">
               <Composer options={composerOptions} onCompose={onCompose} names={info ? [info.labels.component_1, info.labels.component_2] : ["gas 1", "gas 2"]} />
             </Disclosure>
           ) : null}

@@ -31,16 +31,16 @@ from .core.registry import FAMILIES
 from .multilayer.wilkins import select_dsbet
 
 
-# Status codes of a surface node.
+# Status codes of a grid point of a surface.
 OK, EXTRAPOLATED, NO_PREDICTION, FAILED, SELECTION_PENDING = 0, 1, 2, 3, 4
 _WILKINS_RECORDED = ("wilkins_pure_models", "wilkins_pure_basis", "wilkins_pairing", "wilkins_selection_basis")
 _WILKINS_BOUNDS = ("wilkins_q1_min_mol_kg", "wilkins_q1_max_mol_kg", "wilkins_q2_min_mol_kg", "wilkins_q2_max_mol_kg")
-# Half step in ln(f) of the central differences for the response matrix. An eigenvalue counts as
+# Half step in ln(f) of the central differences for the Jacobian matrix. An eigenvalue counts as
 # negative below -_EIGEN_TOL times the largest matrix element, which is above the difference error.
 _STEP = 1e-3
 _EIGEN_TOL = 1e-4
-# The Gibbs adsorption equation makes the response matrix dn_i/dln f_j symmetric. A workflow fails the symmetry test
-# at a state if |J_12 - J_21| is more than this fraction of the largest |J_ij|. With the central differences of
+# The Gibbs adsorption equation makes the Jacobian matrix dq_i/dln f_j symmetric. A workflow fails the symmetry test
+# at a grid point if |J_12 - J_21| is more than this fraction of the largest |J_ij|. With the central differences of
 # _STEP, the symmetric workflows of the CALF-20 example give less than 1e-7.
 _SYMMETRY_TOL = 1e-3
 # Least time in seconds between two progress messages of the predictions.
@@ -52,7 +52,7 @@ _ERRORS = (ValueError, RuntimeError, ArithmeticError, np.linalg.LinAlgError, Key
 
 # Registry flags of inputs that the browser driver does not take, with their names.
 _OTHER_INPUTS = (("vacancy_capacity_required", "a vacancy capacity"),
-                 ("vle_required", "dew states"), ("uniquac_structure_required", "UNIQUAC parameters"))
+                 ("vle_required", "dew-point data"), ("uniquac_structure_required", "UNIQUAC parameters"))
 
 
 def _plain(value):
@@ -195,7 +195,7 @@ def _drain(steps):
 
 
 class Session:
-    """Two pure isotherms, optional binary states and calibration, and the fits made from them."""
+    """Two pure isotherms, optional binary data and calibration, and the fits made from them."""
 
     def __init__(self, pure_1, pure_2, *, states=None, calibration=None, area_ratios=None, temperature_fit=False,
                  reference_temperature=None, equal_weights=False, site_capacity=None, model_inputs=None):
@@ -203,7 +203,7 @@ class Session:
         # "heat": each workflow is fitted at the reference temperature, and one heat for each gas scales the
         # fugacity at the other temperatures (the steps of AIM HeatFit). "sites": the Langmuir and dual-site
         # Langmuir workflows fit all temperatures with b(T) = b0 exp(-dU/(R T)) for each site.
-        # With one of the two, a workflow with a temperature term also predicts at a temperature without pure data.
+        # With one of the two, a workflow with a temperature term also predicts at a temperature without pure-component data.
         self.temperature_fit = cli.fit_mode(temperature_fit) or False
         self.equal_weights = bool(equal_weights)
         # A table is CSV text or AIF text. A pure table can also be a list of texts, one for each temperature.
@@ -270,7 +270,7 @@ class Session:
         return sorted(t for t in self.curves[0] if cli.matching_temperature(self.curves[1], t) is not None)
 
     def pure_data(self, temperature):
-        """Positive-fugacity pure data of both gases at one temperature, sorted by fugacity."""
+        """Positive-fugacity pure-component data of both gases at one temperature, sorted by fugacity."""
         data = []
         for curve in self.curves:
             t = cli.matching_temperature(curve, temperature)
@@ -371,7 +371,7 @@ class Session:
     # -------------------------------------------------------------- evaluation
 
     def evaluate(self, workflows, states, progress=None):
-        """Prediction rows in state-major order, as written by ``mixisobench predict``."""
+        """Prediction rows in the order of the data points, as written by ``mixisobench predict``."""
         return _drain(self._evaluate_steps(workflows, states, progress))
 
     def _evaluate_steps(self, workflows, states, progress=None):
@@ -387,7 +387,7 @@ class Session:
         for index in range(total):
             s, workflow = divmod(index, len(workflows))
             if progress is not None:
-                # The first state fits each workflow, so name the workflow before the fit starts.
+                # The first data point fits each workflow, so name the workflow before the fit starts.
                 # After the fits, a message goes at most every _PROGRESS_S seconds.
                 if index < len(workflows):
                     progress(index, total, workflows[workflow])
@@ -404,7 +404,7 @@ class Session:
     def _row(self, workflow, states, s, streams, failed):
         """The prediction row of one workflow at ``states[s]``, as ``cli.evaluate`` gives it.
 
-        ``streams`` keeps the row stream of each workflow and the index of its next state. A fit that raised an
+        ``streams`` keeps the row stream of each workflow and the index of its next data point. A fit that raised an
         unexpected error stays in ``failed`` for its workflow and temperature, so that it is not repeated.
         """
         state = states[s]
@@ -436,12 +436,12 @@ class Session:
                 "n_binary_states_supplied": 0, "status": status, "detail": detail}
 
     def benchmark(self, workflows=None, progress=None):
-        """Score the supplied states. The three tables equal the CLI output files."""
+        """Score the supplied binary data points. The three tables equal the CLI output files."""
         return _drain(self._benchmark_steps(workflows, progress))
 
     def _benchmark_steps(self, workflows=None, progress=None):
         if not self.states:
-            raise ValueError("Load a states table to run a benchmark")
+            raise ValueError("Load a Binary data table to run a benchmark")
         if not workflows:
             workflows = cli.select_workflows(None, self.registry, bool(self.calibration))
         workflows, rows = yield from self._evaluate_steps(workflows, self.states, progress)
@@ -479,7 +479,7 @@ class Session:
             "predictions_csv": predictions,
             "scores_csv": _csv_text(cli.SUMMARY_FIELDS, scores.values()),
             "comparison_csv": _csv_text(fields, records),
-            # Per-state detail is for the plots. Large process tables keep to the three CSV texts.
+            # Per-data-point detail is for the plots. Large process tables keep to the three CSV texts.
             "rows": [{k: row[k] for k in keep if k in row} for row in rows] if len(rows) <= 40000 else [],
             "rows_omitted": len(rows) > 40000,
             "ranking": list(ranking.values()),
@@ -496,9 +496,9 @@ class Session:
         ``temperature`` is one temperature or a list of temperatures (K). Each temperature has
         its own fits, as in the command line tool, and uses the same grid. Returns nothing.
         Results are kept for ``report`` and ``reports``. For each workflow and temperature this
-        stores the loading surfaces of both gases, the pure-component limits at the pure data
-        and on a dense fugacity grid, and the sign test of the response matrix dn_i/dln f_j on
-        every ``stride``-th node.
+        stores the loading surfaces of both gases, the pure-component limits at the pure-component data
+        and on a dense fugacity grid, and the sign test of the Jacobian matrix dq_i/dln f_j at
+        every ``stride``-th grid point.
         """
         _drain(self._analyze_steps(workflows, temperature, pressures, y1, stride=stride, n_curve=n_curve,
                                    progress=progress))
@@ -516,7 +516,7 @@ class Session:
             raise ValueError("The grid needs increasing positive pressures and increasing y1 between 0 and 1")
         for value in temperatures:
             if not (self.temperature_fit and math.isfinite(value) and value > 0):
-                self.pure_data(value)                               # raises if a temperature has no pure data
+                self.pure_data(value)                               # raises if a temperature has no pure-component data
         self._analyses, self._analysis = {}, None
         done = {}
         for n, value in enumerate(temperatures):
@@ -535,7 +535,7 @@ class Session:
             reference = [(np.full(len(f), float(temperature)), f, q) for f, q in data]
             ranges = [(f[0], f[-1]) for f, _ in data]
         else:
-            # A temperature without pure data (temperature fit). The pure-fit error then uses the pure data of
+            # A temperature without pure-component data (temperature fit). The pure-fit error then uses the pure-component data of
             # all temperatures of each gas. The curves use the fugacity range that these temperatures share.
             data, reference, ranges = [], [], []
             for curve in self.curves:
@@ -570,7 +570,7 @@ class Session:
             limit = 1.0 if c == 0 else 0.0
             states += [self._grid_state(at[k], f"p:{c}:{k}", v, limit) for k, v in enumerate(f)]
             states += [self._grid_state(temperature, f"c:{c}:{k}", v, limit) for k, v in enumerate(grid)]
-        # The measured binary states at this temperature. They are not grid states. The calibrated consensus
+        # The measured binary data points at this temperature. They are not grid points. The calibrated consensus
         # compares the model forms with them.
         binary = [s for s in self.states if abs(s["T_K"] - temperature) <= cli.T_TOL_K and 0 < s["y1"] < 1
                   and s["P_bar_abs"] > 0]
@@ -583,7 +583,7 @@ class Session:
         detail = {}
         wilkins_choice = {}
         wilkins_ranges = {}
-        perturbed = np.full((len(workflows), len(pressures), len(y1), 4, 2), np.nan)   # [..., state, component]
+        perturbed = np.full((len(workflows), len(pressures), len(y1), 4, 2), np.nan)   # [..., perturbation, component]
         pure_at_data = [np.full((len(workflows), len(f)), np.nan) for _, f, _ in reference]
         pure_curve = [np.full((len(workflows), n_curve), np.nan) for _ in data]
         q_binary = np.full((2, len(workflows), len(binary)), np.nan)
@@ -637,7 +637,7 @@ class Session:
                     nrmse[w] = np.nan
                     pure_curve[0][w] = pure_curve[1][w] = np.nan
 
-        # Response matrix J_ij = dn_i/dln f_j by central differences; test its symmetric part.
+        # Jacobian matrix J_ij = dq_i/dln f_j by central differences. Test its symmetric part.
         negative = np.zeros(shape, dtype=bool)
         asymmetric = np.zeros(shape, dtype=bool)
         asymmetry = np.full(shape, np.nan)
@@ -675,7 +675,7 @@ class Session:
                 return analysis
         raise ValueError(f"The analysis has no temperature {temperature} K")
 
-    def _admit(self, a, factor, floor, overrides, nrmse_limit=False, gibbs_check=False):
+    def _screen(self, a, factor, floor, overrides, nrmse_limit=False, gibbs_check=False):
         errors = a["nrmse"]
         n_errors = np.count_nonzero(~np.isnan(errors), axis=1)
         fit = np.divide(np.nansum(errors, axis=1), n_errors, out=np.full(len(errors), np.nan), where=n_errors > 0)
@@ -695,19 +695,19 @@ class Session:
                 reasons.append(a["detail"].get(wf, "no pure-component limit"))
             else:
                 if failed:
-                    reasons.append(f"no valid prediction at {failed} of {n} states"
+                    reasons.append(f"no valid prediction at {failed} of {n} grid points"
                                    + (f" ({a['detail'][wf]})" if wf in a["detail"] else ""))
                 if a["negative"][w].any():
                     reasons.append(f"negative eigenvalue at {int(a['negative'][w].sum())} of "
-                                   f"{int(a['checked'][w].sum())} tested states")
+                                   f"{int(a['checked'][w].sum())} tested grid points")
                 if gibbs_check and a["asymmetric"][w].any():
-                    reasons.append(f"response matrix not symmetric (Gibbs adsorption equation) at "
-                                   f"{int(a['asymmetric'][w].sum())} of {int(a['checked'][w].sum())} tested states")
+                    reasons.append(f"Jacobian matrix not symmetric (Gibbs adsorption equation) at "
+                                   f"{int(a['asymmetric'][w].sum())} of {int(a['checked'][w].sum())} tested grid points")
                 if nrmse_limit and fit[w] > limit:
                     reasons.append(f"pure-fit NRMSE {fit[w]:.2f}% above the limit {limit:.2f}%")
-            admitted = not reasons
+            retained = not reasons
             if wf in overrides:
-                admitted = bool(overrides[wf])
+                retained = bool(overrides[wf])
             table.append({
                 "workflow": wf, "form": self.registry[wf]["model_form"], "family": self.registry[wf]["model_family"],
                 "origin": {"url": self.registry[wf].get("origin_url", ""), "year": self.registry[wf].get("origin_year", ""),
@@ -719,7 +719,7 @@ class Session:
                 "max_asymmetry": (float(np.nanmax(a["asymmetry"][w])) if np.isfinite(a["asymmetry"][w]).any()
                                   else None),
                 "composed": self.registry[wf].get("composed") == "true",
-                "reasons": reasons, "admitted": admitted, "overridden": wf in overrides,
+                "reasons": reasons, "retained": retained, "overridden": wf in overrides,
                 "energy": self._energy(wf), "heat": self._heat(wf),
             })
         return table, limit, best
@@ -747,23 +747,23 @@ class Session:
 
         Without ``temperature`` this is the first temperature of the last analysis.
 
-        A workflow passes the screen if its calculation fails at no grid state and its response
-        matrix has no negative eigenvalue on the tested states. A workflow that reproduces the pure
-        tables gives no value at a state that needs the tables outside their range. With
+        A workflow passes the stability test of screening if its calculation fails at no grid point
+        and its Jacobian matrix has no negative eigenvalue at the tested grid points. A workflow that
+        reproduces the pure tables gives no value at a grid point that needs the tables outside their range. With
         ``nrmse_limit``, a workflow also needs a mean pure-fit NRMSE of at most
         max(factor x best NRMSE, floor in percent). The best NRMSE is the smallest value among the
-        workflows that fit an equation to the pure data: the workflows in ``cli.TABULATED_PURE``
+        workflows that fit an equation to the pure-component data: the workflows in ``cli.TABULATED_PURE``
         reproduce the pure tables and do not set it. The limit is off by default, because on the
         measured example a small pure-fit error did not go with a small error in the mixture.
         ``overrides`` maps workflow IDs to True or False and takes precedence.
 
-        Each workflow also gets the symmetry test of its response matrix: the Gibbs adsorption equation
-        makes dn_1/dln f_2 equal to dn_2/dln f_1. ``n_asymmetric`` counts the tested states where the two
+        Each workflow also gets the symmetry test of its Jacobian matrix: the Gibbs adsorption equation
+        makes dq_1/dln f_2 equal to dq_2/dln f_1. ``n_asymmetric`` counts the tested grid points where the two
         differ by more than _SYMMETRY_TOL of the largest element. With ``gibbs_check``, a workflow with such a
-        state does not pass the screen. The test is off by default.
+        grid point does not pass screening. The test is off by default.
 
-        A composed workflow (core/composer.py) passes the screen as the others do, but it does not vote in the
-        consensus unless ``composed_votes``. It then votes with the model form of its rule.
+        A composed workflow (core/composer.py) passes screening as the others do, but it does not vote in the
+        consensus unless ``composed_votes``. It then votes with the model form of its mixture model.
 
         The consensus surface is the median over model forms of the median over the retained
         workflows of each form, so that a form with many variants has one vote. Agreement between
@@ -773,19 +773,19 @@ class Session:
         workflow, in the logarithm of the selectivity, and its band is the 16th to 84th percentile
         of the form medians. It is not the selectivity of the consensus loadings, which comes from
         two medians that each workflow enters separately. ``at_states`` gives the consensus and its
-        band at the measured binary states of this temperature, with the measured values.
+        band at the measured binary data points of this temperature, with the measured values.
 
-        If the session has measured binary states at this temperature, ``calibrated`` gives the
-        consensus with weights of the forms from these states (see ``_calibrate``). ``uncertainty``
+        If the session has measured binary data points at this temperature, ``calibrated`` gives the
+        consensus with weights of the forms from these data points (see ``_calibrate``). ``uncertainty``
         is the relative uncertainty of the measured loadings of the two gases, in percent.
-        ``binary_states`` limits the measured states to these state IDs.
+        ``binary_states`` limits the measured data points to these state IDs.
         """
         a = self._select(temperature)
-        table, limit, best = self._admit(a, float(factor), float(floor), dict(overrides or {}), bool(nrmse_limit),
-                                         bool(gibbs_check))
-        admitted = [n for n, row in enumerate(table) if row["admitted"]]
+        table, limit, best = self._screen(a, float(factor), float(floor), dict(overrides or {}), bool(nrmse_limit),
+                                          bool(gibbs_check))
+        retained = [n for n, row in enumerate(table) if row["retained"]]
         forms = {}
-        voters = [n for n in admitted if table[n]["workflow"] != "Wilkins_selected"
+        voters = [n for n in retained if table[n]["workflow"] != "Wilkins_selected"
                   and (composed_votes or not table[n]["composed"])]
         for n in voters:
             forms.setdefault(table[n]["form"], []).append(n)
@@ -812,8 +812,8 @@ class Session:
                 selectivity["S"] = np.exp(np.nanmedian(s_form, axis=0))
                 selectivity["low"], selectivity["high"] = np.exp(np.nanpercentile(s_form, [16, 84], axis=0))
                 if binary:
-                    # The same votes at the measured binary states.
-                    qb = a["q_binary"]                                         # gas x workflow x state
+                    # The same votes at the measured binary data points.
+                    qb = a["q_binary"]                                         # gas x workflow x data point
                     qb_form = np.stack([np.nanmedian(qb[:, members], axis=1) for members in forms.values()], axis=1)
                     qb_mid = np.nanmedian(qb_form, axis=1)
                     qb_low, qb_high = np.nanpercentile(qb_form, [16, 84], axis=1)
@@ -872,18 +872,18 @@ class Session:
         })
 
     def _calibrate(self, a, table, forms, voters, uncertainty, binary_states):
-        """The consensus with weights of the retained workflows from the measured binary states.
+        """The consensus with weights of the retained workflows from the measured binary data points.
 
-        For workflow w, gas i and measured state k, r = ln(q_iw,k / q_i,k) is the misfit of the prediction to the
+        For workflow w, gas i and measured data point k, r = ln(q_iw,k / q_i,k) is the misfit of the prediction to the
         measured loading q. With the relative uncertainty s_i of gas i, the weight of w is proportional to
         p_w exp(-1/2 sum_i,k (r / s_i)**2). The prior p_w is 1/n_F for the n_F retained workflows of its form F, so
         that each form has the same prior weight (one vote per form) and the data can still select a variant within
         a form. The calibrated surface is the weighted geometric mean of the predictions, and the band is the
         weighted 16th to 84th percentile. The calibrated selectivity combines the selectivity of each workflow in
         the same way, with the band found in the logarithm of the selectivity. A workflow without a value at a
-        measured state with a reference has no weight. The leave-one-out error uses the weights from all other
-        states for each state in turn.
-        Returns None without measured states at this temperature.
+        measured data point with a reference has no weight. The leave-one-out error uses the weights from all other
+        data points for each data point in turn.
+        Returns None without measured data points at this temperature.
         """
         binary = a.get("binary") or []
         use = None if binary_states is None else {str(s) for s in binary_states}
@@ -896,14 +896,14 @@ class Session:
         members = list(voters)
         size = {form: len(group) for form, group in forms.items()}
         prior = np.array([1.0 / size[table[n]["form"]] for n in members])
-        at = a["q_binary"][:, members][:, :, picked]                             # gas x workflow x state
+        at = a["q_binary"][:, members][:, :, picked]                             # gas x workflow x data point
         grid = a["q"][:, members]                                                # gas x workflow x P x y
         ref = np.array([[binary[k].get(cli.REFERENCE[q], np.nan) for k in picked] for q in ("q1", "q2")], float)
-        usable = np.isfinite(ref) & (ref > 0)                                    # gas x state
+        usable = np.isfinite(ref) & (ref > 0)                                    # gas x data point
         if not usable.any():
             return None
         present = np.isfinite(at) & (at > 0)
-        complete = np.all(present | ~usable[:, None, :], axis=(0, 2))            # a value at each used state
+        complete = np.all(present | ~usable[:, None, :], axis=(0, 2))            # a value at each used data point
         if not complete.any():
             return None
         both = usable[:, None, :] & present
@@ -935,9 +935,9 @@ class Session:
         s_surface = combine(s_grid[None], w)[0]
         s_low, s_high = _weighted_band(s_grid, w, log=True)
         y_picked = np.array([binary[k]["y1"] for k in picked], dtype=float)
-        s_at = _selectivity(at, y_picked)                                        # workflow x state
-        s_ref = _selectivity(ref, y_picked)                                      # state
-        # Leave one state out: the weights from the other states predict the left-out state.
+        s_at = _selectivity(at, y_picked)                                        # workflow x data point
+        s_ref = _selectivity(ref, y_picked)                                      # data point
+        # Hold out one data point: the weights from the other data points predict the held-out data point.
         held = np.full((2, len(picked)), np.nan)
         s_held = np.full(len(picked), np.nan)
         if len(picked) > 1:
@@ -985,10 +985,10 @@ class Session:
 
     def reports(self, *, factor=2.0, floor=1.0, nrmse_limit=False, overrides=None, n_suggest=6,
                 uncertainty=(10.0, 10.0), binary_states=None, gibbs_check=False, composed_votes=False):
-        """The report at each analyzed temperature, and the screen across the temperatures.
+        """The report at each analyzed temperature, and screening across the temperatures.
 
         A process uses one model over its temperature range. ``across`` therefore lists, for each
-        workflow, the temperatures at which it passes the screen and its mean distance to the
+        workflow, the temperatures at which it passes screening and its mean distance to the
         consensus. ``across["representative"]`` is the workflow that passes at every temperature
         and is closest to the consensus on average.
         """
@@ -1005,11 +1005,11 @@ class Session:
             distances = [entry["distance"] for entry in entries]
             complete = all(d is not None for d in distances) and all(entry["coverage"] >= 0.95 for entry in entries)
             rows.append({
-                "workflow": workflow, "admitted": [entry["admitted"] for entry in entries],
-                "n_admitted": sum(entry["admitted"] for entry in entries), "distance": distances,
+                "workflow": workflow, "retained": [entry["retained"] for entry in entries],
+                "n_retained": sum(entry["retained"] for entry in entries), "distance": distances,
                 "distance_mean": sum(distances) / len(distances) if complete else None,
             })
-        everywhere = [row for row in rows if row["n_admitted"] == len(temperatures)]
+        everywhere = [row for row in rows if row["n_retained"] == len(temperatures)]
         candidates = [row for row in everywhere if row["distance_mean"] is not None and row["workflow"] != "Wilkins_selected"]
         return {
             "temperatures": temperatures, "reports": each,
@@ -1020,7 +1020,7 @@ class Session:
         }
 
     def _suggest(self, a, spread, low, high, count):
-        """Grid states where the retained forms disagree most, spread over the composition axis."""
+        """Grid points where the retained forms disagree most, spread over the composition axis."""
         n_p, n_y = spread.shape
         ranked = sorted(((spread[i, j], i, j) for i in range(n_p) for j in range(n_y)
                          if np.isfinite(spread[i, j]) and 0 < a["y1"][j] < 1), reverse=True)
@@ -1032,12 +1032,12 @@ class Session:
             return all(max(abs(i - a_), abs(j - b_)) >= 2 for _, a_, b_ in chosen)
 
         bands = np.array_split(np.arange(n_y), min(3, count, n_y))
-        for band in bands:                       # one state in each composition band first
+        for band in bands:                       # one grid point in each composition band first
             for value, i, j in ranked:
                 if j in band and far(i, j):
                     chosen.append((value, i, j))
                     break
-        for value, i, j in ranked:               # then by spread, keeping states apart
+        for value, i, j in ranked:               # then by spread, keeping grid points apart
             if len(chosen) >= count:
                 break
             if far(i, j):
@@ -1073,7 +1073,7 @@ class Session:
                                  gibbs_check=gibbs_check, composed_votes=composed_votes)
             if workflow is None and calibrated:
                 if not report["calibrated"]:
-                    raise ValueError(f"No calibrated consensus at {report['temperature']} K: it needs measured binary states")
+                    raise ValueError(f"No calibrated consensus at {report['temperature']} K: it needs measured binary data points")
                 q1, q2 = report["calibrated"]["q1"], report["calibrated"]["q2"]
                 band = (report["calibrated"]["low"], report["calibrated"]["high"])
                 sel = report["calibrated"]["selectivity"]
@@ -1112,14 +1112,14 @@ class Session:
 
     def surfaces_csv(self, *, temperature=None, factor=2.0, floor=1.0, nrmse_limit=False, overrides=None,
                      gibbs_check=False):
-        """The surfaces of all analyzed workflows in one CSV table, one row for each workflow and grid state.
+        """The surfaces of all analyzed workflows in one CSV table, one row for each workflow and grid point.
 
-        ``admitted`` gives the result of screening with these limits (True if retained). Without ``temperature`` the table has the
+        ``retained`` is True if the workflow passes screening with these limits. Without ``temperature`` the table has the
         rows of every analyzed temperature.
         """
         self._select(temperature)
         temperatures = sorted(self._analyses) if temperature is None else [temperature]
-        fields = ["material", "component_1", "component_2", "T_K", "workflow", "family", "form", "admitted",
+        fields = ["material", "component_1", "component_2", "T_K", "workflow", "family", "form", "retained",
                   "P_bar_abs", "y1", "f1_bar", "f2_bar", "q1_mol_kg", "q2_mol_kg", "selectivity", "status"]
         names = {OK: "ok", EXTRAPOLATED: "extrapolated", NO_PREDICTION: "outside_pure_range",
                  FAILED: "unavailable", SELECTION_PENDING: "selection_pending"}
@@ -1128,13 +1128,13 @@ class Session:
         rows = []
         for value in temperatures:
             a = self._select(value)
-            table, _, _ = self._admit(a, float(factor), float(floor), dict(overrides or {}), bool(nrmse_limit),
-                                      bool(gibbs_check))
+            table, _, _ = self._screen(a, float(factor), float(floor), dict(overrides or {}), bool(nrmse_limit),
+                                       bool(gibbs_check))
             sel = _selectivity(a["q"], a["y1"])
             for w, workflow in enumerate(a["workflows"]):
                 head = {**self.labels, "T_K": a["temperature"], "workflow": workflow,
                         "family": info.get(workflow, {}).get("family", ""), "form": table[w]["form"],
-                        "admitted": table[w]["admitted"]}
+                        "retained": table[w]["retained"]}
                 for i, pressure in enumerate(a["P"]):
                     for j, y in enumerate(a["y1"]):
                         rows.append({**head, "P_bar_abs": pressure, "y1": y, "f1_bar": pressure * y,
@@ -1146,9 +1146,9 @@ class Session:
     def parameters_json(self):
         """The fitted parameters of each workflow in this session, as JSON text.
 
-        Each entry is one fit: the workflow, the temperatures of the pure data of the two gases, the temperature
+        Each entry is one fit: the workflow, the temperatures of the pure-component data of the two gases, the temperature
         of the binary calibration and the isobar, if any, and the parameters. The parameters are the values that
-        the trained workflow keeps, with the names that the implementation uses. A pure fit gives its equation
+        the trained workflow keeps, with the names that the implementation uses. A pure-component fit gives its equation
         and its parameter vector: (q, b) for Langmuir, (q_high, b_high, q_low, b_low) for DSL, (q, b, t) for
         Toth, with q in mol/kg and b in 1/bar. For the other workflows, ``module`` names the module whose
         documentation gives the order and the units of the parameters. A long array (a table of data) is given by
@@ -1178,7 +1178,7 @@ class Session:
         return json.dumps(_plain({"labels": self.labels, "fits": fits}), indent=1)
 
     def suggestions_csv(self, suggestions, *, temperature=None):
-        """A states table for the suggested conditions, with empty reference columns to fill in."""
+        """A Binary data table for the points to measure, with empty reference columns to fill in."""
         analysis = self._select(temperature)
         fields = ["material", "component_1", "component_2", "state_id", "T_K", "P_bar_abs", "y1",
                   "f1_bar", "f2_bar", "q1_ref_mol_kg", "q2_ref_mol_kg"]
@@ -1218,16 +1218,16 @@ def _steps(method, args, progress):
     if method == "analyze":
         yield from _session._analyze_steps(args["workflows"], args["temperature"], args["pressures"], args["y1"],
                                            stride=int(args.get("stride", 2)), progress=progress)
-        return _session.reports(**args.get("screen", {}))
+        return _session.reports(**args.get("screening", {}))
     if method == "report":
         return _session.reports(**args)
     if method == "surface_csv":
         return {"text": _session.surface_csv(args.get("workflow"), temperature=args.get("temperature"),
-                                             calibrated=bool(args.get("calibrated")), **args.get("screen", {}))}
+                                             calibrated=bool(args.get("calibrated")), **args.get("screening", {}))}
     if method == "surfaces_csv":
-        screen = {k: v for k, v in args.get("screen", {}).items()
-                  if k in ("factor", "floor", "nrmse_limit", "overrides", "gibbs_check")}
-        return {"text": _session.surfaces_csv(temperature=args.get("temperature"), **screen)}
+        screening = {k: v for k, v in args.get("screening", {}).items()
+                     if k in ("factor", "floor", "nrmse_limit", "overrides", "gibbs_check")}
+        return {"text": _session.surfaces_csv(temperature=args.get("temperature"), **screening)}
     if method == "parameters_json":
         return {"text": _session.parameters_json()}
     if method == "suggestions_csv":

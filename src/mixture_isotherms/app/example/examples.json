@@ -10,11 +10,11 @@
     },
     "source": "T. T. T. Nguyen, J.-B. Lin, G. K. H. Shimizu, A. Rajendran, Chem. Eng. J. 442 (2022) 136263",
     "url": "https://doi.org/10.1016/j.cej.2022.136263",
-    "note": "Measured data. Pure isotherms: volumetric, 25 to 80 °C, structured CALF-20 with 20 wt% binder. Binary states: column breakthrough at 0.97 bar and about 22 °C, compared here with the 25 °C pure isotherms."
+    "note": "Measured data. Pure isotherms: volumetric, 25 to 80 °C, structured CALF-20 with 20 wt% binder. Binary data: column breakthrough at 0.97 bar and about 22 °C, compared here with the 25 °C pure isotherms."
   },
   {
     "id": "calf20-co2-n2-22c",
-    "title": "CALF-20: CO2 and N2, states at 22 °C (measured)",
+    "title": "CALF-20: CO2 and N2, binary data at 22 °C (measured)",
     "folder": "calf20_co2_n2",
     "files": {
       "pure_1": "pure_1.csv",
@@ -23,7 +23,7 @@
     },
     "source": "T. T. T. Nguyen, J.-B. Lin, G. K. H. Shimizu, A. Rajendran, Chem. Eng. J. 442 (2022) 136263",
     "url": "https://doi.org/10.1016/j.cej.2022.136263",
-    "note": "Measured data. The binary states have their measured temperature, 22 °C. The pure isotherms have no data at 22 °C, so this example uses the heat fit.",
+    "note": "Measured data. The binary data points have their measured temperature, 22 °C. The pure isotherms have no data at 22 °C, so this example uses the heat fit.",
     "temperature_fit": "heat"
   },
   {

@@ -32,10 +32,10 @@ const viewFromHash = () => {
 const plural = (n, one, many) => (n === 1 ? one : many);
 
 // Why the header shows no Mean APE or no rank for the selected workflow. The counts come from the benchmark:
-// a state is "extrapolated" if the prediction uses a pure fugacity outside the measured range, and "unavailable"
+// a data point is "extrapolated" if the prediction uses a pure fugacity outside the measured range, and "unavailable"
 // if the workflow gives no prediction there. Returns null if the header shows both values.
 function rankNote(nStates, ranked, nRanked) {
-  if (!nStates) return <><b>Not ranked:</b> no Binary states table is loaded.</>;
+  if (!nStates) return <><b>Not ranked:</b> no Binary data table is loaded.</>;
   if (!ranked) return null;
   if (!ranked.in_common_group) {
     const n = ranked.n_states;
@@ -43,12 +43,12 @@ function rankNote(nStates, ranked, nRanked) {
     const none = ranked.n_unavailable;
     const outside = <Term id="outside">outside the pure range</Term>;
     let why;
-    if (n && out === n) why = <>{n === 1 ? "the binary state is" : `all ${n} binary states are`} {outside}</>;
-    else if (n && none === n) why = <>the workflow gives no prediction at {n === 1 ? "the binary state" : `the ${n} binary states`}</>;
-    else if (out && none) why = <>of {n} binary states, {out} {plural(out, "is", "are")} {outside} and {none} {plural(none, "has", "have")} no prediction</>;
-    else if (out) why = <>{out} of {n} binary states {plural(out, "is", "are")} {outside}</>;
-    else if (none) why = <>{none} of {n} binary states {plural(none, "has", "have")} no prediction</>;
-    else why = "no binary state with reference loadings has a prediction";
+    if (n && out === n) why = <>{n === 1 ? "the binary data point is" : `all ${n} binary data points are`} {outside}</>;
+    else if (n && none === n) why = <>the workflow gives no prediction at {n === 1 ? "the binary data point" : `the ${n} binary data points`}</>;
+    else if (out && none) why = <>of {n} binary data points, {out} {plural(out, "is", "are")} {outside} and {none} {plural(none, "has", "have")} no prediction</>;
+    else if (out) why = <>{out} of {n} binary data points {plural(out, "is", "are")} {outside}</>;
+    else if (none) why = <>{none} of {n} binary data points {plural(none, "has", "have")} no prediction</>;
+    else why = "no binary data point with reference loadings has a prediction";
     return <><b>Not ranked:</b> {why}.</>;
   }
   if (!ranked.mape_rank && nRanked < 2) return <><b>Not ranked:</b> a rank needs two or more scored workflows.</>;
@@ -124,8 +124,8 @@ function TabBar({ view, onGo, progress }) {
 }
 
 // Default temperatures: all. Default pressure range: the total pressures that both pure isotherms cover
-// at each chosen temperature. A partial fugacity below the first pure data point is an extrapolation
-// to low loading, and the Screen view counts it.
+// at each chosen temperature. A partial fugacity below the first pure-component data point is an extrapolation
+// to low loading, and the Screening view counts it.
 function gridDefaults(info, grid, wanted) {
   const all = info.temperatures.map(String);
   if (!all.length) return grid;
@@ -150,7 +150,7 @@ export function parseCompositions(text) {
   return String(text || "").split(/[\s,;]+/).filter(Boolean).map(Number).filter((v) => v > 0 && v < 1);
 }
 
-// The grid also gets the pressures and the compositions of the binary states, if these are few, so that the
+// The grid also gets the pressures and the compositions of the binary data points, if these are few, so that the
 // diagrams show the reference loadings at their pressure and composition. The compositions that the user lists
 // (for example 0.15 for a flue gas) are always on the grid.
 function buildGrid(grid, statePressures = [], stateCompositions = []) {
@@ -214,7 +214,7 @@ export default function App({ config }) {
   const [appliedWilkins, setAppliedWilkins] = useState(null);
   const [wilkinsOpen, setWilkinsOpen] = useState(false);
   const evaluateWilkins = useCallback((args) => engine.current.call("wilkins_guide", args), []);
-  // The pure fit: "" (each temperature), "heat" (heat fit, with a reference temperature) or "sites" (site energies).
+  // The pure-component fit: "" (each temperature), "heat" (heat fit, with a reference temperature) or "sites" (site energies).
   const [tfit, setTfit] = useState("");
   const [tref, setTref] = useState("");
 
@@ -371,8 +371,8 @@ export default function App({ config }) {
     const onProgress = (stage) => (p) => setProgress({ fraction: p.total ? p.done / p.total : 0, label: p.label ? `${stage}: fitting ${p.label}` : stage });
     setProgress({ fraction: 0, label: "Starting" });
     try {
-      const next = await engine.current.call("analyze", { workflows: order, temperature: all, pressures: P, y1: y, stride: 2, screen: { ...screen, overrides: {} } }, onProgress("Surfaces"));
-      const scored = info.n_states ? await engine.current.call("benchmark", { workflows: order }, onProgress("Binary states")) : null;
+      const next = await engine.current.call("analyze", { workflows: order, temperature: all, pressures: P, y1: y, stride: 2, screening: { ...screen, overrides: {} } }, onProgress("Surfaces"));
+      const scored = info.n_states ? await engine.current.call("benchmark", { workflows: order }, onProgress("Binary data")) : null;
       setOverrides({});
       setResult(next);
       setTIndex(0);
@@ -527,7 +527,7 @@ export default function App({ config }) {
                     <h1 className="wf-name" id="wf-name">{wf}</h1>
                     <select id="workflow" aria-label="Workflow" value={wf} onChange={(e) => setWf(e.target.value)}>
                       {report.table.map((t) => (
-                        <option key={t.workflow} value={t.workflow}>{t.workflow + (t.admitted ? "" : " (excluded)")}</option>
+                        <option key={t.workflow} value={t.workflow}>{t.workflow + (t.retained ? "" : " (excluded)")}</option>
                       ))}
                     </select>
                   </div>
@@ -535,7 +535,7 @@ export default function App({ config }) {
                 </div>
                 <span className="stepper-count">{position} of {report.workflows.length}<span className="wide-only"> workflows</span></span>
                 <span className="wf-state">
-                  <Tag kind={row.admitted ? "ok" : "out"}><Term id="screen">{row.admitted ? "retained" : "excluded"}</Term></Tag>
+                  <Tag kind={row.retained ? "ok" : "out"}><Term id="screen">{row.retained ? "retained" : "excluded"}</Term></Tag>
                   {screenReason(row) ? <span className="wf-reason" id="wf-reason">{screenReason(row)}</span> : null}
                 </span>
               </div>
@@ -589,7 +589,7 @@ export default function App({ config }) {
         ) : view === "screen" ? (
           <ScreenView report={report} across={across} names={names2} wf={wf} onWorkflow={setWf} onDownloadParameters={() => download("fit_parameters.json", "parameters_json", {})} onGuide={() => setGuide(true)} screen={screen} onScreen={(patch) => rescreen({ ...screen, ...patch }, overrides)} overrides={overrides} onOverride={(id, on) => rescreen(screen, { ...overrides, [id]: on })} onResetOverrides={() => rescreen(screen, {})} />
         ) : view === "surface" ? (
-          <SurfaceView report={report} across={across} names={names2} wf={wf} source={source} onSource={setSource} pick={pick} onPick={setPick} refs={refs} gridLog={gridLog} showBand={showBand} onShowBand={setShowBand} onDownloadAll={(every) => download(`all_workflows_${every ? "all_temperatures" : report.temperature + "K"}.csv`, "surfaces_csv", { temperature: every ? null : report.temperature, screen: screenArgs })} onDownload={(every) => download(`surface_${source === "workflow" ? wf : source}_${every ? "all_temperatures" : report.temperature + "K"}.csv`, "surface_csv", { workflow: source === "workflow" ? wf : null, calibrated: source === "calibrated", temperature: every ? null : report.temperature, screen: screenArgs })} />
+          <SurfaceView report={report} across={across} names={names2} wf={wf} source={source} onSource={setSource} pick={pick} onPick={setPick} refs={refs} gridLog={gridLog} showBand={showBand} onShowBand={setShowBand} onDownloadAll={(every) => download(`all_workflows_${every ? "all_temperatures" : report.temperature + "K"}.csv`, "surfaces_csv", { temperature: every ? null : report.temperature, screening: screenArgs })} onDownload={(every) => download(`surface_${source === "workflow" ? wf : source}_${every ? "all_temperatures" : report.temperature + "K"}.csv`, "surface_csv", { workflow: source === "workflow" ? wf : null, calibrated: source === "calibrated", temperature: every ? null : report.temperature, screening: screenArgs })} />
         ) : view === "diagrams" ? (
           <DiagramsView report={report} names={names2} wf={wf} pick={pick} onPick={setPick} refs={refs} gridLog={gridLog} compare={compare} onCompare={setCompare} showBand={showBand} onShowBand={setShowBand} />
         ) : view === "consensus" ? (

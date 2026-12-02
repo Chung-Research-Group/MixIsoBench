@@ -1,12 +1,12 @@
 # BPL activated carbon: ethane and ethylene at 212.7 K
 
-This example runs the Grant–Manes calculator (`mixture_isotherms.calculators.grant_manes`) for one binary vapour state at 19.9 psia and 68.2 mol% ethane. The calculator uses the adsorption potential with one characteristic curve of the adsorbent.
+This example runs the Grant–Manes calculator (`mixture_isotherms.calculators.grant_manes`) for one binary vapour data point at 19.9 psia and 68.2 mol% ethane. The calculator uses the adsorption potential with one characteristic curve of the adsorbent.
 
 ## Source
 
 | Input | Source |
 | --- | --- |
-| Characteristic curve (equations 80–82), normal-boiling molar volumes (Table 7), binary state (Table 14) | [Reich, Chapter IV](https://repository.gatech.edu/bitstreams/98103fc8-9dea-4f09-9930-3b116dbf6221/download) |
+| Characteristic curve (equations 80–82), normal-boiling molar volumes (Table 7), binary data point (Table 14) | [Reich, Chapter IV](https://repository.gatech.edu/bitstreams/98103fc8-9dea-4f09-9930-3b116dbf6221/download) |
 | Gas and saturation fugacities, saturated-liquid volume tables | Calculated with CoolProp 8.1.0 HEOS |
 
 The method is from [Grant & Manes (1966)](https://doi.org/10.1021/i160020a010).

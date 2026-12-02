@@ -29,7 +29,7 @@ From the repository root:
 python examples/special/zeolite_models/check.py
 ```
 
-The script uses the published affinities in place of a fit to pure data. It calculates an equimolar gas at 1 atm and compares the adsorbed fractions with the published model curves.
+The script uses the published affinities in place of a fit to pure-component data. It calculates an equimolar gas at 1 atm and compares the adsorbed fractions with the published model curves.
 
 To predict a mixture from your own pure isotherms, give the file with `--model-inputs`:
 
