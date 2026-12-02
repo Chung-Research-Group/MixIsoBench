@@ -336,7 +336,7 @@ def fit_mode(value):
 
 
 # These workflows have no fit that a heat can scale: one is fitted on an isobar and gives compositions only,
-# the other uses supplied dew states and has no pure fit.
+# the other uses supplied dew-point data and has no pure fit.
 NO_TEMPERATURE_TERM = frozenset({"RAST_DSL_SPD", "gBET_VLE", "Cook_Basmadjian"}) | supplied.SUPPORTED
 
 
@@ -563,7 +563,7 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
                         parameters, dew = gbet_tables[matched]
                         node = next((value for gas_y, value in dew.items() if abs(gas_y-y) <= Y_TOL), None)
                     if node is None:
-                        row.update(status="requires_vle", detail="No supplied dew state at this temperature and gas composition.")
+                        row.update(status="requires_vle", detail="No supplied dew-point data at this temperature and gas composition.")
                         yield row
                         continue
                     try:
@@ -836,7 +836,7 @@ def main(argv=None):
     command.add_argument("--equal-temperature-weights", action="store_true", help=heat_help[1])
     command.add_argument("--site-capacity", type=float, metavar="MOL_PER_KG", help="Independent molar inventory of shared, singly occupied sites for CAMT")
     command.add_argument("--vacancy-capacity", type=float, metavar="MOL_PER_KG", help="Empty-surface reference capacity for SPD-aNRTL RAST (mol/kg)")
-    command.add_argument("--gbet-input", type=Path, help="gBET parameters and composition-specific dew states in JSON")
+    command.add_argument("--gbet-input", type=Path, help="gBET parameters and composition-specific dew-point data in JSON")
     command.add_argument("--model-inputs", type=Path, help="Material, ordered components and temperature-specific model parameters in JSON")
     command.add_argument("--uniquac-volume", nargs=2, type=float, metavar=("R1", "R2"), help="Dimensionless UNIQUAC volume parameters in component order")
     command.add_argument("--uniquac-surface", nargs=2, type=float, metavar=("Q1", "Q2"), help="Dimensionless UNIQUAC surface parameters in component order")

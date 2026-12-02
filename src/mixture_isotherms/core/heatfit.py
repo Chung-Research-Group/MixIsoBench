@@ -18,7 +18,7 @@ Clausius-Clapeyron method
     scale in this way gives, at T, the loadings of the model at T_ref at the scaled component
     fugacities. This is exact for the ideal adsorbed solution theory and for the explicit
     Langmuir forms. For the other workflows it is the same assumption: no other temperature
-    term. The scaling keeps the symmetry of the response matrix dn_i/dln f_j.
+    term. The scaling keeps the symmetry of the Jacobian matrix dn_i/dln f_j.
 
 Virial method
     ln f = ln q + (1 / T) sum_i a_i q^i + sum_j b_j q^j, with the same coefficients at all

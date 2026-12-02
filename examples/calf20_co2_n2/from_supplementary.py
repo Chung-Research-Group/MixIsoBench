@@ -11,7 +11,7 @@ The script needs openpyxl. It changes units and layout only:
   - 1 mmol/g is 1 mol/kg;
   - the fugacity of a pure gas is its pressure (ideal gas, 6 bar or less).
 It leaves out the rows that MixIsoBench cannot read: zero pressure, and four negative N2 loadings at 80 C.
-The binary states get the temperature of the 25 C pure isotherms. README.md gives the reason.
+The binary data points get the temperature of the 25 C pure isotherms. README.md gives the reason.
 validation_22C.csv has the same states at 295.15 K, for a fit with a temperature term.
 """
 import csv
@@ -23,7 +23,7 @@ import openpyxl
 
 MATERIAL = "structured CALF-20"
 HEAD = re.compile(r"^\s*([Pq])\s+(CO2|N2)\s+(\d+)C\s*\[(bar|mmol/g)\]\s*$")
-BINARY_T_K = 298.15          # label of the pure isotherms that the binary states use; measured at about 22 C
+BINARY_T_K = 298.15          # label of the pure isotherms that the binary data points use; measured at about 22 C
 MEASURED_T_K = 295.15        # temperature of the breakthrough experiments, for a fit with a temperature term
 BINARY_P_BAR = 0.97
 
@@ -97,9 +97,9 @@ def main():
             dropped = write_pure(out / f"pure_{number}{suffix}.csv", gas, curves)
             print(f"pure_{number}{suffix}.csv: {gas}, {kind}, {sorted(curves)} C, "
                   f"{sum(map(len, curves.values())) - dropped} rows, {dropped} left out")
-    print(f"validation.csv: {write_binary(out / 'validation.csv', book)} binary states")
+    print(f"validation.csv: {write_binary(out / 'validation.csv', book)} binary data points")
     count = write_binary(out / "validation_22C.csv", book, MEASURED_T_K)
-    print(f"validation_22C.csv: {count} binary states at {MEASURED_T_K} K")
+    print(f"validation_22C.csv: {count} binary data points at {MEASURED_T_K} K")
 
 
 if __name__ == "__main__":

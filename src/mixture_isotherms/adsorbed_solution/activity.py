@@ -74,7 +74,7 @@ def _calibrate(factory, calibration, *, wilson):
             or (f <= 0).any() or (q < 0).any()):
         raise ValueError("Calibration requires positive fugacities and both component loadings.")
     if wilson and len(np.unique(f, axis=0)) < 2:
-        raise ValueError("Three Wilson parameters require at least two distinct binary states.")
+        raise ValueError("Three Wilson parameters require at least two distinct binary data points.")
     scale = np.sqrt(np.mean(q*q, axis=0))
     if (scale == 0).any():
         raise ValueError("Both gases must have a positive calibration loading.")
