@@ -107,7 +107,7 @@ Screening calculates $J$ by central differences. It changes $\ln f_1$ and $\ln f
 
 The stability test uses only the symmetric part of $J$. Thus a workflow with a nonsymmetric $J$ can pass it. For this reason, the symmetry test is a separate test.
 
-**Stability test and symmetry test.** The stability test applies condition 3. It also excludes a workflow whose calculation fails at a grid point. Screening always uses the stability test. The symmetry test applies condition 2 and is optional. In the workbench, switch on **Exclude if the Jacobian matrix is not symmetric** in **Limits** on the Screening view. In Python:
+**Stability test and symmetry test.** The stability test applies condition 3. It also excludes a workflow whose calculation fails at a grid point, and a workflow that gives no value at any grid point. A workflow that uses the pure tables directly gives no value where it needs the tables outside their range. Screening always uses the stability test. The symmetry test applies condition 2 and is optional. In the workbench, switch on **Exclude if the Jacobian matrix is not symmetric** in **Limits** on the Screening view. In Python:
 
 ```python
 report = session.report()                      # stability test
@@ -129,9 +129,9 @@ The errors are mean absolute logarithmic errors of the two loadings at the measu
 
 | | CALF-20, 25 °C | ZSM-5, 25 °C | ZSM-5, 45 °C |
 | --- | --- | --- | --- |
-| Retained workflows, stability test / with symmetry test | 77 / 60 | 71 / 55 | 72 / 55 |
+| Retained workflows, stability test / with symmetry test | 76 / 59 | 71 / 55 | 71 / 54 |
 | Workflows that the stability test retains and the symmetry test removes | 17 | 16 | 17 |
-| Model forms, stability test / with symmetry test | 35 / 27 | 33 / 26 | 34 / 26 |
+| Model forms, stability test / with symmetry test | 34 / 26 | 33 / 26 | 33 / 25 |
 | Selectivity band $S_{84}/S_{16}$ at the binary data points, median | 9.95 / 8.13 | 1.55 / 1.35 | 1.56 / 1.26 |
 | Measured selectivities inside the band | 7 of 7 / 7 of 7 | 7 of 10 / 6 of 10 | 10 of 13 / 8 of 13 |
 | Error of the consensus | 0.314 / 0.268 | 0.089 / 0.099 | 0.063 / 0.064 |
@@ -142,7 +142,7 @@ Which workflows fail the symmetry test depends on the model and also on the fitt
 - **Fail on all three data sets (20 workflows):** `AHEL_uniform`, `BET_free`, `DBET_free_aligned`, `DBET_free_crossed`, `DSL_free_aligned`, `DSL_free_crossed`, `DSL_sequential_PP`, `EL_free`, `Huttig_layerwise`, `Huttig_mixture`, `ICA_DA`, `Jovanovic_mixture`, `Jovanovic_multilayer`, `KidnayMyers`, `LRC_free`, `PT_DA`, `SipsHenry_dry`, `Toth_common_exponent_free_q`, `VSM_aNRTL`, `dsEL_geometric`.
 - **Fail on some data sets (3 workflows):** `DSL_sequential_PN` fails on ZSM-5 at the two temperatures but not on CALF-20. On CALF-20 the weaker CO2 site has a very large capacity, so the N2 capacity on that site is almost equal to the CO2 capacity. `HEL_matched_U` fails on CALF-20 and on ZSM-5 at 25 °C. On ZSM-5 at 45 °C its UNILAN pure fit did not converge, so it has no Jacobian matrix there. `Wilkins_selected` fails on CALF-20. On ZSM-5 it gives no value, because the site pairing needs a choice or binary calibration.
 - **Pass on all three (54 workflows):** the IAST workflows except `IAST_U`, the vacancy solution workflows (`VST_*`), `EOS2D_Eyring`, `EOS2D_PR`, `EOS2D_SRK`, `EL_common`, `LRC_consistent`, `Toth_consistent`, the workflows with shared site capacities (`DSL_common_*`, `DBET_common_*`, `BET_common`), `DSL_sequential_EES`, `SIAST_*`, `SEI_*`, `HIAS_binomial`, `MREL`, `MR_MSL`, `multisite_Langmuir`, `Jaroniec_associates`, `Ruthven_generalized`, `Osmotic_BSY`, `Nitta_mobile`, `Nakahara_HdB`, `Franses_*`, `LV2`, `aNRTL_tL_predictive`, and `dsEL_P1`, `dsEL_P2` and `dsEL_arithmetic`.
-- **No Jacobian matrix on one data set or more (12 workflows):** The seven workflows that need an input that was not given have no Jacobian matrix on any data set. `Cook_Basmadjian` uses the pure tables directly. It has no Jacobian matrix on any data set: on ZSM-5 at 25 °C it could not invert the pure isotherm, and on the other two data sets it gave no value at the tested grid points. `EOS2D_ZGR` and `EOS2D_vdW` have no pure fit on ZSM-5 at 25 °C, and `EOS2D_ZGR` also has none at 45 °C. The UNILAN pure fit of `HIAS_U_matched` and `IAST_U` did not converge on ZSM-5 at 45 °C. Where these four workflows have a Jacobian matrix, they pass the symmetry test.
+- **No Jacobian matrix on one data set or more (12 workflows):** The seven workflows that need an input that was not given have no Jacobian matrix on any data set. `Cook_Basmadjian` uses the pure tables directly. It has no Jacobian matrix on any data set: on ZSM-5 at 25 °C it could not invert the pure isotherm, and on the other two data sets it gave no value at any grid point, so the stability test removes it. `EOS2D_ZGR` and `EOS2D_vdW` have no pure fit on ZSM-5 at 25 °C, and `EOS2D_ZGR` also has none at 45 °C. The UNILAN pure fit of `HIAS_U_matched` and `IAST_U` did not converge on ZSM-5 at 45 °C. Where these four workflows have a Jacobian matrix, they pass the symmetry test.
 
 ## 7. Consistency and accuracy
 
@@ -155,7 +155,7 @@ On CALF-20 the symmetry test moved the consensus closer to the measured loadings
 
 ## 8. Limits of the tests
 
-- The tests use the grid points of the run. A workflow can fail between the grid points or outside the grid. Thus the counts of section 6 change with the grid. With the default pressure range of the workbench, which is the range of the pure isotherms, two counts on ZSM-5 change. At 25 °C (0.1 to 10 bar), `KidnayMyers` has no negative eigenvalue at the tested grid points, so the stability test retains 72 workflows. At 45 °C (0.246 to 9.9 bar), `Cook_Basmadjian` gives a Jacobian matrix at 16 tested grid points and fails the symmetry test there, so the symmetry test retains 54 workflows.
+- The tests use the grid points of the run. A workflow can fail between the grid points or outside the grid. Thus the counts of section 6 change with the grid. With the default pressure range of the workbench, which is the range of the pure isotherms, two counts on ZSM-5 change. At 25 °C (0.1 to 10 bar), `KidnayMyers` has no negative eigenvalue at the tested grid points, so the stability test retains 72 workflows. At 45 °C (0.246 to 9.9 bar), `Cook_Basmadjian` gives values at part of the grid, so the stability test retains 72 workflows. It fails the symmetry test at 16 tested grid points, so the symmetry test retains 54 workflows, as on the benchmark grid.
 - The central differences have a numerical error. A model whose capacities are almost equal can pass the symmetry test although it is not exactly symmetric.
 - The tests are for binary mixtures at one temperature. They do not test the temperature dependence, for example the consistency of the isosteric heats of the two gases.
 - A workflow that fails at the tested grid points gets no Jacobian matrix there. Screening then excludes it as a failure, not as an asymmetry.

@@ -27,7 +27,7 @@ The code is `Session._calibrate` in `src/mixture_isotherms/web.py`.
 
 ## The pure-fit NRMSE limit is off by default
 
-The stability test retains a workflow if its calculation fails at no grid point and the symmetric part of its Jacobian matrix has no negative eigenvalue. The pure-fit NRMSE limit, max(2 × best NRMSE, 1%), is an option. The CALF-20 example ([data](../../examples/calf20_co2_n2/README.md)) gave these results for the retained workflows that predict all seven binary data points:
+The stability test retains a workflow if its calculation fails at no grid point, it gives a value at one grid point or more, and the symmetric part of its Jacobian matrix has no negative eigenvalue. The pure-fit NRMSE limit, max(2 × best NRMSE, 1%), is an option. The CALF-20 example ([data](../../examples/calf20_co2_n2/README.md)) gave these results for the retained workflows that predict all seven binary data points:
 
 | | 25 °C fits, 76 workflows | Heat fit at 22 °C, 77 workflows |
 | --- | --- | --- |

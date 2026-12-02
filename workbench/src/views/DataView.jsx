@@ -270,7 +270,7 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
         {/* The start text: shown until a table is loaded. */}
         {!SLOTS.some((slot) => files[slot.key]) ? (
           <p className="list-caption" id="start-note">
-            Screening uses the pure isotherms only. The stability test excludes a workflow whose calculation fails or whose Jacobian matrix has a negative eigenvalue. The optional symmetry test also excludes a workflow whose Jacobian matrix does not have the symmetry that the Gibbs adsorption equation requires.
+            Screening uses the pure isotherms only. The stability test excludes a workflow whose calculation fails, that gives no value at any grid point or whose Jacobian matrix has a negative eigenvalue. The optional symmetry test also excludes a workflow whose Jacobian matrix does not have the symmetry that the Gibbs adsorption equation requires.
             {onGuide ? <>{" "}<button type="button" className="text-button" id="start-consistency" aria-haspopup="dialog" onClick={onGuide}>How the tests work</button></> : null}
           </p>
         ) : null}

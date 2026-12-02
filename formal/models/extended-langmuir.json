@@ -431,7 +431,8 @@
       "test_surfaces_and_pure_limits",
       "test_tabulated_pure_inputs_do_not_set_the_pure_fit_limit",
       "test_time_sliced_bridge_equals_one_call",
-      "test_unstable_or_failing_workflow_is_excluded"
+      "test_unstable_or_failing_workflow_is_excluded",
+      "test_workflow_without_a_value_on_the_grid_is_not_retained"
     ],
     "test_workbench.py": [
       "test_measured_example_at_its_temperature"
