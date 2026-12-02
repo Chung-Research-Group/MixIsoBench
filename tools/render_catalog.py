@@ -1,4 +1,4 @@
-"""Render the two GitHub model indexes from the installed package's source CSV."""
+"""Write the model index of README.md and the file docs/workflows.md from src/mixture_isotherms/data/workflows.csv."""
 
 import argparse
 import csv

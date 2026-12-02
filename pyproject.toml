@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "mixisobench"
 dynamic = ["version"]
-description = "Predict binary gas adsorption from two pure isotherms and benchmark the mixture models"
+description = "Predict binary gas adsorption from two pure isotherms, screen the mixture models for thermodynamic consistency and benchmark them against binary data"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -18,6 +18,9 @@ keywords = [
     "adsorption isotherm",
     "IAST",
     "adsorbed solution theory",
+    "RAST",
+    "thermodynamic consistency",
+    "benchmark",
     "gas separation",
     "porous materials",
 ]
