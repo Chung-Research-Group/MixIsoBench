@@ -21,7 +21,7 @@ function ScreenTag({ row }) {
   const why = screenReason(row);
   return (
     <Tag kind={row.admitted ? "ok" : "out"}>
-      <Term id="screen" note={why ? `${row.workflow}: ${why}.` : ""}>{row.admitted ? "admitted" : "excluded"}</Term>
+      <Term id="screen" note={why ? `${row.workflow}: ${why}.` : ""}>{row.admitted ? "retained" : "excluded"}</Term>
     </Tag>
   );
 }
@@ -95,7 +95,7 @@ function Calibrated({ cal, names, wf, onWorkflow, screen, onScreen, onOpenSurfac
           </tbody>
         </table>
       </div>
-      {rest ? <p className="table-empty">{plural(rest, "other admitted workflow")} {rest === 1 ? "has" : "have"} a weight below 0.1%.</p> : null}
+      {rest ? <p className="table-empty">{plural(rest, "other retained workflow")} {rest === 1 ? "has" : "have"} a weight below 0.1%.</p> : null}
     </>
   );
 }
@@ -181,10 +181,10 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
           <div>
             <dt><Term id="representative">Representative</Term></dt>
             <dd className="score-name">{rep ? rep.workflow : "None"}</dd>
-            <dd className="score-sub">{rep ? `distance ${pct(rep.distance)}` : forms ? "no admitted workflow covers 95% of the grid" : "no admitted workflow"}</dd>
+            <dd className="score-sub">{rep ? `distance ${pct(rep.distance)}` : forms ? "no retained workflow covers 95% of the grid" : "no retained workflow"}</dd>
           </div>
           <div>
-            <dt>Admitted workflows</dt>
+            <dt>Retained workflows</dt>
             <dd>
               {nAdmitted} <small>of {r.table.length}</small>
             </dd>
@@ -219,7 +219,7 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
 
       {forms ? null : (
         <p className="notice" id="consensus-none">
-          No workflow is admitted, so there is no consensus. Change the limits or the check boxes on the Screen view.
+          No workflow is retained, so there is no consensus. Change the limits or the check boxes on the Screening view.
         </p>
       )}
 
@@ -251,7 +251,7 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
                   <tr>
                     <th>Workflow</th>
                     <th className="num"><Term id="distance">Distance</Term> (%)</th>
-                    <th>Screen</th>
+                    <th>Screening</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -288,7 +288,7 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
           <Calibrated cal={r.calibrated} names={names} wf={wf} onWorkflow={onWorkflow} screen={screen} onScreen={onScreen} onOpenSurface={onOpenSurface} />
         ) : (
           <p className="part-note" id="calibrated-none">
-            Load measured binary loadings at this temperature as Binary states on the Data view and run again. The page then gives each admitted workflow a weight from its error at these states. One or two states at the conditions of interest can be sufficient: use States to measure to choose them.
+            Load measured binary loadings at this temperature as Binary states on the Data view and run again. The page then gives each retained workflow a weight from its error at these states. One or two states at the conditions of interest can be sufficient: use States to measure to choose them.
           </p>
         )}
       </Disclosure>
@@ -307,7 +307,7 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
       {across ? (
         <Disclosure id="consensus-across" label="Across temperatures" summary={`${across.temperatures.length} temperatures, median spread ${range(across.reports.map((t) => (t.spread_summary ? t.spread_summary.median : null)), spread1) || "–"}`}>
           <p className="part-note" id="across-note">
-            {across.n_everywhere} of {across.workflows.length} workflows <Term id="passed">pass the screen at every temperature</Term>.
+            {across.n_everywhere} of {across.workflows.length} workflows <Term id="passed">pass screening at every temperature</Term>.
             {across.representative ? (
               <>
                 {" "}Closest to the consensus on average:{" "}
@@ -320,7 +320,7 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
               <thead>
                 <tr>
                   <th className="num">T (K)</th>
-                  <th className="num">Admitted</th>
+                  <th className="num">Retained</th>
                   <th>Representative</th>
                   <th className="num">Median spread (%)</th>
                   <th className="num">Largest spread (%)</th>
@@ -400,7 +400,7 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
             </div>
           </>
         ) : (
-          <p className="table-empty">No state. The list needs one admitted workflow or more.</p>
+          <p className="table-empty">No state. The list needs one retained workflow or more.</p>
         )}
       </Disclosure>
     </div>

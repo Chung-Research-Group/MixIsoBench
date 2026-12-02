@@ -2,7 +2,7 @@
 
 This guide gives the background, the three conditions, the tests in MixIsoBench and the results of the tests on three CO2/N2 data sets.
 
-A binary mixture model gives two loadings, $q_1(f_1, f_2)$ and $q_2(f_1, f_2)$, from the fugacities of the two gases. Measured mixture loadings are rare. Thus, the screen of MixIsoBench uses conditions that thermodynamics sets for every equilibrium model. These conditions do not need mixture data. They need only the model.
+A binary mixture model gives two loadings, $q_1(f_1, f_2)$ and $q_2(f_1, f_2)$, from the fugacities of the two gases. Measured mixture loadings are rare. Thus, screening of MixIsoBench uses conditions that thermodynamics sets for every equilibrium model. These conditions do not need mixture data. They need only the model.
 
 ## Contents
 
@@ -99,31 +99,31 @@ A model with a negative eigenvalue at a state describes an adsorbed phase that c
 
 | Condition | Test | Where | Default |
 | --- | --- | --- | --- |
-| 1. Pure-component limits | The test suite checks that each workflow gives zero loading for an absent gas and the pure isotherm of the other gas. The screen gives the pure-fit NRMSE: the workflow is evaluated at $y_1 = 0$ and $y_1 = 1$ and compared with the pure data. | Test suite; Screen view, NRMSE columns | The NRMSE limit is off |
-| 2. Symmetric response matrix | $D = \|J_{12} - J_{21}\| / \max_{ij}\|J_{ij}\|$ at each tested state. A workflow fails at a state if $D > 10^{-3}$. | Screen view, **Not symmetric** column and **Limits** switch; `Session.report(gibbs_check=True)` | Reported, does not exclude |
-| 3. Stable adsorbed phase | The smallest eigenvalue of $(J + J^\mathsf{T})/2$ at each tested state. A workflow fails at a state if the eigenvalue is less than $-10^{-4} \max_{ij}\|J_{ij}\|$. | Screen view, code E | Excludes |
+| 1. Pure-component limits | The test suite checks that each workflow gives zero loading for an absent gas and the pure isotherm of the other gas. Screening gives the pure-fit NRMSE: the workflow is evaluated at $y_1 = 0$ and $y_1 = 1$ and compared with the pure data. | Test suite; Screening view, NRMSE columns | The NRMSE limit is off |
+| 2. Symmetric response matrix | $D = \|J_{12} - J_{21}\| / \max_{ij}\|J_{ij}\|$ at each tested state. A workflow fails at a state if $D > 10^{-3}$. | Screening view, **Not symmetric** column and **Limits** switch; `Session.report(gibbs_check=True)` | Reported, does not exclude |
+| 3. Stable adsorbed phase | The smallest eigenvalue of $(J + J^\mathsf{T})/2$ at each tested state. A workflow fails at a state if the eigenvalue is less than $-10^{-4} \max_{ij}\|J_{ij}\|$. | Screening view, code E | Excludes |
 
-The screen calculates $J$ by central differences. It changes $\ln f_1$ and $\ln f_2$ by $\pm 0.001$ at every second node of the grid. The symmetric workflows of the CALF-20 example give $D < 10^{-7}$ with this step. The workflows that fail give $D > 10^{-2}$. Thus the limit $10^{-3}$ is far from both groups.
+Screening calculates $J$ by central differences. It changes $\ln f_1$ and $\ln f_2$ by $\pm 0.001$ at every second node of the grid. The symmetric workflows of the CALF-20 example give $D < 10^{-7}$ with this step. The workflows that fail give $D > 10^{-2}$. Thus the limit $10^{-3}$ is far from both groups.
 
 The eigenvalue test uses only the symmetric part of $J$. A workflow with a nonsymmetric $J$ can therefore pass it. This is why the symmetry test is a separate test.
 
-**First and second screen.** The first screen applies conditions 3 and the failure test. The second screen also applies condition 2. In the workbench, switch on **Exclude if the response matrix is not symmetric** in **Limits** on the Screen view. In Python:
+**Stability test and symmetry test.** The stability test applies condition 3 and the failure test. The symmetry test also applies condition 2. In the workbench, switch on **Exclude if the response matrix is not symmetric** in **Limits** on the Screening view. In Python:
 
 ```python
-report = session.report()                      # first screen
-checked = session.report(gibbs_check=True)     # second screen
+report = session.report()                      # stability test
+checked = session.report(gibbs_check=True)     # stability and symmetry tests
 for row in report["table"]:
     print(row["workflow"], row["n_asymmetric"], row["n_checked"], row["max_asymmetry"])
 ```
 
 ## 6. Results on three data sets
 
-The two screens were applied to CO2/N2 on structured CALF-20 at 25 °C (Nguyen et al., 2022) and on ZSM-5 at 25 °C and 45 °C (Hefti et al., 2015), with the 114 workflows of the registry. The errors are mean absolute logarithmic errors of the two loadings at the measured binary states.
+Screening with and without the symmetry test was applied to CO2/N2 on structured CALF-20 at 25 °C (Nguyen et al., 2022) and on ZSM-5 at 25 °C and 45 °C (Hefti et al., 2015), with the 114 workflows of the registry. The errors are mean absolute logarithmic errors of the two loadings at the measured binary states.
 
 | | CALF-20, 25 °C | ZSM-5, 25 °C | ZSM-5, 45 °C |
 | --- | --- | --- | --- |
-| Admitted workflows, first / second screen | 77 / 60 | 68 / 53 | 72 / 55 |
-| Model forms, first / second screen | 35 / 27 | 31 / 25 | 34 / 26 |
+| Retained workflows, stability test / with symmetry test | 77 / 60 | 68 / 53 | 72 / 55 |
+| Model forms, stability test / with symmetry test | 35 / 27 | 31 / 25 | 34 / 26 |
 | Selectivity band $S_{84}/S_{16}$, median | 9.95 / 8.13 | 1.49 / 1.32 | 1.57 / 1.26 |
 | Measured selectivities inside the band | 7 of 7 / 7 of 7 | 6 of 10 / 6 of 10 | 8 of 13 / 5 of 13 |
 | Error of the consensus | 0.314 / 0.268 | 0.084 / 0.085 | 0.068 / 0.067 |
@@ -144,14 +144,14 @@ Consistency is a necessary property of a thermodynamic model. It is not a measur
 - IAST obeys all three conditions by construction. It assumes an ideal adsorbed solution and can still be far from the measured loadings. On CALF-20, IAST gave N2 loadings that were too low by a factor of approximately 2.
 - Some workflows that fail the symmetry test are close to the measured loadings. On ZSM-5 at 45 °C, competitive Toth with a common exponent had the smallest error of all workflows.
 
-On CALF-20 the second screen moved the consensus closer to the measured loadings. On ZSM-5 it did not change the error of the consensus, and at 45 °C its narrower band contained fewer of the measured selectivities. Thus the workbench gives both screens. Use the second screen when the model must be thermodynamically consistent, for example when a later calculation needs the spreading pressure or the free energy of the adsorbed phase. Compare the two screens to see how much the inconsistent workflows change the consensus and its band.
+On CALF-20 the symmetry test moved the consensus closer to the measured loadings. On ZSM-5 it did not change the error of the consensus, and at 45 °C its narrower band contained fewer of the measured selectivities. Thus the workbench gives both results. Use the symmetry test when the model must be thermodynamically consistent, for example when a later calculation needs the spreading pressure or the free energy of the adsorbed phase. Compare the results with and without the symmetry test to see how much the inconsistent workflows change the consensus and its band.
 
 ## 8. Limits of the tests
 
 - The tests use the grid nodes of the run. A workflow can fail between the nodes or outside the grid.
 - The central differences have a numerical error. A model whose capacities are almost equal can pass the symmetry test although it is not exactly symmetric.
 - The tests are for binary mixtures at one temperature. They do not test the temperature dependence, for example the consistency of the isosteric heats of the two gases.
-- A workflow that fails at the tested states gets no response matrix there. The screen then excludes it as a failure, not as an asymmetry.
+- A workflow that fails at the tested states gets no response matrix there. Screening then excludes it as a failure, not as an asymmetry.
 
 ## References
 

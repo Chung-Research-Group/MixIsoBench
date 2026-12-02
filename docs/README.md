@@ -21,16 +21,16 @@ The folders [guides](guides/README.md), [models](models/README.md) and [literatu
 | Document | What you find there |
 | --- | --- |
 | [Workbench](guides/workbench.md) | The workbench in your browser: how to start it, the input tables, AIF files, the views, the temperature fit and the heat of adsorption, and how to select a workflow without binary data. |
-| [Composed workflows and the symmetry test](guides/composer.md) | A pure isotherm for each gas with a mixture rule and a fit, the composed IDs, and the test of the Gibbs adsorption equation in the screen. |
+| [Composed workflows and the symmetry test](guides/composer.md) | A pure isotherm for each gas with a mixture rule and a fit, the composed IDs, and the test of the Gibbs adsorption equation in screening. |
 | [Paper benchmark](guides/paper-benchmark.md) | How to rank, replay and verify the saved CO₂/CH₄ benchmark from its Supplementary Data 1 archive. |
 | [Streamlit demo](../app/README.md) | A local Streamlit demo with the same workflow IDs: installation, the synthetic example, CSV uploads and its test. |
 
-## Understand the screen and the consensus
+## Understand screening and the consensus
 
 | Document | What you find there |
 | --- | --- |
-| [Thermodynamic consistency of mixture models](guides/thermodynamic-consistency.md) | Background on the spreading pressure and the Gibbs adsorption equation, the three consistency conditions, the tests of the screen, and the first and second screen on three CO2/N2 data sets. |
-| [Calibrated consensus](guides/calibrated-consensus.md) | The equations of the calibrated consensus, the reason why the pure-fit NRMSE limit of the screen is off by default, and the check on the measured CALF-20 example. |
+| [Thermodynamic consistency of mixture models](guides/thermodynamic-consistency.md) | Background on the spreading pressure and the Gibbs adsorption equation, the three consistency conditions, the tests of screening, and the first and second screen on three CO2/N2 data sets. |
+| [Calibrated consensus](guides/calibrated-consensus.md) | The equations of the calibrated consensus, the reason why the pure-fit NRMSE limit of screening is off by default, and the check on the measured CALF-20 example. |
 
 ## Find the equations and the source of a model
 

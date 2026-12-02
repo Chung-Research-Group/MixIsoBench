@@ -2,7 +2,7 @@
 
 This folder holds the Streamlit demo of MixIsoBench, a small app that runs on your computer. The demo calls the same function as `mixisobench predict`. It fits the selected workflows to two pure isotherms, predicts the binary loadings at the states of a table and shows the results in your browser.
 
-For the full calculation in your browser, use the workbench (`mixisobench app`). Its screen tests the thermodynamic consistency of each workflow: the pure-component limits, the stability of the response matrix and the symmetry that the Gibbs adsorption equation requires. The table below gives the differences.
+For the full calculation in your browser, use the workbench (`mixisobench app`). Its screening tests the thermodynamic consistency of each workflow: the pure-component limits, the stability of the response matrix and the symmetry that the Gibbs adsorption equation requires. The table below gives the differences.
 
 ## Run the demo
 
@@ -32,8 +32,8 @@ The plot shows a component loading or an adsorbed mole fraction against the gas 
 | | Streamlit demo (`app/`) | Browser workbench (`mixisobench app`) |
 | --- | --- | --- |
 | Where it runs | A local Python process with Streamlit | The browser, with Pyodide. One HTML file, no server. |
-| What it calculates | The predictions of `mixisobench predict` at the states of a table, and the errors against reference loadings | Fits, loading surfaces on a grid, the screen, the consensus of the model forms and the ranking against binary data |
-| Thermodynamic consistency | No test | The screen tests each workflow: the pure-component limits, the stability of the response matrix and the symmetry that the Gibbs adsorption equation requires |
+| What it calculates | The predictions of `mixisobench predict` at the states of a table, and the errors against reference loadings | Fits, loading surfaces on a grid, screening, the consensus of the model forms and the ranking against binary data |
+| Thermodynamic consistency | No test | Screening tests each workflow: the pure-component limits, the stability of the response matrix and the symmetry that the Gibbs adsorption equation requires |
 | Additional inputs | Dew points for gBET, UNIQUAC parameters and the other inputs in step 3 | Some of these inputs only. The command line tool takes all of them. |
 | Installation | Streamlit and its dependencies | Nothing in addition to MixIsoBench |
 

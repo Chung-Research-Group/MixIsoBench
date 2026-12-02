@@ -743,7 +743,7 @@ class Session:
 
     def report(self, *, temperature=None, factor=2.0, floor=1.0, nrmse_limit=False, overrides=None, n_suggest=6,
                uncertainty=(10.0, 10.0), binary_states=None, gibbs_check=False, composed_votes=False):
-        """Screen the analyzed workflows at one temperature and summarize the admitted ones.
+        """Screen the analyzed workflows at one temperature and summarize the retained ones.
 
         Without ``temperature`` this is the first temperature of the last analysis.
 
@@ -765,7 +765,7 @@ class Session:
         A composed workflow (core/composer.py) passes the screen as the others do, but it does not vote in the
         consensus unless ``composed_votes``. It then votes with the model form of its rule.
 
-        The consensus surface is the median over model forms of the median over the admitted
+        The consensus surface is the median over model forms of the median over the retained
         workflows of each form, so that a form with many variants has one vote. Agreement between
         forms is not evidence of accuracy.
 
@@ -872,11 +872,11 @@ class Session:
         })
 
     def _calibrate(self, a, table, forms, voters, uncertainty, binary_states):
-        """The consensus with weights of the admitted workflows from the measured binary states.
+        """The consensus with weights of the retained workflows from the measured binary states.
 
         For workflow w, gas i and measured state k, r = ln(q_iw,k / q_i,k) is the misfit of the prediction to the
         measured loading q. With the relative uncertainty s_i of gas i, the weight of w is proportional to
-        p_w exp(-1/2 sum_i,k (r / s_i)**2). The prior p_w is 1/n_F for the n_F admitted workflows of its form F, so
+        p_w exp(-1/2 sum_i,k (r / s_i)**2). The prior p_w is 1/n_F for the n_F retained workflows of its form F, so
         that each form has the same prior weight (one vote per form) and the data can still select a variant within
         a form. The calibrated surface is the weighted geometric mean of the predictions, and the band is the
         weighted 16th to 84th percentile. The calibrated selectivity combines the selectivity of each workflow in
@@ -950,7 +950,7 @@ class Session:
             own_error = np.where(both, 100 * np.abs(at - ref[:, None, :]) / ref[:, None, :], np.nan)
             s_held_error = np.where(np.isfinite(s_ref), 100 * np.abs(s_held - s_ref) / s_ref, np.nan)
         mean = lambda x: float(np.nanmean(x)) if np.isfinite(x).any() else None
-        # The admitted workflow closest to the calibrated surface.
+        # The retained workflow closest to the calibrated surface.
         closest, best_distance = None, math.inf
         valid = np.isfinite(surface).all(axis=0) & (surface > 0).all(axis=0)
         if valid.any():
@@ -1020,7 +1020,7 @@ class Session:
         }
 
     def _suggest(self, a, spread, low, high, count):
-        """Grid states where the admitted forms disagree most, spread over the composition axis."""
+        """Grid states where the retained forms disagree most, spread over the composition axis."""
         n_p, n_y = spread.shape
         ranked = sorted(((spread[i, j], i, j) for i in range(n_p) for j in range(n_y)
                          if np.isfinite(spread[i, j]) and 0 < a["y1"][j] < 1), reverse=True)
@@ -1114,7 +1114,7 @@ class Session:
                      gibbs_check=False):
         """The surfaces of all analyzed workflows in one CSV table, one row for each workflow and grid state.
 
-        ``admitted`` gives the result of the screen with these limits. Without ``temperature`` the table has the
+        ``admitted`` gives the result of screening with these limits (True if retained). Without ``temperature`` the table has the
         rows of every analyzed temperature.
         """
         self._select(temperature)

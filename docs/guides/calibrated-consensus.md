@@ -1,10 +1,10 @@
 # Calibrated consensus
 
-The consensus of the workbench uses the pure isotherms only. This guide gives the equations of the calibrated consensus, which also uses a small number of measured binary states, and the check on the measured CALF-20 example. It also gives the reason why the pure-fit NRMSE limit of the screen is off by default.
+The consensus of the workbench uses the pure isotherms only. This guide gives the equations of the calibrated consensus, which also uses a small number of measured binary states, and the check on the measured CALF-20 example. It also gives the reason why the pure-fit NRMSE limit of screening is off by default.
 
 ## Equations
 
-The calibrated consensus uses the admitted workflows at one temperature and the measured binary states at that temperature. For workflow w, gas i and measured state k:
+The calibrated consensus uses the retained workflows at one temperature and the measured binary states at that temperature. For workflow w, gas i and measured state k:
 
 $$r_{i,w,k} = \ln\frac{q_{i,w}(P_k, y_k)}{q_{i,k}^{\mathrm{meas}}}$$
 
@@ -13,7 +13,7 @@ $$\omega_w = \frac{1}{Z}\,\frac{1}{n_{F(w)}}\exp\left[-\frac{1}{2}\sum_i\sum_k\l
 $$Q^*_i(P, y) = \exp\left[\sum_w \omega_w \ln q_{i,w}(P, y)\right]$$
 
 - $s_i$ is the relative uncertainty of the measured loadings of gas i. The default is 10% for each gas. Set it to the uncertainty of your measurement.
-- $n_{F(w)}$ is the number of admitted workflows in the model form of w. Each form thus has the same prior weight, and its workflows share it. A form with many variants does not get more weight, and the binary states can still select one variant of a form.
+- $n_{F(w)}$ is the number of retained workflows in the model form of w. Each form thus has the same prior weight, and its workflows share it. A form with many variants does not get more weight, and the binary states can still select one variant of a form.
 - $Z$ makes the sum of the weights equal to 1.
 - A workflow without a value at a measured state that has a reference loading gets no weight.
 - The band of the calibrated surface is the weighted 16th to 84th percentile of the workflow loadings.
@@ -25,7 +25,7 @@ The code is `Session._calibrate` in `src/mixture_isotherms/web.py`.
 
 ## The pure-fit limit is off by default
 
-The screen admits a workflow if its calculation fails at no grid state and its response matrix has no negative eigenvalue. The pure-fit NRMSE limit, max(2 × best NRMSE, 1%), is an option. The CALF-20 example ([data](../../examples/calf20_co2_n2/README.md)) gave these results for the admitted workflows that predict all seven binary states:
+Screening retains a workflow if its calculation fails at no grid state and its response matrix has no negative eigenvalue. The pure-fit NRMSE limit, max(2 × best NRMSE, 1%), is an option. The CALF-20 example ([data](../../examples/calf20_co2_n2/README.md)) gave these results for the retained workflows that predict all seven binary states:
 
 | | 25 °C fits, 73 workflows | Heat fit at 22 °C, 74 workflows |
 | --- | --- | --- |
@@ -59,7 +59,7 @@ The selectivity (x1/x2)/(y1/y2) at the same states, with the 25 °C fits and the
 | Calibrated, 2 states | 6.2 (3.7 to 10.9) |
 | Calibrated, 7 states, error at a left-out state | 5.8 |
 
-The measured selectivity falls from 162 at y1 = 0.05 to 25.9 at y1 = 0.8. The consensus band contains the measured value at all seven states, but its width (84th divided by 16th percentile) increases from 2.0 at y1 = 0.05 to 18.8 at y1 = 0.8. Thus without binary states the band shows how much the choice of model changes the selectivity, and the consensus selectivity is not more accurate than IAST. The admitted IAST workflows use the IAST mixing rule, or an explicit approximation of it, with different pure isotherms. The 17 of them that give a value at y1 = 0.5 give N2 loadings from 1e-7 to 0.037 mol/kg; the measured value is 0.060 mol/kg. `IAST_tabulated` gives no value at these states.
+The measured selectivity falls from 162 at y1 = 0.05 to 25.9 at y1 = 0.8. The consensus band contains the measured value at all seven states, but its width (84th divided by 16th percentile) increases from 2.0 at y1 = 0.05 to 18.8 at y1 = 0.8. Thus without binary states the band shows how much the choice of model changes the selectivity, and the consensus selectivity is not more accurate than IAST. The retained IAST workflows use the IAST mixing rule, or an explicit approximation of it, with different pure isotherms. The 17 of them that give a value at y1 = 0.5 give N2 loadings from 1e-7 to 0.037 mol/kg; the measured value is 0.060 mol/kg. `IAST_tabulated` gives no value at these states.
 
 With 10% for both gases at 25 °C, one state gives an N2 error of 6.9% (5.2 to 11.0). With all seven states, the largest weights at 25 °C go to `SIAST_DSL_aligned` and `SIAST_DSL_crossed` (0.29 each), `HIAS_binomial` (0.23) and `MR_MSL` (0.11). The effective number of workflows is 4.3.
 

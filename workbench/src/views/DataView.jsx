@@ -270,7 +270,7 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
         {/* The start text: shown until a table is loaded. */}
         {!SLOTS.some((slot) => files[slot.key]) ? (
           <p className="list-caption" id="start-note">
-            The screen tests the thermodynamic consistency of each workflow. It tests the pure-component limits, the stability of the response matrix and the symmetry that the Gibbs adsorption equation requires.
+            Screening tests the thermodynamic consistency of each workflow. It tests the pure-component limits, the stability of the response matrix and the symmetry that the Gibbs adsorption equation requires.
             {onGuide ? <>{" "}<button type="button" className="text-button" id="start-consistency" aria-haspopup="dialog" onClick={onGuide}>How the tests work</button></> : null}
           </p>
         ) : null}

@@ -19,7 +19,7 @@ export default function ConsistencySheet({ repository, onClose }) {
     <Sheet id="consistency-guide" title="Thermodynamic consistency" onClose={onClose}>
       <div className="guide">
         <p className="help-intro">
-          A mixture model gives two loadings, {q(1)}({f(1)}, {f(2)}) and {q(2)}({f(1)}, {f(2)}). Thermodynamics sets conditions that every equilibrium model must obey. The conditions need no mixture data, so the screen can test them with the pure isotherms only.
+          A mixture model gives two loadings, {q(1)}({f(1)}, {f(2)}) and {q(2)}({f(1)}, {f(2)}). Thermodynamics sets conditions that every equilibrium model must obey. The conditions need no mixture data, so screening can test them with the pure isotherms only.
         </p>
 
         <section className="help-group">
@@ -38,7 +38,7 @@ export default function ConsistencySheet({ repository, onClose }) {
         <section className="help-group">
           <h3>1. Pure-component limits</h3>
           <p>
-            If gas 2 is absent, {q(2)} = 0 and {q(1)} is the pure isotherm of gas 1. The test suite checks this for each workflow. The Screen view gives the pure-fit NRMSE: the workflow at <I>y</I><sub>1</sub> = 0 and 1 against the pure data.
+            If gas 2 is absent, {q(2)} = 0 and {q(1)} is the pure isotherm of gas 1. The test suite checks this for each workflow. The Screening view gives the pure-fit NRMSE: the workflow at <I>y</I><sub>1</sub> = 0 and 1 against the pure data.
           </p>
         </section>
 
@@ -65,7 +65,7 @@ export default function ConsistencySheet({ repository, onClose }) {
         </section>
 
         <section className="help-group">
-          <h3>The tests of the screen</h3>
+          <h3>The tests of screening</h3>
           <dl className="defs">
             <div>
               <dt>Negative eigenvalue (always on)</dt>

@@ -32,7 +32,7 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
     <div className="view">
       <div className="view-controls screen-bar">
         <span id="screen-count">
-          {admitted} of {report.table.length} admitted{report.nrmse_limit ? <>, <Term id="limit">NRMSE limit</Term> {pct(report.limit)}</> : <>, <Term id="limit">NRMSE limit</Term> off</>}
+          {admitted} of {report.table.length} retained{report.nrmse_limit ? <>, <Term id="limit">NRMSE limit</Term> {pct(report.limit)}</> : <>, <Term id="limit">NRMSE limit</Term> off</>}
         </span>
         {onDownloadParameters ? (
           <span className="download-group" role="group" aria-label="Download">
@@ -51,7 +51,7 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
                 {report.nrmse_limit ? "" : " The limit is off: it excludes no workflow."}
               </>
             ) : (
-              "No workflow has a pure fit, so the screen has no limit."
+              "No workflow has a pure fit, so screening has no limit."
             )}
           </p>
           <Switch id="screen-gibbs" label={<>Exclude if the <Term id="symmetry">response matrix is not symmetric</Term></>} checked={!!screen.gibbs_check} onChange={(on) => onScreen({ gibbs_check: on })} />
@@ -88,7 +88,7 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
               {all && across ? <th rowSpan={2} className="num"><Term id="passed">Temperatures passed</Term></th> : null}
               {all && fit === "sites" ? <th rowSpan={2}><Term id="energy">ΔU</Term> (kJ/mol)</th> : null}
               {all && fit === "heat" ? <th rowSpan={2}><Term id="heat" note={`Reference temperature of this run: ${report.reference_temperature} K.`}>ΔH</Term> (kJ/mol)</th> : null}
-              <th rowSpan={2}><Term id="screen">Screen</Term></th>
+              <th rowSpan={2}><Term id="screen">Screening</Term></th>
             </tr>
             <tr>
               <SortTh id="n1" sort={sort} onSort={onSort} label={`Sort by the NRMSE of ${names[0]}`}><Chem text={names[0]} /></SortTh>
@@ -121,7 +121,7 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
                 {all && fit === "sites" ? <td className="energy">{t.energy ? <Chem text={t.energy.map((sites, c) => `${names[c]} ${sites.map(kj).join(", ")}`).join("; ")} /> : "–"}</td> : null}
                 {all && fit === "heat" ? <td className="energy">{t.heat ? <Chem text={t.heat.delta_h.map((v, c) => `${names[c]} ${kj(v)}`).join("; ")} /> : "–"}</td> : null}
                 <td className="verdict">
-                  <Tag kind={t.admitted ? "ok" : "out"}>{t.admitted ? "admitted" : "excluded"}</Tag>
+                  <Tag kind={t.admitted ? "ok" : "out"}>{t.admitted ? "retained" : "excluded"}</Tag>
                   {screenReason(t) ? <span className="reason">{screenReason(t)}</span> : null}
                 </td>
               </tr>
