@@ -2,7 +2,7 @@ import { useState } from "react";
 import LineChart from "../charts/LineChart.jsx";
 import { COLORS } from "../charts/scales.js";
 import { fin, num, screenReason } from "../shared/format.js";
-import { Tag, Term } from "../shared/ui.jsx";
+import { Switch, Tag, Term } from "../shared/ui.jsx";
 
 // The grid pressure nearest to 1 bar, in the logarithm of the pressure.
 const nearOneBar = (P) => P.reduce((best, p, i) => (Math.abs(Math.log(p)) < Math.abs(Math.log(P[best])) ? i : best), 0);
@@ -12,7 +12,8 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 // The selectivity of one IAST workflow with the consensus band of the selectivity: the counts of grid points inside,
 // above and below the band, the median ratio to the consensus, the width of the band, the error at the measured binary
 // data points, a chart along the composition and the table as CSV. Experimental papers mostly report IAST alone.
-export default function IastBand({ report, names, onDownload, onDiagrams }) {
+// The switch shows or hides the band in the chart, as in the Surface and Diagrams views. The scores do not change.
+export default function IastBand({ report, names, onDownload, onDiagrams, showBand = true, onShowBand }) {
   const r = report;
   const iast = r.iast;
   const list = (iast?.workflows || []).filter((w) => w.S.some((row) => row.some(fin)));
@@ -35,7 +36,7 @@ export default function IastBand({ report, names, onDownload, onDiagrams }) {
   const measured = e.at_states.filter((s) => fin(s.S_ref));
   const here = measured.filter((s) => Math.abs(Math.log(s.P / r.P[i])) <= step);
   const series = [
-    ...(hasBand ? [{ label: "Consensus, 16–84%", color: COLORS.ink, band: true, opacity: 0.13, x: r.y1, lo: sel.low[i], hi: sel.high[i] }] : []),
+    ...(hasBand && showBand ? [{ label: "Consensus, 16–84%", color: COLORS.ink, band: true, opacity: 0.13, x: r.y1, lo: sel.low[i], hi: sel.high[i] }] : []),
     { label: name, color: COLORS.wf, width: 2.6, x: r.y1, y: e.S[i] },
     ...(hasBand ? [{ label: "Consensus", color: COLORS.ink, dash: "5 4", width: 2, x: r.y1, y: sel.S[i] }] : []),
     ...(here.length ? [{ label: "Measured", color: COLORS.ref, points: true, x: here.map((s) => s.y1), y: here.map((s) => s.S_ref) }] : []),
@@ -86,6 +87,7 @@ export default function IastBand({ report, names, onDownload, onDiagrams }) {
             ))}
           </select>
         </label>
+        {onShowBand && hasBand ? <Switch id="iast-band" label="Consensus band" checked={showBand} onChange={onShowBand} /> : null}
         {onDownload ? <button type="button" className="button" id="iast-csv" onClick={() => onDownload(name)}>Download table</button> : null}
         {onDiagrams ? <button type="button" className="button" id="iast-diagrams" onClick={() => onDiagrams(name, i)}>Open in Diagrams</button> : null}
       </div>

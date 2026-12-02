@@ -162,7 +162,7 @@ function AtStates({ r, onSave }) {
   );
 }
 
-export default function ConsensusView({ report, across, names, wf, onWorkflow, gridLog, onOpenSurface, onDownloadStates, onDownloadIast, onIastDiagrams, screen, onScreen, onSave }) {
+export default function ConsensusView({ report, across, names, wf, onWorkflow, gridLog, onOpenSurface, onDownloadStates, onDownloadIast, onIastDiagrams, showBand, onShowBand, screen, onScreen, onSave }) {
   const [which, setWhich] = useState("spread");
   const box = useKeepInView(wf);
   const r = report;
@@ -230,7 +230,7 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
         summary="The IAST selectivity and the 16–84% band of the retained model forms"
         defaultOpen
       >
-        <IastBand report={r} names={names} onDownload={onDownloadIast} onDiagrams={onIastDiagrams} />
+        <IastBand report={r} names={names} onDownload={onDownloadIast} onDiagrams={onIastDiagrams} showBand={showBand} onShowBand={onShowBand} />
       </Disclosure>
 
       <div className="cols2">
