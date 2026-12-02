@@ -87,7 +87,8 @@
       "test_danner_5a_oxygen_carbon_monoxide_published_construction"
     ],
     "test_web.py": [
-      "test_tabulated_pure_inputs_do_not_set_the_pure_fit_limit"
+      "test_tabulated_pure_inputs_do_not_set_the_pure_fit_limit",
+      "test_workflow_without_a_value_on_the_grid_is_not_retained"
     ]
   },
   "formal": {

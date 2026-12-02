@@ -697,6 +697,11 @@ class Session:
                 if failed:
                     reasons.append(f"no valid prediction at {failed} of {n} grid points"
                                    + (f" ({a['detail'][wf]})" if wf in a["detail"] else ""))
+                elif not np.isfinite(a["q"][:, w]).all(axis=0).any():
+                    # A workflow that reproduces the pure tables gives no value where it needs the tables outside
+                    # their range. With no value at any grid point, it adds nothing to the consensus.
+                    reasons.append("no value at any grid point: the pure-component data do not cover the loadings "
+                                   "that the workflow needs")
                 if a["negative"][w].any():
                     reasons.append(f"negative eigenvalue at {int(a['negative'][w].sum())} of "
                                    f"{int(a['checked'][w].sum())} tested grid points")
@@ -749,7 +754,8 @@ class Session:
 
         A workflow passes the stability test of screening if its calculation fails at no grid point
         and its Jacobian matrix has no negative eigenvalue at the tested grid points. A workflow that
-        reproduces the pure tables gives no value at a grid point that needs the tables outside their range. With
+        reproduces the pure tables gives no value at a grid point that needs the tables outside their range.
+        A workflow that gives no value at any grid point is not retained. With
         ``nrmse_limit``, a workflow also needs a mean pure-fit NRMSE of at most
         max(factor x best NRMSE, floor in percent). The best NRMSE is the smallest value among the
         workflows that fit an equation to the pure-component data: the workflows in ``cli.TABULATED_PURE``

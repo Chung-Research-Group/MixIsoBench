@@ -312,6 +312,20 @@ class WorkbenchDriver(unittest.TestCase):
         self.assertLess(alone["best_nrmse"], 1e-6)
         self.assertEqual(alone["limit"], 0.5)
 
+    def test_workflow_without_a_value_on_the_grid_is_not_retained(self):
+        # With the CH4 table cut at 1 bar, Cook_Basmadjian needs CH4 loadings above the table at 10 to 50 bar.
+        # It gives no value at any grid point, so it is not retained and does not enter the consensus.
+        rows = read("pure_2.csv").splitlines()
+        short = "\n".join(rows[:1] + [r for r in rows[1:] if float(r.split(",")[3]) <= 1.0]) + "\n"
+        session = Session(read("pure_1.csv"), short)
+        session.analyze(["EL_free", "Cook_Basmadjian"], 300.0, np.geomspace(10.0, 50.0, 4), np.linspace(0.2, 0.8, 4))
+        report = session.report()
+        table = {row["workflow"]: row for row in report["table"]}
+        self.assertTrue(table["EL_free"]["retained"])
+        self.assertFalse(table["Cook_Basmadjian"]["retained"])
+        self.assertTrue(table["Cook_Basmadjian"]["reasons"][0].startswith("no value at any grid point"))
+        self.assertNotIn("Cook–Basmadjian correlation", report["forms"])
+
     def test_manual_choice_and_limit_change_the_retained_set(self):
         wide = self.session.report(floor=10.0)
         self.assertTrue(all(row["retained"] for row in wide["table"]))

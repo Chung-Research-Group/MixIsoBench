@@ -69,7 +69,7 @@ export default function ConsistencySheet({ repository, onClose }) {
           <dl className="defs">
             <div>
               <dt>Stability test (always on)</dt>
-              <dd>The calculation fails at a grid point, or the smallest eigenvalue of (<I>J</I> + <I>J</I><sup>T</sup>)/2 is less than −10⁻⁴ of the largest |{J("ij")}| at a tested grid point. The workflow is excluded.</dd>
+              <dd>The calculation fails at a grid point, the workflow gives no value at any grid point, or the smallest eigenvalue of (<I>J</I> + <I>J</I><sup>T</sup>)/2 is less than −10⁻⁴ of the largest |{J("ij")}| at a tested grid point. The workflow is excluded.</dd>
             </div>
             <div>
               <dt>Symmetry test (off by default)</dt>
