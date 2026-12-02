@@ -1,0 +1,353 @@
+{
+  "schema_version": 1,
+  "id": "multispace-adsorption-model-msam",
+  "name": "Multispace adsorption model (MSAM)",
+  "family": "Adsorbed solution theories",
+  "lean_module": "MixIsoBench.AdsorbedSolutionTheories.MultispaceAdsorptionModel",
+  "first_source": {
+    "authors": "Jensen, Seaton, Gusev & O’Brien",
+    "year": 1997,
+    "url": "https://doi.org/10.1021/la951510n",
+    "role": "Binary multispace adsorption on noncrystalline adsorbents"
+  },
+  "sources": [
+    "https://doi.org/10.1002/aic.690421009",
+    "https://doi.org/10.1021/la951510n"
+  ],
+  "ingredients": {
+    "nonideality": [
+      "none"
+    ],
+    "heterogeneity": [
+      "regions"
+    ],
+    "size_effect": [
+      "none"
+    ]
+  },
+  "workflows": [
+    {
+      "id": "MSAM_Jensen",
+      "number": 111,
+      "pure_input": "Two pure isotherms and an independent near-wall fraction for the adsorbent",
+      "fit": "Fit the pure curves for a supplied near-wall fraction",
+      "site_assignment": "The availability of the outer space depends on occupation of the near-wall space",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Jensen et al. (1997) give the two-space mixture formulation and its application to BPL carbon following Gusev et al. (1996). The local ideal adsorbed solutions couple through the near-wall loading. The near-wall fraction must be supplied independently of any mixture observations used for scoring.",
+      "ingredients": {
+        "nonideality": "none",
+        "heterogeneity": "regions",
+        "size_effect": "none"
+      },
+      "modules": [
+        "mixture_isotherms.adsorbed_solution.msam_fit",
+        "mixture_isotherms.adsorbed_solution.msam",
+        "mixture_isotherms.lattice.vacancy",
+        "mixture_isotherms.core._solution"
+      ],
+      "constraints": []
+    }
+  ],
+  "implementation": [
+    {
+      "module": "mixture_isotherms.adsorbed_solution.msam_fit",
+      "file": "src/mixture_isotherms/adsorbed_solution/msam_fit.py",
+      "documentation": "Single-temperature MSAM fits at an independently supplied wall-volume fraction.",
+      "functions": [
+        {
+          "name": "_wall_fraction",
+          "kind": "function",
+          "lines": [
+            15,
+            19
+          ],
+          "doc": ""
+        },
+        {
+          "name": "fit_pure",
+          "kind": "function",
+          "lines": [
+            22,
+            85
+          ],
+          "doc": "Fit equations 2–4 by unweighted least squares in loading at one temperature."
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            88,
+            113
+          ],
+          "doc": "Fit both gases at one T. Return component loadings and a reference-pressure range flag."
+        }
+      ],
+      "source_equation_mentions": [
+        "Eqs. 2–4"
+      ],
+      "source_dois": [],
+      "imports": [
+        "mixture_isotherms.adsorbed_solution.msam",
+        "mixture_isotherms.lattice.vacancy"
+      ]
+    },
+    {
+      "module": "mixture_isotherms.adsorbed_solution.msam",
+      "file": "src/mixture_isotherms/adsorbed_solution/msam.py",
+      "documentation": "Binary multispace adsorption model of Jensen et al. (1997).\n\nThe two physical spaces are the wall-adjacent layer (I) and the material\nadsorbed on that layer (II). Equations 2–20 of doi:10.1021/la951510n use\npressure in bar and loading in mol/kg. The common wall fraction must be\nsupplied for the adsorbent. The authors used binary data to select it.",
+      "functions": [
+        {
+          "name": "_check_wall_fraction",
+          "kind": "function",
+          "lines": [
+            20,
+            22
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_space_loading",
+          "kind": "function",
+          "lines": [
+            25,
+            28
+          ],
+          "doc": ""
+        },
+        {
+          "name": "MSAMPure",
+          "kind": "class",
+          "lines": [
+            32,
+            58
+          ],
+          "doc": "Single-temperature parameters: K_I and K_II (mol/kg/bar), a (mol/kg), κ (1/bar)."
+        },
+        {
+          "name": "MSAMTemperatureLaw",
+          "kind": "class",
+          "lines": [
+            62,
+            97
+          ],
+          "doc": "Eqs. 17–20. Signed energies (J/mol), positive Henry prefactors, T in K."
+        },
+        {
+          "name": "_NearSpace",
+          "kind": "class",
+          "lines": [
+            101,
+            117
+          ],
+          "doc": "Pure wall-layer loading and integral for the package's IAST solver."
+        },
+        {
+          "name": "MSAMModel",
+          "kind": "class",
+          "lines": [
+            120,
+            206
+          ],
+          "doc": "Two-space equilibrium at one temperature for ideal-gas partial pressures."
+        }
+      ],
+      "source_equation_mentions": [
+        "Eqs. 17–20",
+        "Eqs. 2–20"
+      ],
+      "source_dois": [
+        "10.1021/la951510n"
+      ],
+      "imports": [
+        "mixture_isotherms.core._solution"
+      ]
+    },
+    {
+      "module": "mixture_isotherms.lattice.vacancy",
+      "file": "src/mixture_isotherms/lattice/vacancy.py",
+      "documentation": "Binary vacancy solution theory at one temperature.\n\nWilson activities follow Suwanayuen & Danner (doi:10.1002/aic.690260113).\nFlory–Huggins activities follow Cochran et al. (doi:10.1002/aic.690310214).\nThe original closure averages pure capacities using vacancy-free adsorbed\nmole fractions. The shared variant (doi:10.1007/s10450-026-00678-z) jointly\nfits a common capacity to the two pure isotherms. No gas–gas interaction\nparameter is fitted. The unequal-capacity closure does not in general recover\nthe pure Henry coefficients along every dilute binary composition.",
+      "functions": [
+        {
+          "name": "_pure_correction",
+          "kind": "function",
+          "lines": [
+            24,
+            36
+          ],
+          "doc": "Activity correction to log(fH/Q) = log(theta/(1-theta)) + correction."
+        },
+        {
+          "name": "_pure_loading",
+          "kind": "function",
+          "lines": [
+            39,
+            68
+          ],
+          "doc": "Invert the unary fugacity relation on log occupied-to-vacant odds."
+        },
+        {
+          "name": "VacancyPrediction",
+          "kind": "class",
+          "lines": [
+            72,
+            168
+          ],
+          "doc": "Parameters per gas are (Q, H, Lambda_iv, Lambda_vi) or (Q, H, size)."
+        },
+        {
+          "name": "_training_data",
+          "kind": "function",
+          "lines": [
+            171,
+            182
+          ],
+          "doc": ""
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            185,
+            252
+          ],
+          "doc": "Fit both pure isotherms at one T. Every gas receives equal RMS weight."
+        }
+      ],
+      "source_equation_mentions": [],
+      "source_dois": [
+        "10.1002/aic.690260113",
+        "10.1002/aic.690310214",
+        "10.1007/s10450-026-00678-z"
+      ],
+      "imports": []
+    },
+    {
+      "module": "mixture_isotherms.core._solution",
+      "file": "src/mixture_isotherms/core/_solution.py",
+      "documentation": "Binary IAST and segregated IAST routes with analytic log-fugacity Jacobians.\n\nInputs/outputs use the caller's consistent pressure and molar-loading units.\nPure parameter conventions: L[q,b], DSL[q1,b1,q2,b2], S[q,b,s] with\n(b*f)**s, T[q,b,t]. No fitting or site-selection decision is performed here.",
+      "functions": [
+        {
+          "name": "RouteDomainError",
+          "kind": "class",
+          "lines": [
+            15,
+            16
+          ],
+          "doc": "Input or numerical state is outside the implemented route's domain."
+        },
+        {
+          "name": "_fugacity",
+          "kind": "function",
+          "lines": [
+            19,
+            23
+          ],
+          "doc": ""
+        },
+        {
+          "name": "PureIsotherm",
+          "kind": "class",
+          "lines": [
+            26,
+            103
+          ],
+          "doc": "Pure loading, d loading/d ln f, and integral(loading d ln f)."
+        },
+        {
+          "name": "IASTModel",
+          "kind": "class",
+          "lines": [
+            106,
+            174
+          ],
+          "doc": "Binary equal-spreading-pressure solution in adsorbed-logit coordinates."
+        },
+        {
+          "name": "DampedWilsonRAST",
+          "kind": "class",
+          "lines": [
+            177,
+            365
+          ],
+          "doc": "Talu/Myers (1988), Eq.23--24, with the Wilson excess Gibbs energy."
+        }
+      ],
+      "source_equation_mentions": [
+        "Eq. 23"
+      ],
+      "source_dois": [],
+      "imports": []
+    }
+  ],
+  "tests": {
+    "test_century_dispatch.py": [
+      "test_supplemental_inputs_match_cli_and_browser_at_the_correct_temperature"
+    ],
+    "test_msam_fit.py": [
+      "test_compression_can_put_capacity_below_largest_loading",
+      "test_does_not_infer_wall_fraction_or_fit_unresolved_curves",
+      "test_fixed_temperature_recovery",
+      "test_reference_pressure_support_and_pure_limits",
+      "test_single_space_omits_the_inactive_parameter"
+    ],
+    "test_registry.py": [
+      "test_attributes_cross_the_families"
+    ]
+  },
+  "formal": {
+    "status": "pending",
+    "symbols": [],
+    "hypotheses": [],
+    "equations": [],
+    "domain": [],
+    "notes": [],
+    "properties": [
+      {
+        "id": "absent_component_limit",
+        "lean_name": "absent_component_limit",
+        "statement": "If the partial fugacity of gas j is zero, the loading of gas j is zero and the loading of gas i is its pure-component isotherm at the partial fugacity of gas i.",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_msam_fit.py::test_reference_pressure_support_and_pure_limits"
+        ]
+      },
+      {
+        "id": "component_order_invariance",
+        "lean_name": "swap_invariant",
+        "statement": "If the labels of the two gases and their parameters are exchanged, the predicted loadings are exchanged.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "identical_gases_limit",
+        "lean_name": "identical_gases",
+        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity F = f_1 + f_2, and q_i F = f_i (q_1 + q_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "nonnegative_loadings",
+        "lean_name": "loading_nonneg",
+        "statement": "The loadings are not negative at nonnegative partial fugacities in the domain of the model.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "gibbs_symmetry",
+        "lean_name": "gibbs_symmetry",
+        "statement": "At f_1, f_2 > 0, the Jacobian matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "thermodynamic_stability",
+        "lean_name": "response_psd",
+        "statement": "At f_1, f_2 > 0, the symmetric part of the Jacobian matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,271 @@
+{
+  "schema_version": 1,
+  "id": "kidnay-myers-simplified-method",
+  "name": "Kidnay–Myers simplified method",
+  "family": "Equal-loading correlations",
+  "lean_module": "MixIsoBench.EqualLoadingCorrelations.KidnayMyersSimplifiedMethod",
+  "first_source": {
+    "authors": "Kidnay & Myers",
+    "year": 1966,
+    "url": "https://doi.org/10.1002/aic.690120525",
+    "role": "Simplified prediction from single-gas isotherms"
+  },
+  "sources": [
+    "https://doi.org/10.1002/aic.690120525"
+  ],
+  "ingredients": {
+    "nonideality": [
+      "none"
+    ],
+    "heterogeneity": [
+      "none"
+    ],
+    "size_effect": [
+      "none"
+    ]
+  },
+  "workflows": [
+    {
+      "id": "KidnayMyers",
+      "number": 85,
+      "pure_input": "Dual-site Langmuir",
+      "fit": "Dual-site Langmuir pure fits",
+      "site_assignment": "Pure standard states at the total loading of the mixture",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Eqs 3 to 9: the total loading is the root of f1/P1(n) + f2/P2(n) = 1, with P_i(n) the pure pressure at loading n. Equal to IAST only if the two pure isotherms differ by a shift along log pressure. The paper uses graphs; the dual-site Langmuir fit is a convention of this implementation.",
+      "ingredients": {
+        "nonideality": "none",
+        "heterogeneity": "none",
+        "size_effect": "none"
+      },
+      "modules": [
+        "mixture_isotherms.equal_loading.kidnay_myers",
+        "mixture_isotherms.core.models"
+      ],
+      "constraints": []
+    }
+  ],
+  "implementation": [
+    {
+      "module": "mixture_isotherms.equal_loading.kidnay_myers",
+      "file": "src/mixture_isotherms/equal_loading/kidnay_myers.py",
+      "documentation": "Simplified ideal adsorbed solution with the pure standard states at equal loading.\n\nKidnay and Myers, AIChE J. 12, 981 (1966), DOI 10.1002/aic.690120525.\n\nThe method replaces the equal spreading pressure of the ideal adsorbed solution by an equal amount adsorbed\nof the pure gases. Eqs 3 to 9 of the paper for two gases, with the partial fugacity f_i in place of P y_i:\n\n    f_1 = P0_1 x_1                      (3)\n    f_2 = P0_2 (1 - x_1)                (4)\n    P0_1 = P0_1(n0_1), P0_2 = P0_2(n0_2)    (5, 6)  the inverse pure isotherms\n    n_t = n0_1 = n0_2                   (7)\n    n_1 = x_1 n_t, n_2 = (1 - x_1) n_t  (8, 9)\n\nThe total loading n_t is the root of f_1 / P0_1(n_t) + f_2 / P0_2(n_t) = 1. It lies between the two pure\nloadings at the total fugacity (step 1 of the procedure of the paper).\n\nThe paper states that the method is thermodynamically consistent, and then equal to the ideal adsorbed\nsolution, only if the spreading pressures of the pure gases are equal at equal loading. This is true if the\npure isotherms coincide after a shift along the axis of log pressure. For other isotherms the method is an\napproximation that does not satisfy the Gibbs adsorption equation.\n\nThe comment of Tsuchiya, AIChE J. 14, 351 (1968), DOI 10.1002/aic.690140225, does not change an equation.\n\nFugacity is in bar and loading in mol/kg.",
+      "functions": [
+        {
+          "name": "DualSite",
+          "kind": "class",
+          "lines": [
+            38,
+            79
+          ],
+          "doc": "q = q_a b_a f / (1 + b_a f) + q_b b_b f / (1 + b_b f) with parameters (q_a, b_a, q_b, b_b)."
+        },
+        {
+          "name": "EqualLoading",
+          "kind": "class",
+          "lines": [
+            83,
+            123
+          ],
+          "doc": "Eqs 3 to 9 for two gases. windows holds the fitted fugacity range of each gas."
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            126,
+            148
+          ],
+          "doc": "Fit both gases at one temperature. The flag reports a pure reference fugacity outside the fitted range."
+        }
+      ],
+      "source_equation_mentions": [
+        "Eqs. 3–9"
+      ],
+      "source_dois": [
+        "10.1002/aic.690120525",
+        "10.1002/aic.690140225"
+      ],
+      "imports": [
+        "mixture_isotherms.core.models"
+      ]
+    },
+    {
+      "module": "mixture_isotherms.core.models",
+      "file": "src/mixture_isotherms/core/models.py",
+      "documentation": "Single-temperature binary adsorption from pure absolute isotherms.\n\nFugacity is in bar. Absolute loading and reduced spreading pressure are in\nmol/kg. These independent fits use ordinary least squares in loading. Fitting\ncontrols in the archived manuscript workflows can differ from these defaults.",
+      "functions": [
+        {
+          "name": "one_site",
+          "kind": "function",
+          "lines": [
+            35,
+            57
+          ],
+          "doc": "Equal capacities and one shape if the data show one site, else None."
+        },
+        {
+          "name": "_name",
+          "kind": "function",
+          "lines": [
+            60,
+            61
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_method",
+          "kind": "function",
+          "lines": [
+            64,
+            68
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_fugacity",
+          "kind": "function",
+          "lines": [
+            71,
+            75
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_term_loading",
+          "kind": "function",
+          "lines": [
+            78,
+            79
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_toth_spreading",
+          "kind": "function",
+          "lines": [
+            82,
+            108
+          ],
+          "doc": "Integral of the unit-capacity Toth isotherm with respect to log fugacity."
+        },
+        {
+          "name": "FittedPure",
+          "kind": "class",
+          "lines": [
+            112,
+            213
+          ],
+          "doc": "One gas at one temperature. DSL terms are sorted by decreasing affinity."
+        },
+        {
+          "name": "_initial_parameters",
+          "kind": "function",
+          "lines": [
+            216,
+            232
+          ],
+          "doc": ""
+        },
+        {
+          "name": "fit_pure",
+          "kind": "function",
+          "lines": [
+            235,
+            309
+          ],
+          "doc": "Fit a single pure isotherm at constant T using absolute-loading residuals."
+        },
+        {
+          "name": "_iast",
+          "kind": "function",
+          "lines": [
+            312,
+            373
+          ],
+          "doc": ""
+        },
+        {
+          "name": "predict",
+          "kind": "function",
+          "lines": [
+            376,
+            415
+          ],
+          "doc": "Return (q_A, q_B, extrapolated) at two ideal-gas partial pressures."
+        }
+      ],
+      "source_equation_mentions": [],
+      "source_dois": [],
+      "imports": []
+    }
+  ],
+  "tests": {
+    "test_kidnay_myers.py": [
+      "test_closed_form_of_the_inverse_isotherm",
+      "test_different_from_iast_and_not_reciprocal_for_other_isotherms",
+      "test_equal_to_iast_for_isotherms_that_coincide_after_a_shift_of_log_pressure",
+      "test_gas_with_a_capacity_below_the_total_loading_has_no_loading",
+      "test_limits",
+      "test_rejects_bad_input",
+      "test_solution_satisfies_the_printed_equations_3_to_9",
+      "test_training_recovers_parameters"
+    ]
+  },
+  "formal": {
+    "status": "pending",
+    "symbols": [],
+    "hypotheses": [],
+    "equations": [],
+    "domain": [],
+    "notes": [],
+    "properties": [
+      {
+        "id": "absent_component_limit",
+        "lean_name": "absent_component_limit",
+        "statement": "If the partial fugacity of gas j is zero, the loading of gas j is zero and the loading of gas i is its pure-component isotherm at the partial fugacity of gas i.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "component_order_invariance",
+        "lean_name": "swap_invariant",
+        "statement": "If the labels of the two gases and their parameters are exchanged, the predicted loadings are exchanged.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "identical_gases_limit",
+        "lean_name": "identical_gases",
+        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity F = f_1 + f_2, and q_i F = f_i (q_1 + q_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "nonnegative_loadings",
+        "lean_name": "loading_nonneg",
+        "statement": "The loadings are not negative at nonnegative partial fugacities in the domain of the model.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "gibbs_symmetry",
+        "lean_name": "gibbs_symmetry",
+        "statement": "At f_1, f_2 > 0, the Jacobian matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_kidnay_myers.py::test_different_from_iast_and_not_reciprocal_for_other_isotherms"
+        ]
+      },
+      {
+        "id": "thermodynamic_stability",
+        "lean_name": "response_psd",
+        "statement": "At f_1, f_2 > 0, the symmetric part of the Jacobian matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      }
+    ]
+  }
+}

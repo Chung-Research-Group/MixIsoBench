@@ -1,0 +1,276 @@
+{
+  "schema_version": 1,
+  "id": "mobile-adsorption-on-gaussian-energy-patches-hill-de-boer",
+  "name": "Mobile adsorption on Gaussian energy patches (Hill–de Boer)",
+  "family": "Surface equations of state",
+  "lean_module": "MixIsoBench.SurfaceEquationsOfState.MobileAdsorptionOnGaussianEnergyPatchesHillDeBoer",
+  "first_source": {
+    "authors": "Nakahara",
+    "year": 1986,
+    "url": "https://doi.org/10.1016/0009-2509(86)87126-3",
+    "role": "Binary mixtures on a heterogeneous surface with a mobile film"
+  },
+  "sources": [
+    "https://doi.org/10.1016/0009-2509(86)87126-3"
+  ],
+  "ingredients": {
+    "nonideality": [
+      "mean-field"
+    ],
+    "heterogeneity": [
+      "energy distribution"
+    ],
+    "size_effect": [
+      "covolume"
+    ]
+  },
+  "workflows": [
+    {
+      "id": "Nakahara_HdB",
+      "number": 106,
+      "pure_input": "Hill–de Boer on Gaussian energy patches",
+      "fit": "Gaussian Hill–de Boer pure fits; area ratio from the capacities",
+      "site_assignment": "Patch pairing of Fig. 4; covolume ratio from the capacities",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Eqs 1 to 6 and the patch pairing of Fig. 4 of Nakahara (1986). The paper takes the two-dimensional van der Waals constants from the gas; here c = 2 alpha/(kT beta) is fitted to each pure isotherm, and beta1/beta2 is the inverse ratio of the fitted capacities, as in Nitta_mobile. Eq 6 prints beta_m = beta_2 x_1 + beta_2 x_2; the code uses the linear rule.",
+      "ingredients": {
+        "nonideality": "mean-field",
+        "heterogeneity": "energy distribution",
+        "size_effect": "covolume"
+      },
+      "modules": [
+        "mixture_isotherms.surface_eos.nakahara"
+      ],
+      "constraints": []
+    }
+  ],
+  "implementation": [
+    {
+      "module": "mixture_isotherms.surface_eos.nakahara",
+      "file": "src/mixture_isotherms/surface_eos/nakahara.py",
+      "documentation": "Hill-de Boer mixture on 1000 Gaussian patches, with the patches of the two gases matched by rank (Nakahara).\n\nT. Nakahara, Chem. Eng. Sci. 41, 2093 (1986), DOI 10.1016/0009-2509(86)87126-3.\n\nPure gas (the model isotherm of Ross and Olivier), eqs 1 to 5. A patch k has the Hill-de Boer isotherm of a\ntwo-dimensional van der Waals fluid,\n\n    P = K_k theta_k / (1 - theta_k) exp[theta_k / (1 - theta_k) - 2 alpha theta_k / (k T beta)]       (2)\n\nwith theta_k = beta / sigma_k. The adsorption potentials U_k of the patches divide 0 to 5 kcal/mol into 50\ndivisions of 0.1 kcal/mol, with the mean potential 2.5 kcal/mol, and\n\n    K_k = Kbar exp[-(U_k - 2.5) / (R T0)],  T0 = 77.5 K                       (1), (3)\n    f_k = sqrt(gamma / pi) exp[-gamma (U_k - 2.5)**2]                        (4)\n    theta = sum_k theta_k f_k                                               (5)\n    q = q_s theta                                                           (9)\n\nKbar (pressure) is the average Henry's constant of eq 1, gamma the heterogeneity parameter ((kcal/mol)**-2) and\nq_s the amount adsorbed at theta = 1. The paper fixes c = 2 alpha / (k T beta) from the constants of the gas.\n\nMixture, eqs 6 to 9. The paper makes 1000 patches from the counts of eq 4 and pairs patch i of gas 1 with patch\ni of gas 2 in the order of the potential: the strongest patch of one gas is the strongest of the other. On each\npair the Hoory-Prausnitz equation of the two-dimensional van der Waals mixture holds for j = 1, 2:\n\n    ln[K_j beta_j x_j / ((sigma - beta_m) P y_j)] + beta_j / (sigma - beta_m)\n        - (2 / (sigma k T)) [alpha_j x_j + sqrt(alpha_1 alpha_2) (1 - x_j)] = 0                     (6)\n    beta_m = beta_1 x_1 + beta_2 x_2,   theta_j = beta_j x_j / sigma                                 (6), (7)\n    theta_j(mixture) = (1/1000) sum_i theta_j,i,   q_j = q_s,j theta_j(mixture)                      (7), (9)\n\nThe paper prints beta_m = beta_2 x_1 + beta_2 x_2, a misprint for the linear rule above: with x_j = 1 eq 6\nbecomes eq 2 only with beta_m = beta_j. With c_j = 2 alpha_j / (k T beta_j) and the area ratio\nrho = beta_1 / beta_2, eq 6 for gas 1 reads\n\n    ln(P y_1 / K_1) = ln theta_1 - ln(1 - theta) + (theta_1 + rho theta_2) / (1 - theta)\n                      - c_1 theta_1 - sqrt(c_1 c_2 rho) theta_2,    theta = theta_1 + theta_2,\n\nand for gas 2 the same with 1 and 2 exchanged and 1 / rho in place of rho. Each pair of patches is a two-\ndimensional van der Waals mixture, so the derivatives d ln p_i / d n_j are symmetric on a patch.\n\nThe counts of eq 4: n_k = 1000 x 0.1 f_k, rounded up when the fraction is above (1 - phi). phi is the number that\nthe paper calls \"the fraction\" (0.496, 0.570 and 0.500 for gamma = 1.5, 2.0 and 3.0). This reading gives exactly\n1000 patches for the three values, 26 and 32 divisions with patches for gamma = 3.0 and 2.0, and the pairs of\nFigure 4 (`paper_patch_counts`, `matched_patches`).\n\nConventions of this module that the paper does not fix:\n\n* The paper reads gamma, Kbar and q_s from a graphical superposition on model isotherms, with c from the gas\n  constants alpha and beta (Table 1). Here the pure fit has four numbers for each gas, q_s, Kbar, gamma and c,\n  fitted to absolute loading residuals at one temperature. c is kept below 0.98 of the critical value 27/4 of\n  eq 2, so that each patch isotherm has one branch.\n* The mixture needs beta_1 / beta_2. The paper takes alpha and beta from the gas. Here beta_1 / beta_2 is\n  q_s,2 / q_s,1: the two gases cover one surface area. Then the loadings are reciprocal.\n* The weights of the patches are the values of eq 4 at the 50 midpoints, normalized to one, and the pairs are\n  made from the cumulative weights. This is the limit of the 1000 patches without the rounding of the counts.\n  The same weights serve the pure fit and the mixture.\n* Fugacity in bar replaces pressure; K is in bar and the loadings are in mol/kg.\n* The mixture on each pair of patches is the low-density branch of eq 6: Newton's method follows it from the\n  dilute state, with both fugacities multiplied by one factor. A state where a patch loses local stability on\n  the way (a two-dimensional phase change) gives no result. There is no equal-area construction.",
+      "functions": [
+        {
+          "name": "patch_weights",
+          "kind": "function",
+          "lines": [
+            87,
+            95
+          ],
+          "doc": "Weights of the 50 divisions from eq 4, normalized to one, and their derivatives with respect to ln gamma."
+        },
+        {
+          "name": "paper_patch_counts",
+          "kind": "function",
+          "lines": [
+            98,
+            102
+          ],
+          "doc": "Integer counts of the 1000 patches (eq 4 times 1000 x 0.1), rounded up above the fraction 1 - phi."
+        },
+        {
+          "name": "matched_patches",
+          "kind": "function",
+          "lines": [
+            105,
+            121
+          ],
+          "doc": "Pairs of divisions (k_1, k_2) and their weights when the two gases fill the same patches in rank order."
+        },
+        {
+          "name": "hill_de_boer",
+          "kind": "function",
+          "lines": [
+            124,
+            153
+          ],
+          "doc": "Coverage of eq 2 at ln(P / K) for c = 2 alpha / (k T beta) < 27/4, with d theta / d ln(P/K) and d theta / dc."
+        },
+        {
+          "name": "_log_fugacity_derivatives",
+          "kind": "function",
+          "lines": [
+            156,
+            167
+          ],
+          "doc": "G_ij = d ln p_i / d theta_j of eq 6 on each patch; rows of theta are patches."
+        },
+        {
+          "name": "patch_residual",
+          "kind": "function",
+          "lines": [
+            170,
+            178
+          ],
+          "doc": "Eq 6 in the form ln p_j(model) - ln(p_j / K_j), with z_j = ln[theta_j / (1 - theta)], and the coverages."
+        },
+        {
+          "name": "_stable",
+          "kind": "function",
+          "lines": [
+            181,
+            183
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_newton",
+          "kind": "function",
+          "lines": [
+            186,
+            212
+          ],
+          "doc": "Damped Newton iteration on eq 6 for all patches at once. Returns z or None."
+        },
+        {
+          "name": "patch_coverages",
+          "kind": "function",
+          "lines": [
+            215,
+            223
+          ],
+          "doc": "theta_j on each pair of patches from eq 6. log_ratio[:, j] is ln(p_j / K_j); rows are patches."
+        },
+        {
+          "name": "_follow",
+          "kind": "function",
+          "lines": [
+            226,
+            247
+          ],
+          "doc": "Follow each pair of patches from the dilute state: both fugacities times exp(s), s up to zero."
+        },
+        {
+          "name": "GaussianHillDeBoer",
+          "kind": "class",
+          "lines": [
+            251,
+            282
+          ],
+          "doc": "Pure isotherm of eqs 1 to 5 and 9: capacity q_s (mol/kg), Kbar (bar), gamma ((kcal/mol)**-2) and c."
+        },
+        {
+          "name": "fit_pure",
+          "kind": "function",
+          "lines": [
+            285,
+            335
+          ],
+          "doc": "Fit q_s, Kbar, gamma and c of one gas to absolute loading residuals at one temperature."
+        },
+        {
+          "name": "RankMatchedHillDeBoer",
+          "kind": "class",
+          "lines": [
+            339,
+            385
+          ],
+          "doc": "Binary mixture of eqs 6 to 9 on the patches of two Gaussian Hill-de Boer gases matched by rank."
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            388,
+            399
+          ],
+          "doc": "Fit both gases at one temperature and return the mixture of eqs 6 to 9. Binary data are not used."
+        }
+      ],
+      "source_equation_mentions": [
+        "Eq. 1",
+        "Eq. 2",
+        "Eq. 4",
+        "Eq. 6",
+        "Eqs. 1–5",
+        "Eqs. 1–5 and 9",
+        "Eqs. 6–9"
+      ],
+      "source_dois": [
+        "10.1016/0009-2509"
+      ],
+      "imports": []
+    }
+  ],
+  "tests": {
+    "test_nakahara.py": [
+      "test_bad_input",
+      "test_component_order",
+      "test_fit_recovers_generated_parameters",
+      "test_hill_de_boer_equation_2",
+      "test_identical_gases_share_the_pure_loading_at_the_total_fugacity",
+      "test_patch_counts_and_pairs_of_figures_3_and_4",
+      "test_patch_mixture_satisfies_equation_6_as_printed",
+      "test_pure_limits_henry_limit_and_continuity",
+      "test_reciprocal_loadings_with_one_surface_area",
+      "test_table_1_reproduces_the_lines_of_figure_2",
+      "test_train_uses_the_pure_fits_and_the_capacity_ratio",
+      "test_unstable_state_gives_no_result"
+    ],
+    "test_registry.py": [
+      "test_attributes_cross_the_families"
+    ]
+  },
+  "formal": {
+    "status": "pending",
+    "symbols": [],
+    "hypotheses": [],
+    "equations": [],
+    "domain": [],
+    "notes": [],
+    "properties": [
+      {
+        "id": "absent_component_limit",
+        "lean_name": "absent_component_limit",
+        "statement": "If the partial fugacity of gas j is zero, the loading of gas j is zero and the loading of gas i is its pure-component isotherm at the partial fugacity of gas i.",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_nakahara.py::test_pure_limits_henry_limit_and_continuity"
+        ]
+      },
+      {
+        "id": "component_order_invariance",
+        "lean_name": "swap_invariant",
+        "statement": "If the labels of the two gases and their parameters are exchanged, the predicted loadings are exchanged.",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_nakahara.py::test_component_order"
+        ]
+      },
+      {
+        "id": "identical_gases_limit",
+        "lean_name": "identical_gases",
+        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity F = f_1 + f_2, and q_i F = f_i (q_1 + q_2).",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_nakahara.py::test_identical_gases_share_the_pure_loading_at_the_total_fugacity"
+        ]
+      },
+      {
+        "id": "nonnegative_loadings",
+        "lean_name": "loading_nonneg",
+        "statement": "The loadings are not negative at nonnegative partial fugacities in the domain of the model.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "gibbs_symmetry",
+        "lean_name": "gibbs_symmetry",
+        "statement": "At f_1, f_2 > 0, the Jacobian matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_nakahara.py::test_reciprocal_loadings_with_one_surface_area"
+        ]
+      },
+      {
+        "id": "thermodynamic_stability",
+        "lean_name": "response_psd",
+        "statement": "At f_1, f_2 > 0, the symmetric part of the Jacobian matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      }
+    ]
+  }
+}

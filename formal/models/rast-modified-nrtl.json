@@ -1,0 +1,345 @@
+{
+  "schema_version": 1,
+  "id": "rast-modified-nrtl",
+  "name": "RAST (modified NRTL)",
+  "family": "Adsorbed solution theories",
+  "lean_module": "MixIsoBench.AdsorbedSolutionTheories.RASTModifiedNRTL",
+  "first_source": {
+    "authors": "Yancey et al.",
+    "year": 2022,
+    "url": "https://doi.org/10.1021/acs.langmuir.2c01491",
+    "role": "Specific DSL–RAST modified NRTL formulation and parameterization"
+  },
+  "sources": [
+    "https://doi.org/10.1002/aic.690341114",
+    "https://doi.org/10.1021/acs.langmuir.2c01491"
+  ],
+  "ingredients": {
+    "nonideality": [
+      "mNRTL"
+    ],
+    "heterogeneity": [
+      "none"
+    ],
+    "size_effect": [
+      "none"
+    ]
+  },
+  "workflows": [
+    {
+      "id": "RAST_DSL_mNRTL",
+      "number": 46,
+      "pure_input": "Dual-site Langmuir",
+      "fit": "DSL + spreading-pressure-modified NRTL",
+      "site_assignment": "none",
+      "needs_binary_calibration": true,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Yancey et al. (2022), Eqs. 35–37 and SI Eqs. S89–S92 give the modified NRTL RAST workflow. Talu & Myers (1988), earlier explicit spreading-pressure correction for liquid excess Gibbs energy; includes NRTL among eligible activity models.",
+      "ingredients": {
+        "nonideality": "mNRTL",
+        "heterogeneity": "none",
+        "size_effect": "none"
+      },
+      "modules": [
+        "mixture_isotherms.adsorbed_solution.literature",
+        "mixture_isotherms.adsorbed_solution.yancey_nrtl",
+        "mixture_isotherms.core._solution",
+        "mixture_isotherms.core.models"
+      ],
+      "constraints": []
+    }
+  ],
+  "implementation": [
+    {
+      "module": "mixture_isotherms.adsorbed_solution.literature",
+      "file": "src/mixture_isotherms/adsorbed_solution/literature.py",
+      "documentation": "Published mixture adsorption models outside the original 44 workflows.",
+      "functions": [
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            8,
+            31
+          ],
+          "doc": ""
+        }
+      ],
+      "source_equation_mentions": [],
+      "source_dois": [],
+      "imports": []
+    },
+    {
+      "module": "mixture_isotherms.adsorbed_solution.yancey_nrtl",
+      "file": "src/mixture_isotherms/adsorbed_solution/yancey_nrtl.py",
+      "documentation": "Binary RAST with the modified NRTL activities of Yancey et al. (2022).\n\nEquations 35–37 and Supporting Equations S89–S92 in\nhttps://doi.org/10.1021/acs.langmuir.2c01491. Fugacity is in bar, loading\nand reduced spreading pressure in mol/kg, and B in kg/mol.",
+      "functions": [
+        {
+          "name": "DampedNRTLRAST",
+          "kind": "class",
+          "lines": [
+            16,
+            54
+          ],
+          "doc": "Modified NRTL with parameters [tau12, tau21, B] and symmetric alpha."
+        },
+        {
+          "name": "fit_parameters",
+          "kind": "function",
+          "lines": [
+            57,
+            101
+          ],
+          "doc": "Calibrate against both component loadings at one temperature."
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            104,
+            119
+          ],
+          "doc": "Fit two DSL pure isotherms and return a (q1, q2, extrapolated) predictor."
+        }
+      ],
+      "source_equation_mentions": [
+        "Eqs. 35–37",
+        "Eqs. S89–S92"
+      ],
+      "source_dois": [
+        "10.1021/acs.langmuir.2c01491"
+      ],
+      "imports": [
+        "mixture_isotherms.core._solution",
+        "mixture_isotherms.core.models"
+      ]
+    },
+    {
+      "module": "mixture_isotherms.core._solution",
+      "file": "src/mixture_isotherms/core/_solution.py",
+      "documentation": "Binary IAST and segregated IAST routes with analytic log-fugacity Jacobians.\n\nInputs/outputs use the caller's consistent pressure and molar-loading units.\nPure parameter conventions: L[q,b], DSL[q1,b1,q2,b2], S[q,b,s] with\n(b*f)**s, T[q,b,t]. No fitting or site-selection decision is performed here.",
+      "functions": [
+        {
+          "name": "RouteDomainError",
+          "kind": "class",
+          "lines": [
+            15,
+            16
+          ],
+          "doc": "Input or numerical state is outside the implemented route's domain."
+        },
+        {
+          "name": "_fugacity",
+          "kind": "function",
+          "lines": [
+            19,
+            23
+          ],
+          "doc": ""
+        },
+        {
+          "name": "PureIsotherm",
+          "kind": "class",
+          "lines": [
+            26,
+            103
+          ],
+          "doc": "Pure loading, d loading/d ln f, and integral(loading d ln f)."
+        },
+        {
+          "name": "IASTModel",
+          "kind": "class",
+          "lines": [
+            106,
+            174
+          ],
+          "doc": "Binary equal-spreading-pressure solution in adsorbed-logit coordinates."
+        },
+        {
+          "name": "DampedWilsonRAST",
+          "kind": "class",
+          "lines": [
+            177,
+            365
+          ],
+          "doc": "Talu/Myers (1988), Eq.23--24, with the Wilson excess Gibbs energy."
+        }
+      ],
+      "source_equation_mentions": [
+        "Eq. 23"
+      ],
+      "source_dois": [],
+      "imports": []
+    },
+    {
+      "module": "mixture_isotherms.core.models",
+      "file": "src/mixture_isotherms/core/models.py",
+      "documentation": "Single-temperature binary adsorption from pure absolute isotherms.\n\nFugacity is in bar. Absolute loading and reduced spreading pressure are in\nmol/kg. These independent fits use ordinary least squares in loading. Fitting\ncontrols in the archived manuscript workflows can differ from these defaults.",
+      "functions": [
+        {
+          "name": "one_site",
+          "kind": "function",
+          "lines": [
+            35,
+            57
+          ],
+          "doc": "Equal capacities and one shape if the data show one site, else None."
+        },
+        {
+          "name": "_name",
+          "kind": "function",
+          "lines": [
+            60,
+            61
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_method",
+          "kind": "function",
+          "lines": [
+            64,
+            68
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_fugacity",
+          "kind": "function",
+          "lines": [
+            71,
+            75
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_term_loading",
+          "kind": "function",
+          "lines": [
+            78,
+            79
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_toth_spreading",
+          "kind": "function",
+          "lines": [
+            82,
+            108
+          ],
+          "doc": "Integral of the unit-capacity Toth isotherm with respect to log fugacity."
+        },
+        {
+          "name": "FittedPure",
+          "kind": "class",
+          "lines": [
+            112,
+            213
+          ],
+          "doc": "One gas at one temperature. DSL terms are sorted by decreasing affinity."
+        },
+        {
+          "name": "_initial_parameters",
+          "kind": "function",
+          "lines": [
+            216,
+            232
+          ],
+          "doc": ""
+        },
+        {
+          "name": "fit_pure",
+          "kind": "function",
+          "lines": [
+            235,
+            309
+          ],
+          "doc": "Fit a single pure isotherm at constant T using absolute-loading residuals."
+        },
+        {
+          "name": "_iast",
+          "kind": "function",
+          "lines": [
+            312,
+            373
+          ],
+          "doc": ""
+        },
+        {
+          "name": "predict",
+          "kind": "function",
+          "lines": [
+            376,
+            415
+          ],
+          "doc": "Return (q_A, q_B, extrapolated) at two ideal-gas partial pressures."
+        }
+      ],
+      "source_equation_mentions": [],
+      "source_dois": [],
+      "imports": []
+    }
+  ],
+  "tests": {
+    "test_cli.py": [
+      "test_literature_selection_and_observables"
+    ],
+    "test_paper_benchmark.py": [
+      "test_registry_preserves_named_archive_scopes"
+    ]
+  },
+  "formal": {
+    "status": "pending",
+    "symbols": [],
+    "hypotheses": [],
+    "equations": [],
+    "domain": [],
+    "notes": [],
+    "properties": [
+      {
+        "id": "absent_component_limit",
+        "lean_name": "absent_component_limit",
+        "statement": "If the partial fugacity of gas j is zero, the loading of gas j is zero and the loading of gas i is its pure-component isotherm at the partial fugacity of gas i.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "component_order_invariance",
+        "lean_name": "swap_invariant",
+        "statement": "If the labels of the two gases and their parameters are exchanged, the predicted loadings are exchanged.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "identical_gases_limit",
+        "lean_name": "identical_gases",
+        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity F = f_1 + f_2, and q_i F = f_i (q_1 + q_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "nonnegative_loadings",
+        "lean_name": "loading_nonneg",
+        "statement": "The loadings are not negative at nonnegative partial fugacities in the domain of the model.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "gibbs_symmetry",
+        "lean_name": "gibbs_symmetry",
+        "statement": "At f_1, f_2 > 0, the Jacobian matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "thermodynamic_stability",
+        "lean_name": "response_psd",
+        "statement": "At f_1, f_2 > 0, the symmetric part of the Jacobian matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      }
+    ]
+  }
+}

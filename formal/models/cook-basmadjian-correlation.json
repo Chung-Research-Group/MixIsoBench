@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "id": "cook-basmadjian-correlation",
+  "name": "Cook–Basmadjian correlation",
+  "family": "Equal-loading correlations",
+  "lean_module": "MixIsoBench.EqualLoadingCorrelations.CookBasmadjianCorrelation",
+  "first_source": {
+    "authors": "Cook & Basmadjian",
+    "year": 1965,
+    "url": "https://doi.org/10.1002/cjce.5450430208",
+    "role": "Equal-loading binary adsorption correlation"
+  },
+  "sources": [
+    "https://doi.org/10.1002/cjce.5450430208",
+    "https://preserve.lehigh.edu/system/files/derivatives/coverpage/427064.pdf"
+  ],
+  "ingredients": {
+    "nonideality": [
+      "none"
+    ],
+    "heterogeneity": [
+      "none"
+    ],
+    "size_effect": [
+      "none"
+    ]
+  },
+  "workflows": [
+    {
+      "id": "Cook_Basmadjian",
+      "number": 66,
+      "pure_input": "Two invertible unary loading tables on the same molar basis",
+      "fit": "Tabulated monolayer isotherms, linear-volume construction",
+      "site_assignment": "Integrate the log pure-pressure ratio at equal loading",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "The Danner implementation of the Cook–Basmadjian graphical method uses log(p_i/x_i) linear in total adsorbed standard volume. Monotone single-branch states only.",
+      "ingredients": {
+        "nonideality": "none",
+        "heterogeneity": "none",
+        "size_effect": "none"
+      },
+      "modules": [
+        "mixture_isotherms.equal_loading.cook_basmadjian"
+      ],
+      "constraints": []
+    }
+  ],
+  "implementation": [
+    {
+      "module": "mixture_isotherms.equal_loading.cook_basmadjian",
+      "file": "src/mixture_isotherms/equal_loading/cook_basmadjian.py",
+      "documentation": "Cook–Basmadjian binary monolayer correlation, using Danner's linear-volume construction.\n\nFugacities in bar (ideal gas), loadings in mol/kg, proportional to cc(STP)/g for both\nspecies. Danner (1966), section 5.4.6, Eqs. 5.31–5.36. Pure isotherms are monotone\npiecewise-linear tables. No continuation beyond the last measured loading or pressure.",
+      "functions": [
+        {
+          "name": "_mean_log_pressure",
+          "kind": "function",
+          "lines": [
+            14,
+            23
+          ],
+          "doc": "Integrate log(p(q)) exactly between linear interpolation knots, including q=0."
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            26,
+            85
+          ],
+          "doc": ""
+        }
+      ],
+      "source_equation_mentions": [
+        "Eqs. 5.31–5.36"
+      ],
+      "source_dois": [],
+      "imports": []
+    }
+  ],
+  "tests": {
+    "test_century_dispatch.py": [
+      "test_equal_loading_graphical_construction"
+    ],
+    "test_cook_published.py": [
+      "test_danner_5a_oxygen_carbon_monoxide_published_construction"
+    ],
+    "test_web.py": [
+      "test_tabulated_pure_inputs_do_not_set_the_pure_fit_limit"
+    ]
+  },
+  "formal": {
+    "status": "pending",
+    "symbols": [],
+    "hypotheses": [],
+    "equations": [],
+    "domain": [],
+    "notes": [],
+    "properties": [
+      {
+        "id": "absent_component_limit",
+        "lean_name": "absent_component_limit",
+        "statement": "If the partial fugacity of gas j is zero, the loading of gas j is zero and the loading of gas i is its pure-component isotherm at the partial fugacity of gas i.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "component_order_invariance",
+        "lean_name": "swap_invariant",
+        "statement": "If the labels of the two gases and their parameters are exchanged, the predicted loadings are exchanged.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "identical_gases_limit",
+        "lean_name": "identical_gases",
+        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity F = f_1 + f_2, and q_i F = f_i (q_1 + q_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "nonnegative_loadings",
+        "lean_name": "loading_nonneg",
+        "statement": "The loadings are not negative at nonnegative partial fugacities in the domain of the model.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "gibbs_symmetry",
+        "lean_name": "gibbs_symmetry",
+        "statement": "At f_1, f_2 > 0, the Jacobian matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "thermodynamic_stability",
+        "lean_name": "response_psd",
+        "statement": "At f_1, f_2 > 0, the symmetric part of the Jacobian matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      }
+    ]
+  }
+}

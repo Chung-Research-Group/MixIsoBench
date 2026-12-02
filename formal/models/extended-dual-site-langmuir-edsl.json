@@ -1,0 +1,751 @@
+{
+  "schema_version": 1,
+  "id": "extended-dual-site-langmuir-edsl",
+  "name": "Extended dual-site Langmuir (EDSL)",
+  "family": "Langmuir-type forms",
+  "lean_module": "MixIsoBench.LangmuirTypeForms.ExtendedDualSiteLangmuir",
+  "first_source": {
+    "authors": "Mathias et al.",
+    "year": 1996,
+    "url": "https://doi.org/10.1021/ie950291y",
+    "role": "Early binary dual-site formulation"
+  },
+  "sources": [
+    "https://doi.org/10.1007/s10450-018-00004-2",
+    "https://doi.org/10.1016/j.cej.2022.136263",
+    "https://doi.org/10.1021/ie950291y",
+    "https://doi.org/10.1021/la104965w"
+  ],
+  "ingredients": {
+    "nonideality": [
+      "none"
+    ],
+    "heterogeneity": [
+      "two-site"
+    ],
+    "size_effect": [
+      "none"
+    ]
+  },
+  "workflows": [
+    {
+      "id": "DSL_free_aligned",
+      "number": 7,
+      "pure_input": "DSL for both species",
+      "fit": "Free site q, aligned",
+      "site_assignment": "aligned",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Mathias et al. published a multicomponent dual-site Langmuir treatment for zeolite 5A. This fit pairs the higher-affinity terms and lets the site capacities differ by gas.",
+      "ingredients": {
+        "nonideality": "none",
+        "heterogeneity": "two-site",
+        "size_effect": "none"
+      },
+      "modules": [
+        "mixture_isotherms.core.models"
+      ],
+      "constraints": [
+        "each gas is fitted alone; the terms of each gas are sorted by decreasing affinity; site A holds the higher-affinity term of each gas"
+      ]
+    },
+    {
+      "id": "DSL_free_crossed",
+      "number": 8,
+      "pure_input": "DSL for both species",
+      "fit": "Free site q, crossed",
+      "site_assignment": "crossed",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Mathias et al. published a multicomponent dual-site Langmuir treatment for zeolite 5A. This fit pairs higher and lower affinities across gases and lets the capacities differ.",
+      "ingredients": {
+        "nonideality": "none",
+        "heterogeneity": "two-site",
+        "size_effect": "none"
+      },
+      "modules": [
+        "mixture_isotherms.core.models"
+      ],
+      "constraints": [
+        "each gas is fitted alone; site A holds the higher-affinity term of gas 1 and the lower-affinity term of gas 2"
+      ]
+    },
+    {
+      "id": "DSL_common_aligned",
+      "number": 9,
+      "pure_input": "DSL for both species",
+      "fit": "Shared site q, aligned",
+      "site_assignment": "aligned",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Mathias et al. published a multicomponent dual-site Langmuir treatment for zeolite 5A. This fit pairs the higher-affinity terms and shares the capacity of each site.",
+      "ingredients": {
+        "nonideality": "none",
+        "heterogeneity": "two-site",
+        "size_effect": "none"
+      },
+      "modules": [
+        "mixture_isotherms.langmuir.cohort",
+        "mixture_isotherms.core._cohort_equations",
+        "mixture_isotherms.core._cohort_fit",
+        "mixture_isotherms.core.models"
+      ],
+      "constraints": [
+        "q_{s,1k} = q_{s,2k} for k = A, B",
+        "b_{1A} >= b_{1B} and b_{2A} >= b_{2B}"
+      ]
+    },
+    {
+      "id": "DSL_common_crossed",
+      "number": 10,
+      "pure_input": "DSL for both species",
+      "fit": "Shared site q, crossed",
+      "site_assignment": "crossed",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Mathias et al. published a multicomponent dual-site Langmuir treatment for zeolite 5A. This fit pairs higher and lower affinities across gases and shares the capacity of each site.",
+      "ingredients": {
+        "nonideality": "none",
+        "heterogeneity": "two-site",
+        "size_effect": "none"
+      },
+      "modules": [
+        "mixture_isotherms.langmuir.cohort",
+        "mixture_isotherms.core._cohort_equations",
+        "mixture_isotherms.core._cohort_fit",
+        "mixture_isotherms.core.models"
+      ],
+      "constraints": [
+        "q_{s,1k} = q_{s,2k} for k = A, B",
+        "b_{1A} >= b_{1B} and b_{2A} <= b_{2B}"
+      ]
+    },
+    {
+      "id": "DSL_common_EES",
+      "number": 11,
+      "pure_input": "CO2 DSL; CH4 single Langmuir",
+      "fit": "Shared site q, EES",
+      "site_assignment": "EES: CH4 equal affinities on both CO2 sites",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Mathias et al. published a multicomponent dual-site Langmuir treatment for zeolite 5A. The second gas has the same affinity on both sites, which share capacities across gases.",
+      "ingredients": {
+        "nonideality": "none",
+        "heterogeneity": "two-site",
+        "size_effect": "none"
+      },
+      "modules": [
+        "mixture_isotherms.langmuir.cohort",
+        "mixture_isotherms.core._cohort_equations",
+        "mixture_isotherms.core._cohort_fit",
+        "mixture_isotherms.core.models"
+      ],
+      "constraints": [
+        "q_{s,1k} = q_{s,2k} for k = A, B",
+        "b_{1A} >= b_{1B}",
+        "b_{2A} = b_{2B}"
+      ]
+    },
+    {
+      "id": "DSL_sequential_EES",
+      "number": 112,
+      "pure_input": "DSL for the stronger gas; Langmuir for the other gas with the total DSL capacity",
+      "fit": "Sequential fit, EES",
+      "site_assignment": "EES: the other gas has one affinity on both sites, with the site capacities of the stronger gas",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Mathias et al. published a multicomponent dual-site Langmuir treatment for zeolite 5A. Nguyen et al. fitted the CO2 DSL first and then only the N2 affinity, with the N2 capacity equal to the total CO2 capacity. EES puts N2 on both CO2 sites.",
+      "ingredients": {
+        "nonideality": "none",
+        "heterogeneity": "two-site",
+        "size_effect": "none"
+      },
+      "modules": [
+        "mixture_isotherms.langmuir.cohort",
+        "mixture_isotherms.core._cohort_equations",
+        "mixture_isotherms.core._cohort_fit",
+        "mixture_isotherms.core.models"
+      ],
+      "constraints": [
+        "the gas with the larger Henry constant sum_k q_{s,ik} b_{ik} keeps its own fit",
+        "the other gas has one affinity on both site types and the capacities of the first gas"
+      ]
+    },
+    {
+      "id": "DSL_sequential_PP",
+      "number": 113,
+      "pure_input": "DSL for the stronger gas; Langmuir for the other gas with the total DSL capacity",
+      "fit": "Sequential fit, PP",
+      "site_assignment": "PP: the other gas only on the site of larger affinity, with the total capacity",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Mathias et al. published a multicomponent dual-site Langmuir treatment for zeolite 5A. Nguyen et al. fitted the CO2 DSL first and then only the N2 affinity, with the N2 capacity equal to the total CO2 capacity. PP puts N2 only on the CO2 site of larger affinity.",
+      "ingredients": {
+        "nonideality": "none",
+        "heterogeneity": "two-site",
+        "size_effect": "none"
+      },
+      "modules": [
+        "mixture_isotherms.langmuir.cohort",
+        "mixture_isotherms.core._cohort_equations",
+        "mixture_isotherms.core._cohort_fit",
+        "mixture_isotherms.core.models"
+      ],
+      "constraints": [
+        "the gas with the larger Henry constant keeps its own fit",
+        "the other gas has the total capacity of the first gas on the site type where the first gas has the larger affinity, and no capacity on the other site type"
+      ]
+    },
+    {
+      "id": "DSL_sequential_PN",
+      "number": 114,
+      "pure_input": "DSL for the stronger gas; Langmuir for the other gas with the total DSL capacity",
+      "fit": "Sequential fit, PN",
+      "site_assignment": "PN: the other gas only on the site of smaller affinity, with the total capacity",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Mathias et al. published a multicomponent dual-site Langmuir treatment for zeolite 5A. Nguyen et al. fitted the CO2 DSL first and then only the N2 affinity, with the N2 capacity equal to the total CO2 capacity. PN puts N2 only on the CO2 site of smaller affinity.",
+      "ingredients": {
+        "nonideality": "none",
+        "heterogeneity": "two-site",
+        "size_effect": "none"
+      },
+      "modules": [
+        "mixture_isotherms.langmuir.cohort",
+        "mixture_isotherms.core._cohort_equations",
+        "mixture_isotherms.core._cohort_fit",
+        "mixture_isotherms.core.models"
+      ],
+      "constraints": [
+        "the gas with the larger Henry constant keeps its own fit",
+        "the other gas has the total capacity of the first gas on the site type where the first gas has the smaller affinity, and no capacity on the other site type"
+      ]
+    }
+  ],
+  "implementation": [
+    {
+      "module": "mixture_isotherms.core.models",
+      "file": "src/mixture_isotherms/core/models.py",
+      "documentation": "Single-temperature binary adsorption from pure absolute isotherms.\n\nFugacity is in bar. Absolute loading and reduced spreading pressure are in\nmol/kg. These independent fits use ordinary least squares in loading. Fitting\ncontrols in the archived manuscript workflows can differ from these defaults.",
+      "functions": [
+        {
+          "name": "one_site",
+          "kind": "function",
+          "lines": [
+            35,
+            57
+          ],
+          "doc": "Equal capacities and one shape if the data show one site, else None."
+        },
+        {
+          "name": "_name",
+          "kind": "function",
+          "lines": [
+            60,
+            61
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_method",
+          "kind": "function",
+          "lines": [
+            64,
+            68
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_fugacity",
+          "kind": "function",
+          "lines": [
+            71,
+            75
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_term_loading",
+          "kind": "function",
+          "lines": [
+            78,
+            79
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_toth_spreading",
+          "kind": "function",
+          "lines": [
+            82,
+            108
+          ],
+          "doc": "Integral of the unit-capacity Toth isotherm with respect to log fugacity."
+        },
+        {
+          "name": "FittedPure",
+          "kind": "class",
+          "lines": [
+            112,
+            213
+          ],
+          "doc": "One gas at one temperature. DSL terms are sorted by decreasing affinity."
+        },
+        {
+          "name": "_initial_parameters",
+          "kind": "function",
+          "lines": [
+            216,
+            232
+          ],
+          "doc": ""
+        },
+        {
+          "name": "fit_pure",
+          "kind": "function",
+          "lines": [
+            235,
+            309
+          ],
+          "doc": "Fit a single pure isotherm at constant T using absolute-loading residuals."
+        },
+        {
+          "name": "_iast",
+          "kind": "function",
+          "lines": [
+            312,
+            373
+          ],
+          "doc": ""
+        },
+        {
+          "name": "predict",
+          "kind": "function",
+          "lines": [
+            376,
+            415
+          ],
+          "doc": "Return (q_A, q_B, extrapolated) at two ideal-gas partial pressures."
+        }
+      ],
+      "source_equation_mentions": [],
+      "source_dois": [],
+      "imports": []
+    },
+    {
+      "module": "mixture_isotherms.langmuir.cohort",
+      "file": "src/mixture_isotherms/langmuir/cohort.py",
+      "documentation": "Pure-data fitting and prediction for the binary occupancy and site models.",
+      "functions": [
+        {
+          "name": "TrainedModel",
+          "kind": "class",
+          "lines": [
+            24,
+            37
+          ],
+          "doc": ""
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            40,
+            53
+          ],
+          "doc": "Fit both unary isotherms at one temperature and return a callable."
+        }
+      ],
+      "source_equation_mentions": [],
+      "source_dois": [],
+      "imports": [
+        "mixture_isotherms.core._cohort_equations",
+        "mixture_isotherms.core._cohort_fit"
+      ]
+    },
+    {
+      "module": "mixture_isotherms.core._cohort_equations",
+      "file": "src/mixture_isotherms/core/_cohort_equations.py",
+      "documentation": "Binary occupancy models. Inputs are component fugacities in bar and loadings in mol/kg.",
+      "functions": [
+        {
+          "name": "bet",
+          "kind": "function",
+          "lines": [
+            10,
+            16
+          ],
+          "doc": "Explicit first-layer and higher-layer model for one site type."
+        },
+        {
+          "name": "sized_langmuir",
+          "kind": "function",
+          "lines": [
+            19,
+            32
+          ],
+          "doc": "Two binary filling orders of the size-corrected extended Langmuir model."
+        },
+        {
+          "name": "levan",
+          "kind": "function",
+          "lines": [
+            35,
+            48
+          ],
+          "doc": "Two-term LeVan–Vermeulen approximation, retaining the log correction."
+        },
+        {
+          "name": "multisite_pure",
+          "kind": "function",
+          "lines": [
+            51,
+            66
+          ],
+          "doc": "Solve vacancy + a*b*f*vacancy**a = 1; adsorption = occupied sites * M/a."
+        },
+        {
+          "name": "multisite",
+          "kind": "function",
+          "lines": [
+            69,
+            79
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_Sips",
+          "kind": "class",
+          "lines": [
+            82,
+            96
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_iast_pair",
+          "kind": "function",
+          "lines": [
+            99,
+            110
+          ],
+          "doc": ""
+        },
+        {
+          "name": "evaluate",
+          "kind": "function",
+          "lines": [
+            113,
+            160
+          ],
+          "doc": "Return loadings and the relevant pure-input extrapolation flag."
+        }
+      ],
+      "source_equation_mentions": [],
+      "source_dois": [],
+      "imports": [
+        "mixture_isotherms.core.models"
+      ]
+    },
+    {
+      "module": "mixture_isotherms.core._cohort_fit",
+      "file": "src/mixture_isotherms/core/_cohort_fit.py",
+      "documentation": "Unary and constrained two-isotherm regressions for binary equilibrium models.",
+      "functions": [
+        {
+          "name": "data_key",
+          "kind": "function",
+          "lines": [
+            12,
+            27
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_unary",
+          "kind": "function",
+          "lines": [
+            30,
+            46
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_solve",
+          "kind": "function",
+          "lines": [
+            49,
+            71
+          ],
+          "doc": ""
+        },
+        {
+          "name": "free",
+          "kind": "function",
+          "lines": [
+            75,
+            113
+          ],
+          "doc": ""
+        },
+        {
+          "name": "parameters",
+          "kind": "function",
+          "lines": [
+            117,
+            170
+          ],
+          "doc": ""
+        },
+        {
+          "name": "stronger",
+          "kind": "function",
+          "lines": [
+            173,
+            176
+          ],
+          "doc": "Index of the gas with the larger Henry constant, sum of q*b over its sites."
+        },
+        {
+          "name": "place",
+          "kind": "function",
+          "lines": [
+            179,
+            193
+          ],
+          "doc": "Sites of the weaker gas: one affinity b and the total capacity of the stronger gas."
+        },
+        {
+          "name": "sequential",
+          "kind": "function",
+          "lines": [
+            196,
+            214
+          ],
+          "doc": "Sequential fit of Nguyen et al. (2022): the DSL of the stronger gas first, then one affinity of the other gas."
+        },
+        {
+          "name": "_paired",
+          "kind": "function",
+          "lines": [
+            217,
+            256
+          ],
+          "doc": ""
+        }
+      ],
+      "source_equation_mentions": [],
+      "source_dois": [],
+      "imports": [
+        "mixture_isotherms.core._cohort_equations",
+        "mixture_isotherms.core.models"
+      ]
+    }
+  ],
+  "tests": {
+    "test_aif.py": [
+      "test_aif_tables_give_the_results_of_the_csv_tables"
+    ],
+    "test_cli.py": [
+      "test_common_comparison_reads_saved_predictions",
+      "test_component_and_total_validation"
+    ],
+    "test_cohort.py": [
+      "test_alignment_changes_binary_but_preserves_unary_curves",
+      "test_classical_langmuir_limit",
+      "test_domain_and_nonphysical_states",
+      "test_fit_all_routes_on_synthetic_heterogeneous_isotherms",
+      "test_identical_sites_get_equal_capacities",
+      "test_pairing_does_not_change_the_loading_of_a_gas_with_identical_sites",
+      "test_pp_and_pn_put_the_total_capacity_on_one_site",
+      "test_recovers_the_published_parameters_and_the_ees_loadings",
+      "test_the_stronger_gas_gives_the_sites_in_either_order"
+    ],
+    "test_heatfit.py": [
+      "test_command_line",
+      "test_session"
+    ],
+    "test_models.py": [
+      "test_binary_reference_fugacities_not_partial_pressures_control_flag",
+      "test_curve_integrals_against_direct_quadrature",
+      "test_deterministic_pure_fits",
+      "test_edsl_uses_component_specific_capacities_and_pairs",
+      "test_iast_common_saturation_reduces_to_extended_langmuir",
+      "test_identical_adsorbates_and_finite_tabulation",
+      "test_replicates_and_invalid_measurements",
+      "test_toth_iast_same_species_and_zero_fugacity_limit"
+    ],
+    "test_temperature.py": [
+      "test_constrained_fits_keep_their_constraint",
+      "test_driver_and_command_line",
+      "test_fit_recovers_the_generating_parameters",
+      "test_prediction_at_a_temperature_without_pure_data"
+    ],
+    "test_web.py": [
+      "test_benchmark_tables_equal_the_cli_files",
+      "test_calibrated_consensus",
+      "test_screen_and_consensus",
+      "test_several_temperatures",
+      "test_surfaces_and_pure_limits",
+      "test_time_sliced_bridge_equals_one_call"
+    ],
+    "test_workbench.py": [
+      "test_measured_example_runs"
+    ]
+  },
+  "formal": {
+    "status": "drafted",
+    "symbols": [
+      {
+        "symbol": "f_i",
+        "meaning": "partial fugacity of gas i (i = 1, 2)",
+        "unit": "bar"
+      },
+      {
+        "symbol": "q_i",
+        "meaning": "absolute loading of gas i in the binary mixture",
+        "unit": "mol/kg"
+      },
+      {
+        "symbol": "q_i^0(f)",
+        "meaning": "pure-component isotherm of gas i at fugacity f",
+        "unit": "mol/kg"
+      },
+      {
+        "symbol": "k",
+        "meaning": "site type, k in {A, B}",
+        "unit": "-"
+      },
+      {
+        "symbol": "q_{s,ik}",
+        "meaning": "capacity of gas i on site type k",
+        "unit": "mol/kg"
+      },
+      {
+        "symbol": "b_{ik}",
+        "meaning": "affinity of gas i on site type k",
+        "unit": "1/bar"
+      }
+    ],
+    "hypotheses": [
+      "H1: The adsorbent has two independent site types A and B.",
+      "H2: On each site type, the extended Langmuir hypotheses hold (one molecule per site, equivalent sites, no lateral interactions).",
+      "H3: The workflow fixes which pure-component term of each gas is on which site type (aligned, crossed, EES or a sequential scheme).",
+      "All quantities are at one temperature T; T does not appear as a variable."
+    ],
+    "equations": [
+      {
+        "id": "pure",
+        "latex": "q_i^0(f) = \\sum_{k \\in \\{A,B\\}} \\frac{q_{s,ik} b_{ik} f}{1 + b_{ik} f}"
+      },
+      {
+        "id": "mixture",
+        "latex": "q_i = \\sum_{k \\in \\{A,B\\}} \\frac{q_{s,ik} b_{ik} f_i}{1 + b_{1k} f_1 + b_{2k} f_2}"
+      }
+    ],
+    "domain": [
+      "f_i >= 0",
+      "q_{s,ik} >= 0",
+      "b_{ik} >= 0"
+    ],
+    "notes": [],
+    "properties": [
+      {
+        "id": "absent_component_limit",
+        "lean_name": "absent_component_limit",
+        "statement": "If the partial fugacity of gas j is zero, the loading of gas j is zero and the loading of gas i is its pure-component isotherm at the partial fugacity of gas i.",
+        "status": "holds",
+        "derivation": "Set f_j = 0 in the mixture equation.",
+        "tests_named_for_property": [
+          "tests/test_models.py::test_toth_iast_same_species_and_zero_fugacity_limit",
+          "tests/test_web.py::test_surfaces_and_pure_limits"
+        ]
+      },
+      {
+        "id": "component_order_invariance",
+        "lean_name": "swap_invariant",
+        "statement": "If the labels of the two gases and their parameters are exchanged, the predicted loadings are exchanged.",
+        "status": "holds",
+        "derivation": "The mixture equation is unchanged when the indices 1 and 2 are exchanged together with the parameters.",
+        "tests_named_for_property": [
+          "tests/test_cohort.py::test_the_stronger_gas_gives_the_sites_in_either_order"
+        ]
+      },
+      {
+        "id": "identical_gases_limit",
+        "lean_name": "identical_gases",
+        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity F = f_1 + f_2, and q_i F = f_i (q_1 + q_2).",
+        "status": "holds_if",
+        "condition": "q_{s,1k} = q_{s,2k} and b_{1k} = b_{2k} for each site type",
+        "derivation": "Each site type is then an extended Langmuir term of identical gases, and q_i (f_1 + f_2) = f_i (q_1 + q_2). Identical gases meet this condition with the aligned pairing of two-term fits; the sequential workflows refit the weaker gas with one Langmuir term and do not.",
+        "counterexample": {
+          "workflow": "DSL_common_crossed",
+          "parameters": [
+            [
+              1.5,
+              5.0,
+              1.5,
+              0.2
+            ],
+            [
+              1.5,
+              5.0,
+              1.5,
+              0.2
+            ]
+          ],
+          "fugacities_bar": [
+            1.0,
+            1.0
+          ],
+          "observation": "Identical gases with the crossed pairing (site capacities shared, as the workflow requires) give q_1 + q_2 = 2.516 mol/kg, but q^0(2 bar) = 1.792 mol/kg.",
+          "expected": {
+            "q": [
+              1.25806,
+              1.25806
+            ]
+          }
+        },
+        "tests_named_for_property": [
+          "tests/test_cohort.py::test_identical_sites_get_equal_capacities",
+          "tests/test_cohort.py::test_pairing_does_not_change_the_loading_of_a_gas_with_identical_sites",
+          "tests/test_models.py::test_identical_adsorbates_and_finite_tabulation"
+        ]
+      },
+      {
+        "id": "nonnegative_loadings",
+        "lean_name": "loading_nonneg",
+        "statement": "The loadings are not negative at nonnegative partial fugacities in the domain of the model.",
+        "status": "holds",
+        "derivation": "Each term is a product or quotient of nonnegative quantities in the domain.",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "gibbs_symmetry",
+        "lean_name": "gibbs_symmetry",
+        "statement": "At f_1, f_2 > 0, the Jacobian matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "status": "holds_if",
+        "condition": "q_{s,1k} = q_{s,2k} for k = A, B",
+        "derivation": "J_12 - J_21 = sum_k (q_{s,2k} - q_{s,1k}) b_{1k} f_1 b_{2k} f_2 / D_k^2 with D_k = 1 + b_{1k} f_1 + b_{2k} f_2. With q_{s,1k} = q_{s,2k} = q_{s,k}, q_i = d Phi / d ln f_i for Phi = sum_k q_{s,k} ln D_k.",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "thermodynamic_stability",
+        "lean_name": "response_psd",
+        "statement": "At f_1, f_2 > 0, the symmetric part of the Jacobian matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "status": "holds_if",
+        "condition": "q_{s,1k} = q_{s,2k} for k = A, B",
+        "derivation": "J is the Hessian of a sum of two log-sum-exp functions of (ln f_1, ln f_2), which is convex.",
+        "tests_named_for_property": []
+      }
+    ]
+  }
+}

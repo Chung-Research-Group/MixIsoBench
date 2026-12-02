@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "id": "scaled-particle-hard-disc-mixture",
+  "name": "Scaled-particle hard-disc mixture",
+  "family": "Surface equations of state",
+  "lean_module": "MixIsoBench.SurfaceEquationsOfState.ScaledParticleHardDiscMixture",
+  "first_source": {
+    "authors": "Franses, Siddiqui, Ahn, Chang & Wang",
+    "year": 1995,
+    "url": "https://doi.org/10.1021/la00008a050",
+    "role": "Scaled-particle isotherm for a mixture of discs of different size"
+  },
+  "sources": [
+    "https://doi.org/10.1021/la00008a050"
+  ],
+  "ingredients": {
+    "nonideality": [
+      "none"
+    ],
+    "heterogeneity": [
+      "none"
+    ],
+    "size_effect": [
+      "covolume"
+    ]
+  },
+  "workflows": [
+    {
+      "id": "Franses_SPT",
+      "number": 83,
+      "pure_input": "Scaled-particle hard-disc isotherm (eq 40)",
+      "fit": "Hard-disc pure fits; disc areas from the capacities",
+      "site_assignment": "Disc area ratio equal to the inverse ratio of the capacities (eq 17)",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Eqs 12 to 17 of Franses et al. (1995), which the paper takes from Talbot, Jin and Wang (1994). The paper treats two solutes at a fluid interface; the code uses fugacity and loading.",
+      "ingredients": {
+        "nonideality": "none",
+        "heterogeneity": "none",
+        "size_effect": "covolume"
+      },
+      "modules": [
+        "mixture_isotherms.adsorbed_solution.franses"
+      ],
+      "constraints": []
+    }
+  ],
+  "implementation": [
+    {
+      "module": "mixture_isotherms.adsorbed_solution.franses",
+      "file": "src/mixture_isotherms/adsorbed_solution/franses.py",
+      "documentation": "Mixtures of molecules of different size: scaled-particle isotherm and IAS with the modified Langmuir isotherm.\n\nFranses, Siddiqui, Ahn, Chang and Wang, Langmuir 11, 3177 (1995), DOI 10.1021/la00008a050.\n\nThe paper treats two solutes that adsorb from a dilute solution at a fluid interface (surface tension data).\nIts equations use the bulk concentration c_i and the surface density Gamma_i. This module uses the same\nequations for a gas on a solid: the fugacity f_i (bar) replaces c_i and the loading q_i (mol/kg) replaces Gamma_i.\n\nPure isotherm, the modified Langmuir isotherm of the paper (eqs 40 and 41), with theta = q / q_m and\nt = theta / (1 - theta):\n\n    K f = t exp(3 t + t**2)                 Pi / (R T) = q_m theta / (1 - theta)**2 = q_m t (1 + t)\n\nIt is the isotherm of a film of hard discs in the scaled-particle theory. K q_m is the Henry coefficient.\n\nWorkflow Franses_SPT: the scaled-particle isotherm of a mixture of hard discs, eqs 12 to 17 of the paper\n(the paper takes it from Talbot, Jin and Wang, Langmuir 10, 1663 (1994)). With v = 1 - theta_1 - theta_2 and\ns_ij = sigma_i / sigma_j:\n\n    K_i f_i = theta_i exp(A_i) / v                                                        (eqs 13 and 14)\n    A_i = sum_j s_ij (s_ij + 2) theta_j / v + (sum_j s_ij theta_j)**2 / v**2              (eqs 15 and 16)\n    q_m1 / q_m2 = (sigma_2 / sigma_1)**2                                                  (eq 17)\n\nWorkflow Franses_MLIAS: the ideal adsorbed solution with the modified Langmuir isotherm, eqs 24 to 26, 29\nand 42 to 47 of the paper. t_i is the pure state of gas i at the spreading pressure of the mixture:\n\n    t_2 = {[1 + 4 (q_m1 / q_m2) t_1 (1 + t_1)]**(1/2) - 1} / 2                            (eq 46)\n    sum_i K_i f_i / [t_i exp(3 t_i + t_i**2)] = 1                                         (eq 47)\n\nEach term of eq 47 is the adsorbed mole fraction x_i (eq 26). The total loading is 1 / q_t = sum_i x_i / q_i0\nwith q_i0 = q_mi t_i / (1 + t_i) (eq 29). The result is equal to IAST with the same pure isotherms.\n\nThe paper states that the two models give almost the same loadings. They are equal if q_m1 = q_m2.",
+      "functions": [
+        {
+          "name": "_log_t",
+          "kind": "function",
+          "lines": [
+            47,
+            58
+          ],
+          "doc": "Solve ln t + 3 t + t**2 = y for ln t (eq 40 with y = ln(K f))."
+        },
+        {
+          "name": "ModifiedLangmuir",
+          "kind": "class",
+          "lines": [
+            62,
+            98
+          ],
+          "doc": "Eq 40: K f = t exp(3 t + t**2), t = theta / (1 - theta), q = q_m theta."
+        },
+        {
+          "name": "fit_pure",
+          "kind": "function",
+          "lines": [
+            101,
+            136
+          ],
+          "doc": "Fit (K, q_m) of eq 40 to absolute loading residuals at one temperature."
+        },
+        {
+          "name": "_windows",
+          "kind": "function",
+          "lines": [
+            139,
+            144
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_fugacities",
+          "kind": "function",
+          "lines": [
+            147,
+            151
+          ],
+          "doc": ""
+        },
+        {
+          "name": "ModifiedLangmuirIAS",
+          "kind": "class",
+          "lines": [
+            155,
+            215
+          ],
+          "doc": "Workflow Franses_MLIAS: eqs 42 to 47 with eqs 26 and 29."
+        },
+        {
+          "name": "ScaledParticleMixture",
+          "kind": "class",
+          "lines": [
+            219,
+            311
+          ],
+          "doc": "Workflow Franses_SPT: eqs 12 to 17."
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            317,
+            324
+          ],
+          "doc": "Fit both gases at one temperature and return the mixture model."
+        }
+      ],
+      "source_equation_mentions": [
+        "Eq. 17",
+        "Eq. 26",
+        "Eq. 29",
+        "Eq. 40",
+        "Eq. 46",
+        "Eq. 47",
+        "Eqs. 12–17",
+        "Eqs. 13 and 14",
+        "Eqs. 15 and 16",
+        "Eqs. 24–26, 29 and 42–47",
+        "Eqs. 26 and 29",
+        "Eqs. 40 and 41",
+        "Eqs. 42–47"
+      ],
+      "source_dois": [
+        "10.1021/la00008a050"
+      ],
+      "imports": []
+    }
+  ],
+  "tests": {
+    "test_franses.py": [
+      "test_bad_input_is_rejected",
+      "test_conditions_of_figure_6_of_the_paper",
+      "test_equal_capacities_make_the_two_models_equal",
+      "test_gibbs_adsorption_reciprocity_of_the_solved_loadings",
+      "test_ideal_adsorbed_solution_is_the_printed_equations_and_equal_to_iast",
+      "test_limits",
+      "test_pure_isotherm_is_equations_40_and_41",
+      "test_range_flags",
+      "test_scaled_particle_derivatives_and_symmetry",
+      "test_scaled_particle_isotherm_is_the_printed_equation",
+      "test_training_recovers_parameters"
+    ],
+    "test_registry.py": [
+      "test_attributes_cross_the_families"
+    ]
+  },
+  "formal": {
+    "status": "pending",
+    "symbols": [],
+    "hypotheses": [],
+    "equations": [],
+    "domain": [],
+    "notes": [],
+    "properties": [
+      {
+        "id": "absent_component_limit",
+        "lean_name": "absent_component_limit",
+        "statement": "If the partial fugacity of gas j is zero, the loading of gas j is zero and the loading of gas i is its pure-component isotherm at the partial fugacity of gas i.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "component_order_invariance",
+        "lean_name": "swap_invariant",
+        "statement": "If the labels of the two gases and their parameters are exchanged, the predicted loadings are exchanged.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "identical_gases_limit",
+        "lean_name": "identical_gases",
+        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity F = f_1 + f_2, and q_i F = f_i (q_1 + q_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "nonnegative_loadings",
+        "lean_name": "loading_nonneg",
+        "statement": "The loadings are not negative at nonnegative partial fugacities in the domain of the model.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "gibbs_symmetry",
+        "lean_name": "gibbs_symmetry",
+        "statement": "At f_1, f_2 > 0, the Jacobian matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_franses.py::test_gibbs_adsorption_reciprocity_of_the_solved_loadings",
+          "tests/test_franses.py::test_scaled_particle_derivatives_and_symmetry"
+        ]
+      },
+      {
+        "id": "thermodynamic_stability",
+        "lean_name": "response_psd",
+        "statement": "At f_1, f_2 > 0, the symmetric part of the Jacobian matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      }
+    ]
+  }
+}

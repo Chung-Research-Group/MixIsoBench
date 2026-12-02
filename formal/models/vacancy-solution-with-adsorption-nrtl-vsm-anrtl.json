@@ -1,0 +1,238 @@
+{
+  "schema_version": 1,
+  "id": "vacancy-solution-with-adsorption-nrtl-vsm-anrtl",
+  "name": "Vacancy solution with adsorption NRTL (VSM–aNRTL)",
+  "family": "Lattice and exchange models",
+  "lean_module": "MixIsoBench.LatticeAndExchangeModels.VacancySolutionWithAdsorptionNRTL",
+  "first_source": {
+    "authors": "Santos, Reinehr, Borba & da Silva",
+    "year": 2024,
+    "url": "https://doi.org/10.1016/j.seppur.2024.127000",
+    "role": "Vacancy solution model with adsorption NRTL"
+  },
+  "sources": [
+    "https://doi.org/10.1002/aic.690260113",
+    "https://doi.org/10.1007/s10450-019-00127-0",
+    "https://doi.org/10.1016/j.seppur.2024.127000"
+  ],
+  "ingredients": {
+    "nonideality": [
+      "aNRTL"
+    ],
+    "heterogeneity": [
+      "none"
+    ],
+    "size_effect": [
+      "none"
+    ]
+  },
+  "workflows": [
+    {
+      "id": "VSM_aNRTL",
+      "number": 51,
+      "pure_input": "Vacancy solution with adsorbed-phase NRTL",
+      "fit": "Pure-data vacancy interaction fit at each temperature",
+      "site_assignment": "none",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Santos, Reinehr, Borba & da Silva (2024), adsorption NRTL in a vacancy-containing solution, including a predictive unlike-gas interaction. Suwanayuen & Danner (1980), vacancy solution precedent. Kaur, Tun, Sees & Chen (2019), adsorption NRTL activity precedent.",
+      "ingredients": {
+        "nonideality": "aNRTL",
+        "heterogeneity": "none",
+        "size_effect": "none"
+      },
+      "modules": [
+        "mixture_isotherms.adsorbed_solution.literature",
+        "mixture_isotherms.lattice.vsm_anrtl",
+        "mixture_isotherms.lattice.vacancy"
+      ],
+      "constraints": []
+    }
+  ],
+  "implementation": [
+    {
+      "module": "mixture_isotherms.adsorbed_solution.literature",
+      "file": "src/mixture_isotherms/adsorbed_solution/literature.py",
+      "documentation": "Published mixture adsorption models outside the original 44 workflows.",
+      "functions": [
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            8,
+            31
+          ],
+          "doc": ""
+        }
+      ],
+      "source_equation_mentions": [],
+      "source_dois": [],
+      "imports": []
+    },
+    {
+      "module": "mixture_isotherms.lattice.vsm_anrtl",
+      "file": "src/mixture_isotherms/lattice/vsm_anrtl.py",
+      "documentation": "Santos et al. VSM–aNRTL, Sep. Purif. Technol. 342 (2024), 127000.\n\nPure Eqs. 7 and 10–12, mixture Eqs. 16–17 and 24–29. Fugacities in\nbar, loadings in mol/kg. All binary interactions follow from unary fits.",
+      "functions": [
+        {
+          "name": "UnaryVSM",
+          "kind": "class",
+          "lines": [
+            16,
+            86
+          ],
+          "doc": "Parameters are Q [mol/kg], Henry coefficient [mol/kg/bar], and τ_vi [-]."
+        },
+        {
+          "name": "Prediction",
+          "kind": "class",
+          "lines": [
+            89,
+            167
+          ],
+          "doc": "Unary parameter rows are (Q, H, tau_vi) at the chosen temperature."
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            170,
+            203
+          ],
+          "doc": "Isothermal fit of Q, H and τ_vi per gas using squared loading errors."
+        }
+      ],
+      "source_equation_mentions": [
+        "Eqs. 16–17 and 24–29",
+        "Eqs. 7 and 10–12"
+      ],
+      "source_dois": [],
+      "imports": [
+        "mixture_isotherms.lattice.vacancy"
+      ]
+    },
+    {
+      "module": "mixture_isotherms.lattice.vacancy",
+      "file": "src/mixture_isotherms/lattice/vacancy.py",
+      "documentation": "Binary vacancy solution theory at one temperature.\n\nWilson activities follow Suwanayuen & Danner (doi:10.1002/aic.690260113).\nFlory–Huggins activities follow Cochran et al. (doi:10.1002/aic.690310214).\nThe original closure averages pure capacities using vacancy-free adsorbed\nmole fractions. The shared variant (doi:10.1007/s10450-026-00678-z) jointly\nfits a common capacity to the two pure isotherms. No gas–gas interaction\nparameter is fitted. The unequal-capacity closure does not in general recover\nthe pure Henry coefficients along every dilute binary composition.",
+      "functions": [
+        {
+          "name": "_pure_correction",
+          "kind": "function",
+          "lines": [
+            24,
+            36
+          ],
+          "doc": "Activity correction to log(fH/Q) = log(theta/(1-theta)) + correction."
+        },
+        {
+          "name": "_pure_loading",
+          "kind": "function",
+          "lines": [
+            39,
+            68
+          ],
+          "doc": "Invert the unary fugacity relation on log occupied-to-vacant odds."
+        },
+        {
+          "name": "VacancyPrediction",
+          "kind": "class",
+          "lines": [
+            72,
+            168
+          ],
+          "doc": "Parameters per gas are (Q, H, Lambda_iv, Lambda_vi) or (Q, H, size)."
+        },
+        {
+          "name": "_training_data",
+          "kind": "function",
+          "lines": [
+            171,
+            182
+          ],
+          "doc": ""
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            185,
+            252
+          ],
+          "doc": "Fit both pure isotherms at one T. Every gas receives equal RMS weight."
+        }
+      ],
+      "source_equation_mentions": [],
+      "source_dois": [
+        "10.1002/aic.690260113",
+        "10.1002/aic.690310214",
+        "10.1007/s10450-026-00678-z"
+      ],
+      "imports": []
+    }
+  ],
+  "tests": {
+    "test_paper_benchmark.py": [
+      "test_registry_preserves_named_archive_scopes"
+    ],
+    "test_registry.py": [
+      "test_attributes_cross_the_families"
+    ],
+    "test_vsm_anrtl.py": [
+      "test_pure_only_fit"
+    ]
+  },
+  "formal": {
+    "status": "pending",
+    "symbols": [],
+    "hypotheses": [],
+    "equations": [],
+    "domain": [],
+    "notes": [],
+    "properties": [
+      {
+        "id": "absent_component_limit",
+        "lean_name": "absent_component_limit",
+        "statement": "If the partial fugacity of gas j is zero, the loading of gas j is zero and the loading of gas i is its pure-component isotherm at the partial fugacity of gas i.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "component_order_invariance",
+        "lean_name": "swap_invariant",
+        "statement": "If the labels of the two gases and their parameters are exchanged, the predicted loadings are exchanged.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "identical_gases_limit",
+        "lean_name": "identical_gases",
+        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity F = f_1 + f_2, and q_i F = f_i (q_1 + q_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "nonnegative_loadings",
+        "lean_name": "loading_nonneg",
+        "statement": "The loadings are not negative at nonnegative partial fugacities in the domain of the model.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "gibbs_symmetry",
+        "lean_name": "gibbs_symmetry",
+        "statement": "At f_1, f_2 > 0, the Jacobian matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "thermodynamic_stability",
+        "lean_name": "response_psd",
+        "statement": "At f_1, f_2 > 0, the symmetric part of the Jacobian matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      }
+    ]
+  }
+}

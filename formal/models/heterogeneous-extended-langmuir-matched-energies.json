@@ -1,0 +1,303 @@
+{
+  "schema_version": 1,
+  "id": "heterogeneous-extended-langmuir-matched-energies",
+  "name": "Heterogeneous extended Langmuir, matched energies",
+  "family": "Langmuir-type forms",
+  "lean_module": "MixIsoBench.LangmuirTypeForms.HeterogeneousExtendedLangmuirMatchedEnergies",
+  "first_source": {
+    "authors": "Marczewski, Deryło-Marczewska & Jaroniec",
+    "year": 1989,
+    "url": "https://doi.org/10.1007/BF00809278",
+    "role": "Simplified integral equation for mixtures on heterogeneous surfaces"
+  },
+  "sources": [
+    "https://doi.org/10.1007/BF00809278",
+    "https://doi.org/10.1021/j150493a027"
+  ],
+  "ingredients": {
+    "nonideality": [
+      "none"
+    ],
+    "heterogeneity": [
+      "energy distribution"
+    ],
+    "size_effect": [
+      "none"
+    ]
+  },
+  "workflows": [
+    {
+      "id": "HEL_matched_U",
+      "number": 91,
+      "pure_input": "UNILAN",
+      "fit": "Independent UNILAN pure fits",
+      "site_assignment": "Energies of the two gases matched site by site",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Eqs 5 to 12 of Marczewski et al. (1989), mixture eq 11. The paper leaves the energy distribution open; the uniform distribution of the UNILAN isotherm is a convention of this implementation.",
+      "ingredients": {
+        "nonideality": "none",
+        "heterogeneity": "energy distribution",
+        "size_effect": "none"
+      },
+      "modules": [
+        "mixture_isotherms.langmuir.marczewski",
+        "mixture_isotherms.adsorbed_solution.unilan",
+        "mixture_isotherms.core._solution"
+      ],
+      "constraints": []
+    }
+  ],
+  "implementation": [
+    {
+      "module": "mixture_isotherms.langmuir.marczewski",
+      "file": "src/mixture_isotherms/langmuir/marczewski.py",
+      "documentation": "Heterogeneous extended Langmuir with the adsorption energies of the gases matched site by site.\n\nMarczewski, Deryło-Marczewska and Jaroniec, Monatsh. Chem. 120, 225 (1989), DOI 10.1007/BF00809278,\neqs 5 to 12.\n\nThe paper assumes that the energies of all gases rise together from site to site (eq 5), so that a site is the\nsame fraction F of the way up the integral energy distribution of each pure gas (eq 6). The integral over the\nenergies of all gases is then one integral over F (eq 8). With the Langmuir equation on each site (eqs 9 to 12):\n\n    theta_i = integral from 0 to 1 of  Kbar_i p_i exp[z_i(F)] / (1 + sum_j Kbar_j p_j exp[z_j(F)])  dF\n\nz_i(F) = E_i(F) - Ebar_i is the reduced energy of gas i at the fraction F, measured from its mean, and Kbar_i\nis the Langmuir constant at the mean energy. Both come from the pure isotherm of gas i (eq 11 with one gas).\n\nConvention of this module: the paper leaves the energy distribution open. Each pure gas has the UNILAN\nisotherm here, a uniform distribution of half-width s_i, so that z_i(F) = s_i (2 F - 1) and Kbar_i = 1 / c_i\n(see adsorbed_solution/unilan.py). The pure fits are independent. With equal widths the integral is the\nanalytic equation of the workflow AHEL_uniform; with different widths it has no closed form and is done by\nGauss-Legendre quadrature.",
+      "functions": [
+        {
+          "name": "matched_coverage",
+          "kind": "function",
+          "lines": [
+            34,
+            47
+          ],
+          "doc": "Eq 11 for uniform energy distributions: z_i(F) = s_i (2 F - 1)."
+        },
+        {
+          "name": "MatchedUnilan",
+          "kind": "class",
+          "lines": [
+            51,
+            75
+          ],
+          "doc": "Rows of parameters are (m mol/kg, c bar, s) of the UNILAN isotherm of each gas."
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            78,
+            90
+          ],
+          "doc": "Fit a UNILAN isotherm to each pure gas at one temperature and return the mixture model of eq 11."
+        },
+        {
+          "name": "pure_isotherms",
+          "kind": "function",
+          "lines": [
+            93,
+            95
+          ],
+          "doc": "The UNILAN isotherm of each gas of a trained model."
+        }
+      ],
+      "source_equation_mentions": [
+        "Eq. 11",
+        "Eq. 5",
+        "Eq. 6",
+        "Eq. 8",
+        "Eqs. 5–12",
+        "Eqs. 9–12"
+      ],
+      "source_dois": [
+        "10.1007/BF00809278"
+      ],
+      "imports": [
+        "mixture_isotherms.adsorbed_solution.unilan"
+      ]
+    },
+    {
+      "module": "mixture_isotherms.adsorbed_solution.unilan",
+      "file": "src/mixture_isotherms/adsorbed_solution/unilan.py",
+      "documentation": "IAST with the UNILAN pure isotherm (Honig and Reyerson, DOI 10.1021/j150493a027).\n\nUNILAN is the Langmuir isotherm averaged over a uniform distribution of ln(affinity) with half-width s.\nRichter, Schütz and Myers used it as one of three pure isotherms in IAST, DOI 10.1016/0009-2509(89)80003-X.",
+      "functions": [
+        {
+          "name": "_softplus",
+          "kind": "function",
+          "lines": [
+            20,
+            21
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_potential",
+          "kind": "function",
+          "lines": [
+            24,
+            26
+          ],
+          "doc": "Integral of ln(1 + exp(v)) dv from -infinity, equal to -Li2(-exp(v))."
+        },
+        {
+          "name": "Unilan",
+          "kind": "class",
+          "lines": [
+            30,
+            79
+          ],
+          "doc": "q = (m / 2s) ln[(c + f exp(s)) / (c + f exp(-s))]."
+        },
+        {
+          "name": "fit_unilan",
+          "kind": "function",
+          "lines": [
+            82,
+            113
+          ],
+          "doc": "Fit one pure isotherm to absolute loading residuals at one temperature."
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            116,
+            134
+          ],
+          "doc": "Train IAST with UNILAN pure fits. The flag reports a pure reference fugacity outside the fitted range."
+        }
+      ],
+      "source_equation_mentions": [],
+      "source_dois": [
+        "10.1016/0009-2509",
+        "10.1021/j150493a027"
+      ],
+      "imports": [
+        "mixture_isotherms.core._solution"
+      ]
+    },
+    {
+      "module": "mixture_isotherms.core._solution",
+      "file": "src/mixture_isotherms/core/_solution.py",
+      "documentation": "Binary IAST and segregated IAST routes with analytic log-fugacity Jacobians.\n\nInputs/outputs use the caller's consistent pressure and molar-loading units.\nPure parameter conventions: L[q,b], DSL[q1,b1,q2,b2], S[q,b,s] with\n(b*f)**s, T[q,b,t]. No fitting or site-selection decision is performed here.",
+      "functions": [
+        {
+          "name": "RouteDomainError",
+          "kind": "class",
+          "lines": [
+            15,
+            16
+          ],
+          "doc": "Input or numerical state is outside the implemented route's domain."
+        },
+        {
+          "name": "_fugacity",
+          "kind": "function",
+          "lines": [
+            19,
+            23
+          ],
+          "doc": ""
+        },
+        {
+          "name": "PureIsotherm",
+          "kind": "class",
+          "lines": [
+            26,
+            103
+          ],
+          "doc": "Pure loading, d loading/d ln f, and integral(loading d ln f)."
+        },
+        {
+          "name": "IASTModel",
+          "kind": "class",
+          "lines": [
+            106,
+            174
+          ],
+          "doc": "Binary equal-spreading-pressure solution in adsorbed-logit coordinates."
+        },
+        {
+          "name": "DampedWilsonRAST",
+          "kind": "class",
+          "lines": [
+            177,
+            365
+          ],
+          "doc": "Talu/Myers (1988), Eq.23--24, with the Wilson excess Gibbs energy."
+        }
+      ],
+      "source_equation_mentions": [
+        "Eq. 23"
+      ],
+      "source_dois": [],
+      "imports": []
+    }
+  ],
+  "tests": {
+    "test_marczewski.py": [
+      "test_bad_input_is_rejected",
+      "test_coverage_is_the_printed_integral",
+      "test_equal_widths_give_the_analytic_shared_width_equation",
+      "test_identical_gases_and_component_order",
+      "test_pure_and_henry_limits",
+      "test_reciprocity_holds_with_one_capacity",
+      "test_saturation_and_empty_surface",
+      "test_training_recovers_parameters_and_flags_extrapolation",
+      "test_wide_distributions_keep_the_accuracy_of_the_quadrature",
+      "test_zero_widths_give_the_langmuir_mixture"
+    ],
+    "test_registry.py": [
+      "test_attributes_cross_the_families"
+    ]
+  },
+  "formal": {
+    "status": "pending",
+    "symbols": [],
+    "hypotheses": [],
+    "equations": [],
+    "domain": [],
+    "notes": [],
+    "properties": [
+      {
+        "id": "absent_component_limit",
+        "lean_name": "absent_component_limit",
+        "statement": "If the partial fugacity of gas j is zero, the loading of gas j is zero and the loading of gas i is its pure-component isotherm at the partial fugacity of gas i.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "component_order_invariance",
+        "lean_name": "swap_invariant",
+        "statement": "If the labels of the two gases and their parameters are exchanged, the predicted loadings are exchanged.",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_marczewski.py::test_identical_gases_and_component_order"
+        ]
+      },
+      {
+        "id": "identical_gases_limit",
+        "lean_name": "identical_gases",
+        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity F = f_1 + f_2, and q_i F = f_i (q_1 + q_2).",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_marczewski.py::test_identical_gases_and_component_order"
+        ]
+      },
+      {
+        "id": "nonnegative_loadings",
+        "lean_name": "loading_nonneg",
+        "statement": "The loadings are not negative at nonnegative partial fugacities in the domain of the model.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "gibbs_symmetry",
+        "lean_name": "gibbs_symmetry",
+        "statement": "At f_1, f_2 > 0, the Jacobian matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_marczewski.py::test_reciprocity_holds_with_one_capacity"
+        ]
+      },
+      {
+        "id": "thermodynamic_stability",
+        "lean_name": "response_psd",
+        "statement": "At f_1, f_2 > 0, the symmetric part of the Jacobian matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      }
+    ]
+  }
+}

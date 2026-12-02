@@ -1,0 +1,485 @@
+{
+  "schema_version": 1,
+  "id": "multiregion-extended-langmuir-mrel",
+  "name": "Multiregion extended Langmuir (MREL)",
+  "family": "Langmuir-type forms",
+  "lean_module": "MixIsoBench.LangmuirTypeForms.MultiregionExtendedLangmuir",
+  "first_source": {
+    "authors": "Bai & Yang",
+    "year": 2001,
+    "url": "https://doi.org/10.1006/jcis.2001.7563",
+    "role": "Multiregion extended Langmuir"
+  },
+  "sources": [
+    "https://doi.org/10.1006/jcis.2001.7563"
+  ],
+  "ingredients": {
+    "nonideality": [
+      "none"
+    ],
+    "heterogeneity": [
+      "regions"
+    ],
+    "size_effect": [
+      "regions"
+    ]
+  },
+  "workflows": [
+    {
+      "id": "MREL",
+      "number": 47,
+      "pure_input": "Independent Langmuir",
+      "fit": "Independent Langmuir fits and nested accessible regions",
+      "site_assignment": "Nested regions",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Bai & Yang (2001), Eqs. 2–9 assign competitive Langmuir equilibria to nested accessible regions using the pure capacities.",
+      "ingredients": {
+        "nonideality": "none",
+        "heterogeneity": "regions",
+        "size_effect": "regions"
+      },
+      "modules": [
+        "mixture_isotherms.adsorbed_solution.literature",
+        "mixture_isotherms.langmuir.multiregion",
+        "mixture_isotherms.core._cohort_equations",
+        "mixture_isotherms.core._cohort_fit",
+        "mixture_isotherms.core.models"
+      ],
+      "constraints": []
+    }
+  ],
+  "implementation": [
+    {
+      "module": "mixture_isotherms.adsorbed_solution.literature",
+      "file": "src/mixture_isotherms/adsorbed_solution/literature.py",
+      "documentation": "Published mixture adsorption models outside the original 44 workflows.",
+      "functions": [
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            8,
+            31
+          ],
+          "doc": ""
+        }
+      ],
+      "source_equation_mentions": [],
+      "source_dois": [],
+      "imports": []
+    },
+    {
+      "module": "mixture_isotherms.langmuir.multiregion",
+      "file": "src/mixture_isotherms/langmuir/multiregion.py",
+      "documentation": "Multiregion Langmuir isotherms at one temperature.",
+      "functions": [
+        {
+          "name": "mrel",
+          "kind": "function",
+          "lines": [
+            13,
+            41
+          ],
+          "doc": "Return absolute component loadings (mol/kg) for fugacities in bar."
+        },
+        {
+          "name": "mr_msl",
+          "kind": "function",
+          "lines": [
+            44,
+            79
+          ],
+          "doc": "Bai et al. (2003), Eqs. 1–8; input K follows theta/(1-theta)**n=K*f."
+        },
+        {
+          "name": "fit_multisite_pure",
+          "kind": "function",
+          "lines": [
+            82,
+            122
+          ],
+          "doc": "Independent pure fit of (molecular capacity, K, number of sites occupied)."
+        },
+        {
+          "name": "MultiregionMSL",
+          "kind": "class",
+          "lines": [
+            126,
+            140
+          ],
+          "doc": ""
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            143,
+            164
+          ],
+          "doc": "Fit two independent pure isotherms and return their binary predictor."
+        }
+      ],
+      "source_equation_mentions": [
+        "Eqs. 1–8"
+      ],
+      "source_dois": [],
+      "imports": [
+        "mixture_isotherms.core._cohort_equations",
+        "mixture_isotherms.core._cohort_fit",
+        "mixture_isotherms.core.models"
+      ]
+    },
+    {
+      "module": "mixture_isotherms.core._cohort_equations",
+      "file": "src/mixture_isotherms/core/_cohort_equations.py",
+      "documentation": "Binary occupancy models. Inputs are component fugacities in bar and loadings in mol/kg.",
+      "functions": [
+        {
+          "name": "bet",
+          "kind": "function",
+          "lines": [
+            10,
+            16
+          ],
+          "doc": "Explicit first-layer and higher-layer model for one site type."
+        },
+        {
+          "name": "sized_langmuir",
+          "kind": "function",
+          "lines": [
+            19,
+            32
+          ],
+          "doc": "Two binary filling orders of the size-corrected extended Langmuir model."
+        },
+        {
+          "name": "levan",
+          "kind": "function",
+          "lines": [
+            35,
+            48
+          ],
+          "doc": "Two-term LeVan–Vermeulen approximation, retaining the log correction."
+        },
+        {
+          "name": "multisite_pure",
+          "kind": "function",
+          "lines": [
+            51,
+            66
+          ],
+          "doc": "Solve vacancy + a*b*f*vacancy**a = 1; adsorption = occupied sites * M/a."
+        },
+        {
+          "name": "multisite",
+          "kind": "function",
+          "lines": [
+            69,
+            79
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_Sips",
+          "kind": "class",
+          "lines": [
+            82,
+            96
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_iast_pair",
+          "kind": "function",
+          "lines": [
+            99,
+            110
+          ],
+          "doc": ""
+        },
+        {
+          "name": "evaluate",
+          "kind": "function",
+          "lines": [
+            113,
+            160
+          ],
+          "doc": "Return loadings and the relevant pure-input extrapolation flag."
+        }
+      ],
+      "source_equation_mentions": [],
+      "source_dois": [],
+      "imports": [
+        "mixture_isotherms.core.models"
+      ]
+    },
+    {
+      "module": "mixture_isotherms.core._cohort_fit",
+      "file": "src/mixture_isotherms/core/_cohort_fit.py",
+      "documentation": "Unary and constrained two-isotherm regressions for binary equilibrium models.",
+      "functions": [
+        {
+          "name": "data_key",
+          "kind": "function",
+          "lines": [
+            12,
+            27
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_unary",
+          "kind": "function",
+          "lines": [
+            30,
+            46
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_solve",
+          "kind": "function",
+          "lines": [
+            49,
+            71
+          ],
+          "doc": ""
+        },
+        {
+          "name": "free",
+          "kind": "function",
+          "lines": [
+            75,
+            113
+          ],
+          "doc": ""
+        },
+        {
+          "name": "parameters",
+          "kind": "function",
+          "lines": [
+            117,
+            170
+          ],
+          "doc": ""
+        },
+        {
+          "name": "stronger",
+          "kind": "function",
+          "lines": [
+            173,
+            176
+          ],
+          "doc": "Index of the gas with the larger Henry constant, sum of q*b over its sites."
+        },
+        {
+          "name": "place",
+          "kind": "function",
+          "lines": [
+            179,
+            193
+          ],
+          "doc": "Sites of the weaker gas: one affinity b and the total capacity of the stronger gas."
+        },
+        {
+          "name": "sequential",
+          "kind": "function",
+          "lines": [
+            196,
+            214
+          ],
+          "doc": "Sequential fit of Nguyen et al. (2022): the DSL of the stronger gas first, then one affinity of the other gas."
+        },
+        {
+          "name": "_paired",
+          "kind": "function",
+          "lines": [
+            217,
+            256
+          ],
+          "doc": ""
+        }
+      ],
+      "source_equation_mentions": [],
+      "source_dois": [],
+      "imports": [
+        "mixture_isotherms.core._cohort_equations",
+        "mixture_isotherms.core.models"
+      ]
+    },
+    {
+      "module": "mixture_isotherms.core.models",
+      "file": "src/mixture_isotherms/core/models.py",
+      "documentation": "Single-temperature binary adsorption from pure absolute isotherms.\n\nFugacity is in bar. Absolute loading and reduced spreading pressure are in\nmol/kg. These independent fits use ordinary least squares in loading. Fitting\ncontrols in the archived manuscript workflows can differ from these defaults.",
+      "functions": [
+        {
+          "name": "one_site",
+          "kind": "function",
+          "lines": [
+            35,
+            57
+          ],
+          "doc": "Equal capacities and one shape if the data show one site, else None."
+        },
+        {
+          "name": "_name",
+          "kind": "function",
+          "lines": [
+            60,
+            61
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_method",
+          "kind": "function",
+          "lines": [
+            64,
+            68
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_fugacity",
+          "kind": "function",
+          "lines": [
+            71,
+            75
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_term_loading",
+          "kind": "function",
+          "lines": [
+            78,
+            79
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_toth_spreading",
+          "kind": "function",
+          "lines": [
+            82,
+            108
+          ],
+          "doc": "Integral of the unit-capacity Toth isotherm with respect to log fugacity."
+        },
+        {
+          "name": "FittedPure",
+          "kind": "class",
+          "lines": [
+            112,
+            213
+          ],
+          "doc": "One gas at one temperature. DSL terms are sorted by decreasing affinity."
+        },
+        {
+          "name": "_initial_parameters",
+          "kind": "function",
+          "lines": [
+            216,
+            232
+          ],
+          "doc": ""
+        },
+        {
+          "name": "fit_pure",
+          "kind": "function",
+          "lines": [
+            235,
+            309
+          ],
+          "doc": "Fit a single pure isotherm at constant T using absolute-loading residuals."
+        },
+        {
+          "name": "_iast",
+          "kind": "function",
+          "lines": [
+            312,
+            373
+          ],
+          "doc": ""
+        },
+        {
+          "name": "predict",
+          "kind": "function",
+          "lines": [
+            376,
+            415
+          ],
+          "doc": "Return (q_A, q_B, extrapolated) at two ideal-gas partial pressures."
+        }
+      ],
+      "source_equation_mentions": [],
+      "source_dois": [],
+      "imports": []
+    }
+  ],
+  "tests": {
+    "test_multiregion.py": [
+      "test_training_and_extreme_input"
+    ],
+    "test_paper_benchmark.py": [
+      "test_registry_preserves_named_archive_scopes"
+    ],
+    "test_registry.py": [
+      "test_attributes_cross_the_families"
+    ]
+  },
+  "formal": {
+    "status": "pending",
+    "symbols": [],
+    "hypotheses": [],
+    "equations": [],
+    "domain": [],
+    "notes": [],
+    "properties": [
+      {
+        "id": "absent_component_limit",
+        "lean_name": "absent_component_limit",
+        "statement": "If the partial fugacity of gas j is zero, the loading of gas j is zero and the loading of gas i is its pure-component isotherm at the partial fugacity of gas i.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "component_order_invariance",
+        "lean_name": "swap_invariant",
+        "statement": "If the labels of the two gases and their parameters are exchanged, the predicted loadings are exchanged.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "identical_gases_limit",
+        "lean_name": "identical_gases",
+        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity F = f_1 + f_2, and q_i F = f_i (q_1 + q_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "nonnegative_loadings",
+        "lean_name": "loading_nonneg",
+        "statement": "The loadings are not negative at nonnegative partial fugacities in the domain of the model.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "gibbs_symmetry",
+        "lean_name": "gibbs_symmetry",
+        "statement": "At f_1, f_2 > 0, the Jacobian matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "thermodynamic_stability",
+        "lean_name": "response_psd",
+        "statement": "At f_1, f_2 > 0, the symmetric part of the Jacobian matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      }
+    ]
+  }
+}

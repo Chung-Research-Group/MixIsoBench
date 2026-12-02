@@ -1,0 +1,262 @@
+{
+  "schema_version": 1,
+  "id": "heterogeneous-ideal-adsorbed-solution-hias",
+  "name": "Heterogeneous ideal adsorbed solution (HIAS)",
+  "family": "Adsorbed solution theories",
+  "lean_module": "MixIsoBench.AdsorbedSolutionTheories.HeterogeneousIdealAdsorbedSolution",
+  "first_source": {
+    "authors": "Valenzuela, Myers, Talu & Zwiebel",
+    "year": 1988,
+    "url": "https://doi.org/10.1002/aic.690340306",
+    "role": "Heterogeneous ideal adsorbed solution"
+  },
+  "sources": [
+    "https://doi.org/10.1002/aic.690110125",
+    "https://doi.org/10.1002/aic.690340306"
+  ],
+  "ingredients": {
+    "nonideality": [
+      "none"
+    ],
+    "heterogeneity": [
+      "energy distribution"
+    ],
+    "size_effect": [
+      "none"
+    ]
+  },
+  "workflows": [
+    {
+      "id": "HIAS_binomial",
+      "number": 49,
+      "pure_input": "Binomial distribution of site energies",
+      "fit": "Truncated binomial energies with positive site correlation",
+      "site_assignment": "Positively correlated site energies",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Valenzuela, Myers, Talu & Zwiebel (1988), averaged local IAST equilibria over correlated adsorption energies. Myers & Prausnitz (1965), underlying ideal adsorbed solution theory.",
+      "ingredients": {
+        "nonideality": "none",
+        "heterogeneity": "energy distribution",
+        "size_effect": "none"
+      },
+      "modules": [
+        "mixture_isotherms.langmuir.heterogeneous"
+      ],
+      "constraints": []
+    }
+  ],
+  "implementation": [
+    {
+      "module": "mixture_isotherms.langmuir.heterogeneous",
+      "file": "src/mixture_isotherms/langmuir/heterogeneous.py",
+      "documentation": "Binary heterogeneous-surface equilibrium models at one temperature.\n\nAHEL: Kapoor, Ritter & Yang (1990), doi:10.1021/la00093a022. The analytical\nspecial case shares the uniform log-affinity half-width between components.\nHIAS: Valenzuela et al. (1988), doi:10.1002/aic.690340306, Eqs. 6–13 and\nAppendix. Our pure fits fix the binomial skew parameter at the tabulated 0.30,\nprofile the truncation index, and minimise absolute-loading squared residuals.",
+      "functions": [
+        {
+          "name": "_inputs",
+          "kind": "function",
+          "lines": [
+            22,
+            36
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_states",
+          "kind": "function",
+          "lines": [
+            39,
+            43
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_outside",
+          "kind": "function",
+          "lines": [
+            46,
+            47
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_pure_bounds",
+          "kind": "function",
+          "lines": [
+            50,
+            51
+          ],
+          "doc": ""
+        },
+        {
+          "name": "hel_patch_average",
+          "kind": "function",
+          "lines": [
+            54,
+            73
+          ],
+          "doc": "Local extended Langmuir, summed over known joint energy patches."
+        },
+        {
+          "name": "_uniform_occupancy",
+          "kind": "function",
+          "lines": [
+            76,
+            80
+          ],
+          "doc": "Mean logistic occupancy for a uniform log-affinity half-width."
+        },
+        {
+          "name": "_Predictor",
+          "kind": "class",
+          "lines": [
+            83,
+            86
+          ],
+          "doc": ""
+        },
+        {
+          "name": "AHEL",
+          "kind": "class",
+          "lines": [
+            90,
+            102
+          ],
+          "doc": ""
+        },
+        {
+          "name": "fit_ahel",
+          "kind": "function",
+          "lines": [
+            105,
+            122
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_binomial",
+          "kind": "function",
+          "lines": [
+            126,
+            131
+          ],
+          "doc": ""
+        },
+        {
+          "name": "BinomialPure",
+          "kind": "class",
+          "lines": [
+            135,
+            155
+          ],
+          "doc": ""
+        },
+        {
+          "name": "fit_binomial",
+          "kind": "function",
+          "lines": [
+            158,
+            191
+          ],
+          "doc": "Single-temperature pure fit using k=40, u=0.30 and k*=1,…,40."
+        },
+        {
+          "name": "HIAS",
+          "kind": "class",
+          "lines": [
+            194,
+            252
+          ],
+          "doc": ""
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            255,
+            261
+          ],
+          "doc": ""
+        }
+      ],
+      "source_equation_mentions": [
+        "Eqs. 6–13"
+      ],
+      "source_dois": [
+        "10.1002/aic.690340306",
+        "10.1021/la00093a022"
+      ],
+      "imports": []
+    }
+  ],
+  "tests": {
+    "test_cli.py": [
+      "test_grouped_catalog_matches_csv_and_labels_required_inputs"
+    ],
+    "test_heterogeneous.py": [
+      "test_ahel_fit",
+      "test_analytic_hel_matches_uniform_energy_integral_and_extended_langmuir",
+      "test_hias_pure_fit_and_equilibrium_response",
+      "test_published_table_a1_and_local_ias_by_independent_solver"
+    ],
+    "test_paper_benchmark.py": [
+      "test_registry_preserves_named_archive_scopes"
+    ],
+    "test_registry.py": [
+      "test_attributes_cross_the_families"
+    ]
+  },
+  "formal": {
+    "status": "pending",
+    "symbols": [],
+    "hypotheses": [],
+    "equations": [],
+    "domain": [],
+    "notes": [],
+    "properties": [
+      {
+        "id": "absent_component_limit",
+        "lean_name": "absent_component_limit",
+        "statement": "If the partial fugacity of gas j is zero, the loading of gas j is zero and the loading of gas i is its pure-component isotherm at the partial fugacity of gas i.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "component_order_invariance",
+        "lean_name": "swap_invariant",
+        "statement": "If the labels of the two gases and their parameters are exchanged, the predicted loadings are exchanged.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "identical_gases_limit",
+        "lean_name": "identical_gases",
+        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity F = f_1 + f_2, and q_i F = f_i (q_1 + q_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "nonnegative_loadings",
+        "lean_name": "loading_nonneg",
+        "statement": "The loadings are not negative at nonnegative partial fugacities in the domain of the model.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "gibbs_symmetry",
+        "lean_name": "gibbs_symmetry",
+        "statement": "At f_1, f_2 > 0, the Jacobian matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "thermodynamic_stability",
+        "lean_name": "response_psd",
+        "statement": "At f_1, f_2 > 0, the symmetric part of the Jacobian matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      }
+    ]
+  }
+}

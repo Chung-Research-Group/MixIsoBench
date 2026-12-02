@@ -1,0 +1,147 @@
+{
+  "status": "drafted",
+  "symbols": [
+    {
+      "symbol": "f_i",
+      "meaning": "partial fugacity of gas i (i = 1, 2)",
+      "unit": "bar"
+    },
+    {
+      "symbol": "q_i",
+      "meaning": "absolute loading of gas i in the binary mixture",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "q_{s,i}",
+      "meaning": "saturation capacity of gas i",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "b_i",
+      "meaning": "affinity (Langmuir constant) of gas i",
+      "unit": "1/bar"
+    },
+    {
+      "symbol": "U",
+      "meaning": "b_1 f_1 + b_2 f_2",
+      "unit": "-"
+    },
+    {
+      "symbol": "x_i",
+      "meaning": "b_i f_i / U",
+      "unit": "-"
+    },
+    {
+      "symbol": "qbar",
+      "meaning": "x_1 q_{s,1} + x_2 q_{s,2}",
+      "unit": "mol/kg"
+    }
+  ],
+  "hypotheses": [
+    "H1: Two-term expansion of IAST for Langmuir pure isotherms with unequal capacities (LeVan and Vermeulen 1981), with the logarithmic correction term retained.",
+    "All quantities are at one temperature T; T does not appear as a variable."
+  ],
+  "equations": [
+    {
+      "id": "mixture",
+      "latex": "q_i = x_i\\left[q_{s,i} \\ln(1 + U) + \\bar q\\left(\\frac{U}{1 + U} - \\ln(1 + U)\\right)\\right]"
+    }
+  ],
+  "domain": [
+    "f_i >= 0",
+    "q_{s,i} > 0",
+    "b_i > 0",
+    "U > 0 for the equation; q_1 = q_2 = 0 at f_1 = f_2 = 0"
+  ],
+  "notes": [
+    "The code uses a series in U for U < 1e-4 to avoid cancellation; the series is the same function to the order kept."
+  ],
+  "properties": [
+    {
+      "id": "absent_component_limit",
+      "status": "holds",
+      "derivation": "x_i = 1 and qbar = q_{s,i} give q_i = q_{s,i} U / (1 + U)."
+    },
+    {
+      "id": "component_order_invariance",
+      "status": "holds",
+      "derivation": "The mixture equation is unchanged when the indices 1 and 2 are exchanged together with the parameters."
+    },
+    {
+      "id": "nonnegative_loadings",
+      "status": "fails",
+      "counterexample": {
+        "workflow": "LV2",
+        "parameters": [
+          [
+            1.0,
+            1.0
+          ],
+          [
+            10.0,
+            1.0
+          ]
+        ],
+        "fugacities_bar": [
+          1.0,
+          1.0
+        ],
+        "observation": "q_1 = -0.639 mol/kg. The correction term U/(1 + U) - ln(1 + U) is negative, and its magnitude grows with U.",
+        "expected": {
+          "q": [
+            -0.63854,
+            4.30521
+          ]
+        }
+      }
+    },
+    {
+      "id": "identical_gases_limit",
+      "status": "holds",
+      "derivation": "Equal capacities give qbar = q_s and q_i = q_s b f_i / (1 + U), the extended Langmuir equation."
+    },
+    {
+      "id": "gibbs_symmetry",
+      "status": "holds",
+      "derivation": "q_i = d Phi / d ln f_i for Phi = qbar ln(1 + U), because d qbar / d ln f_i = x_i (q_{s,i} - qbar) and d U / d ln f_i = U x_i."
+    },
+    {
+      "id": "thermodynamic_stability",
+      "status": "fails",
+      "counterexample": {
+        "workflow": "LV2",
+        "parameters": [
+          [
+            1.0,
+            1.0
+          ],
+          [
+            5.0,
+            0.1
+          ]
+        ],
+        "fugacities_bar": [
+          10.0,
+          10.0
+        ],
+        "observation": "q = (0.315, 0.935) mol/kg, both positive, but det J = -0.011 (mol/kg)^2, so J has a negative eigenvalue.",
+        "expected": {
+          "q": [
+            0.31491,
+            0.93509
+          ],
+          "J": [
+            [
+              0.31053,
+              -0.51886
+            ],
+            [
+              -0.51886,
+              0.83136
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

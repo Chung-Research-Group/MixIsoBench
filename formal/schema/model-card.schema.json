@@ -1,0 +1,381 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Chung-Research-Group/MixIsoBench/formal/schema/model-card.schema.json",
+  "title": "MixIsoBench formal model card",
+  "description": "One card for each model form of the registry. tools/build_formal_cards.py writes the cards. Do not edit a card by hand: edit the registry, the code or formal/statements/<id>.json, then run the tool.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "id",
+    "name",
+    "family",
+    "lean_module",
+    "first_source",
+    "sources",
+    "ingredients",
+    "workflows",
+    "implementation",
+    "tests",
+    "formal"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Slug of the model form. The statement file has the same name."
+    },
+    "name": {
+      "type": "string",
+      "description": "model_form in src/mixture_isotherms/data/workflows.csv"
+    },
+    "family": {
+      "type": "string",
+      "description": "model_family in the workflow CSV"
+    },
+    "lean_module": {
+      "type": "string",
+      "pattern": "^MixIsoBench\\.[A-Z][A-Za-z0-9]*\\.[A-Z][A-Za-z0-9]*$",
+      "description": "Proposed Lean module name. A parenthetical acronym after a name of two or more words is dropped."
+    },
+    "first_source": {
+      "type": "object",
+      "required": [
+        "authors",
+        "year",
+        "url",
+        "role"
+      ],
+      "properties": {
+        "authors": {
+          "type": "string"
+        },
+        "year": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "url": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "All source URLs of the workflows of the model"
+    },
+    "ingredients": {
+      "type": "object",
+      "description": "Values of each ingredient over the workflows of the model",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "workflows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "pure_input",
+          "fit",
+          "site_assignment",
+          "needs_binary_calibration",
+          "needs_site_capacity",
+          "observable",
+          "provenance",
+          "ingredients",
+          "modules",
+          "constraints"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "type": "integer"
+          },
+          "pure_input": {
+            "type": "string"
+          },
+          "fit": {
+            "type": "string"
+          },
+          "site_assignment": {
+            "type": "string"
+          },
+          "needs_binary_calibration": {
+            "type": "boolean"
+          },
+          "needs_site_capacity": {
+            "type": "boolean"
+          },
+          "observable": {
+            "type": "string"
+          },
+          "provenance": {
+            "type": "string"
+          },
+          "ingredients": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "modules": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The module that owns the workflow, then every package module that the code for this workflow can reach by imports. In the owner, only the branch of its train function for this workflow counts. The list can hold modules that a given input does not call."
+          },
+          "constraints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Fit constraints of the workflow, from the statement file"
+          }
+        }
+      }
+    },
+    "implementation": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "module",
+          "file",
+          "documentation",
+          "functions",
+          "source_equation_mentions",
+          "source_dois",
+          "imports"
+        ],
+        "properties": {
+          "module": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string",
+            "description": "Path of the source file in this repository"
+          },
+          "documentation": {
+            "type": "string",
+            "description": "Module docstring as ast.get_docstring returns it"
+          },
+          "functions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "kind",
+                "lines",
+                "doc"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "function",
+                    "class"
+                  ]
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "doc": {
+                  "type": "string",
+                  "description": "First paragraph of the docstring"
+                }
+              }
+            }
+          },
+          "source_equation_mentions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Equation numbers of the source papers named in the documentation"
+          },
+          "imports": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_dois": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "DOIs named in the module and function docstrings"
+          }
+        }
+      }
+    },
+    "tests": {
+      "type": "object",
+      "description": "Test functions that name a workflow of the model (or its number after --workflow), and all test functions of a file named after a module that owns a workflow of the model",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "formal": {
+      "type": "object",
+      "required": [
+        "status",
+        "symbols",
+        "hypotheses",
+        "equations",
+        "domain",
+        "notes",
+        "properties"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "pending",
+            "drafted",
+            "formalized"
+          ]
+        },
+        "symbols": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "symbol",
+              "meaning",
+              "unit"
+            ]
+          }
+        },
+        "hypotheses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "equations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "latex"
+            ]
+          }
+        },
+        "domain": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "properties": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "lean_name",
+              "statement",
+              "status",
+              "tests_named_for_property"
+            ],
+            "properties": {
+              "id": {
+                "enum": [
+                  "absent_component_limit",
+                  "component_order_invariance",
+                  "identical_gases_limit",
+                  "nonnegative_loadings",
+                  "gibbs_symmetry",
+                  "thermodynamic_stability"
+                ]
+              },
+              "lean_name": {
+                "type": "string"
+              },
+              "statement": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "holds",
+                  "holds_if",
+                  "fails",
+                  "supported_numerically",
+                  "unchecked"
+                ]
+              },
+              "condition": {
+                "type": "string"
+              },
+              "derivation": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              },
+              "counterexample": {
+                "type": "object",
+                "required": [
+                  "workflow",
+                  "parameters",
+                  "fugacities_bar",
+                  "observation"
+                ],
+                "properties": {
+                  "expected": {
+                    "type": "object",
+                    "description": "Loadings q (mol/kg) and Jacobian matrix J that the test checks at rtol 1e-3"
+                  }
+                }
+              },
+              "tests_named_for_property": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

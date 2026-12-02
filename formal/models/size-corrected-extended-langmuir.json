@@ -1,0 +1,589 @@
+{
+  "schema_version": 1,
+  "id": "size-corrected-extended-langmuir",
+  "name": "Size-corrected extended Langmuir",
+  "family": "Size-corrected explicit forms",
+  "lean_module": "MixIsoBench.SizeCorrectedExplicitForms.SizeCorrectedExtendedLangmuir",
+  "first_source": {
+    "authors": "Van Assche et al.",
+    "year": 2018,
+    "url": "https://doi.org/10.1007/s10450-018-9962-1",
+    "role": "Size-dependent formulation"
+  },
+  "sources": [
+    "https://doi.org/10.1007/s10450-018-9962-1",
+    "https://doi.org/10.1007/s10450-024-00437-y"
+  ],
+  "ingredients": {
+    "nonideality": [
+      "none"
+    ],
+    "heterogeneity": [
+      "none"
+    ],
+    "size_effect": [
+      "capacity correction"
+    ]
+  },
+  "workflows": [
+    {
+      "id": "dsEL_P1",
+      "number": 13,
+      "pure_input": "independent Langmuir",
+      "fit": "P1 (capacity order)",
+      "site_assignment": "capacity-increasing filling order P1",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Van Assche et al. derived size-dependent extended Langmuir expressions for different orders of filling. This rule uses increasing saturation capacity.",
+      "ingredients": {
+        "nonideality": "none",
+        "heterogeneity": "none",
+        "size_effect": "capacity correction"
+      },
+      "modules": [
+        "mixture_isotherms.langmuir.cohort",
+        "mixture_isotherms.core._cohort_equations",
+        "mixture_isotherms.core._cohort_fit",
+        "mixture_isotherms.core.models"
+      ],
+      "constraints": [
+        "i is the gas with the smaller capacity"
+      ]
+    },
+    {
+      "id": "dsEL_P2",
+      "number": 14,
+      "pure_input": "independent Langmuir",
+      "fit": "P2 (reverse order)",
+      "site_assignment": "reverse capacity order P2",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Van Assche et al. derived size-dependent extended Langmuir expressions for different orders of filling. This rule uses the reverse capacity order.",
+      "ingredients": {
+        "nonideality": "none",
+        "heterogeneity": "none",
+        "size_effect": "capacity correction"
+      },
+      "modules": [
+        "mixture_isotherms.langmuir.cohort",
+        "mixture_isotherms.core._cohort_equations",
+        "mixture_isotherms.core._cohort_fit",
+        "mixture_isotherms.core.models"
+      ],
+      "constraints": [
+        "i is the gas with the larger capacity"
+      ]
+    },
+    {
+      "id": "dsEL_arithmetic",
+      "number": 15,
+      "pure_input": "independent Langmuir",
+      "fit": "Arithmetic mean",
+      "site_assignment": "fixed one-half mean of P1 and P2",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Van Assche et al. derived size-dependent extended Langmuir expressions for different orders of filling. This rule takes the arithmetic mean of the two limiting expressions.",
+      "ingredients": {
+        "nonideality": "none",
+        "heterogeneity": "none",
+        "size_effect": "capacity correction"
+      },
+      "modules": [
+        "mixture_isotherms.langmuir.cohort",
+        "mixture_isotherms.core._cohort_equations",
+        "mixture_isotherms.core._cohort_fit",
+        "mixture_isotherms.core.models"
+      ],
+      "constraints": [
+        "mean of the P1 and P2 loadings"
+      ]
+    }
+  ],
+  "implementation": [
+    {
+      "module": "mixture_isotherms.langmuir.cohort",
+      "file": "src/mixture_isotherms/langmuir/cohort.py",
+      "documentation": "Pure-data fitting and prediction for the binary occupancy and site models.",
+      "functions": [
+        {
+          "name": "TrainedModel",
+          "kind": "class",
+          "lines": [
+            24,
+            37
+          ],
+          "doc": ""
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            40,
+            53
+          ],
+          "doc": "Fit both unary isotherms at one temperature and return a callable."
+        }
+      ],
+      "source_equation_mentions": [],
+      "source_dois": [],
+      "imports": [
+        "mixture_isotherms.core._cohort_equations",
+        "mixture_isotherms.core._cohort_fit"
+      ]
+    },
+    {
+      "module": "mixture_isotherms.core._cohort_equations",
+      "file": "src/mixture_isotherms/core/_cohort_equations.py",
+      "documentation": "Binary occupancy models. Inputs are component fugacities in bar and loadings in mol/kg.",
+      "functions": [
+        {
+          "name": "bet",
+          "kind": "function",
+          "lines": [
+            10,
+            16
+          ],
+          "doc": "Explicit first-layer and higher-layer model for one site type."
+        },
+        {
+          "name": "sized_langmuir",
+          "kind": "function",
+          "lines": [
+            19,
+            32
+          ],
+          "doc": "Two binary filling orders of the size-corrected extended Langmuir model."
+        },
+        {
+          "name": "levan",
+          "kind": "function",
+          "lines": [
+            35,
+            48
+          ],
+          "doc": "Two-term LeVan–Vermeulen approximation, retaining the log correction."
+        },
+        {
+          "name": "multisite_pure",
+          "kind": "function",
+          "lines": [
+            51,
+            66
+          ],
+          "doc": "Solve vacancy + a*b*f*vacancy**a = 1; adsorption = occupied sites * M/a."
+        },
+        {
+          "name": "multisite",
+          "kind": "function",
+          "lines": [
+            69,
+            79
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_Sips",
+          "kind": "class",
+          "lines": [
+            82,
+            96
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_iast_pair",
+          "kind": "function",
+          "lines": [
+            99,
+            110
+          ],
+          "doc": ""
+        },
+        {
+          "name": "evaluate",
+          "kind": "function",
+          "lines": [
+            113,
+            160
+          ],
+          "doc": "Return loadings and the relevant pure-input extrapolation flag."
+        }
+      ],
+      "source_equation_mentions": [],
+      "source_dois": [],
+      "imports": [
+        "mixture_isotherms.core.models"
+      ]
+    },
+    {
+      "module": "mixture_isotherms.core._cohort_fit",
+      "file": "src/mixture_isotherms/core/_cohort_fit.py",
+      "documentation": "Unary and constrained two-isotherm regressions for binary equilibrium models.",
+      "functions": [
+        {
+          "name": "data_key",
+          "kind": "function",
+          "lines": [
+            12,
+            27
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_unary",
+          "kind": "function",
+          "lines": [
+            30,
+            46
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_solve",
+          "kind": "function",
+          "lines": [
+            49,
+            71
+          ],
+          "doc": ""
+        },
+        {
+          "name": "free",
+          "kind": "function",
+          "lines": [
+            75,
+            113
+          ],
+          "doc": ""
+        },
+        {
+          "name": "parameters",
+          "kind": "function",
+          "lines": [
+            117,
+            170
+          ],
+          "doc": ""
+        },
+        {
+          "name": "stronger",
+          "kind": "function",
+          "lines": [
+            173,
+            176
+          ],
+          "doc": "Index of the gas with the larger Henry constant, sum of q*b over its sites."
+        },
+        {
+          "name": "place",
+          "kind": "function",
+          "lines": [
+            179,
+            193
+          ],
+          "doc": "Sites of the weaker gas: one affinity b and the total capacity of the stronger gas."
+        },
+        {
+          "name": "sequential",
+          "kind": "function",
+          "lines": [
+            196,
+            214
+          ],
+          "doc": "Sequential fit of Nguyen et al. (2022): the DSL of the stronger gas first, then one affinity of the other gas."
+        },
+        {
+          "name": "_paired",
+          "kind": "function",
+          "lines": [
+            217,
+            256
+          ],
+          "doc": ""
+        }
+      ],
+      "source_equation_mentions": [],
+      "source_dois": [],
+      "imports": [
+        "mixture_isotherms.core._cohort_equations",
+        "mixture_isotherms.core.models"
+      ]
+    },
+    {
+      "module": "mixture_isotherms.core.models",
+      "file": "src/mixture_isotherms/core/models.py",
+      "documentation": "Single-temperature binary adsorption from pure absolute isotherms.\n\nFugacity is in bar. Absolute loading and reduced spreading pressure are in\nmol/kg. These independent fits use ordinary least squares in loading. Fitting\ncontrols in the archived manuscript workflows can differ from these defaults.",
+      "functions": [
+        {
+          "name": "one_site",
+          "kind": "function",
+          "lines": [
+            35,
+            57
+          ],
+          "doc": "Equal capacities and one shape if the data show one site, else None."
+        },
+        {
+          "name": "_name",
+          "kind": "function",
+          "lines": [
+            60,
+            61
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_method",
+          "kind": "function",
+          "lines": [
+            64,
+            68
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_fugacity",
+          "kind": "function",
+          "lines": [
+            71,
+            75
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_term_loading",
+          "kind": "function",
+          "lines": [
+            78,
+            79
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_toth_spreading",
+          "kind": "function",
+          "lines": [
+            82,
+            108
+          ],
+          "doc": "Integral of the unit-capacity Toth isotherm with respect to log fugacity."
+        },
+        {
+          "name": "FittedPure",
+          "kind": "class",
+          "lines": [
+            112,
+            213
+          ],
+          "doc": "One gas at one temperature. DSL terms are sorted by decreasing affinity."
+        },
+        {
+          "name": "_initial_parameters",
+          "kind": "function",
+          "lines": [
+            216,
+            232
+          ],
+          "doc": ""
+        },
+        {
+          "name": "fit_pure",
+          "kind": "function",
+          "lines": [
+            235,
+            309
+          ],
+          "doc": "Fit a single pure isotherm at constant T using absolute-loading residuals."
+        },
+        {
+          "name": "_iast",
+          "kind": "function",
+          "lines": [
+            312,
+            373
+          ],
+          "doc": ""
+        },
+        {
+          "name": "predict",
+          "kind": "function",
+          "lines": [
+            376,
+            415
+          ],
+          "doc": "Return (q_A, q_B, extrapolated) at two ideal-gas partial pressures."
+        }
+      ],
+      "source_equation_mentions": [],
+      "source_dois": [],
+      "imports": []
+    }
+  ],
+  "tests": {
+    "test_cohort.py": [
+      "test_alignment_changes_binary_but_preserves_unary_curves",
+      "test_classical_langmuir_limit",
+      "test_domain_and_nonphysical_states",
+      "test_fit_all_routes_on_synthetic_heterogeneous_isotherms",
+      "test_identical_sites_get_equal_capacities",
+      "test_pairing_does_not_change_the_loading_of_a_gas_with_identical_sites",
+      "test_pp_and_pn_put_the_total_capacity_on_one_site",
+      "test_recovers_the_published_parameters_and_the_ees_loadings",
+      "test_the_stronger_gas_gives_the_sites_in_either_order"
+    ],
+    "test_workbench.py": [
+      "test_measured_example_at_its_temperature",
+      "test_measured_example_runs"
+    ]
+  },
+  "formal": {
+    "status": "drafted",
+    "symbols": [
+      {
+        "symbol": "f_i",
+        "meaning": "partial fugacity of gas i (i = 1, 2)",
+        "unit": "bar"
+      },
+      {
+        "symbol": "q_i",
+        "meaning": "absolute loading of gas i in the binary mixture",
+        "unit": "mol/kg"
+      },
+      {
+        "symbol": "q_i^0(f)",
+        "meaning": "pure-component isotherm of gas i at fugacity f",
+        "unit": "mol/kg"
+      },
+      {
+        "symbol": "q_{s,i}",
+        "meaning": "saturation capacity of gas i",
+        "unit": "mol/kg"
+      },
+      {
+        "symbol": "b_i",
+        "meaning": "affinity (Langmuir constant) of gas i",
+        "unit": "1/bar"
+      },
+      {
+        "symbol": "u_i",
+        "meaning": "b_i f_i",
+        "unit": "-"
+      },
+      {
+        "symbol": "(i, j)",
+        "meaning": "filling order: in P1, i is the gas with the smaller capacity; in P2, i is the other gas",
+        "unit": "-"
+      },
+      {
+        "symbol": "r",
+        "meaning": "q_{s,j} / q_{s,i}",
+        "unit": "-"
+      },
+      {
+        "symbol": "D",
+        "meaning": "(1 + u_j)^r + u_i",
+        "unit": "-"
+      },
+      {
+        "symbol": "q^{P1}, q^{P2}",
+        "meaning": "loadings of the filling orders P1 and P2 (equation mixture_order)",
+        "unit": "mol/kg"
+      },
+      {
+        "symbol": "q^{arith}",
+        "meaning": "mean of the P1 and P2 loadings",
+        "unit": "mol/kg"
+      }
+    ],
+    "hypotheses": [
+      "H1: The pure isotherm of each gas is a Langmuir isotherm with capacity q_{s,i} and affinity b_i.",
+      "All quantities are at one temperature T; T does not appear as a variable."
+    ],
+    "equations": [
+      {
+        "id": "pure",
+        "latex": "q_i^0(f) = \\frac{q_{s,i} b_i f}{1 + b_i f}"
+      },
+      {
+        "id": "denominator",
+        "latex": "D = (1 + u_j)^{r} + u_i"
+      },
+      {
+        "id": "mixture_order",
+        "latex": "q_i = \\frac{q_{s,i} u_i}{D},\\quad q_j = \\frac{q_{s,j} u_j (1 + u_j)^{r-1}}{D}"
+      },
+      {
+        "id": "arithmetic_mean",
+        "latex": "q^{\\mathrm{arith}} = \\tfrac{1}{2}\\left(q^{P1} + q^{P2}\\right)"
+      }
+    ],
+    "domain": [
+      "f_i >= 0",
+      "q_{s,i} > 0",
+      "b_i > 0"
+    ],
+    "notes": [
+      "The equation describes gases whose capacities differ because their molecules have different sizes; equal capacities are allowed.",
+      "Tie rule: if q_{s,1} = q_{s,2}, then i = 1 in P1 (the code takes the first minimum). Then r = 1 and both orders give the extended Langmuir equation, so the rule does not change the loadings.",
+      "The potential of each order (see gibbs_symmetry) shows that the equations are thermodynamically consistent."
+    ],
+    "properties": [
+      {
+        "id": "absent_component_limit",
+        "lean_name": "absent_component_limit",
+        "statement": "If the partial fugacity of gas j is zero, the loading of gas j is zero and the loading of gas i is its pure-component isotherm at the partial fugacity of gas i.",
+        "status": "holds",
+        "derivation": "u_i = 0 gives q_j = q_{s,j} u_j (1 + u_j)^{r-1} / (1 + u_j)^r = q_{s,j} u_j / (1 + u_j); u_j = 0 gives q_i = q_{s,i} u_i / (1 + u_i).",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "component_order_invariance",
+        "lean_name": "swap_invariant",
+        "statement": "If the labels of the two gases and their parameters are exchanged, the predicted loadings are exchanged.",
+        "status": "holds",
+        "derivation": "The order picks i by capacity, not by label. At a capacity tie, r = 1 and the equation is the extended Langmuir equation, which is symmetric in the labels.",
+        "tests_named_for_property": [
+          "tests/test_cohort.py::test_the_stronger_gas_gives_the_sites_in_either_order"
+        ]
+      },
+      {
+        "id": "identical_gases_limit",
+        "lean_name": "identical_gases",
+        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity F = f_1 + f_2, and q_i F = f_i (q_1 + q_2).",
+        "status": "holds",
+        "derivation": "Equal capacities give r = 1 and the extended Langmuir equation.",
+        "tests_named_for_property": [
+          "tests/test_cohort.py::test_identical_sites_get_equal_capacities",
+          "tests/test_cohort.py::test_pairing_does_not_change_the_loading_of_a_gas_with_identical_sites"
+        ]
+      },
+      {
+        "id": "nonnegative_loadings",
+        "lean_name": "loading_nonneg",
+        "statement": "The loadings are not negative at nonnegative partial fugacities in the domain of the model.",
+        "status": "holds",
+        "derivation": "Each term is a product or quotient of nonnegative quantities in the domain.",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "gibbs_symmetry",
+        "lean_name": "gibbs_symmetry",
+        "statement": "At f_1, f_2 > 0, the Jacobian matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "status": "holds",
+        "derivation": "For each order, q_i = d Phi / d ln f_i and q_j = d Phi / d ln f_j for Phi = q_{s,i} ln((1 + u_j)^r + u_i). The arithmetic mean has the potential (Phi^{P1} + Phi^{P2}) / 2.",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "thermodynamic_stability",
+        "lean_name": "response_psd",
+        "statement": "At f_1, f_2 > 0, the symmetric part of the Jacobian matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "status": "holds",
+        "derivation": "g = r ln(1 + exp(v_j)) is convex in v_j = ln u_j, and ln(exp(g) + exp(v_i)) is a log-sum-exp of g and v_i, convex and nondecreasing in each argument, so Phi is convex in (ln f_1, ln f_2). The mean of two convex potentials is convex.",
+        "tests_named_for_property": []
+      }
+    ]
+  }
+}

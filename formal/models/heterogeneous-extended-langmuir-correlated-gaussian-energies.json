@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "id": "heterogeneous-extended-langmuir-correlated-gaussian-energies",
+  "name": "Heterogeneous extended Langmuir, correlated Gaussian energies",
+  "family": "Langmuir-type forms",
+  "lean_module": "MixIsoBench.LangmuirTypeForms.HeterogeneousExtendedLangmuirCorrelatedGaussianEnergies",
+  "first_source": {
+    "authors": "Jaroniec & Rudziński",
+    "year": 1975,
+    "url": "https://doi.org/10.1016/0039-6028(75)90093-X",
+    "role": "Integral representation of mixed-gas adsorption on heterogeneous surfaces"
+  },
+  "sources": [
+    "https://doi.org/10.1016/0039-6028(75)90093-X"
+  ],
+  "ingredients": {
+    "nonideality": [
+      "none"
+    ],
+    "heterogeneity": [
+      "energy distribution"
+    ],
+    "size_effect": [
+      "none"
+    ]
+  },
+  "workflows": [
+    {
+      "id": "JR_Gaussian_rho",
+      "number": 105,
+      "pure_input": "Langmuir with a Gaussian energy distribution",
+      "fit": "Joint Gaussian–Langmuir pure fit with one capacity; correlation from binary data",
+      "site_assignment": "Correlation coefficient rho of the two energies",
+      "needs_binary_calibration": true,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Eqs 9 and 11 of Jaroniec and Rudziński (1975) with a bivariate Gaussian energy distribution. The paper prints the total coverage; the component loadings use the same integral with the Langmuir term of each gas. rho = 1 gives matched energies, as in HEL_matched_U but with Gaussian distributions; rho = 0 gives independent energies.",
+      "ingredients": {
+        "nonideality": "none",
+        "heterogeneity": "energy distribution",
+        "size_effect": "none"
+      },
+      "modules": [
+        "mixture_isotherms.langmuir.jaroniec_rudzinski"
+      ],
+      "constraints": []
+    }
+  ],
+  "implementation": [
+    {
+      "module": "mixture_isotherms.langmuir.jaroniec_rudzinski",
+      "file": "src/mixture_isotherms/langmuir/jaroniec_rudzinski.py",
+      "documentation": "Langmuir mixture on a surface with a two-dimensional Gaussian distribution of the adsorption energies.\n\nJaroniec and Rudzinski, Surf. Sci. 52, 641 (1975), DOI 10.1016/0039-6028(75)90093-X.\n\nA patch has the energy e_1 for gas 1 and e_2 for gas 2. The local isotherm is the Langmuir equation for the\nmixture with b_i = exp(e_i / kT) / K_i (eqs 6 and 7), and the energies have the joint Gaussian distribution of\neqs 12 to 14, with the standard deviations gamma_i, the mean energies ebar_i and the correlation coefficient rho\n(eq 15). The total coverage is eq 9 (eq 11 written out):\n\n    theta_t(p_1, p_2) = double integral of (b_1 p_1 + b_2 p_2) / (1 + b_1 p_1 + b_2 p_2) chi_12(e_1, e_2) de_1 de_2\n    chi_12 = exp{-[(e*_1)**2 - 2 rho e*_1 e*_2 + (e*_2)**2] / [2 (1 - rho**2)]} / [2 pi gamma_1 gamma_2\n             (1 - rho**2)**(1/2)],   e*_i = (e_i - ebar_i) / gamma_i                                 (14)\n\nThe paper prints only the total coverage. The coverage of each gas is the same integral of its own term of the\nlocal Langmuir equation, b_i p_i / (1 + b_1 p_1 + b_2 p_2); the sum of the two is eq 9. The pure isotherm of gas\ni is eq 9 with one gas: the Langmuir isotherm averaged over a Gaussian distribution of ln b_i with the mean\nln bbar_i = ebar_i / kT - ln K_i and the standard deviation s_i = gamma_i / kT. Only bbar_i and s_i enter the\nequations; K_i and ebar_i do not separate. At low coverage the loadings are C_1 p_1 and C_2 p_2 with\nC_i = bbar_i exp(s_i**2 / 2) for any rho (eqs 21 to 23 for rho = 0).\n\nrho is not given by the pure isotherms. The paper fits rho = 0.95 to binary data (ethane and ethylene on Nuxit-AL)\nand takes rho = 0 in a second example (carbon monoxide and nitrogen on cesium iodide), where it also fits the\nmonolayer capacity to binary data. rho = 1 pairs the energies by rank (the matched-energy model of Marczewski et\nal., HEL_matched_U, with Gaussian distributions); rho = 0 makes them independent.\n\nConventions of this module that the paper does not fix:\n\n* The amount adsorbed is N_m theta_i with one monolayer capacity N_m for the two gases (the paper writes\n  N = N_m theta). The pure fit is one joint least-squares fit of N_m, bbar_1, s_1, bbar_2 and s_2 to the absolute\n  loadings of both pure isotherms at one temperature. The paper takes gamma_i and ebar_i from the method of Ross\n  and Olivier.\n* rho is fitted between -1 and 1 to the two loadings of the binary calibration states, each loading divided by\n  the root-mean-square calibration loading of its gas. If a fitted width s_i is zero, rho has no effect; the fit\n  then returns the value of smallest |rho| on its grid, zero.\n* The integrals are trapezoid sums over the standard normal variables on [-8, 8] with the step 0.05; s_i is at\n  most 20, where the error of this sum is below 1e-8.\n* Fugacity in bar replaces pressure; b is in 1/bar and the loadings are in mol/kg.",
+      "functions": [
+        {
+          "name": "_occupancy",
+          "kind": "function",
+          "lines": [
+            53,
+            56
+          ],
+          "doc": "Langmuir terms b_i p_i / (1 + sum_j b_j p_j) from ln(b_i p_i) on the last axis."
+        },
+        {
+          "name": "gaussian_langmuir",
+          "kind": "function",
+          "lines": [
+            59,
+            66
+          ],
+          "doc": "theta of one gas: the Langmuir isotherm averaged over ln b = ln bbar + s u, u standard normal."
+        },
+        {
+          "name": "mixture_coverage",
+          "kind": "function",
+          "lines": [
+            69,
+            84
+          ],
+          "doc": "theta_1 and theta_2 of the two gases from eq 9 with the distribution of eq 14."
+        },
+        {
+          "name": "GaussianLangmuirMixture",
+          "kind": "class",
+          "lines": [
+            88,
+            124
+          ],
+          "doc": "capacity N_m (mol/kg), log_affinity ln bbar_i (b in 1/bar), width s_i = gamma_i / kT, correlation rho."
+        },
+        {
+          "name": "_checked",
+          "kind": "function",
+          "lines": [
+            127,
+            136
+          ],
+          "doc": ""
+        },
+        {
+          "name": "fit_pure",
+          "kind": "function",
+          "lines": [
+            139,
+            171
+          ],
+          "doc": "Joint fit of N_m, ln bbar_i and s_i to the absolute loadings of the two pure isotherms."
+        },
+        {
+          "name": "fit_correlation",
+          "kind": "function",
+          "lines": [
+            174,
+            198
+          ],
+          "doc": "Fit rho to the two loadings of the binary calibration states."
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            201,
+            218
+          ],
+          "doc": "Fit the two pure isotherms jointly and rho to the binary calibration states (f, q), arrays (states, 2)."
+        }
+      ],
+      "source_equation_mentions": [
+        "Eq. 11",
+        "Eq. 14",
+        "Eq. 15",
+        "Eq. 9",
+        "Eqs. 12–14",
+        "Eqs. 21–23",
+        "Eqs. 6 and 7"
+      ],
+      "source_dois": [
+        "10.1016/0039-6028"
+      ],
+      "imports": []
+    }
+  ],
+  "tests": {
+    "test_jaroniec_rudzinski.py": [
+      "test_bad_input",
+      "test_component_order",
+      "test_correlation_without_effect_is_zero",
+      "test_fit_recovers_pure_parameters_and_correlation",
+      "test_henry_limit_is_equation_23_for_any_correlation",
+      "test_identical_gases_with_full_correlation",
+      "test_pure_isotherm_against_quadrature",
+      "test_pure_limits_and_continuity",
+      "test_reciprocal_loadings",
+      "test_rho_one_is_the_matched_energy_integral_and_rho_zero_the_product",
+      "test_total_coverage_is_equation_11_as_printed"
+    ],
+    "test_registry.py": [
+      "test_attributes_cross_the_families"
+    ]
+  },
+  "formal": {
+    "status": "pending",
+    "symbols": [],
+    "hypotheses": [],
+    "equations": [],
+    "domain": [],
+    "notes": [],
+    "properties": [
+      {
+        "id": "absent_component_limit",
+        "lean_name": "absent_component_limit",
+        "statement": "If the partial fugacity of gas j is zero, the loading of gas j is zero and the loading of gas i is its pure-component isotherm at the partial fugacity of gas i.",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_jaroniec_rudzinski.py::test_pure_limits_and_continuity"
+        ]
+      },
+      {
+        "id": "component_order_invariance",
+        "lean_name": "swap_invariant",
+        "statement": "If the labels of the two gases and their parameters are exchanged, the predicted loadings are exchanged.",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_jaroniec_rudzinski.py::test_component_order"
+        ]
+      },
+      {
+        "id": "identical_gases_limit",
+        "lean_name": "identical_gases",
+        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity F = f_1 + f_2, and q_i F = f_i (q_1 + q_2).",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_jaroniec_rudzinski.py::test_identical_gases_with_full_correlation"
+        ]
+      },
+      {
+        "id": "nonnegative_loadings",
+        "lean_name": "loading_nonneg",
+        "statement": "The loadings are not negative at nonnegative partial fugacities in the domain of the model.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "gibbs_symmetry",
+        "lean_name": "gibbs_symmetry",
+        "statement": "At f_1, f_2 > 0, the Jacobian matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_jaroniec_rudzinski.py::test_reciprocal_loadings"
+        ]
+      },
+      {
+        "id": "thermodynamic_stability",
+        "lean_name": "response_psd",
+        "statement": "At f_1, f_2 > 0, the symmetric part of the Jacobian matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      }
+    ]
+  }
+}

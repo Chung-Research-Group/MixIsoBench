@@ -1,0 +1,258 @@
+{
+  "schema_version": 1,
+  "id": "co-adsorption-mean-field-theory-camt",
+  "name": "Co-adsorption mean-field theory (CAMT)",
+  "family": "Lattice and exchange models",
+  "lean_module": "MixIsoBench.LatticeAndExchangeModels.CoAdsorptionMeanFieldTheory",
+  "first_source": {
+    "authors": "Kundu, Sillar & Sauer",
+    "year": 2020,
+    "url": "https://doi.org/10.1039/C9SC03008E",
+    "role": "Co-adsorption mean-field theory using geometric-mean unlike interactions"
+  },
+  "sources": [
+    "https://doi.org/10.1039/C9SC03008E"
+  ],
+  "ingredients": {
+    "nonideality": [
+      "mean-field"
+    ],
+    "heterogeneity": [
+      "none"
+    ],
+    "size_effect": [
+      "none"
+    ]
+  },
+  "workflows": [
+    {
+      "id": "CAMT_GM",
+      "number": 53,
+      "pure_input": "Co-adsorption mean-field theory",
+      "fit": "Geometric-mean interaction with specified shared site capacity",
+      "site_assignment": "Common site capacity supplied independently",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": true,
+      "observable": "loadings",
+      "provenance": "Kundu, Sillar & Sauer (2020), Eqs. 24 and 26 use pure equilibrium fits, a shared density of sites and geometric-mean unlike interactions.",
+      "ingredients": {
+        "nonideality": "mean-field",
+        "heterogeneity": "none",
+        "size_effect": "none"
+      },
+      "modules": [
+        "mixture_isotherms.adsorbed_solution.literature",
+        "mixture_isotherms.lattice.camt",
+        "mixture_isotherms.lattice.vacancy"
+      ],
+      "constraints": []
+    },
+    {
+      "id": "CAMT_AM",
+      "number": 61,
+      "pure_input": "Co-adsorption mean-field theory",
+      "fit": "Arithmetic-mean unlike interaction with specified shared site capacity",
+      "site_assignment": "Common site capacity supplied independently",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": true,
+      "observable": "loadings",
+      "provenance": "Equations 24 and 25. Keep the pure fits and shared site inventory used by the geometric-mean protocol.",
+      "ingredients": {
+        "nonideality": "mean-field",
+        "heterogeneity": "none",
+        "size_effect": "none"
+      },
+      "modules": [
+        "mixture_isotherms.adsorbed_solution.literature",
+        "mixture_isotherms.lattice.camt",
+        "mixture_isotherms.lattice.vacancy"
+      ],
+      "constraints": []
+    }
+  ],
+  "implementation": [
+    {
+      "module": "mixture_isotherms.adsorbed_solution.literature",
+      "file": "src/mixture_isotherms/adsorbed_solution/literature.py",
+      "documentation": "Published mixture adsorption models outside the original 44 workflows.",
+      "functions": [
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            8,
+            31
+          ],
+          "doc": ""
+        }
+      ],
+      "source_equation_mentions": [],
+      "source_dois": [],
+      "imports": []
+    },
+    {
+      "module": "mixture_isotherms.lattice.camt",
+      "file": "src/mixture_isotherms/lattice/camt.py",
+      "documentation": "Co-adsorption mean-field theory (CAMT) for a common lattice of sites.\n\nKundu, Sillar and Sauer, Chem. Sci. 11, 643–655 (2020),\ndoi:10.1039/C9SC03008E, Eqs. 6, 8 and 24–26. Each adsorbed molecule\noccupies one site. A site capacity is needed to convert uptake to coverage.",
+      "functions": [
+        {
+          "name": "CAMT",
+          "kind": "class",
+          "lines": [
+            17,
+            88
+          ],
+          "doc": ""
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            91,
+            116
+          ],
+          "doc": "Fit each unary Eq. 24 at one T (f in bar, q and site_capacity in mol/kg)."
+        }
+      ],
+      "source_equation_mentions": [
+        "Eq. 24",
+        "Eqs. 6, 8 and 24–26"
+      ],
+      "source_dois": [
+        "10.1039/C9SC03008E"
+      ],
+      "imports": [
+        "mixture_isotherms.lattice.vacancy"
+      ]
+    },
+    {
+      "module": "mixture_isotherms.lattice.vacancy",
+      "file": "src/mixture_isotherms/lattice/vacancy.py",
+      "documentation": "Binary vacancy solution theory at one temperature.\n\nWilson activities follow Suwanayuen & Danner (doi:10.1002/aic.690260113).\nFlory–Huggins activities follow Cochran et al. (doi:10.1002/aic.690310214).\nThe original closure averages pure capacities using vacancy-free adsorbed\nmole fractions. The shared variant (doi:10.1007/s10450-026-00678-z) jointly\nfits a common capacity to the two pure isotherms. No gas–gas interaction\nparameter is fitted. The unequal-capacity closure does not in general recover\nthe pure Henry coefficients along every dilute binary composition.",
+      "functions": [
+        {
+          "name": "_pure_correction",
+          "kind": "function",
+          "lines": [
+            24,
+            36
+          ],
+          "doc": "Activity correction to log(fH/Q) = log(theta/(1-theta)) + correction."
+        },
+        {
+          "name": "_pure_loading",
+          "kind": "function",
+          "lines": [
+            39,
+            68
+          ],
+          "doc": "Invert the unary fugacity relation on log occupied-to-vacant odds."
+        },
+        {
+          "name": "VacancyPrediction",
+          "kind": "class",
+          "lines": [
+            72,
+            168
+          ],
+          "doc": "Parameters per gas are (Q, H, Lambda_iv, Lambda_vi) or (Q, H, size)."
+        },
+        {
+          "name": "_training_data",
+          "kind": "function",
+          "lines": [
+            171,
+            182
+          ],
+          "doc": ""
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            185,
+            252
+          ],
+          "doc": "Fit both pure isotherms at one T. Every gas receives equal RMS weight."
+        }
+      ],
+      "source_equation_mentions": [],
+      "source_dois": [
+        "10.1002/aic.690260113",
+        "10.1002/aic.690310214",
+        "10.1007/s10450-026-00678-z"
+      ],
+      "imports": []
+    }
+  ],
+  "tests": {
+    "test_camt.py": [
+      "test_arithmetic_geometric_controls_share_the_unary_fit"
+    ],
+    "test_cli.py": [
+      "test_camt_requires_a_physical_capacity",
+      "test_grouped_catalog_matches_csv_and_labels_required_inputs"
+    ],
+    "test_paper_benchmark.py": [
+      "test_registry_preserves_named_archive_scopes"
+    ],
+    "test_registry.py": [
+      "test_catalogue_output_and_control"
+    ],
+    "test_web.py": [
+      "test_info_and_catalog"
+    ]
+  },
+  "formal": {
+    "status": "pending",
+    "symbols": [],
+    "hypotheses": [],
+    "equations": [],
+    "domain": [],
+    "notes": [],
+    "properties": [
+      {
+        "id": "absent_component_limit",
+        "lean_name": "absent_component_limit",
+        "statement": "If the partial fugacity of gas j is zero, the loading of gas j is zero and the loading of gas i is its pure-component isotherm at the partial fugacity of gas i.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "component_order_invariance",
+        "lean_name": "swap_invariant",
+        "statement": "If the labels of the two gases and their parameters are exchanged, the predicted loadings are exchanged.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "identical_gases_limit",
+        "lean_name": "identical_gases",
+        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity F = f_1 + f_2, and q_i F = f_i (q_1 + q_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "nonnegative_loadings",
+        "lean_name": "loading_nonneg",
+        "statement": "The loadings are not negative at nonnegative partial fugacities in the domain of the model.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "gibbs_symmetry",
+        "lean_name": "gibbs_symmetry",
+        "statement": "At f_1, f_2 > 0, the Jacobian matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "thermodynamic_stability",
+        "lean_name": "response_psd",
+        "statement": "At f_1, f_2 > 0, the symmetric part of the Jacobian matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      }
+    ]
+  }
+}

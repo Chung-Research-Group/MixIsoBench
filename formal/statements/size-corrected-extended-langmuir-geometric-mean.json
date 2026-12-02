@@ -1,0 +1,143 @@
+{
+  "status": "drafted",
+  "symbols": [
+    {
+      "symbol": "f_i",
+      "meaning": "partial fugacity of gas i (i = 1, 2)",
+      "unit": "bar"
+    },
+    {
+      "symbol": "q_i",
+      "meaning": "absolute loading of gas i in the binary mixture",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "q_{s,i}",
+      "meaning": "saturation capacity of gas i",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "b_i",
+      "meaning": "affinity (Langmuir constant) of gas i",
+      "unit": "1/bar"
+    },
+    {
+      "symbol": "q_i^{P1}, q_i^{P2}",
+      "meaning": "loading of gas i in the filling orders P1 and P2 (card size-corrected-extended-langmuir)",
+      "unit": "mol/kg"
+    }
+  ],
+  "hypotheses": [
+    "H1: The loading of each gas is the geometric mean of its loadings in the two filling orders P1 and P2 of the size-corrected extended Langmuir equation.",
+    "All quantities are at one temperature T; T does not appear as a variable."
+  ],
+  "equations": [
+    {
+      "id": "mixture",
+      "latex": "q_i = \\sqrt{q_i^{P1} q_i^{P2}}"
+    }
+  ],
+  "domain": [
+    "f_i >= 0",
+    "q_{s,i} > 0",
+    "b_i > 0"
+  ],
+  "properties": [
+    {
+      "id": "absent_component_limit",
+      "status": "holds",
+      "derivation": "Both orders give the pure Langmuir isotherm when one fugacity is zero."
+    },
+    {
+      "id": "component_order_invariance",
+      "status": "holds",
+      "derivation": "The mixture equation is unchanged when the indices 1 and 2 are exchanged together with the parameters."
+    },
+    {
+      "id": "nonnegative_loadings",
+      "status": "holds",
+      "derivation": "Each term is a product or quotient of nonnegative quantities in the domain."
+    },
+    {
+      "id": "identical_gases_limit",
+      "status": "holds",
+      "derivation": "Both orders give the extended Langmuir equation."
+    },
+    {
+      "id": "gibbs_symmetry",
+      "status": "fails",
+      "counterexample": {
+        "workflow": "dsEL_geometric",
+        "parameters": [
+          [
+            1.0,
+            1.0
+          ],
+          [
+            2.0,
+            1.0
+          ]
+        ],
+        "fugacities_bar": [
+          1.0,
+          1.0
+        ],
+        "observation": "J_12 = -0.1469 and J_21 = -0.1410 mol/kg.",
+        "expected": {
+          "q": [
+            0.24203,
+            0.81409
+          ],
+          "J": [
+            [
+              0.16985,
+              -0.14694
+            ],
+            [
+              -0.14102,
+              0.52337
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "thermodynamic_stability",
+      "status": "fails",
+      "counterexample": {
+        "workflow": "dsEL_geometric",
+        "parameters": [
+          [
+            2.0,
+            10.0
+          ],
+          [
+            10.0,
+            1.0
+          ]
+        ],
+        "fugacities_bar": [
+          100.0,
+          1.0
+        ],
+        "observation": "The symmetric part of J has the eigenvalue -0.011 at q = (1.759, 0.558) mol/kg.",
+        "expected": {
+          "q": [
+            1.75922,
+            0.55786
+          ],
+          "J": [
+            [
+              0.06343,
+              -0.24475
+            ],
+            [
+              -0.31482,
+              1.03811
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

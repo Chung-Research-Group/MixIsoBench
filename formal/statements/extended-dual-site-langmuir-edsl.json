@@ -1,0 +1,152 @@
+{
+  "status": "drafted",
+  "symbols": [
+    {
+      "symbol": "f_i",
+      "meaning": "partial fugacity of gas i (i = 1, 2)",
+      "unit": "bar"
+    },
+    {
+      "symbol": "q_i",
+      "meaning": "absolute loading of gas i in the binary mixture",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "q_i^0(f)",
+      "meaning": "pure-component isotherm of gas i at fugacity f",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "k",
+      "meaning": "site type, k in {A, B}",
+      "unit": "-"
+    },
+    {
+      "symbol": "q_{s,ik}",
+      "meaning": "capacity of gas i on site type k",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "b_{ik}",
+      "meaning": "affinity of gas i on site type k",
+      "unit": "1/bar"
+    }
+  ],
+  "hypotheses": [
+    "H1: The adsorbent has two independent site types A and B.",
+    "H2: On each site type, the extended Langmuir hypotheses hold (one molecule per site, equivalent sites, no lateral interactions).",
+    "H3: The workflow fixes which pure-component term of each gas is on which site type (aligned, crossed, EES or a sequential scheme).",
+    "All quantities are at one temperature T; T does not appear as a variable."
+  ],
+  "equations": [
+    {
+      "id": "pure",
+      "latex": "q_i^0(f) = \\sum_{k \\in \\{A,B\\}} \\frac{q_{s,ik} b_{ik} f}{1 + b_{ik} f}"
+    },
+    {
+      "id": "mixture",
+      "latex": "q_i = \\sum_{k \\in \\{A,B\\}} \\frac{q_{s,ik} b_{ik} f_i}{1 + b_{1k} f_1 + b_{2k} f_2}"
+    }
+  ],
+  "domain": [
+    "f_i >= 0",
+    "q_{s,ik} >= 0",
+    "b_{ik} >= 0"
+  ],
+  "workflow_constraints": {
+    "DSL_free_aligned": [
+      "each gas is fitted alone; the terms of each gas are sorted by decreasing affinity; site A holds the higher-affinity term of each gas"
+    ],
+    "DSL_free_crossed": [
+      "each gas is fitted alone; site A holds the higher-affinity term of gas 1 and the lower-affinity term of gas 2"
+    ],
+    "DSL_common_aligned": [
+      "q_{s,1k} = q_{s,2k} for k = A, B",
+      "b_{1A} >= b_{1B} and b_{2A} >= b_{2B}"
+    ],
+    "DSL_common_crossed": [
+      "q_{s,1k} = q_{s,2k} for k = A, B",
+      "b_{1A} >= b_{1B} and b_{2A} <= b_{2B}"
+    ],
+    "DSL_common_EES": [
+      "q_{s,1k} = q_{s,2k} for k = A, B",
+      "b_{1A} >= b_{1B}",
+      "b_{2A} = b_{2B}"
+    ],
+    "DSL_sequential_EES": [
+      "the gas with the larger Henry constant sum_k q_{s,ik} b_{ik} keeps its own fit",
+      "the other gas has one affinity on both site types and the capacities of the first gas"
+    ],
+    "DSL_sequential_PP": [
+      "the gas with the larger Henry constant keeps its own fit",
+      "the other gas has the total capacity of the first gas on the site type where the first gas has the larger affinity, and no capacity on the other site type"
+    ],
+    "DSL_sequential_PN": [
+      "the gas with the larger Henry constant keeps its own fit",
+      "the other gas has the total capacity of the first gas on the site type where the first gas has the smaller affinity, and no capacity on the other site type"
+    ]
+  },
+  "properties": [
+    {
+      "id": "absent_component_limit",
+      "status": "holds",
+      "derivation": "Set f_j = 0 in the mixture equation."
+    },
+    {
+      "id": "component_order_invariance",
+      "status": "holds",
+      "derivation": "The mixture equation is unchanged when the indices 1 and 2 are exchanged together with the parameters."
+    },
+    {
+      "id": "nonnegative_loadings",
+      "status": "holds",
+      "derivation": "Each term is a product or quotient of nonnegative quantities in the domain."
+    },
+    {
+      "id": "identical_gases_limit",
+      "status": "holds_if",
+      "condition": "q_{s,1k} = q_{s,2k} and b_{1k} = b_{2k} for each site type",
+      "derivation": "Each site type is then an extended Langmuir term of identical gases, and q_i (f_1 + f_2) = f_i (q_1 + q_2). Identical gases meet this condition with the aligned pairing of two-term fits; the sequential workflows refit the weaker gas with one Langmuir term and do not.",
+      "counterexample": {
+        "workflow": "DSL_common_crossed",
+        "parameters": [
+          [
+            1.5,
+            5.0,
+            1.5,
+            0.2
+          ],
+          [
+            1.5,
+            5.0,
+            1.5,
+            0.2
+          ]
+        ],
+        "fugacities_bar": [
+          1.0,
+          1.0
+        ],
+        "observation": "Identical gases with the crossed pairing (site capacities shared, as the workflow requires) give q_1 + q_2 = 2.516 mol/kg, but q^0(2 bar) = 1.792 mol/kg.",
+        "expected": {
+          "q": [
+            1.25806,
+            1.25806
+          ]
+        }
+      }
+    },
+    {
+      "id": "gibbs_symmetry",
+      "status": "holds_if",
+      "condition": "q_{s,1k} = q_{s,2k} for k = A, B",
+      "derivation": "J_12 - J_21 = sum_k (q_{s,2k} - q_{s,1k}) b_{1k} f_1 b_{2k} f_2 / D_k^2 with D_k = 1 + b_{1k} f_1 + b_{2k} f_2. With q_{s,1k} = q_{s,2k} = q_{s,k}, q_i = d Phi / d ln f_i for Phi = sum_k q_{s,k} ln D_k."
+    },
+    {
+      "id": "thermodynamic_stability",
+      "status": "holds_if",
+      "condition": "q_{s,1k} = q_{s,2k} for k = A, B",
+      "derivation": "J is the Hessian of a sum of two log-sum-exp functions of (ln f_1, ln f_2), which is convex."
+    }
+  ]
+}

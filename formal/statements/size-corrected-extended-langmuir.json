@@ -1,0 +1,135 @@
+{
+  "status": "drafted",
+  "symbols": [
+    {
+      "symbol": "f_i",
+      "meaning": "partial fugacity of gas i (i = 1, 2)",
+      "unit": "bar"
+    },
+    {
+      "symbol": "q_i",
+      "meaning": "absolute loading of gas i in the binary mixture",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "q_i^0(f)",
+      "meaning": "pure-component isotherm of gas i at fugacity f",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "q_{s,i}",
+      "meaning": "saturation capacity of gas i",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "b_i",
+      "meaning": "affinity (Langmuir constant) of gas i",
+      "unit": "1/bar"
+    },
+    {
+      "symbol": "u_i",
+      "meaning": "b_i f_i",
+      "unit": "-"
+    },
+    {
+      "symbol": "(i, j)",
+      "meaning": "filling order: in P1, i is the gas with the smaller capacity; in P2, i is the other gas",
+      "unit": "-"
+    },
+    {
+      "symbol": "r",
+      "meaning": "q_{s,j} / q_{s,i}",
+      "unit": "-"
+    },
+    {
+      "symbol": "D",
+      "meaning": "(1 + u_j)^r + u_i",
+      "unit": "-"
+    },
+    {
+      "symbol": "q^{P1}, q^{P2}",
+      "meaning": "loadings of the filling orders P1 and P2 (equation mixture_order)",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "q^{arith}",
+      "meaning": "mean of the P1 and P2 loadings",
+      "unit": "mol/kg"
+    }
+  ],
+  "hypotheses": [
+    "H1: The pure isotherm of each gas is a Langmuir isotherm with capacity q_{s,i} and affinity b_i.",
+    "All quantities are at one temperature T; T does not appear as a variable."
+  ],
+  "equations": [
+    {
+      "id": "pure",
+      "latex": "q_i^0(f) = \\frac{q_{s,i} b_i f}{1 + b_i f}"
+    },
+    {
+      "id": "denominator",
+      "latex": "D = (1 + u_j)^{r} + u_i"
+    },
+    {
+      "id": "mixture_order",
+      "latex": "q_i = \\frac{q_{s,i} u_i}{D},\\quad q_j = \\frac{q_{s,j} u_j (1 + u_j)^{r-1}}{D}"
+    },
+    {
+      "id": "arithmetic_mean",
+      "latex": "q^{\\mathrm{arith}} = \\tfrac{1}{2}\\left(q^{P1} + q^{P2}\\right)"
+    }
+  ],
+  "domain": [
+    "f_i >= 0",
+    "q_{s,i} > 0",
+    "b_i > 0"
+  ],
+  "notes": [
+    "The equation describes gases whose capacities differ because their molecules have different sizes; equal capacities are allowed.",
+    "Tie rule: if q_{s,1} = q_{s,2}, then i = 1 in P1 (the code takes the first minimum). Then r = 1 and both orders give the extended Langmuir equation, so the rule does not change the loadings.",
+    "The potential of each order (see gibbs_symmetry) shows that the equations are thermodynamically consistent."
+  ],
+  "workflow_constraints": {
+    "dsEL_P1": [
+      "i is the gas with the smaller capacity"
+    ],
+    "dsEL_P2": [
+      "i is the gas with the larger capacity"
+    ],
+    "dsEL_arithmetic": [
+      "mean of the P1 and P2 loadings"
+    ]
+  },
+  "properties": [
+    {
+      "id": "absent_component_limit",
+      "status": "holds",
+      "derivation": "u_i = 0 gives q_j = q_{s,j} u_j (1 + u_j)^{r-1} / (1 + u_j)^r = q_{s,j} u_j / (1 + u_j); u_j = 0 gives q_i = q_{s,i} u_i / (1 + u_i)."
+    },
+    {
+      "id": "component_order_invariance",
+      "status": "holds",
+      "derivation": "The order picks i by capacity, not by label. At a capacity tie, r = 1 and the equation is the extended Langmuir equation, which is symmetric in the labels."
+    },
+    {
+      "id": "nonnegative_loadings",
+      "status": "holds",
+      "derivation": "Each term is a product or quotient of nonnegative quantities in the domain."
+    },
+    {
+      "id": "identical_gases_limit",
+      "status": "holds",
+      "derivation": "Equal capacities give r = 1 and the extended Langmuir equation."
+    },
+    {
+      "id": "gibbs_symmetry",
+      "status": "holds",
+      "derivation": "For each order, q_i = d Phi / d ln f_i and q_j = d Phi / d ln f_j for Phi = q_{s,i} ln((1 + u_j)^r + u_i). The arithmetic mean has the potential (Phi^{P1} + Phi^{P2}) / 2."
+    },
+    {
+      "id": "thermodynamic_stability",
+      "status": "holds",
+      "derivation": "g = r ln(1 + exp(v_j)) is convex in v_j = ln u_j, and ln(exp(g) + exp(v_i)) is a log-sum-exp of g and v_i, convex and nondecreasing in each argument, so Phi is convex in (ln f_1, ln f_2). The mean of two convex potentials is convex."
+    }
+  ]
+}

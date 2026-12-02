@@ -1,0 +1,495 @@
+{
+  "schema_version": 1,
+  "id": "real-adsorbed-solution-theory-rast",
+  "name": "Real adsorbed solution theory (RAST)",
+  "family": "Adsorbed solution theories",
+  "lean_module": "MixIsoBench.AdsorbedSolutionTheories.RealAdsorbedSolutionTheory",
+  "first_source": {
+    "authors": "Gamba, Rota, Storti, Carrà & Morbidelli",
+    "year": 1989,
+    "url": "https://doi.org/10.1002/aic.690350609",
+    "role": "RAST with the Hildebrand activity model"
+  },
+  "sources": [
+    "https://doi.org/10.1002/aic.690350609"
+  ],
+  "ingredients": {
+    "nonideality": [
+      "regular solution"
+    ],
+    "heterogeneity": [
+      "none"
+    ],
+    "size_effect": [
+      "none"
+    ]
+  },
+  "workflows": [
+    {
+      "id": "RAST_Hildebrand",
+      "number": 96,
+      "pure_input": "Dual-site Langmuir",
+      "fit": "DSL and Hildebrand regular-solution model with a spreading-pressure factor",
+      "site_assignment": "Two constants of the pair, A12 and C12",
+      "needs_binary_calibration": true,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Classic RAST of Gamba et al. (1989), eqs 1 to 8. The code reproduces Table 10 with the derivative of eq 5 on the spreading-pressure factor only. With eq 8 as printed the model is not ideal at low coverage. The paper uses Langmuir or Toth pure isotherms; the dual-site Langmuir fit is a convention of this implementation.",
+      "ingredients": {
+        "nonideality": "regular solution",
+        "heterogeneity": "none",
+        "size_effect": "none"
+      },
+      "modules": [
+        "mixture_isotherms.adsorbed_solution.rast_hildebrand",
+        "mixture_isotherms.core._solution",
+        "mixture_isotherms.adsorbed_solution.activity",
+        "mixture_isotherms.core.models",
+        "mixture_isotherms.thermodynamic_langmuir._generalized_langmuir",
+        "mixture_isotherms.thermodynamic_langmuir._thermodynamic_langmuir"
+      ],
+      "constraints": []
+    }
+  ],
+  "implementation": [
+    {
+      "module": "mixture_isotherms.adsorbed_solution.rast_hildebrand",
+      "file": "src/mixture_isotherms/adsorbed_solution/rast_hildebrand.py",
+      "documentation": "Real adsorbed solution theory with the Hildebrand activity model and a spreading-pressure factor.\n\nSource: Gamba, Rota, Storti, Carra and Morbidelli, AIChE J. 35, 959 (1989), DOI 10.1002/aic.690350609.\nThe code uses the \"classic RAST\" of the paper: eqs 1 to 5 with the activity coefficients of eqs 6 to 8.\n\nEquations for two gases. f_i is the partial fugacity (bar), f_i0 the fugacity of pure gas i at the reduced\nspreading pressure psi of the mixture (mol/kg), q_i0 = q_i(f_i0) the pure loading there (mol/kg):\n\n    f_i = f_i0 gamma_i x_i                                   (eq 1)\n    psi = integral of q_i d ln f from zero to f_i0           (eq 2, the same psi for both gases)\n    x_1 + x_2 = 1                                            (eq 3)\n    Phi_i = (x_i / q_i0) / (x_1 / q_10 + x_2 / q_20)         (eq 7)\n    ln gamma_1 = (1 - exp(-C psi)) A Phi_2**2 / q_10         (eqs 6 and 8 written for two gases)\n    ln gamma_2 = (1 - exp(-C psi)) A Phi_1**2 / q_20\n    1 / q_t = x_1 / q_10 + x_2 / q_20 + sum_i x_i d(ln gamma_i)/d(psi),   q_i = x_i q_t    (eqs 4 and 5)\n\nA = A_12 (mol/kg) and C = C_12 (kg/mol) are the two constants of the pair. They are fitted to binary data.\n\nReading of eq 5. The paper does not print the derivative of ln gamma_i. Its Table 10 is reproduced to all printed\ndigits only if the derivative acts on the factor 1 - exp(-C psi) alone, with q_i0 and Phi_i held constant:\n\n    sum_i x_i d(ln gamma_i)/d(psi) = C exp(-C psi) A Phi_1 Phi_2 (x_1 / q_10 + x_2 / q_20)\n\nThis is the default here (excess_loading=\"factor\") and it is the form of the workflow. With this reading the\nloadings do not obey dq_1/dln f_2 = dq_2/dln f_1 exactly. The strict derivative at constant composition also has\nthe terms from q_i0(psi) in eqs 7 and 8. It is available as excess_loading=\"full\" and it obeys the relation.\n\nLow coverage. The model is not ideal at low coverage. For psi -> 0 the pure loadings q_i0 tend to psi, so\n(1 - exp(-C psi)) / q_i0 tends to C and ln gamma_1 tends to C A x_2**2. The mixture then has no Henry limit\nwith the Henry constants of the pure gases, unless A is zero. This follows from eq 8 as printed.\n\nConventions that the paper does not fix:\n\n* The paper uses Langmuir or Toth pure isotherms. This workflow uses the dual-site Langmuir fit of the other RAST\n  workflows of the package. The class accepts any pure isotherm object with evaluate_log.\n* The fit minimises the residuals of both loadings, each divided by its root-mean-square calibration loading.\n  The paper minimises the sum of squares of the loading residuals.\n* The solver starts from the ideal solution. It does not test for a second solution or for a split of the\n  adsorbed phase, which a large positive A can cause.",
+      "functions": [
+        {
+          "name": "HildebrandRAST",
+          "kind": "class",
+          "lines": [
+            57,
+            141
+          ],
+          "doc": "Binary RAST of Gamba et al. (1989), eqs 1 to 8. strength is A_12 (mol/kg), decay is C_12 (kg/mol)."
+        },
+        {
+          "name": "fit_model",
+          "kind": "function",
+          "lines": [
+            144,
+            177
+          ],
+          "doc": "Fit A_12 and C_12 to the two loadings of the binary calibration states at one temperature."
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            180,
+            201
+          ],
+          "doc": "Fit two dual-site Langmuir isotherms and the pair constants. Return predict(fugacities) -> (q1, q2, outside); the flag reports a pure reference fugacity outside the fitted range."
+        }
+      ],
+      "source_equation_mentions": [
+        "Eq. 1",
+        "Eq. 2",
+        "Eq. 3",
+        "Eq. 5",
+        "Eq. 7",
+        "Eq. 8",
+        "Eqs. 1–5",
+        "Eqs. 1–8",
+        "Eqs. 4 and 5",
+        "Eqs. 6 and 8",
+        "Eqs. 6–8",
+        "Eqs. 7 and 8"
+      ],
+      "source_dois": [
+        "10.1002/aic.690350609"
+      ],
+      "imports": [
+        "mixture_isotherms.core._solution",
+        "mixture_isotherms.adsorbed_solution.activity",
+        "mixture_isotherms.core.models"
+      ]
+    },
+    {
+      "module": "mixture_isotherms.core._solution",
+      "file": "src/mixture_isotherms/core/_solution.py",
+      "documentation": "Binary IAST and segregated IAST routes with analytic log-fugacity Jacobians.\n\nInputs/outputs use the caller's consistent pressure and molar-loading units.\nPure parameter conventions: L[q,b], DSL[q1,b1,q2,b2], S[q,b,s] with\n(b*f)**s, T[q,b,t]. No fitting or site-selection decision is performed here.",
+      "functions": [
+        {
+          "name": "RouteDomainError",
+          "kind": "class",
+          "lines": [
+            15,
+            16
+          ],
+          "doc": "Input or numerical state is outside the implemented route's domain."
+        },
+        {
+          "name": "_fugacity",
+          "kind": "function",
+          "lines": [
+            19,
+            23
+          ],
+          "doc": ""
+        },
+        {
+          "name": "PureIsotherm",
+          "kind": "class",
+          "lines": [
+            26,
+            103
+          ],
+          "doc": "Pure loading, d loading/d ln f, and integral(loading d ln f)."
+        },
+        {
+          "name": "IASTModel",
+          "kind": "class",
+          "lines": [
+            106,
+            174
+          ],
+          "doc": "Binary equal-spreading-pressure solution in adsorbed-logit coordinates."
+        },
+        {
+          "name": "DampedWilsonRAST",
+          "kind": "class",
+          "lines": [
+            177,
+            365
+          ],
+          "doc": "Talu/Myers (1988), Eq.23--24, with the Wilson excess Gibbs energy."
+        }
+      ],
+      "source_equation_mentions": [
+        "Eq. 23"
+      ],
+      "source_dois": [],
+      "imports": []
+    },
+    {
+      "module": "mixture_isotherms.adsorbed_solution.activity",
+      "file": "src/mixture_isotherms/adsorbed_solution/activity.py",
+      "documentation": "Binary adsorbed-solution and generalized Langmuir workflows.\n\nEach train call applies at a single temperature. Equations and DOIs are given\nin the model modules and the workflow registry. Calibration fits component\nloadings, with each component scaled by its RMS calibration loading.",
+      "functions": [
+        {
+          "name": "_best_fit",
+          "kind": "function",
+          "lines": [
+            22,
+            38
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_pure_activity",
+          "kind": "function",
+          "lines": [
+            42,
+            65
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_calibrate",
+          "kind": "function",
+          "lines": [
+            68,
+            97
+          ],
+          "doc": ""
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            100,
+            154
+          ],
+          "doc": "Fit a workflow and return a function of two component fugacities (bar)."
+        }
+      ],
+      "source_equation_mentions": [],
+      "source_dois": [],
+      "imports": [
+        "mixture_isotherms.thermodynamic_langmuir._generalized_langmuir",
+        "mixture_isotherms.core._solution",
+        "mixture_isotherms.thermodynamic_langmuir._thermodynamic_langmuir",
+        "mixture_isotherms.core.models"
+      ]
+    },
+    {
+      "module": "mixture_isotherms.core.models",
+      "file": "src/mixture_isotherms/core/models.py",
+      "documentation": "Single-temperature binary adsorption from pure absolute isotherms.\n\nFugacity is in bar. Absolute loading and reduced spreading pressure are in\nmol/kg. These independent fits use ordinary least squares in loading. Fitting\ncontrols in the archived manuscript workflows can differ from these defaults.",
+      "functions": [
+        {
+          "name": "one_site",
+          "kind": "function",
+          "lines": [
+            35,
+            57
+          ],
+          "doc": "Equal capacities and one shape if the data show one site, else None."
+        },
+        {
+          "name": "_name",
+          "kind": "function",
+          "lines": [
+            60,
+            61
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_method",
+          "kind": "function",
+          "lines": [
+            64,
+            68
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_fugacity",
+          "kind": "function",
+          "lines": [
+            71,
+            75
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_term_loading",
+          "kind": "function",
+          "lines": [
+            78,
+            79
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_toth_spreading",
+          "kind": "function",
+          "lines": [
+            82,
+            108
+          ],
+          "doc": "Integral of the unit-capacity Toth isotherm with respect to log fugacity."
+        },
+        {
+          "name": "FittedPure",
+          "kind": "class",
+          "lines": [
+            112,
+            213
+          ],
+          "doc": "One gas at one temperature. DSL terms are sorted by decreasing affinity."
+        },
+        {
+          "name": "_initial_parameters",
+          "kind": "function",
+          "lines": [
+            216,
+            232
+          ],
+          "doc": ""
+        },
+        {
+          "name": "fit_pure",
+          "kind": "function",
+          "lines": [
+            235,
+            309
+          ],
+          "doc": "Fit a single pure isotherm at constant T using absolute-loading residuals."
+        },
+        {
+          "name": "_iast",
+          "kind": "function",
+          "lines": [
+            312,
+            373
+          ],
+          "doc": ""
+        },
+        {
+          "name": "predict",
+          "kind": "function",
+          "lines": [
+            376,
+            415
+          ],
+          "doc": "Return (q_A, q_B, extrapolated) at two ideal-gas partial pressures."
+        }
+      ],
+      "source_equation_mentions": [],
+      "source_dois": [],
+      "imports": []
+    },
+    {
+      "module": "mixture_isotherms.thermodynamic_langmuir._generalized_langmuir",
+      "file": "src/mixture_isotherms/thermodynamic_langmuir/_generalized_langmuir.py",
+      "documentation": "Published Hamid et al. (2022) generalized Langmuir equations.\n\nDOI 10.1002/aic.17663, Eqs. 16, 23-26 and 29-31.  Equation 29 is\nimplemented as the sum of fractions, with j-specific denominators.  It is\nNOT replaced by a derivative of Eq. 28.  Published thermodynamic claims are\nnot assumed: unequal-area ideal limits and the multicomponent activity\nexpression require separate reciprocity checks.\n\nComponent order is adsorbate 1, adsorbate 2, phantom vacancy.  q in the\npaper denotes relative molecular area; this code calls it area_ratios so\nthat q(f) can retain the benchmark's uptake API.  Fugacity is bar and\nuptake/capacity_phi are mol/kg.  No gas EOS correction is introduced.",
+      "functions": [
+        {
+          "name": "activity_log",
+          "kind": "function",
+          "lines": [
+            24,
+            33
+          ],
+          "doc": "Eq. 29 exactly; accepts (..., n) compositions, complex steps too."
+        },
+        {
+          "name": "composition_from_logratios",
+          "kind": "function",
+          "lines": [
+            36,
+            41
+          ],
+          "doc": ""
+        },
+        {
+          "name": "pure_uptake",
+          "kind": "function",
+          "lines": [
+            44,
+            98
+          ],
+          "doc": "One gas plus vacancy, same Eq. 16/29 as the mixture solver."
+        },
+        {
+          "name": "ChenGL",
+          "kind": "class",
+          "lines": [
+            102,
+            242
+          ],
+          "doc": ""
+        }
+      ],
+      "source_equation_mentions": [
+        "Eq. 16",
+        "Eq. 28",
+        "Eq. 29",
+        "Eqs. 16, 23–26 and 29–31"
+      ],
+      "source_dois": [
+        "10.1002/aic.17663"
+      ],
+      "imports": []
+    },
+    {
+      "module": "mixture_isotherms.thermodynamic_langmuir._thermodynamic_langmuir",
+      "file": "src/mixture_isotherms/thermodynamic_langmuir/_thermodynamic_langmuir.py",
+      "documentation": "Binary adsorbed-solution activity and pure thermodynamic Langmuir equations.",
+      "functions": [
+        {
+          "name": "binary_anrtl_loggamma",
+          "kind": "function",
+          "lines": [
+            9,
+            19
+          ],
+          "doc": "Tun & Chen2020 Eqs4-5; x=[x1,x2], tau21=-tau12."
+        },
+        {
+          "name": "ThermodynamicLangmuir",
+          "kind": "class",
+          "lines": [
+            22,
+            71
+          ],
+          "doc": "Pure tL, Tun2020 Eqs10-15 / Chang2020."
+        },
+        {
+          "name": "PredictiveANRTL",
+          "kind": "class",
+          "lines": [
+            74,
+            139
+          ],
+          "doc": "Tun & Chen2020 AST-aNRTL, DOI10.1002/aic.16243 Eqs1-16."
+        }
+      ],
+      "source_equation_mentions": [
+        "Eqs. 10–15",
+        "Eqs. 1–16",
+        "Eqs. 4–5"
+      ],
+      "source_dois": [],
+      "imports": []
+    }
+  ],
+  "tests": {
+    "test_rast_hildebrand.py": [
+      "test_component_order_and_equal_gases",
+      "test_fit_recovers_the_constants_of_table_10",
+      "test_ideal_solution_for_zero_strength",
+      "test_low_coverage_limit_is_a_regular_solution_and_not_the_henry_law",
+      "test_pure_limit_of_the_mixture",
+      "test_reciprocity_holds_for_the_strict_derivative_only",
+      "test_rejects_bad_input",
+      "test_state_satisfies_the_printed_equations",
+      "test_table_10_of_the_paper",
+      "test_trained_workflow_reproduces_generated_data"
+    ]
+  },
+  "formal": {
+    "status": "pending",
+    "symbols": [],
+    "hypotheses": [],
+    "equations": [],
+    "domain": [],
+    "notes": [],
+    "properties": [
+      {
+        "id": "absent_component_limit",
+        "lean_name": "absent_component_limit",
+        "statement": "If the partial fugacity of gas j is zero, the loading of gas j is zero and the loading of gas i is its pure-component isotherm at the partial fugacity of gas i.",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_rast_hildebrand.py::test_pure_limit_of_the_mixture"
+        ]
+      },
+      {
+        "id": "component_order_invariance",
+        "lean_name": "swap_invariant",
+        "statement": "If the labels of the two gases and their parameters are exchanged, the predicted loadings are exchanged.",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_rast_hildebrand.py::test_component_order_and_equal_gases"
+        ]
+      },
+      {
+        "id": "identical_gases_limit",
+        "lean_name": "identical_gases",
+        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity F = f_1 + f_2, and q_i F = f_i (q_1 + q_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "nonnegative_loadings",
+        "lean_name": "loading_nonneg",
+        "statement": "The loadings are not negative at nonnegative partial fugacities in the domain of the model.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "gibbs_symmetry",
+        "lean_name": "gibbs_symmetry",
+        "statement": "At f_1, f_2 > 0, the Jacobian matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_rast_hildebrand.py::test_reciprocity_holds_for_the_strict_derivative_only"
+        ]
+      },
+      {
+        "id": "thermodynamic_stability",
+        "lean_name": "response_psd",
+        "statement": "At f_1, f_2 > 0, the symmetric part of the Jacobian matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      }
+    ]
+  }
+}

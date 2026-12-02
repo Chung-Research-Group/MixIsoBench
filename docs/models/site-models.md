@@ -69,5 +69,5 @@ The saved-plane [benchmark](../guides/paper-benchmark.md) reproduces the archive
 - The BET mixture equation has a pole when the sum of the higher-layer affinity times the component fugacity reaches one.
 - In a two-term pure isotherm, a good fit can leave the parameters of the individual terms poorly determined.
 - Aligned and crossed routes are predefined hypotheses. An independent mixture measurement is necessary to find which one better describes a particular adsorbent.
-- For explicit mixing rules, the extrapolation flag compares the positive component fugacities with their pure-data ranges. For IAST, it checks the hypothetical pure-component fugacities at the solution spreading pressure, for both sites when applicable. The flag does not test the stability of the response matrix or the accuracy of the prediction.
+- For explicit mixing rules, the extrapolation flag compares the positive component fugacities with their pure-data ranges. For IAST, it checks the hypothetical pure-component fugacities at the solution spreading pressure, for both sites when applicable. The flag does not test the stability of the Jacobian matrix or the accuracy of the prediction.
 - A BET pole, a negative predicted loading or a nonfinite solution raises an error.
