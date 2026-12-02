@@ -51,4 +51,4 @@ The composed workflows are not in the registry file (`workflows.csv`). The numbe
 
 ## Symmetry test
 
-Screening tests each workflow, composed or registered, for a symmetric response matrix (the Gibbs adsorption equation). The test is reported for every workflow and excludes a workflow only in the second screen. The background, the three consistency conditions and the results on three data sets are in [thermodynamic consistency of mixture models](thermodynamic-consistency.md).
+Screening tests each workflow, composed or registered, for a symmetric response matrix (the Gibbs adsorption equation). The test is reported for every workflow. It excludes a workflow only if you switch on the symmetry test. The background, the three consistency conditions and the results on three data sets are in [thermodynamic consistency of mixture models](thermodynamic-consistency.md).

@@ -60,7 +60,7 @@ print(report["representative"], report["spread_summary"])
 ## What MixIsoBench gives
 
 - **Registry of workflows.** One CSV lists the inputs, calibration, fitting choices and sources of each workflow by ID. [Model catalogue](#model-catalogue) · [Workflow CSV](src/mixture_isotherms/data/workflows.csv)
-- **Screening with the stability and symmetry tests.** Screening removes the workflows that fail at a grid state or have a negative eigenvalue of the response matrix. It gives the result of the symmetry test for each workflow. The second screen also removes the workflows that fail the symmetry test.
+- **Screening with the stability and symmetry tests.** Screening removes the workflows that fail at a grid state or have a negative eigenvalue of the response matrix. It gives the result of the symmetry test for each workflow. With the symmetry test, screening also removes the workflows that fail it.
 - **Consensus and band.** The consensus is the median over the model forms of the retained workflows. Each model form has one vote. The band is the 16th to 84th percentile of the form medians. The workbench lists the states with the largest spread as states to measure. [Views](docs/guides/workbench.md#views)
 - **Calibrated consensus.** A small number of measured binary states give a weight to each retained workflow. The calibrated consensus is the weighted geometric mean of the workflows. [Calibrated consensus](docs/guides/calibrated-consensus.md)
 - **Ranking against binary data.** The ranking compares the workflows on the binary states that all compared workflows support. It gives the MAE and MAPE of each gas and of the total loading.

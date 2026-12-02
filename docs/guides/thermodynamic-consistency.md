@@ -118,40 +118,48 @@ for row in report["table"]:
 
 ## 6. Results on three data sets
 
-Screening with and without the symmetry test was applied to CO2/N2 on structured CALF-20 at 25 °C (Nguyen et al., 2022) and on ZSM-5 at 25 °C and 45 °C (Hefti et al., 2015), with the 114 workflows of the registry. The errors are mean absolute logarithmic errors of the two loadings at the measured binary states.
+Screening with and without the symmetry test was applied to three CO2/N2 data sets: structured CALF-20 at 25 °C (Nguyen et al., 2022), and ZSM-5 at 25 °C and 45 °C (Hefti et al., 2015). The runs used these conditions:
+
+- **CALF-20 data.** The files of the [CALF-20 example](../../examples/calf20_co2_n2/README.md): the pure isotherms at 298.15 K and the seven binary states of `validation.csv`. The binary states were measured at about 22 °C at 0.97 bar. The example compares them with the 25 °C pure isotherms.
+- **ZSM-5 data.** The pure isotherms and the binary states of the supplementary tables of Hefti et al. (2015) at 298.15 K (10 binary states) and 318.15 K (13 binary states). The tables give excess loadings. They were changed to absolute loadings with eqs 4, 11 and 12 of the paper, adsorbed-phase densities of 21.76 mol/L (CO2) and 28.8 mol/L (N2), and the ideal-gas density of the bulk gas. The repository does not contain these files.
+- **Workflows.** The 89 registered workflows of the default selection: the 114 workflows except the 24 that fit binary calibration data and `gBET_VLE`, which needs dew-point data. Seven of the 89 need an input that these data sets do not give: a shared site capacity (`CAMT_AM`, `CAMT_GM`), area ratios (`Chen_gL_predictive`) or model inputs (`MSAM_Jensen`, `Nitta_heterogeneous`, `Ruthven_cage`, `Ustinov_cavity`). They give no result. The workbench does not select these seven, so its default selection has 82 workflows. The counts below are the same for both selections.
+- **Grid.** One temperature in each run. 17 total pressures, log-spaced from half the lowest to the highest pressure of the binary states: 0.485 to 0.97 bar (CALF-20), 0.6 to 10 bar (ZSM-5, 25 °C) and 0.6025 to 10.1 bar (ZSM-5, 45 °C). 15 compositions y1 from 0.05 to 0.95. As in the workbench, the grid also contains the pressures of the binary states if there are six or fewer, and their compositions if there are eight or fewer. Thus the CALF-20 grid also contains the seven compositions of the binary states, and the ZSM-5 grids contain only the 17 × 15 nodes. In the workbench, select the temperature, set **P min** and **P max** in **Grid** to these values and keep the other defaults.
+
+The errors are mean absolute logarithmic errors of the two loadings at the measured binary states: the mean over the states of (|ln(q1/q1,meas)| + |ln(q2/q2,meas)|)/2. The most accurate model is the model of the retained workflow with the smallest error.
 
 | | CALF-20, 25 °C | ZSM-5, 25 °C | ZSM-5, 45 °C |
 | --- | --- | --- | --- |
-| Retained workflows, stability test / with symmetry test | 77 / 60 | 68 / 53 | 72 / 55 |
-| Model forms, stability test / with symmetry test | 35 / 27 | 31 / 25 | 34 / 26 |
-| Selectivity band $S_{84}/S_{16}$, median | 9.95 / 8.13 | 1.49 / 1.32 | 1.57 / 1.26 |
-| Measured selectivities inside the band | 7 of 7 / 7 of 7 | 6 of 10 / 6 of 10 | 8 of 13 / 5 of 13 |
-| Error of the consensus | 0.314 / 0.268 | 0.084 / 0.085 | 0.068 / 0.067 |
-| Most accurate model | SIAST / SIAST | Double-associate / Double-associate | Competitive Toth / IAST (Dubinin–Radushkevich fits) |
+| Retained workflows, stability test / with symmetry test | 77 / 60 | 71 / 55 | 72 / 55 |
+| Workflows that the stability test retains and the symmetry test removes | 17 | 16 | 17 |
+| Model forms, stability test / with symmetry test | 35 / 27 | 33 / 26 | 34 / 26 |
+| Selectivity band $S_{84}/S_{16}$ at the binary states, median | 9.95 / 8.13 | 1.55 / 1.35 | 1.56 / 1.26 |
+| Measured selectivities inside the band | 7 of 7 / 7 of 7 | 7 of 10 / 6 of 10 | 10 of 13 / 8 of 13 |
+| Error of the consensus | 0.314 / 0.268 | 0.089 / 0.099 | 0.063 / 0.064 |
+| Most accurate model | SIAST (`SIAST_DSL_aligned` and `SIAST_DSL_crossed`, equal errors) / the same | Two-dimensional SRK equation of state (`EOS2D_SRK`) / the same | `EOS2D_SRK` / the same |
 
-Which workflows fail depends on the model and also on the fitted parameters:
+Which workflows fail the symmetry test depends on the model and also on the fitted parameters. The lists include the workflows that the stability test removes.
 
 - **Fail on all three data sets (20 workflows):** `AHEL_uniform`, `BET_free`, `DBET_free_aligned`, `DBET_free_crossed`, `DSL_free_aligned`, `DSL_free_crossed`, `DSL_sequential_PP`, `EL_free`, `Huttig_layerwise`, `Huttig_mixture`, `ICA_DA`, `Jovanovic_mixture`, `Jovanovic_multilayer`, `KidnayMyers`, `LRC_free`, `PT_DA`, `SipsHenry_dry`, `Toth_common_exponent_free_q`, `VSM_aNRTL`, `dsEL_geometric`.
-- **Fail on some data sets (3 workflows):** `DSL_sequential_PN` fails on ZSM-5 but not on CALF-20. On CALF-20 the weaker CO2 site has a very large capacity, so the N2 capacity on that site is almost equal to the CO2 capacity. `HEL_matched_U` and `Wilkins_selected` fail on CALF-20 only.
-- **Pass on all three (58 workflows):** all IAST workflows, the vacancy solution and two-dimensional equation-of-state workflows, `EL_common`, `LRC_consistent`, `Toth_consistent`, the workflows with shared site capacities (`DSL_common_*`, `DBET_common_*`, `BET_common`), `DSL_sequential_EES`, `SIAST_*`, `SEI_*`, `HIAS_*`, `MREL`, `MR_MSL`, `multisite_Langmuir`, `Jaroniec_associates`, `Ruthven_generalized`, `Osmotic_BSY`, `Nitta_mobile`, `Nakahara_HdB`, `Franses_*`, `LV2`, `aNRTL_tL_predictive`, and `dsEL_P1`, `dsEL_P2` and `dsEL_arithmetic`.
-
-Eight workflows gave no response matrix on these data, because they need an input that was not given or failed at the tested states.
+- **Fail on some data sets (3 workflows):** `DSL_sequential_PN` fails on ZSM-5 at the two temperatures but not on CALF-20. On CALF-20 the weaker CO2 site has a very large capacity, so the N2 capacity on that site is almost equal to the CO2 capacity. `HEL_matched_U` fails on CALF-20 and on ZSM-5 at 25 °C. On ZSM-5 at 45 °C its UNILAN pure fit did not converge, so it has no response matrix there. `Wilkins_selected` fails on CALF-20. On ZSM-5 it gives no value, because the site pairing needs a choice or binary calibration.
+- **Pass on all three (54 workflows):** the IAST workflows except `IAST_U`, the vacancy solution workflows (`VST_*`), `EOS2D_Eyring`, `EOS2D_PR`, `EOS2D_SRK`, `EL_common`, `LRC_consistent`, `Toth_consistent`, the workflows with shared site capacities (`DSL_common_*`, `DBET_common_*`, `BET_common`), `DSL_sequential_EES`, `SIAST_*`, `SEI_*`, `HIAS_binomial`, `MREL`, `MR_MSL`, `multisite_Langmuir`, `Jaroniec_associates`, `Ruthven_generalized`, `Osmotic_BSY`, `Nitta_mobile`, `Nakahara_HdB`, `Franses_*`, `LV2`, `aNRTL_tL_predictive`, and `dsEL_P1`, `dsEL_P2` and `dsEL_arithmetic`.
+- **No response matrix on one data set or more (12 workflows):** The seven workflows that need an input that was not given have no response matrix on any data set. `Cook_Basmadjian` uses the pure tables directly. It has no response matrix on any data set: on ZSM-5 at 25 °C it could not invert the pure isotherm, and on the other two data sets it gave no value at the tested states. `EOS2D_ZGR` and `EOS2D_vdW` have no pure fit on ZSM-5 at 25 °C, and `EOS2D_ZGR` also has none at 45 °C. The UNILAN pure fit of `HIAS_U_matched` and `IAST_U` did not converge on ZSM-5 at 45 °C. Where these four workflows have a response matrix, they pass the symmetry test.
 
 ## 7. Consistency and accuracy
 
 Consistency is a necessary property of a thermodynamic model. It is not a measure of accuracy:
 
-- IAST obeys all three conditions by construction. It assumes an ideal adsorbed solution and can still be far from the measured loadings. On CALF-20, IAST gave N2 loadings that were too low by a factor of approximately 2.
-- Some workflows that fail the symmetry test are close to the measured loadings. On ZSM-5 at 45 °C, competitive Toth with a common exponent had the smallest error of all workflows.
+- IAST obeys all three conditions by construction. It assumes an ideal adsorbed solution and can still be far from the measured loadings. On CALF-20, `IAST_DSL` gave N2 loadings that were too low by a factor of 1.3 to 2.6 at the seven binary states (median 1.9).
+- Some workflows that fail the symmetry test are close to the measured loadings. On ZSM-5 at 25 °C, `AHEL_uniform` fails the symmetry test, and only one retained workflow (`EOS2D_SRK`) had a smaller error.
 
-On CALF-20 the symmetry test moved the consensus closer to the measured loadings. On ZSM-5 it did not change the error of the consensus, and at 45 °C its narrower band contained fewer of the measured selectivities. Thus the workbench gives both results. Use the symmetry test when the model must be thermodynamically consistent, for example when a later calculation needs the spreading pressure or the free energy of the adsorbed phase. Compare the results with and without the symmetry test to see how much the inconsistent workflows change the consensus and its band.
+On CALF-20 the symmetry test moved the consensus closer to the measured loadings. On ZSM-5 at 25 °C it moved the consensus away from the measured loadings, and at 45 °C it changed the error by less than 1%. At the two ZSM-5 temperatures, its narrower band contained fewer of the measured selectivities. Thus the workbench gives both results. Use the symmetry test when the model must be thermodynamically consistent, for example when a later calculation needs the spreading pressure or the free energy of the adsorbed phase. Compare the results with and without the symmetry test to see how much the inconsistent workflows change the consensus and its band.
 
 ## 8. Limits of the tests
 
-- The tests use the grid nodes of the run. A workflow can fail between the nodes or outside the grid.
+- The tests use the grid nodes of the run. A workflow can fail between the nodes or outside the grid. Thus the counts of section 6 change with the grid. With the default pressure range of the workbench, which is the range of the pure isotherms, two counts on ZSM-5 change. At 25 °C (0.1 to 10 bar), `KidnayMyers` has no negative eigenvalue at the tested states, so the stability test retains 72 workflows. At 45 °C (0.246 to 9.9 bar), `Cook_Basmadjian` gives a response matrix at 16 tested states and fails the symmetry test there, so the symmetry test retains 54 workflows.
 - The central differences have a numerical error. A model whose capacities are almost equal can pass the symmetry test although it is not exactly symmetric.
 - The tests are for binary mixtures at one temperature. They do not test the temperature dependence, for example the consistency of the isosteric heats of the two gases.
 - A workflow that fails at the tested states gets no response matrix there. Screening then excludes it as a failure, not as an asymmetry.
+- A workflow that gives no value at the tested states also gets no response matrix, but screening does not exclude it. An example is `Cook_Basmadjian` on CALF-20: it uses the pure tables directly and gives no value outside their range.
 
 ## References
 
