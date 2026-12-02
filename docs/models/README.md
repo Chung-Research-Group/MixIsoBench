@@ -2,7 +2,7 @@
 
 Each note gives the equations, the inputs and the check against the source for one model or a group of workflows. The [workflow catalogue](../workflows.md) lists all workflows by model family and links to these notes.
 
-## Registered workflows
+## Workflows of the library
 
 | File | Content |
 | --- | --- |
@@ -24,7 +24,7 @@ Each note gives the equations, the inputs and the check against the source for o
 
 ## Specialist calculators
 
-These calculators are not workflows in the registry. Each calculator has its own inputs.
+These calculators are not workflows in the library. Each calculator has its own inputs.
 
 | File | Content |
 | --- | --- |

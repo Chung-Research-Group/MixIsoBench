@@ -1,6 +1,6 @@
 # Solvent and water vapour on activated carbon
 
-This note covers the specialist calculator `mixture_isotherms.calculators.okazaki`. It is not a workflow in the registry. It returns the solvent and water loadings for a specified capillary state. Each state needs independent values from the vapour isotherm, a liquid-phase adsorption experiment, vapour–liquid equilibrium and the applicable pore-filling branch. These measurements determine the prediction. The workbench, which fits two pure gases, cannot get them. [Original article, Eqs. 1–8](https://doi.org/10.1252/jcej.11.209)
+This note covers the specialist calculator `mixture_isotherms.calculators.okazaki`. It is not a workflow in the library. It returns the solvent and water loadings for a specified capillary state. Each state needs independent values from the vapour isotherm, a liquid-phase adsorption experiment, vapour–liquid equilibrium and the applicable pore-filling branch. These measurements determine the prediction. The workbench, which fits two pure gases, cannot get them. [Original article, Eqs. 1–8](https://doi.org/10.1252/jcej.11.209)
 
 ## Equations
 

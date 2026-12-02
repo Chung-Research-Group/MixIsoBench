@@ -32,7 +32,7 @@ The catalogue increased from 160 to 255 source records. Most of the new records 
 
 The search gave 27 workflows.
 
-- Six came from the first reading: `IAST_U` and the five [two-dimensional equations of state](../models/surface-eos.md) of Zhou et al. The surface equations of state are a new family, because the registry had no model of a mobile adsorbed phase.
+- Six came from the first reading: `IAST_U` and the five [two-dimensional equations of state](../models/surface-eos.md) of Zhou et al. The surface equations of state are a new family, because the library had no model of a mobile adsorbed phase.
 - The papers of 34 records were then read in full. They gave 21 workflows: 17 use pure isotherms only and 4 also use binary data. The [model note](../models/literature-workflows.md) lists them with the equations of each source, the check of the code and the conventions that the source does not fix. It also lists the papers that gave no workflow.
 
 These checks are open:

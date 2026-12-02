@@ -47,7 +47,7 @@ The class `Session` in `mixture_isotherms.web` is the driver of the workbench. U
 
 ## What MixIsoBench gives
 
-- **Registry of workflows.** One CSV lists the inputs, calibration, fitting choices and sources of each workflow by ID. [Model catalogue](#model-catalogue) · [Workflow CSV](src/mixture_isotherms/data/workflows.csv)
+- **Library of workflows.** One CSV lists the inputs, calibration, fitting choices and sources of each workflow by ID. [Model catalogue](#model-catalogue) · [Workflow CSV](src/mixture_isotherms/data/workflows.csv)
 - **Screening.** Screening uses the pure isotherms only. The stability test removes the workflows that fail at a grid point, give no value at any grid point or have a negative eigenvalue of the symmetric part of the Jacobian matrix. The Gibbs adsorption equation requires a symmetric Jacobian matrix. The optional symmetry test also removes the workflows that do not obey this condition. [Thermodynamic consistency](docs/guides/thermodynamic-consistency.md)
 - **Consensus and band.** The consensus is the median over the model forms of the median over the retained workflows of each form. Thus each model form has one vote. The band is the 16th to 84th percentiles of the form medians. The points to measure are the grid points with the largest spread. [Views](docs/guides/workbench.md#views)
 - **Calibrated consensus.** A small number of measured binary data points give a weight to each retained workflow. The calibrated consensus is the weighted geometric mean of the workflows. [Calibrated consensus](docs/guides/calibrated-consensus.md)
@@ -55,7 +55,7 @@ The class `Session` in `mixture_isotherms.web` is the driver of the workbench. U
 - **Composer.** The composer makes a workflow from a mixture model, a pure isotherm for each gas and a fitting procedure. In the workbench, use **Compose a workflow**. [Composed workflows](docs/guides/composer.md)
 - **Temperature fit.** The temperature fit gives the pure-component fit a temperature term. It needs pure isotherms at two temperatures or more. A workflow with a temperature term also predicts at a temperature without pure-component data. `mixisobench heat` writes the heat of adsorption of each gas. [Temperature fit](docs/guides/workbench.md#temperature-fit)
 
-Screening and the two consensus surfaces are in the workbench and in Python. The registry, the ranking, the composed workflows and the temperature fit are also on the command line.
+Screening and the two consensus surfaces are in the workbench and in Python. The library, the ranking, the composed workflows and the temperature fit are also on the command line.
 
 ## Use your own data
 
@@ -75,7 +75,7 @@ Supply two pure isotherms (`T_K`, `f_bar`, `q_mol_kg`) and a table of binary dat
 The catalogue contains **114 workflows for 64 models in eight families**. Each workflow specifies its pure inputs, mixture model and any independent measurements it requires. [Workflows and original papers](docs/workflows.md)
 
 <!-- model-index:start -->
-![Eight approaches to mixture adsorption, in the order of the first registered model: competition for sites (1931), adsorbed solutions (1965), pure-gas pressures at equal uptake (1965), lattice occupancy (1973), successive layers (1978), unequal molecular footprints (1981), a mobile two-dimensional fluid (1986) and local composition (2022).](docs/assets/model-families.svg)
+![Eight approaches to mixture adsorption, in the order of the earliest model of the library: competition for sites (1931), adsorbed solutions (1965), pure-gas pressures at equal uptake (1965), lattice occupancy (1973), successive layers (1978), unequal molecular footprints (1981), a mobile two-dimensional fluid (1986) and local composition (2022).](docs/assets/model-families.svg)
 
 | Family | First model | Mixture equilibrium from | Models | Workflows | Examples |
 | --- | --- | --- | ---: | ---: | --- |

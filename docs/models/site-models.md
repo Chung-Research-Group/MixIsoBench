@@ -4,7 +4,7 @@ This note covers the 30 workflows of `mixture_isotherms.langmuir.cohort`: `EL_fr
 
 ## Equations
 
-The [workflow registry](../../src/mixture_isotherms/data/workflows.csv) and the [catalogue](../workflows.md) give the equation source of each workflow. The table gives what each group fits or pairs.
+The [workflow table of the library](../../src/mixture_isotherms/data/workflows.csv) and the [catalogue](../workflows.md) give the equation source of each workflow. The table gives what each group fits or pairs.
 
 | Workflows | What is fitted or paired |
 | --- | --- |

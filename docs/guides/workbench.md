@@ -83,7 +83,7 @@ A greyed workflow does not have all its inputs. The list names the missing input
 | *areas* | Two area ratios, for the Chen generalized Langmuir workflows. R1 is the surface area that one adsorbed molecule of gas 1 covers, divided by the area of one vacant site. R2 is the same for gas 2. The page has no values for a gas. Use 1 and 1 for molecules that cover one site each. |
 | *CLI* | An input that the page does not take. Use the command line tool. |
 
-**Compose a workflow.** Below the list, **Compose a workflow** makes a workflow from three parts: a mixture model, a pure isotherm for each gas and a fitting procedure. Select **Add and select**. If the combination is a registered workflow, the page selects that workflow. Otherwise the new workflow goes into the list under **Composed workflows**. Its ID starts with `C-`. [Mixture models, parts and IDs](composer.md)
+**Compose a workflow.** Below the list, **Compose a workflow** makes a workflow from three parts: a mixture model, a pure isotherm for each gas and a fitting procedure. Select **Add and select**. If the combination is a workflow of the library, the page selects that workflow. Otherwise the new workflow goes into the list under **Composed workflows**. Its ID starts with `C-`. [Mixture models, parts and IDs](composer.md)
 
 **Wilkins DSBET.** Select workflow 67 in Data to calculate the two mixture loadings. If a site pairing is unresolved, inspect the candidate predictions and their range. To use your own pure-fit assessment or coadsorption evidence, select **Wilkins fit and pairing options** in Data. A dialog opens. Record the assessment for the relevant temperature and select **Use in mixture predictions**. [Workflow and F-200 example](../models/wilkins.md)
 

@@ -12,7 +12,7 @@ REGISTRY = ROOT / "src/mixture_isotherms/data/workflows.csv"
 README = ROOT / "README.md"
 GUIDE = ROOT / "docs/workflows.md"
 FAMILY_FIGURE_ALT = (
-    "Eight approaches to mixture adsorption, in the order of the first registered model: competition for "
+    "Eight approaches to mixture adsorption, in the order of the earliest model of the library: competition for "
     "sites (1931), adsorbed solutions (1965), pure-gas pressures at equal uptake (1965), lattice occupancy "
     "(1973), successive layers (1978), unequal molecular footprints (1981), a mobile two-dimensional fluid "
     "(1986) and local composition (2022)."
@@ -45,7 +45,7 @@ DISPLAY = {
 }
 
 # For each family: the framework that builds the mixture equilibrium, and examples for the README.
-# The families in the order of registry.FAMILIES: the order of the earliest registered model.
+# The families in the order of registry.FAMILIES: the order of the earliest model of the library.
 FAMILY_NOTES = {
     "Langmuir-type forms": ("an explicit equation for competition on sites",
                            "Extended Langmuir, competitive Toth, dual-site Langmuir"),
@@ -65,8 +65,8 @@ FAMILY_NOTES = {
                                      "Generalized Langmuir"),
 }
 
-# The rule for the families and the meaning of the three attribute columns of the registry.
-CLASSIFICATION = """A family is the framework that builds the mixture equilibrium: {frameworks}. A variant stays in the family of its parent equation. Three physical effects occur in more than one family. The registry gives them as attributes; see [Attributes across families](#attributes-across-families)."""
+# The rule for the families and the meaning of the three attribute columns of the library.
+CLASSIFICATION = """A family is the framework that builds the mixture equilibrium: {frameworks}. A variant stays in the family of its parent equation. Three physical effects occur in more than one family. The library gives them as attributes; see [Attributes across families](#attributes-across-families)."""
 
 ATTRIBUTE_LABELS = {"nonideality": "non-ideal mixing", "heterogeneity": "surface heterogeneity", "size_effect": "a size effect"}
 ATTRIBUTE_NOTES = {
@@ -94,7 +94,7 @@ Sochard's NRTL and UNIQUAC fits use ordinary, composition-dependent activities a
 
 For generalized BET supply `--gbet-input` with the temperature-specific first-layer parameters and dew points at the evaluated gas compositions. For `RAST_DSL_SPD_aNRTL` supply the independent reference vacancy capacity using `--vacancy-capacity` (mol/kg). ABC and damped van Laar use binary calibration at the evaluation temperature. [Literature survey](literature/README.md)
 
-Supply two pure isotherms at one temperature, component fugacities in bar and absolute loadings in mol/kg. RAST and calibrated generalized Langmuir also need separate binary data. Both generalized Langmuir variants require molecular area ratios, and CAMT needs the shared site capacity. The [CSV registry](../src/mixture_isotherms/data/workflows.csv) lists inputs, calibration, fitting choices and sources by ID.
+Supply two pure isotherms at one temperature, component fugacities in bar and absolute loadings in mol/kg. RAST and calibrated generalized Langmuir also need separate binary data. Both generalized Langmuir variants require molecular area ratios, and CAMT needs the shared site capacity. The [workflow table](../src/mixture_isotherms/data/workflows.csv) lists inputs, calibration, fitting choices and sources by ID.
 
 Use `mixisobench workflows --format grouped` to browse the families or `mixisobench predict --workflow all` to select all numbered workflows. [Examples](../examples/synthetic/README.md) · [Saved paper benchmarks](guides/paper-benchmark.md)
 
@@ -136,7 +136,7 @@ def render():
     missing = set(lane_models) ^ set(FAMILY_NOTES)
     if missing:
         raise SystemExit(f"FAMILY_NOTES does not match the families of the registry: {sorted(missing)}")
-    # The families in the order of the registry: the order of the earliest registered model.
+    # The families in the order of the library: the order of the earliest model of the library.
     lane_models = {lane: lane_models[lane] for lane in FAMILY_NOTES}
     first = {lane: min((int(g[2]), FIRST_MONTH.get(g[3], 13), short_authors(g[1])) for g in groups)[::2]
              for lane, groups in lane_models.items()}

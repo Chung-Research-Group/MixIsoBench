@@ -168,7 +168,7 @@ export function Switch({ id, label, checked, onChange, disabled }) {
   );
 }
 
-// The name of a model as a link to the paper that first gave the model. ``origin`` comes from the workflow registry.
+// The name of a model as a link to the paper that first gave the model. ``origin`` comes from the workflow table of the library.
 export function ModelLink({ origin, children, label }) {
   if (!origin || !origin.url) return children || null;
   const who = [origin.authors, origin.year ? `(${origin.year})` : ""].filter(Boolean).join(" ");

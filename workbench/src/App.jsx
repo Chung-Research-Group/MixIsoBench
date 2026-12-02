@@ -252,7 +252,7 @@ export default function App({ config }) {
     engine.current.call("composer_options", {}).then(setComposerOptions).catch(() => setComposerOptions(null));
   }, [runtime.ready, composerOptions]);
 
-  // Make a composed workflow, add it to the list and select it. A registered combination selects that workflow.
+  // Make a composed workflow, add it to the list and select it. A combination that is a workflow of the library selects that workflow.
   const compose = async (parts) => {
     const entry = await engine.current.call("compose", parts);
     setSession((s) => (s && !s.catalog.some((c) => c.workflow === entry.workflow) ? { ...s, catalog: [...s.catalog, entry] } : s));
