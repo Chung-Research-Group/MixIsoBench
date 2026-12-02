@@ -1,6 +1,6 @@
 import { Sheet } from "../../shared/ui.jsx";
 
-// An explanation of the three thermodynamic consistency conditions and of the tests of the screen.
+// An explanation of the three thermodynamic consistency conditions and of the tests of screening.
 // The full text is docs/guides/thermodynamic-consistency.md in the repository.
 
 const I = ({ children }) => <i className="math-it">{children}</i>;
@@ -19,7 +19,7 @@ export default function ConsistencySheet({ repository, onClose }) {
     <Sheet id="consistency-guide" title="Thermodynamic consistency" onClose={onClose}>
       <div className="guide">
         <p className="help-intro">
-          A mixture model gives two loadings, {q(1)}({f(1)}, {f(2)}) and {q(2)}({f(1)}, {f(2)}). Thermodynamics sets conditions that every equilibrium model must obey. The conditions need no mixture data, so the screen can test them with the pure isotherms only.
+          A mixture model gives two loadings, {q(1)}({f(1)}, {f(2)}) and {q(2)}({f(1)}, {f(2)}). Thermodynamics sets conditions that every equilibrium model must obey. The conditions need no mixture data, so screening can test them with the pure isotherms only.
         </p>
 
         <section className="help-group">
@@ -38,19 +38,19 @@ export default function ConsistencySheet({ repository, onClose }) {
         <section className="help-group">
           <h3>1. Pure-component limits</h3>
           <p>
-            If gas 2 is absent, {q(2)} = 0 and {q(1)} is the pure isotherm of gas 1. The test suite checks this for each workflow. The Screen view gives the pure-fit NRMSE: the workflow at <I>y</I><sub>1</sub> = 0 and 1 against the pure data.
+            If gas 2 is absent, {q(2)} = 0 and {q(1)} is the pure isotherm of gas 1. The test suite checks this for each workflow. The Screening view gives the pure-fit NRMSE: the workflow at <I>y</I><sub>1</sub> = 0 and 1 against the pure-component data.
           </p>
         </section>
 
         <section className="help-group">
-          <h3>2. A symmetric response matrix</h3>
-          <p>The response matrix tells how the loadings change when the fugacities change:</p>
+          <h3>2. A symmetric Jacobian matrix</h3>
+          <p>The Jacobian matrix tells how the loadings change when the fugacities change:</p>
           <Eq>{J("ij")} = ∂<I>q</I><sub><I>i</I></sub>/∂&thinsp;ln&nbsp;<I>f</I><sub><I>j</I></sub></Eq>
           <p>
             Each element is a second derivative of {psi}, and the order of two derivatives does not change the result. Thus {J(12)} = {J(21)}: when the fugacity of gas 2 increases by a small fraction, {q(1)} changes by the same amount as {q(2)} changes when the fugacity of gas 1 increases by the same fraction.
           </p>
           <p>
-            <b>Example.</b> The extended Langmuir model, {q(1)} = <I>q</I><sub>s,1</sub><I>b</I><sub>1</sub>{f(1)}/(1 + <I>b</I><sub>1</sub>{f(1)} + <I>b</I><sub>2</sub>{f(2)}) and the same for gas 2, gives {J(12)}/{J(21)} = <I>q</I><sub>s,1</sub>/<I>q</I><sub>s,2</sub>. It is symmetric only if the two gases have the same capacity. <code>EL_free</code> fits each gas alone and gets two capacities; <code>EL_common</code> fits one capacity. For the competitive Sips form the condition is <I>q</I><sub>s,1</sub>/<I>n</I><sub>1</sub> = <I>q</I><sub>s,2</sub>/<I>n</I><sub>2</sub>, the fit <i>consistent</i> of the composer.
+            <b>Example.</b> The extended Langmuir model, {q(1)} = <I>q</I><sub>s,1</sub><I>b</I><sub>1</sub>{f(1)}/(1 + <I>b</I><sub>1</sub>{f(1)} + <I>b</I><sub>2</sub>{f(2)}) and the same for gas 2, gives {J(12)}/{J(21)} = <I>q</I><sub>s,1</sub>/<I>q</I><sub>s,2</sub>. It is symmetric only if the two gases have the same capacity. <code>EL_free</code> fits each gas alone and gets two capacities. <code>EL_common</code> fits one capacity. For the competitive Sips form the condition is <I>q</I><sub>s,1</sub>/<I>n</I><sub>1</sub> = <I>q</I><sub>s,2</sub>/<I>n</I><sub>2</sub>, the fitting procedure <i>consistent</i> of the composer.
           </p>
           <p>
             If {J(12)} ≠ {J(21)}, no function {psi} gives the two loadings, and the spreading pressure of a mixture depends on the path to the state. For the extended Langmuir model with <I>b</I><sub>1</sub> = <I>b</I><sub>2</sub> = 1&nbsp;bar⁻¹, <I>q</I><sub>s,1</sub> = 2 and <I>q</I><sub>s,2</sub> = 1&nbsp;mol/kg, the integral of d{psi} to {f(1)} = {f(2)} = 1&nbsp;bar gives 1.792&nbsp;mol/kg if {f(1)} increases first and 1.504&nbsp;mol/kg if {f(2)} increases first.
@@ -65,32 +65,32 @@ export default function ConsistencySheet({ repository, onClose }) {
         </section>
 
         <section className="help-group">
-          <h3>The tests of the screen</h3>
+          <h3>The tests of screening</h3>
           <dl className="defs">
             <div>
-              <dt>Negative eigenvalue (always on)</dt>
-              <dd>The smallest eigenvalue of (<I>J</I> + <I>J</I><sup>T</sup>)/2 is less than −10⁻⁴ of the largest |{J("ij")}| at a tested state. The workflow is excluded.</dd>
+              <dt>Stability test (always on)</dt>
+              <dd>The calculation fails at a grid point, or the smallest eigenvalue of (<I>J</I> + <I>J</I><sup>T</sup>)/2 is less than −10⁻⁴ of the largest |{J("ij")}| at a tested grid point. The workflow is excluded.</dd>
             </div>
             <div>
-              <dt>Not symmetric (off by default)</dt>
+              <dt>Symmetry test (off by default)</dt>
               <dd>
-                <I>D</I> = |{J(12)} − {J(21)}| / max |{J("ij")}| is more than 10⁻³ at a tested state. The <b>Not symmetric</b> column (All columns) counts these states. With <b>Exclude if the response matrix is not symmetric</b> in Limits, the workflow is excluded: this is the second screen. The eigenvalue test uses only the symmetric part of <I>J</I>, so it does not find this.
+                <I>D</I> = |{J(12)} − {J(21)}| / max |{J("ij")}| is more than 10⁻³ at a tested grid point. The <b>Not symmetric</b> column (All columns) counts these grid points. With <b>Exclude if the Jacobian matrix is not symmetric</b> in Limits, the workflow is excluded. The stability test uses only the symmetric part of <I>J</I>, so it does not find this.
               </dd>
             </div>
             <div>
               <dt>Pure-fit NRMSE (off by default)</dt>
-              <dd>The limit in Limits excludes a workflow whose pure-component limit is far from the pure data.</dd>
+              <dd>The limit in Limits excludes a workflow whose pure-component limit is far from the pure-component data.</dd>
             </div>
           </dl>
           <p>
-            The page calculates <I>J</I> by central differences, with a step of ±0.001 in ln&nbsp;<I>f</I>, at every second node of the grid. On the CALF-20 example the symmetric workflows give <I>D</I> &lt; 10⁻⁷ and the others <I>D</I> &gt; 10⁻². A workflow can still fail between the nodes or outside the grid.
+            The page calculates <I>J</I> by central differences, with a step of ±0.001 in ln&nbsp;<I>f</I>, at every second grid point. On the CALF-20 example the symmetric workflows give <I>D</I> &lt; 10⁻⁷ and the others <I>D</I> &gt; 10⁻². A workflow can still fail between the grid points or outside the grid.
           </p>
         </section>
 
         <section className="help-group">
           <h3>Consistency is not accuracy</h3>
           <p>
-            IAST obeys all three conditions and can still be far from measured loadings: on CALF-20 it gave N<sub>2</sub> loadings too low by a factor of approximately 2. Some workflows that fail the symmetry test are close to the measured loadings: on ZSM-5 at 45&nbsp;°C, competitive Toth with a common exponent had the smallest error. On these CO<sub>2</sub>/N<sub>2</sub> data the second screen narrowed the selectivity band and moved the CALF-20 consensus closer to the measurements, but did not change the ZSM-5 consensus. Compare the two screens to see how much the inconsistent workflows change your result.
+            IAST obeys all three conditions and can still be far from measured loadings: on CALF-20 it gave N<sub>2</sub> loadings too low by a factor of approximately 2. Some workflows that fail the symmetry test are close to the measured loadings. Use the symmetry test when a later calculation needs the spreading pressure or the free energy of the adsorbed phase. Compare the results with and without the symmetry test to see how much the inconsistent workflows change your result.
           </p>
         </section>
 

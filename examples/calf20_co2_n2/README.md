@@ -1,6 +1,6 @@
 # CALF-20: CO₂ and N₂, measured data
 
-These tables contain measured adsorption data of CO₂ and N₂ on structured CALF-20: pure isotherms at 25 to 100 °C and seven binary states from column breakthrough.
+These tables contain measured adsorption data of CO₂ and N₂ on structured CALF-20: pure isotherms at 25 to 100 °C and seven binary data points from column breakthrough.
 
 ## Source
 
@@ -16,8 +16,8 @@ Component 1 is CO₂ and component 2 is N₂. The adsorbent is structured CALF-2
 | --- | --- | --- |
 | `pure_1.csv` | CO₂, volumetric, 25, 30, 40, 50, 60, 80 and 100 °C, to 1.14 bar, 468 points | Fig.2b, Fig.2c |
 | `pure_2.csv` | N₂, volumetric, 25, 30, 40, 60 and 80 °C, to 1.14 bar, 128 points | Fig.2a, Fig.2c |
-| `validation.csv` | Seven binary states at 0.97 bar with the loadings of the two gases, from column breakthrough | Fig.7 |
-| `validation_22C.csv` | The same states at their measured temperature, 295.15 K | Fig.7 |
+| `validation.csv` | Seven binary data points at 0.97 bar with the loadings of the two gases, from column breakthrough | Fig.7 |
+| `validation_22C.csv` | The same data points at their measured temperature, 295.15 K | Fig.7 |
 | `pure_1_gravimetric.csv` | CO₂, gravimetric, 30, 40, 60, 80 and 100 °C, to 6 bar, 80 points | Fig.2b |
 | `pure_2_gravimetric.csv` | N₂, gravimetric, 30, 50, 60, 80 and 100 °C, to 6 bar, 80 points | Fig.2a |
 | `from_supplementary.py` | The script that writes the six tables from `mmc2.xlsx` | |
@@ -25,7 +25,7 @@ Component 1 is CO₂ and component 2 is N₂. The adsorbent is structured CALF-2
 | Table | Columns and units |
 | --- | --- |
 | Pure isotherms | `material`, `component`, `T_K` (K), `f_bar` (fugacity, bar), `q_mol_kg` (absolute loading, mol/kg) |
-| Binary states | `material`, `component_1`, `component_2`, `state_id`, `T_K` (K), `P_bar_abs` (absolute total pressure, bar), `y1` (gas-phase mole fraction of CO₂), `q1_ref_mol_kg` and `q2_ref_mol_kg` (absolute loadings, mol/kg) |
+| Binary data | `material`, `component_1`, `component_2`, `state_id`, `T_K` (K), `P_bar_abs` (absolute total pressure, bar), `y1` (gas-phase mole fraction of CO₂), `q1_ref_mol_kg` and `q2_ref_mol_kg` (absolute loadings, mol/kg) |
 
 The two gases share the temperatures 298.15, 303.15, 313.15, 333.15 and 353.15 K in the volumetric tables. The workbench examples use `pure_1.csv`, `pure_2.csv`, and `validation.csv` or `validation_22C.csv`.
 
@@ -44,7 +44,7 @@ From the repository root:
 mixisobench predict --pure-1 examples/calf20_co2_n2/pure_1.csv --pure-2 examples/calf20_co2_n2/pure_2.csv --states examples/calf20_co2_n2/validation.csv --output predictions.csv --summary scores.csv --comparison common_scores.csv
 ```
 
-The workflows of the ideal adsorbed solution theory get the status `extrapolated` at all seven states. CO₂ has a much larger spreading pressure than N₂ at these states. The theory then needs the pure N₂ isotherm at pressures far above the measured range. The command writes these predictions, and the common scores table excludes them.
+The workflows of the ideal adsorbed solution theory get the status `extrapolated` at all seven data points. CO₂ has a much larger spreading pressure than N₂ at these data points. The theory then needs the pure N₂ isotherm at pressures far above the measured range. The command writes these predictions, and the common scores table excludes them.
 
 To write the tables again from the supplementary workbook (the script needs openpyxl):
 
@@ -52,13 +52,13 @@ To write the tables again from the supplementary workbook (the script needs open
 python examples/calf20_co2_n2/from_supplementary.py mmc2.xlsx [output folder]
 ```
 
-In the browser workbench, select **CALF-20: CO2 and N2 (measured)** or **CALF-20: CO2 and N2, states at 22 °C (measured)** and **Load example**.
+In the browser workbench, select **CALF-20: CO2 and N2 (measured)** or **CALF-20: CO2 and N2, binary data at 22 °C (measured)** and **Load example**.
 
 ## Notes
 
-### Temperature of the binary states
+### Temperature of the binary data points
 
-The source gives 22 °C for the breakthrough experiments. It has no pure isotherm at 22 °C. MixIsoBench needs pure isotherms at the temperature of each state. Thus `validation.csv` has the temperature of the nearest pure isotherms, 298.15 K.
+The source gives 22 °C for the breakthrough experiments. It has no pure isotherm at 22 °C. MixIsoBench needs pure isotherms at the temperature of each data point. Thus `validation.csv` has the temperature of the nearest pure isotherms, 298.15 K.
 
 This table shows the size of the difference. It compares the single-component breakthrough loadings of the source (22 °C) with its volumetric isotherms.
 
@@ -69,7 +69,7 @@ This table shows the size of the difference. It compares the single-component br
 
 The two methods agree to approximately 3% for CO₂ and 10% for N₂. The effect of 3 K is of the same size. Do not use these data to separate workflows whose errors differ by less than these values. The N₂ loadings come from desorption experiments and have the larger uncertainty.
 
-`validation_22C.csv` has the states at 295.15 K. Use it with a pure fit that has a temperature term. With the heat fit (`--temperature-fit heat`, or the switch **Temperature fit** in the workbench), each workflow gives predictions. With the site energies (`--temperature-fit sites`, or **Site energies**), only the 21 workflows with a Langmuir or dual-site Langmuir pure isotherm give predictions.
+`validation_22C.csv` has the data points at 295.15 K. Use it with a pure-component fit that has a temperature term. With the heat fit (`--temperature-fit heat`, or the switch **Temperature fit** in the workbench), each workflow gives predictions. With the site energies (`--temperature-fit sites`, or **Site energies**), only the 21 workflows with a Langmuir or dual-site Langmuir pure isotherm give predictions.
 
 ### Heat of adsorption
 

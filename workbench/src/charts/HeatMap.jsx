@@ -61,7 +61,7 @@ export function MapKey({ keys, className = "" }) {
   );
 }
 
-// z[i][j] over x[i] (horizontal) and y[j] (vertical). blank(i, j): no value. hatch(i, j): flagged state.
+// z[i][j] over x[i] (horizontal) and y[j] (vertical). blank(i, j): no value. hatch(i, j): flagged grid point.
 // The text is in Computer Modern, as in LaTeX. The ticks of each axis and of the colour bar have the same number of decimals.
 // zlabel (optional): the unit of the colour scale, above the colour bar, for example "mol/kg".
 // keys (optional): the key of the marks, below the map (see MapKey).

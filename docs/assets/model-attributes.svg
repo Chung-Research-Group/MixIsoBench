@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="940" height="569" viewBox="0 0 424.8 257.00" version="1.1" role="img"><title>Three ingredients of the mixture models</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="569" viewBox="0 0 424.8 257.00" version="1.1" role="img"><title>Three physical effects in the mixture models</title>
 <rect width="424.8" height="257.00" fill="white"/>
-<text id="txt_1" x="0.00" y="9.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="bold" text-anchor="start" fill="#1F1F1F" xml:space="preserve">(a) Three ingredients that occur in several families</text>
+<text id="txt_1" x="0.00" y="9.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="bold" text-anchor="start" fill="#1F1F1F" xml:space="preserve">(a) Three physical effects that occur in several families</text>
 <path d="M 0.00,12.50 L 424.80,12.50" fill="none" stroke="#1F1F1F" stroke-width="0.6" stroke-linecap="butt" stroke-linejoin="round"/>
 <rect x="0.00" y="18.00" width="136.27" height="66.00" rx="3.0" fill="#F7F8FA" stroke="#D5DAE1" stroke-width="0.5"/>
 <text id="txt_2" x="6.00" y="28.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="bold" text-anchor="start" fill="#1F1F1F" xml:space="preserve">Non-ideal mixing</text>
@@ -58,7 +58,7 @@
 <text id="txt_pic2_1" x="29.00" y="10.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">1 site</text>
 <text id="txt_pic2_2" x="53.00" y="10.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">3 sites</text>
 <text id="txt_pic2_3" x="53.00" y="36.40" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">Unequal footprints or capacities</text></g>
-<text id="txt_8" x="0.00" y="106.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="bold" text-anchor="start" fill="#1F1F1F" xml:space="preserve">(b) Models with each ingredient, by family</text>
+<text id="txt_8" x="0.00" y="106.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="bold" text-anchor="start" fill="#1F1F1F" xml:space="preserve">(b) Models with each effect, by family</text>
 <path d="M 0.00,109.50 L 256.00,109.50" fill="none" stroke="#1F1F1F" stroke-width="0.6" stroke-linecap="butt" stroke-linejoin="round"/>
 <text id="txt_9" x="142.00" y="120.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="middle" fill="#1F1F1F" xml:space="preserve">Non-ideal</text>
 <text id="txt_10" x="142.00" y="128.20" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="middle" fill="#1F1F1F" xml:space="preserve">mixing</text>

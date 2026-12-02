@@ -6,7 +6,7 @@ import { Chem } from "../charts/MathText.jsx";
 import { fin, halfGap, num, pct, selectivity } from "../shared/format.js";
 import { Disclosure, Segmented, Switch, Term } from "../shared/ui.jsx";
 
-// Text of the status codes of a grid state. Code 1: a prediction from a pure fugacity outside the measured range.
+// Text of the status codes of a grid point. Code 1: a prediction from a pure fugacity outside the measured range.
 const STATUS = ["", "Outside pure range", "No prediction", "No prediction", "Selection pending"];
 // The legend has the same order in each chart: the selected workflow, the consensus, the other workflows, the reference data.
 const ORDER = { workflow: 0, consensus: 1, others: 2, reference: 3 };
@@ -16,7 +16,7 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
   const [bound, setBound] = useState("min");
   const r = report;
   const w = r.workflows.indexOf(wf);
-  // The calibrated consensus needs binary states at this temperature; without them the view shows the consensus.
+  // The calibrated consensus needs binary data points at this temperature; without them the view shows the consensus.
   const shown = source === "calibrated" && !r.calibrated ? "consensus" : source;
   const calibrated = shown === "calibrated";
   const consensus = shown !== "workflow";
@@ -30,7 +30,7 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
   const [hi, hj] = hover || pick;
   const pairingValues = ranges?.wilkins_candidates[hi][hj];
   const inGrid = refs.filter((s) => s.P_bar_abs >= r.P[0] * 0.999 && s.P_bar_abs <= r.P[r.P.length - 1] * 1.001 && s.y1 >= r.y1[0] - 1e-9 && s.y1 <= r.y1[r.y1.length - 1] + 1e-9);
-  const admitted = r.table.filter((t) => t.admitted).map((t) => r.workflows.indexOf(t.workflow));
+  const retained = r.table.filter((t) => t.retained).map((t) => r.workflows.indexOf(t.workflow));
   const all = [r.q1, r.q2];
   const cons = [r.consensus.q1, r.consensus.q2];
   const dy = halfGap(r.y1, pj);
@@ -41,18 +41,18 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
   const anyCell = (test) => r.P.some((_, i) => r.y1.some((_, j) => test(i, j)));
   // The key of the maps lists only the marks that the maps show.
   const mapKeys = [
-    { kind: "pick", label: "Selected state (click a map to move it)" },
-    inGrid.length ? { kind: "ring", label: "Binary state" } : null,
+    { kind: "pick", label: "Selected grid point (click a map to move it)" },
+    inGrid.length ? { kind: "ring", label: "Binary data point" } : null,
     [0, 1].some((c) => anyCell((i, j) => !fin(q[c][i][j]) || !!blankAt(c)?.(i, j))) ? { kind: "blank", label: "No prediction" } : null,
     negative && anyCell((i, j) => negative[i][j]) ? { kind: "hatch", label: "Negative eigenvalue" } : null,
   ].filter(Boolean);
-  // The other admitted workflows are thin grey lines. One of them has the legend entry for all.
-  const others = (list, at) => list.map((k, n) => ({ label: n ? undefined : "Admitted workflows", legendOrder: ORDER.others, color: COLORS.faint, width: 1, x: at.x, y: at.y(k), legend: n === 0 }));
+  // The other retained workflows are thin grey lines. One of them has the legend entry for all.
+  const others = (list, at) => list.map((k, n) => ({ label: n ? undefined : "Retained workflows", legendOrder: ORDER.others, color: COLORS.faint, width: 1, x: at.x, y: at.y(k), legend: n === 0 }));
 
   const section = (c, along) => {
     const xs = along === "P" ? r.P : r.y1;
     const at = (grid) => (along === "P" ? r.P.map((_, i) => grid[i][pj]) : grid[pi]);
-    const series = others(admitted, { x: xs, y: (k) => at(all[c][k]) });
+    const series = others(retained, { x: xs, y: (k) => at(all[c][k]) });
     series.push({ label: "Consensus", legendOrder: ORDER.consensus, color: COLORS.ink, dash: "5 4", width: 1.8, x: xs, y: at(cons[c]) });
     if (ranges) {
       series.push({ label: "Pairing minimum", legendOrder: ORDER.workflow, color: c ? COLORS.c2 : COLORS.c1, width: 2, x: xs, y: at(ranges[`wilkins_q${c + 1}_min_mol_kg`]) });
@@ -74,22 +74,22 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
     );
   };
 
-  // Selectivity of each admitted workflow on the grid, for the thin grey lines.
+  // Selectivity of each retained workflow on the grid, for the thin grey lines.
   const selAll = useMemo(
-    () => admitted.map((k) => r.q1[k].map((row, i) => row.map((v, j) => selectivity(v, r.q2[k][i][j], r.y1[j])))),
-    [r, admitted.join(",")],
+    () => retained.map((k) => r.q1[k].map((row, i) => row.map((v, j) => selectivity(v, r.q2[k][i][j], r.y1[j])))),
+    [r, retained.join(",")],
   );
   const sel = r.consensus.selectivity;
   const calSel = r.calibrated ? r.calibrated.selectivity : null;
   // The selectivity against total pressure at one composition, as the selectivity curves of measured papers, or
   // against composition at one pressure. The consensus line and the grey band are the vote of the form medians of
   // the selectivity; the calibrated source adds its band. The thin lines of the workflows can leave the axes: the
-  // axes fit the band, the selected line and the binary states.
+  // axes fit the band, the selected line and the binary data points.
   const selSection = (along) => {
     const xs = along === "P" ? r.P : r.y1;
     const at = (grid) => (along === "P" ? r.P.map((_, i) => grid[i][pj]) : grid[pi]);
     const own = calibrated ? at(calSel.S) : !consensus ? at(r.q1[w]).map((v, n) => selectivity(v, at(r.q2[w])[n], along === "P" ? r.y1[pj] : r.y1[n])) : null;
-    const series = selAll.map((g, n) => ({ label: n ? undefined : "Admitted workflows", legendOrder: ORDER.others, color: COLORS.faint, width: 1, x: xs, y: at(g), legend: n === 0 }));
+    const series = selAll.map((g, n) => ({ label: n ? undefined : "Retained workflows", legendOrder: ORDER.others, color: COLORS.faint, width: 1, x: xs, y: at(g), legend: n === 0 }));
     if (showBand) series.unshift({ label: "Consensus, 16–84%", legendOrder: ORDER.consensus, color: COLORS.ink, band: true, opacity: 0.13, x: xs, lo: at(sel.low), hi: at(sel.high) });
     if (calibrated) series.unshift({ label: "Calibrated, 16–84%", legendOrder: ORDER.workflow, color: COLORS.cal, band: true, x: xs, lo: at(calSel.low), hi: at(calSel.high) });
     series.push({ label: "Consensus", legendOrder: ORDER.consensus, color: COLORS.ink, dash: "5 4", width: 1.8, x: xs, y: at(sel.S) });
@@ -115,12 +115,12 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
     );
   };
 
-  // Loading at the selected state against temperature. Each temperature has its own fits.
+  // Loading at the selected grid point against temperature. Each temperature has its own fits.
   const T = across ? across.temperatures : [];
   const against = (c) => {
     const key = c ? "q2" : "q1";
     const at = (k) => across.reports.map((rep) => rep[key][k][pi][pj]);
-    const everywhere = across.workflows.filter((row) => row.n_admitted === T.length).map((row) => r.workflows.indexOf(row.workflow));
+    const everywhere = across.workflows.filter((row) => row.n_retained === T.length).map((row) => r.workflows.indexOf(row.workflow));
     const series = others(everywhere, { x: T, y: at });
     const cons_ = across.reports.map((rep) => rep.consensus[key][pi][pj]);
     series.push({ label: "Consensus", legendOrder: ORDER.consensus, color: COLORS.ink, dash: "5 4", width: 1.8, marker: true, x: T, y: cons_ });
@@ -137,7 +137,7 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
           <span aria-hidden="true">Download</span>
           <button type="button" className="text-button" id="surface-csv" onClick={() => onDownload(false)}>CSV</button>
           {across ? <button type="button" className="text-button" id="surface-csv-all" onClick={() => onDownload(true)}>CSV, all temperatures</button> : null}
-          {onDownloadAll ? <button type="button" className="text-button" id="surface-csv-workflows" title="One table with every analyzed workflow at every grid state" onClick={() => onDownloadAll(false)}>All workflows</button> : null}
+          {onDownloadAll ? <button type="button" className="text-button" id="surface-csv-workflows" title="One table with every analyzed workflow at every grid point" onClick={() => onDownloadAll(false)}>All workflows</button> : null}
           {onDownloadAll && across ? <button type="button" className="text-button" id="surface-csv-workflows-all" onClick={() => onDownloadAll(true)}>All workflows, all temperatures</button> : null}
         </span>
       </div>

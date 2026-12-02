@@ -160,14 +160,14 @@ class SessionWithComposedWorkflows(unittest.TestCase):
         table = {row["workflow"]: row for row in report["table"]}
         self.assertGreater(table["EL_free"]["n_asymmetric"], 0)
         self.assertGreater(table["EL_free"]["max_asymmetry"], 0.1)
-        self.assertTrue(table["EL_free"]["admitted"])                 # the symmetry test is off by default
+        self.assertTrue(table["EL_free"]["retained"])                 # the symmetry test is off by default
         self.assertEqual(table["IAST_DSL"]["n_asymmetric"], 0)
         self.assertEqual(table["C-IAST-DSL-L-free"]["n_asymmetric"], 0)
         voters = sum(report["forms"].values(), [])
         self.assertNotIn("C-IAST-DSL-L-free", voters)
         checked = session.report(floor=1e6, gibbs_check=True)
         table = {row["workflow"]: row for row in checked["table"]}
-        self.assertFalse(table["EL_free"]["admitted"])
+        self.assertFalse(table["EL_free"]["retained"])
         self.assertIn("Gibbs adsorption equation", "; ".join(table["EL_free"]["reasons"]))
         voting = session.report(floor=1e6, composed_votes=True)
         self.assertIn("C-IAST-DSL-L-free", voting["forms"]["Ideal adsorbed solution theory (IAST)"])
@@ -183,7 +183,7 @@ class SessionWithComposedWorkflows(unittest.TestCase):
                                                                          "pure_2": "S", "fit": "free"}))))
         result = json.loads(web.call("analyze", json.dumps({
             "workflows": ["C-EXT-L-S-consistent", "IAST_L"], "temperature": 300, "pressures": [0.1, 1.0, 3.0],
-            "y1": [0.2, 0.5, 0.8], "screen": {"floor": 10, "gibbs_check": True}})))
+            "y1": [0.2, 0.5, 0.8], "screening": {"floor": 10, "gibbs_check": True}})))
         self.assertEqual(result["reports"][0]["workflows"], ["C-EXT-L-S-consistent", "IAST_L"])
         self.assertTrue(result["reports"][0]["gibbs_check"])
 

@@ -153,11 +153,11 @@ class TemperatureFit(unittest.TestCase):
         np.testing.assert_allclose([cold["q1"][w][2][2], cold["q2"][w][2][2]],
                                    mixture_loading(290.0, pressures[2] * y1[2], pressures[2] * (1 - y1[2])), rtol=1e-3)
         table = {row["workflow"]: row for row in cold["table"]}
-        self.assertTrue(table["DSL_free_aligned"]["admitted"])
+        self.assertTrue(table["DSL_free_aligned"]["retained"])
         self.assertLess(table["DSL_free_aligned"]["nrmse_mean"], 0.05)
         np.testing.assert_allclose(table["DSL_free_aligned"]["energy"][0], [-30.0, -20.0], rtol=1e-3)
         self.assertIsNone(table["Toth_consistent"]["energy"])
-        self.assertFalse(table["Toth_consistent"]["admitted"])           # no pure data at 290 K and no temperature term
+        self.assertFalse(table["Toth_consistent"]["retained"])           # no pure data at 290 K and no temperature term
         self.assertIsNone(table["Toth_consistent"]["nrmse_mean"])        # its fits at other temperatures do not count here
         self.assertAlmostEqual(cold["best_nrmse"], min(table[w]["nrmse_mean"] for w in ("DSL_free_aligned", "IAST_DSL")))
         with self.assertRaisesRegex(ValueError, "290"):

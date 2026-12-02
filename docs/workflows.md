@@ -2,7 +2,7 @@
 
 114 workflows for 64 models in eight families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
 
-A family is the framework that builds the mixture equilibrium: an explicit equation for competition on sites, pure reference states at the spreading pressure of the mixture, pure gas pressures at equal uptake, a lattice or a solution with vacancies, successive layers, an explicit equation with a correction for unequal capacities, an equation of state for a mobile two-dimensional adsorbed phase, or a Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites. A variant stays in the family of its parent equation. Three ingredients occur in more than one family. The registry gives them as attributes; see [Attributes across families](#attributes-across-families).
+A family is the framework that builds the mixture equilibrium: an explicit equation for competition on sites, pure reference states at the spreading pressure of the mixture, pure gas pressures at equal uptake, a lattice or a solution with vacancies, successive layers, an explicit equation with a correction for unequal capacities, an equation of state for a mobile two-dimensional adsorbed phase, or a Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites. A variant stays in the family of its parent equation. Three physical effects occur in more than one family. The registry gives them as attributes; see [Attributes across families](#attributes-across-families).
 
 ![Eight approaches to mixture adsorption, in the order of the first registered model: competition for sites (1931), adsorbed solutions (1965), pure-gas pressures at equal uptake (1965), lattice occupancy (1973), successive layers (1978), unequal molecular footprints (1981), a mobile two-dimensional fluid (1986) and local composition (2022).](assets/model-families.svg)
 
@@ -112,7 +112,7 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 
 ## Attributes across families
 
-![Three ingredients that occur in several families: non-ideal mixing in the adsorbed phase, surface heterogeneity and a size effect. The middle panel counts the models with each ingredient in each family, and the right panel counts the models in each combination of the three.](assets/model-attributes.svg)
+![Three physical effects that occur in several families: non-ideal mixing in the adsorbed phase, surface heterogeneity and a size effect. The middle panel counts the models with each effect in each family, and the right panel counts the models in each combination of the three.](assets/model-attributes.svg)
 
 **`nonideality`.** The model of non-ideal mixing in the adsorbed phase. Wilson, the NRTL forms and UNIQUAC are local-composition models.
 

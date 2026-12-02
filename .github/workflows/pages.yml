@@ -16,8 +16,10 @@ concurrency:
   cancel-in-progress: true
 jobs:
   deploy:
-    # A push deploys only if the repository variable DEPLOY_WORKBENCH is "true". A manual run always deploys.
-    if: github.event_name == 'workflow_dispatch' || vars.DEPLOY_WORKBENCH == 'true'
+    # The page contains the source code of the package and the example data, and a GitHub Pages site can be
+    # public also for a private repository. Thus the job runs only when the repository is public.
+    # Then a push deploys only if the repository variable DEPLOY_WORKBENCH is "true". A manual run always deploys.
+    if: github.event.repository.private == false && (github.event_name == 'workflow_dispatch' || vars.DEPLOY_WORKBENCH == 'true')
     runs-on: ubuntu-latest
     environment:
       name: github-pages

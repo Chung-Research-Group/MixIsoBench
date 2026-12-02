@@ -17,7 +17,7 @@ FAMILIES = (
     "Thermodynamic Langmuir models",
 )
 
-# A family is the framework that builds the mixture equilibrium. Three attributes describe ingredients that
+# A family is the framework that builds the mixture equilibrium. Three attributes describe physical effects that
 # occur in more than one family. Each workflow has one value for each attribute.
 ATTRIBUTES = {
     # The model of non-ideal mixing in the adsorbed phase.

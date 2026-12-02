@@ -1,4 +1,4 @@
-"""Render the two GitHub model indexes from the installed package's source CSV."""
+"""Write the model index of README.md and the file docs/workflows.md from src/mixture_isotherms/data/workflows.csv."""
 
 import argparse
 import csv
@@ -66,7 +66,7 @@ FAMILY_NOTES = {
 }
 
 # The rule for the families and the meaning of the three attribute columns of the registry.
-CLASSIFICATION = """A family is the framework that builds the mixture equilibrium: {frameworks}. A variant stays in the family of its parent equation. Three ingredients occur in more than one family. The registry gives them as attributes; see [Attributes across families](#attributes-across-families)."""
+CLASSIFICATION = """A family is the framework that builds the mixture equilibrium: {frameworks}. A variant stays in the family of its parent equation. Three physical effects occur in more than one family. The registry gives them as attributes; see [Attributes across families](#attributes-across-families)."""
 
 ATTRIBUTE_LABELS = {"nonideality": "non-ideal mixing", "heterogeneity": "surface heterogeneity", "size_effect": "a size effect"}
 ATTRIBUTE_NOTES = {
@@ -74,7 +74,7 @@ ATTRIBUTE_NOTES = {
     "heterogeneity": "An explicit description of a non-uniform surface in the mixture calculation. A pure isotherm with an exponent (Sips, Toth) or with two terms as the input of a solution theory does not count.",
     "size_effect": "An explicit term or input for unequal molecular sizes or saturation capacities. The Flory–Huggins and UNIQUAC activity models also have size terms; these are in `nonideality`.",
 }
-ATTRIBUTE_FIGURE_ALT = ("Three ingredients that occur in several families: non-ideal mixing in the adsorbed phase, surface heterogeneity and a size effect. The middle panel counts the models with each ingredient in each family, and the right panel counts the models in each combination of the three.")
+ATTRIBUTE_FIGURE_ALT = ("Three physical effects that occur in several families: non-ideal mixing in the adsorbed phase, surface heterogeneity and a size effect. The middle panel counts the models with each effect in each family, and the right panel counts the models in each combination of the three.")
 WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten"}
 
 NOTES = """## Reading the provenance
@@ -178,7 +178,7 @@ def render():
         guide.append("")
     # One line in the README for the attributes, with the number of workflows that have each.
     shared = [(label, sum(row[name] != "none" for row in rows)) for name, label in ATTRIBUTE_LABELS.items()]
-    index.extend(["", f"Three ingredients occur in more than one family: {shared[0][0]} ({shared[0][1]} workflows), "
+    index.extend(["", f"Three physical effects occur in more than one family: {shared[0][0]} ({shared[0][1]} workflows), "
                       f"{shared[1][0]} ({shared[1][1]}) and {shared[2][0]} ({shared[2][1]}). "
                       "[Attributes](docs/workflows.md#attributes-across-families)", "", f"![{ATTRIBUTE_FIGURE_ALT}](docs/assets/model-attributes.svg)"])
     readme = README.read_text(encoding="utf-8")

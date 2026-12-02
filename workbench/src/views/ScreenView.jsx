@@ -17,10 +17,10 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
   const [all, setAll] = useState(allColumns);
   const [sort, onSort] = useSort(["order", 1]);
   const box = useKeepInView(wf);
-  const admitted = report.table.filter((t) => t.admitted).length;
+  const retained = report.table.filter((t) => t.retained).length;
   const current = report.table.find((t) => t.workflow === wf);
   const w = report.workflows.indexOf(wf);
-  const passed = across ? Object.fromEntries(across.workflows.map((row) => [row.workflow, row.n_admitted])) : null;
+  const passed = across ? Object.fromEntries(across.workflows.map((row) => [row.workflow, row.n_retained])) : null;
   const manual = Object.keys(overrides).length;
   const fit = report.temperature_fit;
   const order = new Map(report.table.map((t, i) => [t.workflow, i]));
@@ -32,7 +32,7 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
     <div className="view">
       <div className="view-controls screen-bar">
         <span id="screen-count">
-          {admitted} of {report.table.length} admitted{report.nrmse_limit ? <>, <Term id="limit">NRMSE limit</Term> {pct(report.limit)}</> : <>, <Term id="limit">NRMSE limit</Term> off</>}
+          {retained} of {report.table.length} retained{report.nrmse_limit ? <>, <Term id="limit">NRMSE limit</Term> {pct(report.limit)}</> : <>, <Term id="limit">NRMSE limit</Term> off</>}
         </span>
         {onDownloadParameters ? (
           <span className="download-group" role="group" aria-label="Download">
@@ -51,12 +51,12 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
                 {report.nrmse_limit ? "" : " The limit is off: it excludes no workflow."}
               </>
             ) : (
-              "No workflow has a pure fit, so the screen has no limit."
+              "No workflow has a pure-component fit, so screening has no limit."
             )}
           </p>
-          <Switch id="screen-gibbs" label={<>Exclude if the <Term id="symmetry">response matrix is not symmetric</Term></>} checked={!!screen.gibbs_check} onChange={(on) => onScreen({ gibbs_check: on })} />
+          <Switch id="screen-gibbs" label={<>Exclude if the <Term id="symmetry">Jacobian matrix is not symmetric</Term></>} checked={!!screen.gibbs_check} onChange={(on) => onScreen({ gibbs_check: on })} />
           <p className="limit-line" id="screen-symmetry-line">
-            {nAsym} of {report.table.length} workflows fail the symmetry test at one tested state or more.{screen.gibbs_check ? "" : " The test is off: it excludes no workflow."}{" "}
+            {nAsym} of {report.table.length} workflows fail the symmetry test at one tested grid point or more.{screen.gibbs_check ? "" : " The test is off: it excludes no workflow."}{" "}
             {onGuide ? <button type="button" className="text-button" id="consistency-guide-open" aria-haspopup="dialog" onClick={onGuide}>How the tests work</button> : null}
           </p>
           {nComposed ? <Switch id="screen-composed-votes" label={<><Term id="composed">Composed workflows</Term> vote in the consensus</>} checked={!!screen.composed_votes} onChange={(on) => onScreen({ composed_votes: on })} /> : null}
@@ -88,7 +88,7 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
               {all && across ? <th rowSpan={2} className="num"><Term id="passed">Temperatures passed</Term></th> : null}
               {all && fit === "sites" ? <th rowSpan={2}><Term id="energy">ΔU</Term> (kJ/mol)</th> : null}
               {all && fit === "heat" ? <th rowSpan={2}><Term id="heat" note={`Reference temperature of this run: ${report.reference_temperature} K.`}>ΔH</Term> (kJ/mol)</th> : null}
-              <th rowSpan={2}><Term id="screen">Screen</Term></th>
+              <th rowSpan={2}><Term id="screen">Screening</Term></th>
             </tr>
             <tr>
               <SortTh id="n1" sort={sort} onSort={onSort} label={`Sort by the NRMSE of ${names[0]}`}><Chem text={names[0]} /></SortTh>
@@ -99,7 +99,7 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
             {rows.map((t) => (
               <tr key={t.workflow} className={t.workflow === wf ? "is-current" : ""} title={t.reasons.join("; ") || undefined} onClick={(e) => e.target.tagName !== "INPUT" && onWorkflow(t.workflow)}>
                 <td className="col-use">
-                  <input type="checkbox" checked={t.admitted} aria-label={`Use ${t.workflow}`} onChange={(e) => onOverride(t.workflow, e.target.checked)} />
+                  <input type="checkbox" checked={t.retained} aria-label={`Use ${t.workflow}`} onChange={(e) => onOverride(t.workflow, e.target.checked)} />
                 </td>
                 <td className="col-wf">
                   <span className="wf-line">
@@ -121,7 +121,7 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
                 {all && fit === "sites" ? <td className="energy">{t.energy ? <Chem text={t.energy.map((sites, c) => `${names[c]} ${sites.map(kj).join(", ")}`).join("; ")} /> : "–"}</td> : null}
                 {all && fit === "heat" ? <td className="energy">{t.heat ? <Chem text={t.heat.delta_h.map((v, c) => `${names[c]} ${kj(v)}`).join("; ")} /> : "–"}</td> : null}
                 <td className="verdict">
-                  <Tag kind={t.admitted ? "ok" : "out"}>{t.admitted ? "admitted" : "excluded"}</Tag>
+                  <Tag kind={t.retained ? "ok" : "out"}>{t.retained ? "retained" : "excluded"}</Tag>
                   {screenReason(t) ? <span className="reason">{screenReason(t)}</span> : null}
                 </td>
               </tr>
@@ -146,7 +146,7 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
             legendAt="br"
             series={[
               { label: "Workflow", color: c ? COLORS.c2 : COLORS.c1, x: p.curve_f, y: p.curve[w], width: 2.4 },
-              { label: "Pure data", color: COLORS.ref, x: p.f, y: p.q, points: true },
+              { label: "Pure-component data", color: COLORS.ref, x: p.f, y: p.q, points: true },
             ]}
           />
         ))}

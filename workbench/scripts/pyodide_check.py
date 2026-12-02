@@ -26,7 +26,7 @@ PREDICTED = ("ok", "extrapolated")
 
 
 def _zeolite_inputs(material, components, temperature):
-    # The parameter forms of examples/zeolite_models, with capacities above the loadings of the example.
+    # The parameter forms of examples/special/zeolite_models, with capacities above the loadings of the example.
     return {"material": material, "components": components, "conditions": [
         {"workflow": "Nitta_heterogeneous", "T_K": temperature, "parameters": {
             "site_capacity_mol_kg": 6.0, "site_fractions": [0.67, 0.33], "occupancies": [[1.375, 0], [0, 1.624]],
@@ -107,7 +107,7 @@ class Checker:
         start = clock()
         try:
             analyzed = self._call("analyze", {"workflows": [workflow], "temperature": self.temperature, **GRID,
-                                              "screen": {"floor": 1e9}}, note)
+                                              "screening": {"floor": 1e9}}, note)
             middle = clock()
             scored = self._call("benchmark", {"workflows": [workflow]}) if self.has_states else None
             end = clock()
@@ -166,7 +166,7 @@ def run_all(examples, cases=None, workflows=None, log=print):
 
 
 # Below these magnitudes a difference is absolute: loadings in mol/kg, NRMSE in percent (1 % is the default
-# floor of the screen).
+# floor of screening).
 FLOORS = {"nrmse": 1.0}
 FLOOR = 1e-10
 TOLERANCE = 1e-8

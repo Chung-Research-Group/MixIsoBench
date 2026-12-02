@@ -22,9 +22,9 @@ Component 1 is O₂ and component 2 is N₂.
 | --- | --- | --- |
 | `pure_1.csv` | O₂: four points on the pure fitted curve | `material`, `component`, `T_K` (K), `f_bar` (bar), `q_mol_kg` (mol/kg) |
 | `pure_2.csv` | N₂: four points on the pure fitted curve | The same columns as `pure_1.csv` |
-| `states.csv` | Three binary states at 0.10, 0.20 and 0.30 bar | `material`, `state_id`, `T_K` (K), `P_bar_abs` (total pressure, bar), `y1` (gas-phase mole fraction of O₂) |
+| `states.csv` | Three binary data points at 0.10, 0.20 and 0.30 bar | `material`, `state_id`, `T_K` (K), `P_bar_abs` (total pressure, bar), `y1` (gas-phase mole fraction of O₂) |
 | `parameters.json` | The gBET input for `--gbet-input` | Vacancy capacity `capacity_phi_mol_kg` (mol/kg), `area_ratios`, monolayer affinities `affinity_bar_inv` (bar⁻¹), gas–vacancy parameters `tau_phi`, gas–gas parameter `tau12`; for each gas composition `y1`, the dew pressure `dew_pressure_bar` (bar), the incipient liquid mole fractions `liquid_mole_fractions` and the dew-pressure correction `eta` |
-| `author_curves.csv` | Approximate readings of the authors' solid gBET curves at the three states | `state_id`, `approx_q1_mol_kg`, `approx_q2_mol_kg` (mol/kg) |
+| `author_curves.csv` | Approximate readings of the authors' solid gBET curves at the three data points | `state_id`, `approx_q1_mol_kg`, `approx_q2_mol_kg` (mol/kg) |
 | `experimental_symbols.csv` | The two open experimental markers, read at their own pressures | `component`, `T_K` (K), `y_O2`, `P_bar_approx` (bar), `q_mol_kg_approx` (mol/kg) |
 
 The pure CSVs use the CLI field `f_bar` for the reported low-pressure pure-gas values. The mixed-gas gBET calculation uses total and partial pressures.

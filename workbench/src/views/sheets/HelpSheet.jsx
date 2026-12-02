@@ -6,7 +6,7 @@ import { Sheet } from "../../shared/ui.jsx";
 // Data if it is in glossary-data.js, and to General if not, so that the sheet shows each entry.
 const GROUPS = [
   ["Data", ["example", "dashed", "purefit", "tref", "othertemps", "grid", "binary", "areas", "cli", "composer", "composed"]],
-  ["Screen", ["screen", "nrmse", "limit", "eigenvalue", "symmetry", "outside", "passed", "heat", "energy"]],
+  ["Screening", ["screen", "nrmse", "limit", "eigenvalue", "symmetry", "outside", "passed", "heat", "energy"]],
   ["Surface", ["maps", "against"]],
   ["Diagrams", ["composition", "selectivity", "spreading"]],
   ["Consensus", ["consensus", "representative", "spread", "distance", "measure"]],
@@ -25,7 +25,7 @@ export default function HelpSheet({ config, runtime, onClose, onGuide }) {
   return (
     <Sheet id="help" title="Help" onClose={onClose}>
       <p className="help-intro">
-        The page runs the MixIsoBench package in this browser tab. The fits and scores are those of <code>mixisobench predict</code>. Your tables stay in the browser. The screen tests the thermodynamic consistency of each workflow. It tests the pure-component limits, the stability of the response matrix and the symmetry that the Gibbs adsorption equation requires.
+        The page runs the MixIsoBench package in this browser tab. The fits and scores are those of <code>mixisobench predict</code>. Your tables stay in the browser. Screening uses the pure isotherms only. The stability test excludes a workflow whose calculation fails or whose Jacobian matrix has a negative eigenvalue. The optional symmetry test also excludes a workflow whose Jacobian matrix does not have the symmetry that the Gibbs adsorption equation requires.
         {onGuide ? <>{" "}<button type="button" className="text-button" id="help-consistency" onClick={onGuide}>Thermodynamic consistency of the models</button> explains these tests.</> : null}{" "}
         Click a word with a dotted line on the page to read its entry.
       </p>

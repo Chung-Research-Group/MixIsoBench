@@ -75,7 +75,7 @@ class VEMC:
         logf = np.log(f)
 
         # The virtual partial fugacities specify an IAST state with the same
-        # two adsorbed amounts. Solve for both using the ideal response matrix.
+        # two adsorbed amounts. Solve for both using the ideal Jacobian matrix.
         def equations(u):
             if not np.isfinite(u).all() or np.max(np.abs(u)) >= 650:
                 raise ValueError("VEMC virtual fugacities exceed the numerical range.")
