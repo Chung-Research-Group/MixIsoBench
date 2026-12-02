@@ -528,7 +528,7 @@
       {
         "id": "gibbs_symmetry",
         "lean_name": "gibbs_symmetry",
-        "statement": "At f_1, f_2 > 0, the response matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "statement": "At f_1, f_2 > 0, the Jacobian matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
         "status": "holds_if",
         "condition": "q_{s,1} = q_{s,2}",
         "derivation": "J_12 = q_{s,1} f_1 f_2 [l_1 l_2 / (1 - L)^2 - (b_1 - l_1)(b_2 - l_2) / (1 + M)^2] and J_21 is the same with q_{s,2}. With a common capacity q_s, q_i = d Phi / d ln f_i for Phi = q_s [-ln(1 - L) + ln(1 + M)].",
@@ -537,7 +537,7 @@
       {
         "id": "thermodynamic_stability",
         "lean_name": "response_psd",
-        "statement": "At f_1, f_2 > 0, the symmetric part of the response matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "statement": "At f_1, f_2 > 0, the symmetric part of the Jacobian matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
         "status": "holds_if",
         "condition": "q_{s,1} = q_{s,2}",
         "derivation": "J is the Hessian H of Phi = q_s [-ln(1 - L) + ln(1 + M)] in x_i = ln f_i. Let s = 1/(1 - L), r = 1/(1 + M), m_i = b_i - l_i and B = b_1 f_1 + b_2 f_2. The diagonal entries are H_ii = q_s [l_i f_i s (1 + l_i f_i s) + m_i f_i r (1 - m_i f_i r)]. They are >= 0: if m_i >= 0, then m_i f_i r < 1; if m_i < 0, then |m_i| f_i r <= l_i f_i s. The determinant is det H = q_s^2 f_1 f_2 r^2 [(b_1 + l_1 s B)(b_2 + l_2 s B)(L s + r) - f_1 f_2 s^2 (l_1 b_2 - l_2 b_1)^2]. The bracket is at least s^2 L B (b_1 l_2 + b_2 l_1) - f_1 f_2 s^2 (l_1 b_2 - l_2 b_1)^2 >= 0, because L B >= f_1 f_2 (l_1 b_2 + l_2 b_1). The condition b_i >= l_i is not needed.",

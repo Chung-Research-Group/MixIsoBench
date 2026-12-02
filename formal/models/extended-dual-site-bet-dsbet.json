@@ -821,7 +821,7 @@
       {
         "id": "gibbs_symmetry",
         "lean_name": "gibbs_symmetry",
-        "statement": "At f_1, f_2 > 0, the response matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "statement": "At f_1, f_2 > 0, the Jacobian matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
         "status": "holds_if",
         "condition": "q_{s,1k} = q_{s,2k} for k = A, B",
         "derivation": "Phi = sum_k q_{s,k} [-ln(1 - L_k) + ln(1 + M_k)], as for the extended single-site BET equation on each site type.",
@@ -830,7 +830,7 @@
       {
         "id": "thermodynamic_stability",
         "lean_name": "response_psd",
-        "statement": "At f_1, f_2 > 0, the symmetric part of the response matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "statement": "At f_1, f_2 > 0, the symmetric part of the Jacobian matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
         "status": "holds_if",
         "condition": "q_{s,1k} = q_{s,2k} for k = A, B",
         "derivation": "The potential is a sum over site types of the extended single-site BET potential, whose Hessian is positive semidefinite for b, l >= 0 (card extended-single-site-bet). A sum of positive semidefinite matrices is positive semidefinite.",

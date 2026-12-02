@@ -39,7 +39,7 @@ The tool finds the module that owns a workflow from the `IDS` set of each module
 - The two gases have the indices 1 and 2.
 - `f_i` is the partial fugacity of gas i in bar. `q_i` is the absolute loading of gas i in mol/kg.
 - All quantities are at one temperature. The temperature is not a variable.
-- `J_ij = d q_i / d ln f_j` is the response matrix. `J` and the properties `gibbs_symmetry` and `thermodynamic_stability` apply at `f_1, f_2 > 0`.
+- `J_ij = d q_i / d ln f_j` is the Jacobian matrix. `J` and the properties `gibbs_symmetry` and `thermodynamic_stability` apply at `f_1, f_2 > 0`.
 - `Phi(ln f_1, ln f_2)` is a potential with `q_i = d Phi / d ln f_i`. If `Phi` exists, `J` is its Hessian.
 - Equations are in LaTeX. Derivations and conditions are in plain text.
 
@@ -72,7 +72,7 @@ Each card has six properties. Each property has a status.
 | `supported_numerically` | The numerical check passes. No derivation is given. | `note` |
 | `unchecked` | No claim. | none |
 
-A counterexample gives the workflow, the parameters in the order of the code, the fugacities in bar and the observation. Its `expected` field gives the loadings `q` and the response matrix `J` that the test checks. `tests_named_for_property` lists the tests whose names contain a word of the property. Read these tests before you use them as evidence.
+A counterexample gives the workflow, the parameters in the order of the code, the fugacities in bar and the observation. Its `expected` field gives the loadings `q` and the Jacobian matrix `J` that the test checks. `tests_named_for_property` lists the tests whose names contain a word of the property. Read these tests before you use them as evidence.
 
 ## Status of the statements
 
@@ -89,8 +89,8 @@ The drafted statements are the explicit site models and IAST: extended Langmuir,
 
 The numerical checks found these results:
 
-- The geometric mean of the size-corrected forms does not satisfy the Gibbs symmetry, and its response matrix can have a negative eigenvalue.
-- The LeVan and Vermeulen approximation can give negative loadings, and a response matrix with a negative eigenvalue at positive loadings.
+- The geometric mean of the size-corrected forms does not satisfy the Gibbs symmetry, and its Jacobian matrix can have a negative eigenvalue.
+- The LeVan and Vermeulen approximation can give negative loadings, and a Jacobian matrix with a negative eigenvalue at positive loadings.
 - The LRC equation does not reduce to the pure isotherm for identical gases unless the exponent is 1.
 - The dual-site Langmuir equation with the crossed pairing does not reduce to the pure isotherm for identical gases.
 
@@ -114,7 +114,7 @@ lakefile.toml                    Lake project, with Mathlib as a dependency
 lean-toolchain                   Lean version of the Mathlib release
 MixIsoBench.lean                 imports all modules
 MixIsoBench/
-├── Basic.lean                   binary state, loading map, response matrix, the six properties as Prop
+├── Basic.lean                   binary state point, loading map, Jacobian matrix, the six properties as Prop
 └── <Family>/<Model>.lean        one file for each card, named by lean_module
 ```
 

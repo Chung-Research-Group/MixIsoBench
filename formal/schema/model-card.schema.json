@@ -362,7 +362,7 @@
                 "properties": {
                   "expected": {
                     "type": "object",
-                    "description": "Loadings q (mol/kg) and response matrix J that the test checks at rtol 1e-3"
+                    "description": "Loadings q (mol/kg) and Jacobian matrix J that the test checks at rtol 1e-3"
                   }
                 }
               },

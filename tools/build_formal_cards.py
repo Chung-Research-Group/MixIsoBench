@@ -69,11 +69,11 @@ PROPERTIES = [
      "statement": "The loadings are not negative at nonnegative partial fugacities in the domain of the model.",
      "words": ("nonneg",)},
     {"id": "gibbs_symmetry", "lean_name": "gibbs_symmetry",
-     "statement": "At f_1, f_2 > 0, the response matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds "
+     "statement": "At f_1, f_2 > 0, the Jacobian matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds "
                   "if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
      "words": ("symmetr", "reciproc")},
     {"id": "thermodynamic_stability", "lean_name": "response_psd",
-     "statement": "At f_1, f_2 > 0, the symmetric part of the response matrix J_ij = d q_i / d ln f_j has no "
+     "statement": "At f_1, f_2 > 0, the symmetric part of the Jacobian matrix J_ij = d q_i / d ln f_j has no "
                   "negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in "
                   "(ln f_1, ln f_2).",
      "words": ("eigen", "stabil")},

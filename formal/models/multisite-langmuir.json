@@ -520,7 +520,7 @@
       {
         "id": "gibbs_symmetry",
         "lean_name": "gibbs_symmetry",
-        "statement": "At f_1, f_2 > 0, the response matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "statement": "At f_1, f_2 > 0, the Jacobian matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
         "status": "holds",
         "derivation": "Let Phi = M [-ln theta_v - sum_i theta_i (1 - 1/a_i)]. With d theta_i = theta_i (d ln f_i + a_i d theta_v / theta_v) and sum_i d theta_i = -d theta_v, d Phi = sum_i (M theta_i / a_i) d ln f_i, so q_i = d Phi / d ln f_i.",
         "tests_named_for_property": []
@@ -528,7 +528,7 @@
       {
         "id": "thermodynamic_stability",
         "lean_name": "response_psd",
-        "statement": "At f_1, f_2 > 0, the symmetric part of the response matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "statement": "At f_1, f_2 > 0, the symmetric part of the Jacobian matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
         "status": "holds",
         "derivation": "Differentiating the occupancy and site balance equations gives J_ij = M (theta_i delta_ij / a_i - theta_i theta_j / Delta). For a vector y, the Cauchy-Schwarz inequality (sum_i theta_i y_i)^2 <= (sum_i a_i theta_i)(sum_i theta_i y_i^2 / a_i) gives y^T J y >= M (theta_v / Delta) sum_i theta_i y_i^2 / a_i >= 0.",
         "tests_named_for_property": []

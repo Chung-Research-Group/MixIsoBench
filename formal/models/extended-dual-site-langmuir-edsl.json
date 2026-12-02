@@ -731,7 +731,7 @@
       {
         "id": "gibbs_symmetry",
         "lean_name": "gibbs_symmetry",
-        "statement": "At f_1, f_2 > 0, the response matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "statement": "At f_1, f_2 > 0, the Jacobian matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
         "status": "holds_if",
         "condition": "q_{s,1k} = q_{s,2k} for k = A, B",
         "derivation": "J_12 - J_21 = sum_k (q_{s,2k} - q_{s,1k}) b_{1k} f_1 b_{2k} f_2 / D_k^2 with D_k = 1 + b_{1k} f_1 + b_{2k} f_2. With q_{s,1k} = q_{s,2k} = q_{s,k}, q_i = d Phi / d ln f_i for Phi = sum_k q_{s,k} ln D_k.",
@@ -740,7 +740,7 @@
       {
         "id": "thermodynamic_stability",
         "lean_name": "response_psd",
-        "statement": "At f_1, f_2 > 0, the symmetric part of the response matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "statement": "At f_1, f_2 > 0, the symmetric part of the Jacobian matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
         "status": "holds_if",
         "condition": "q_{s,1k} = q_{s,2k} for k = A, B",
         "derivation": "J is the Hessian of a sum of two log-sum-exp functions of (ln f_1, ln f_2), which is convex.",

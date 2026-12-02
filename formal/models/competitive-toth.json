@@ -523,7 +523,7 @@
       {
         "id": "gibbs_symmetry",
         "lean_name": "gibbs_symmetry",
-        "statement": "At f_1, f_2 > 0, the response matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "statement": "At f_1, f_2 > 0, the Jacobian matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
         "status": "holds_if",
         "condition": "q_{s,1} = q_{s,2}",
         "derivation": "J_12 = -q_{s,1} b_1 f_1 b_2 f_2 S^{t-1} (1 + S^t)^{-1/t-1} and J_21 is the same with q_{s,2}. With a common capacity q_s, q_i = d Phi / d ln f_i for Phi = q_s int_0^S (1 + s^t)^{-1/t} ds, because d S / d ln f_i = b_i f_i.",
@@ -532,7 +532,7 @@
       {
         "id": "thermodynamic_stability",
         "lean_name": "response_psd",
-        "statement": "At f_1, f_2 > 0, the symmetric part of the response matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "statement": "At f_1, f_2 > 0, the symmetric part of the Jacobian matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
         "status": "holds_if",
         "condition": "q_{s,1} = q_{s,2}",
         "derivation": "With u_i = b_i f_i, the Hessian of Phi(S) is Phi'(S) diag(u) + Phi''(S) u u^T, with Phi' = q_s (1 + S^t)^{-1/t} > 0 and -Phi''/Phi' = S^{t-1}/(1 + S^t). For a vector w, the Cauchy-Schwarz inequality (sum u_i w_i)^2 <= S sum u_i w_i^2 gives w^T H w >= Phi' (sum u_i w_i^2) / (1 + S^t) >= 0.",
