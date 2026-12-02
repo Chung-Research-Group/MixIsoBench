@@ -119,7 +119,7 @@ export default function RankingView({ report, bench, names, wf, onWorkflow, onSa
                 <span>{metric === "mape" ? <Term id="mape">MAPE</Term> : "MAE"} ({unit})</span>
               </th>
               <SortTh id="inrange" sort={sort} onSort={onSort} first={-1} rowSpan={2} label="Sort by the states inside the pure range">In pure range</SortTh>
-              <th rowSpan={2}><Term id="screen">Screen</Term> at {report.temperature} K</th>
+              <th rowSpan={2}><Term id="screen">Screening</Term> at {report.temperature} K</th>
             </tr>
             <tr>
               <SortTh id="mean" sort={sort} onSort={onSort} label="Sort by the mean of the two gases">Mean</SortTh>
@@ -155,7 +155,7 @@ export default function RankingView({ report, bench, names, wf, onWorkflow, onSa
                   )}
                   <td className="num">{r.n_supported} / {r.n_states}</td>
                   <td>
-                    {s ? <Tag kind={s.admitted ? "ok" : "out"}><Term id="screen" note={screenReason(s) ? `${r.workflow}: ${screenReason(s)}.` : ""}>{s.admitted ? "admitted" : "excluded"}</Term></Tag> : null}
+                    {s ? <Tag kind={s.admitted ? "ok" : "out"}><Term id="screen" note={screenReason(s) ? `${r.workflow}: ${screenReason(s)}.` : ""}>{s.admitted ? "retained" : "excluded"}</Term></Tag> : null}
                   </td>
                 </tr>
               );

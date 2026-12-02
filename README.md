@@ -55,19 +55,19 @@ report = session.report()
 print(report["representative"], report["spread_summary"])
 ```
 
-`analyze` fits the workflows and calculates the loadings on a grid of pressures and compositions. `report` screens the workflows and gives the consensus. The representative is the admitted workflow nearest to the consensus surface. [Use the driver from Python](docs/guides/workbench.md#use-the-driver-from-python)
+`analyze` fits the workflows and calculates the loadings on a grid of pressures and compositions. `report` screens the workflows and gives the consensus. The representative is the retained workflow nearest to the consensus surface. [Use the driver from Python](docs/guides/workbench.md#use-the-driver-from-python)
 
 ## What MixIsoBench gives
 
 - **Registry of workflows.** One CSV lists the inputs, calibration, fitting choices and sources of each workflow by ID. [Model catalogue](#model-catalogue) · [Workflow CSV](src/mixture_isotherms/data/workflows.csv)
-- **Screen with the stability and symmetry tests.** The screen removes the workflows that fail at a grid state or have a negative eigenvalue of the response matrix. It gives the result of the symmetry test for each workflow. The second screen also removes the workflows that fail the symmetry test.
-- **Consensus and band.** The consensus is the median over the model forms of the admitted workflows. Each model form has one vote. The band is the 16th to 84th percentile of the form medians. The workbench lists the states with the largest spread as states to measure. [Views](docs/guides/workbench.md#views)
-- **Calibrated consensus.** A small number of measured binary states give a weight to each admitted workflow. The calibrated consensus is the weighted geometric mean of the workflows. [Calibrated consensus](docs/guides/calibrated-consensus.md)
+- **Screening with the stability and symmetry tests.** Screening removes the workflows that fail at a grid state or have a negative eigenvalue of the response matrix. It gives the result of the symmetry test for each workflow. The second screen also removes the workflows that fail the symmetry test.
+- **Consensus and band.** The consensus is the median over the model forms of the retained workflows. Each model form has one vote. The band is the 16th to 84th percentile of the form medians. The workbench lists the states with the largest spread as states to measure. [Views](docs/guides/workbench.md#views)
+- **Calibrated consensus.** A small number of measured binary states give a weight to each retained workflow. The calibrated consensus is the weighted geometric mean of the workflows. [Calibrated consensus](docs/guides/calibrated-consensus.md)
 - **Ranking against binary data.** The ranking compares the workflows on the binary states that all compared workflows support. It gives the MAE and MAPE of each gas and of the total loading.
 - **Composer.** The composer makes a workflow from a mixture rule, a pure isotherm for each gas and a fit. In the workbench, use **Compose a workflow**. [Composed workflows](docs/guides/composer.md)
 - **Temperature fit.** The temperature fit gives the pure fit a temperature term. It needs pure isotherms at two temperatures or more. A workflow with a temperature term also predicts at a temperature without pure data. `mixisobench heat` writes the heat of adsorption of each gas. [Temperature fit](docs/guides/workbench.md#temperature-fit)
 
-The screen and the two consensus surfaces are in the workbench and in Python. The registry, the ranking, the composed workflows and the temperature fit are also on the command line.
+Screening and the two consensus surfaces are in the workbench and in Python. The registry, the ranking, the composed workflows and the temperature fit are also on the command line.
 
 ## Use your own data
 
@@ -100,9 +100,9 @@ The catalogue contains **114 workflows for 64 models in eight families**. Each w
 | [Surface equations of state](docs/workflows.md#surface-equations-of-state) | Nakahara (1986) | An equation of state for a mobile two-dimensional adsorbed phase | 4 | 8 | Two-dimensional van der Waals, ZGR, PR; scaled-particle hard discs |
 | [Thermodynamic Langmuir models](docs/workflows.md#thermodynamic-langmuir-models) | Hamid et al. (2022) | A Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites | 1 | 2 | Generalized Langmuir |
 
-Three ingredients occur in more than one family: non-ideal mixing (37 workflows), surface heterogeneity (31) and a size effect (26). [Attributes](docs/workflows.md#attributes-across-families)
+Three physical effects occur in more than one family: non-ideal mixing (37 workflows), surface heterogeneity (31) and a size effect (26). [Attributes](docs/workflows.md#attributes-across-families)
 
-![Three ingredients that occur in several families: non-ideal mixing in the adsorbed phase, surface heterogeneity and a size effect. The middle panel counts the models with each ingredient in each family, and the right panel counts the models in each combination of the three.](docs/assets/model-attributes.svg)
+![Three physical effects that occur in several families: non-ideal mixing in the adsorbed phase, surface heterogeneity and a size effect. The middle panel counts the models with each effect in each family, and the right panel counts the models in each combination of the three.](docs/assets/model-attributes.svg)
 <!-- model-index:end -->
 
 ## Examples
@@ -166,7 +166,7 @@ MixIsoBench/
 | [Documentation index](docs/README.md) | All guides, model notes and the literature survey |
 | [Workflows and original papers](docs/workflows.md) | All workflows by model family, with the source paper of each model |
 | [Workbench guide](docs/guides/workbench.md) | Start the workbench, input tables, views, temperature fit and the Python driver |
-| [Thermodynamic consistency](docs/guides/thermodynamic-consistency.md) | The three consistency conditions and the tests of the screen |
+| [Thermodynamic consistency](docs/guides/thermodynamic-consistency.md) | The three consistency conditions and the tests of screening |
 | [Composed workflows](docs/guides/composer.md) | Composed workflows, their IDs and the symmetry test |
 | [Calibrated consensus](docs/guides/calibrated-consensus.md) | Equations of the calibrated consensus and the CALF-20 check |
 | [Literature survey](docs/literature/README.md) | Sources of the workflows and the models that are not workflows |

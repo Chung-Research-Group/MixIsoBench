@@ -16,7 +16,7 @@ import WilkinsSheet, { initialWilkinsInputs } from "./views/sheets/WilkinsSheet.
 
 const VIEWS = [
   ["data", "Data"],
-  ["screen", "Screen"],
+  ["screen", "Screening"],
   ["surface", "Surface"],
   ["diagrams", "Diagrams"],
   ["consensus", "Consensus"],
@@ -535,7 +535,7 @@ export default function App({ config }) {
                 </div>
                 <span className="stepper-count">{position} of {report.workflows.length}<span className="wide-only"> workflows</span></span>
                 <span className="wf-state">
-                  <Tag kind={row.admitted ? "ok" : "out"}><Term id="screen">{row.admitted ? "admitted" : "excluded"}</Term></Tag>
+                  <Tag kind={row.admitted ? "ok" : "out"}><Term id="screen">{row.admitted ? "retained" : "excluded"}</Term></Tag>
                   {screenReason(row) ? <span className="wf-reason" id="wf-reason">{screenReason(row)}</span> : null}
                 </span>
               </div>
