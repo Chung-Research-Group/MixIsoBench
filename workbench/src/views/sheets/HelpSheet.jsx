@@ -25,7 +25,7 @@ export default function HelpSheet({ config, runtime, onClose, onGuide }) {
   return (
     <Sheet id="help" title="Help" onClose={onClose}>
       <p className="help-intro">
-        The page runs the MixIsoBench package in this browser tab. The fits and scores are those of <code>mixisobench predict</code>. Your tables stay in the browser. Screening uses the pure isotherms only. The stability test excludes a workflow whose calculation fails or whose Jacobian matrix has a negative eigenvalue. The optional symmetry test also excludes a workflow whose Jacobian matrix does not have the symmetry that the Gibbs adsorption equation requires.
+        The page runs the MixIsoBench package in this browser tab. The fits and error metrics are those of <code>mixisobench predict</code>. Your tables stay in the browser. Screening uses the pure isotherms only. The stability test excludes a workflow whose calculation fails or whose Jacobian matrix has a negative eigenvalue. The optional symmetry test also excludes a workflow whose Jacobian matrix does not have the symmetry that the Gibbs adsorption equation requires.
         {onGuide ? <>{" "}<button type="button" className="text-button" id="help-consistency" onClick={onGuide}>Thermodynamic consistency of the models</button> explains these tests.</> : null}{" "}
         Click a word with a dotted line on the page to read its entry.
       </p>

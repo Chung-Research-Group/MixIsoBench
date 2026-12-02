@@ -1,6 +1,6 @@
 # Which binary mixture models does MixIsoBench cover?
 
-The [source catalogue](model-coverage.csv) includes published equations, experimental comparisons and software. A runnable workflow must also specify which parameters come from the pure isotherms, which parameters need mixture data, and how the calculation gives the uptake of each gas. A new application of an existing equation can give a test case without a change in the number of workflows.
+The [source catalogue](model-coverage.csv) includes published equations, experimental comparisons and software. A runnable workflow must also specify which parameters come from the pure isotherms, which parameters need mixture data, and how the calculation gives the loading of each gas. A new application of an existing equation can give a test case without a change in the number of workflows.
 
 ## Search and inclusion
 

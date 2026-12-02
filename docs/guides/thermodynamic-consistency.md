@@ -91,7 +91,7 @@ The second derivatives of $\psi$ also describe the stability of the adsorbed pha
 Two consequences are easy to see:
 
 - $J_{11} \ge 0$ and $J_{22} \ge 0$. When the fugacity of a gas increases, the loading of that gas does not decrease.
-- $J_{11} J_{22} \ge J_{12} J_{21}$. The competition between the two gases is not stronger than the uptake of each gas.
+- $J_{11} J_{22} \ge J_{12} J_{21}$. The competition between the two gases is not stronger than the response of each loading to the fugacity of its own gas.
 
 A model with a negative eigenvalue at a point ($f_1$, $f_2$) describes an adsorbed phase that can split into two phases. The model then gives a loading that is not the equilibrium loading. On the CALF-20 data of section 6, five workflows had a negative eigenvalue at a tested grid point: `DBET_free_aligned`, `DBET_free_crossed`, `ICA_DA`, `Jovanovic_mixture` and `PT_DA`.
 
