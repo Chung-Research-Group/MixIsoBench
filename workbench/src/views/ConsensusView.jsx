@@ -1,5 +1,6 @@
 import { useState } from "react";
 import HeatMap from "../charts/HeatMap.jsx";
+import IastBand from "./IastBand.jsx";
 import { STOPS } from "../charts/scales.js";
 import { Chem } from "../charts/MathText.jsx";
 import { fin, num, pct, screenReason } from "../shared/format.js";
@@ -161,7 +162,7 @@ function AtStates({ r, onSave }) {
   );
 }
 
-export default function ConsensusView({ report, across, names, wf, onWorkflow, gridLog, onOpenSurface, onDownloadStates, screen, onScreen, onSave }) {
+export default function ConsensusView({ report, across, names, wf, onWorkflow, gridLog, onOpenSurface, onDownloadStates, onDownloadIast, onIastDiagrams, screen, onScreen, onSave }) {
   const [which, setWhich] = useState("spread");
   const box = useKeepInView(wf);
   const r = report;
@@ -222,6 +223,15 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
           No workflow is retained, so there is no consensus. Change the limits or the check boxes on the Screening view.
         </p>
       )}
+
+      <Disclosure
+        id="consensus-iast"
+        label="IAST with the band"
+        summary="The IAST selectivity and the 16–84% band of the retained model forms"
+        defaultOpen
+      >
+        <IastBand report={r} names={names} onDownload={onDownloadIast} onDiagrams={onIastDiagrams} />
+      </Disclosure>
 
       <div className="cols2">
         <div>

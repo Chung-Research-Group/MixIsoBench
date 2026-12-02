@@ -45,6 +45,11 @@ _EIGEN_TOL = 1e-4
 _SYMMETRY_TOL = 1e-3
 # Least time in seconds between two progress messages of the predictions.
 _PROGRESS_S = 0.25
+# The model form of IAST, and the IAST workflow that the IAST summary shows first: the first of these that the
+# analysis has, with a value at one grid point or more. Experimental papers mostly use IAST with dual-site
+# Langmuir fits.
+_IAST_FORM = "Ideal adsorbed solution theory (IAST)"
+_IAST_FIRST = ("IAST_DSL", "IAST_L", "IAST_S", "IAST_T", "IAST_tabulated")
 
 
 # Errors of the input or of a numerical method. The bridge gives their message to the page.
@@ -781,6 +786,8 @@ class Session:
         two medians that each workflow enters separately. ``at_states`` gives the consensus and its
         band at the measured binary data points of this temperature, with the measured values.
 
+        ``iast`` compares the selectivity of each IAST workflow with the consensus band (see ``_iast``).
+
         If the session has measured binary data points at this temperature, ``calibrated`` gives the
         consensus with weights of the forms from these data points (see ``_calibrate``). ``uncertainty``
         is the relative uncertainty of the measured loadings of the two gases, in percent.
@@ -854,6 +861,7 @@ class Session:
         for n, row in enumerate(table):
             row["distance"], row["coverage"] = distance[n], coverage[n]
         calibrated = self._calibrate(a, table, forms, voters, uncertainty, binary_states)
+        iast = self._iast(a, table, selectivity, at_states)
 
         finite = combined[np.isfinite(combined)]
         return _plain({
@@ -869,13 +877,124 @@ class Session:
             "consensus": {"q1": consensus[0], "q2": consensus[1], "low": low, "high": high,
                           "spread": combined, "spread_1": spread[0], "spread_2": spread[1],
                           "selectivity": selectivity, "at_states": at_states},
-            "representative": representative,
+            "representative": representative, "iast": iast,
             "spread_summary": ({"median": float(np.median(finite)), "max": float(finite.max()),
                                 "fraction_below_5": float((finite < 5).mean())} if finite.size else None),
             "suggestions": self._suggest(a, combined, low, high, n_suggest),
             "pure": [{"f": f, "q": loading, "curve_f": a["curve_f"][c], "curve": a["pure_curve"][c],
                       "at_data": a["pure_at_data"][c]} for c, (f, loading) in enumerate(a["data"])],
         })
+
+    def _iast(self, a, table, selectivity, at_states):
+        """The selectivity of each IAST workflow of the analysis with the consensus band of the selectivity.
+
+        Experimental papers mostly report the IAST selectivity. This summary gives it with the band of the retained
+        model forms, so that one result shows whether the pure isotherms settle the selectivity. IAST is one of the
+        forms in the consensus. A workflow with binary calibration is not included.
+
+        For each IAST workflow: the selectivity S at the grid points, and the number of grid points where S and the
+        band have values (``n``) and where S is inside the band, above it or below it. ``ratio_median`` is the median
+        of S over the consensus selectivity. At the measured binary data points with a measured selectivity,
+        ``error_ln`` is the mean of |ln(S / S measured)| of the workflow and ``error_ln_consensus`` that of the
+        consensus at the same data points. ``band_factor`` is the median and the largest ratio of the 84th to the
+        16th percentile of the selectivity over the grid points. ``default`` is the workflow to show first.
+        """
+        y = np.asarray(a["y1"], dtype=float)
+        low = np.asarray(selectivity["low"], dtype=float)
+        high = np.asarray(selectivity["high"], dtype=float)
+        middle = np.asarray(selectivity["S"], dtype=float)
+        tol = 1e-12
+        with np.errstate(divide="ignore", invalid="ignore"):
+            band = np.isfinite(low) & np.isfinite(high) & (low > 0)
+            factor = np.where(band, high / low, np.nan)
+        binary = a.get("binary") or []
+        y_binary = np.array([s["y1"] for s in binary], dtype=float)
+        measured = (_selectivity(np.array([[s.get(cli.REFERENCE[key], np.nan) for s in binary] for key in ("q1", "q2")],
+                                          dtype=float), y_binary) if binary else np.zeros(0))
+        consensus_at = np.array([np.nan if s["S"] is None else s["S"] for s in _plain(at_states)], dtype=float)
+        if consensus_at.size != measured.size:
+            consensus_at = np.full(measured.size, np.nan)
+        rows = []
+        for n, row in enumerate(table):
+            entry = self.registry[row["workflow"]]
+            if entry["model_form"] != _IAST_FORM or entry.get("binary_calibration") == "true":
+                continue
+            s = _selectivity(a["q"][:, n], y)                                    # P x y
+            use = band & np.isfinite(s)
+            above = use & (s > high * (1 + tol))
+            below = use & (s < low * (1 - tol))
+            with np.errstate(divide="ignore", invalid="ignore"):
+                ratio = s / middle
+            ratio = ratio[use & np.isfinite(ratio) & (ratio > 0)]
+            error, error_consensus, at = None, None, []
+            if binary:
+                s_at = _selectivity(a["q_binary"][:, n], y_binary)
+                at = [{"state_id": state["state_id"], "P": state["P_bar_abs"], "y1": state["y1"], "S": s_at[k],
+                       "S_ref": measured[k]} for k, state in enumerate(binary)]
+                with np.errstate(divide="ignore", invalid="ignore"):
+                    own = np.abs(np.log(s_at / measured))
+                    other = np.abs(np.log(consensus_at / measured))
+                both = np.isfinite(own) & np.isfinite(other)
+                if np.isfinite(own).any():
+                    error = float(np.mean(own[np.isfinite(own)]))
+                if both.any():
+                    error, error_consensus = float(np.mean(own[both])), float(np.mean(other[both]))
+            rows.append({
+                "workflow": row["workflow"], "fit": entry.get("fit", ""), "retained": row["retained"],
+                "reasons": row["reasons"], "S": s, "n": int(use.sum()),
+                "inside": int((use & ~above & ~below).sum()), "above": int(above.sum()), "below": int(below.sum()),
+                "ratio_median": float(np.median(ratio)) if ratio.size else None,
+                "at_states": at, "error_ln": error, "error_ln_consensus": error_consensus,
+            })
+        names = [r["workflow"] for r in rows if np.isfinite(r["S"]).any()]
+        default = next((wf for wf in _IAST_FIRST if wf in names), names[0] if names else None)
+        finite = factor[np.isfinite(factor)]
+        return {"default": default, "workflows": rows,
+                "band_factor": ({"median": float(np.median(finite)), "max": float(finite.max())}
+                                if finite.size else None)}
+
+    def iast_band_csv(self, workflow=None, *, temperature=None, factor=2.0, floor=1.0, nrmse_limit=False,
+                      overrides=None, gibbs_check=False, composed_votes=False):
+        """The selectivity of one IAST workflow with the consensus band, as CSV text.
+
+        Without ``workflow`` the table has the IAST workflow that the summary shows first. ``position`` is inside,
+        above or below the band, and empty where the workflow or the band has no value. Without ``temperature``
+        the table has the rows of every analyzed temperature.
+        """
+        self._select(temperature)
+        temperatures = sorted(self._analyses) if temperature is None else [temperature]
+        fields = ["material", "component_1", "component_2", "T_K", "P_bar_abs", "y1", "f1_bar", "f2_bar",
+                  "workflow", "retained", "q1_mol_kg", "q2_mol_kg", "selectivity_iast", "selectivity_consensus",
+                  "selectivity_low", "selectivity_high", "band_factor", "position"]
+        rows = []
+        tol = 1e-12
+        for value in temperatures:
+            report = self.report(temperature=value, factor=factor, floor=floor, nrmse_limit=nrmse_limit,
+                                 overrides=overrides, n_suggest=0, gibbs_check=gibbs_check,
+                                 composed_votes=composed_votes)
+            iast = report["iast"]
+            name = workflow or iast["default"]
+            entry = next((r for r in iast["workflows"] if r["workflow"] == name), None)
+            if entry is None:
+                raise ValueError(f"No IAST workflow {name or ''} in the analysis at {report['temperature']} K".replace("  ", " "))
+            w = report["workflows"].index(name)
+            sel = report["consensus"]["selectivity"]
+            for i, pressure in enumerate(report["P"]):
+                for j, y in enumerate(report["y1"]):
+                    s, low, high = entry["S"][i][j], sel["low"][i][j], sel["high"][i][j]
+                    position = ""
+                    if s is not None and low is not None and high is not None:
+                        position = "above" if s > high * (1 + tol) else "below" if s < low * (1 - tol) else "inside"
+                    cell = lambda x: "" if x is None else x
+                    rows.append({**self.labels, "T_K": report["temperature"], "P_bar_abs": pressure, "y1": y,
+                                 "f1_bar": pressure * y, "f2_bar": pressure * (1 - y), "workflow": name,
+                                 "retained": "true" if entry["retained"] else "false",
+                                 "q1_mol_kg": cell(report["q1"][w][i][j]), "q2_mol_kg": cell(report["q2"][w][i][j]),
+                                 "selectivity_iast": cell(s), "selectivity_consensus": cell(sel["S"][i][j]),
+                                 "selectivity_low": cell(low), "selectivity_high": cell(high),
+                                 "band_factor": "" if low is None or high is None or low <= 0 else high / low,
+                                 "position": position})
+        return _csv_text(fields, rows)
 
     def _calibrate(self, a, table, forms, voters, uncertainty, binary_states):
         """The consensus with weights of the retained workflows from the measured binary data points.
@@ -1236,6 +1355,10 @@ def _steps(method, args, progress):
         return {"text": _session.surfaces_csv(temperature=args.get("temperature"), **screening)}
     if method == "parameters_json":
         return {"text": _session.parameters_json()}
+    if method == "iast_band_csv":
+        screening = {k: v for k, v in args.get("screening", {}).items()
+                     if k in ("factor", "floor", "nrmse_limit", "overrides", "gibbs_check", "composed_votes")}
+        return {"text": _session.iast_band_csv(args.get("workflow"), temperature=args.get("temperature"), **screening)}
     if method == "suggestions_csv":
         return {"text": _session.suggestions_csv(args["suggestions"], temperature=args.get("temperature"))}
     raise ValueError(f"Unknown method {method}")

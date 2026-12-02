@@ -612,6 +612,12 @@ export default function App({ config }) {
               go("surface");
             }}
             onDownloadStates={() => download("binary_states_to_measure.csv", "suggestions_csv", { suggestions: report.suggestions, temperature: report.temperature })}
+            onDownloadIast={(name) => download(`iast_band_${name}_${report.temperature}K.csv`, "iast_band_csv", { workflow: name, temperature: report.temperature, screening: screenArgs })}
+            onIastDiagrams={(name, i) => {
+              setWf(name);
+              setPick([i, pick[1]]);
+              go("diagrams");
+            }}
           />
         ) : (
           <RankingView report={report} bench={bench} names={names2} wf={wf} onWorkflow={setWf} onSave={save} />

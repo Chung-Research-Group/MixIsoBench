@@ -290,6 +290,56 @@ class WorkbenchDriver(unittest.TestCase):
         self.assertAlmostEqual(float(row["selectivity"]), cs["S"][0, j])
         self.assertAlmostEqual(float(row["selectivity_low"]), cs["low"][0, j])
 
+    def test_iast_with_the_band(self):
+        # Each IAST workflow of the analysis against the consensus band of the selectivity: the counts add up to the
+        # grid points with values, the selectivity is that of the workflow, and IAST_DSL is shown first.
+        r = self.report
+        iast = r["iast"]
+        self.assertEqual(iast["default"], "IAST_DSL")
+        self.assertEqual([w["workflow"] for w in iast["workflows"]], ["IAST_L", "IAST_DSL"])
+        y = np.array(r["y1"])
+        sel = {key: np.array(r["consensus"]["selectivity"][key], dtype=float) for key in ("S", "low", "high")}
+        factor = sel["high"] / sel["low"]
+        self.assertAlmostEqual(iast["band_factor"]["median"], float(np.nanmedian(factor)))
+        self.assertAlmostEqual(iast["band_factor"]["max"], float(np.nanmax(factor)))
+        for entry in iast["workflows"]:
+            w = r["workflows"].index(entry["workflow"])
+            q = np.array([r["q1"][w], r["q2"][w]], dtype=float)
+            s = np.array(entry["S"], dtype=float)
+            np.testing.assert_allclose(s, (q[0] / q[1]) / (y / (1 - y)), rtol=1e-12)
+            use = np.isfinite(s) & np.isfinite(sel["low"])
+            self.assertEqual(entry["n"], int(use.sum()))
+            self.assertEqual(entry["inside"] + entry["above"] + entry["below"], entry["n"])
+            self.assertEqual(entry["above"], int((s[use] > sel["high"][use] * (1 + 1e-12)).sum()))
+            self.assertAlmostEqual(entry["ratio_median"], float(np.median((s / sel["S"])[use])))
+            # At the measured binary data points: the selectivity of the workflow and the mean |ln| error of the
+            # workflow and of the consensus at the data points with a measured selectivity.
+            at = [state for state in entry["at_states"] if state["S_ref"] is not None]
+            self.assertEqual(len(at), 2)
+            consensus = {state["state_id"]: state["S"] for state in r["consensus"]["at_states"]}
+            self.assertAlmostEqual(entry["error_ln"], float(np.mean([abs(np.log(t["S"] / t["S_ref"])) for t in at])))
+            self.assertAlmostEqual(entry["error_ln_consensus"],
+                                   float(np.mean([abs(np.log(consensus[t["state_id"]] / t["S_ref"])) for t in at])))
+        # The data of the synthetic example are dual-site Langmuir: IAST_DSL is closer to them than IAST_L.
+        error = {entry["workflow"]: entry["error_ln"] for entry in iast["workflows"]}
+        self.assertLess(error["IAST_DSL"], error["IAST_L"])
+        # The table: one row per grid point, the position against the band, and the default workflow.
+        rows = list(csv.DictReader(io.StringIO(self.session.iast_band_csv(nrmse_limit=True))))
+        self.assertEqual(len(rows), len(r["P"]) * len(r["y1"]))
+        self.assertEqual({row["workflow"] for row in rows}, {"IAST_DSL"})
+        entry = iast["workflows"][1]
+        self.assertEqual(sum(row["position"] == "inside" for row in rows), entry["inside"])
+        self.assertEqual(sum(row["position"] == "above" for row in rows), entry["above"])
+        other = list(csv.DictReader(io.StringIO(self.session.iast_band_csv("IAST_L", nrmse_limit=True))))
+        self.assertEqual({row["workflow"] for row in other}, {"IAST_L"})
+        with self.assertRaises(ValueError):
+            self.session.iast_band_csv("EL_free")
+        # Without an IAST workflow there is nothing to show.
+        session = Session(read("pure_1.csv"), read("pure_2.csv"))
+        session.analyze(["EL_free"], 300.0, self.pressures, self.y1)
+        self.assertEqual(session.report()["iast"]["workflows"], [])
+        self.assertIsNone(session.report()["iast"]["default"])
+
     def test_tabulated_pure_inputs_do_not_set_the_pure_fit_limit(self):
         # Cook_Basmadjian and the tabulated control reproduce the pure tables: their pure-fit NRMSE is zero.
         # The limit comes from the best workflow that fits an equation to the pure data.
@@ -529,6 +579,10 @@ class WorkbenchDriver(unittest.TestCase):
         every = json.loads(web.call("surfaces_csv", json.dumps({"temperature": 300, "screening": screening})))
         self.assertEqual(len(every["text"].strip().splitlines()), 1 + 2 * 9)
         self.assertIn("IAST_L", json.loads(web.call("parameters_json"))["text"])
+        # The IAST table with the band: IAST_L is the only IAST workflow of this analysis.
+        iast = json.loads(web.call("iast_band_csv", json.dumps({"temperature": 300, "screening": screening})))
+        self.assertEqual(len(iast["text"].strip().splitlines()), 1 + 9)
+        self.assertIn(",IAST_L,", iast["text"])
         self.assertIn("error", json.loads(web.call("open", json.dumps({"pure_1": "x", "pure_2": "y"}))))
         self.assertIn("error", json.loads(web.call("nothing")))
 
