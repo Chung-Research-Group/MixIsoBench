@@ -1,6 +1,6 @@
 # Composed workflows and the symmetry test
 
-This guide shows how to make a workflow from a mixture rule, a pure isotherm for each gas and a fit. It also gives the ID of a composed workflow and the symmetry test of screening.
+This guide shows how to make a workflow from a mixture rule, a pure isotherm for each gas and a fit. It also gives the composed IDs and the symmetry test of composed workflows.
 
 ## Composed workflows
 
@@ -45,10 +45,10 @@ The fits `joint` and `sequential` are those of the registered EDSL workflows. [S
 
 ### Composed workflows in the workbench
 
-A composed workflow goes through screening as the registered workflows do. It does not vote in the consensus unless you switch on **Composed workflows vote in the consensus** in **Limits**. It then votes with the model form of its rule: a composed IAST workflow is part of the IAST form. Thus the composed workflows do not change the consensus of a run unless you include them.
+Screening tests a composed workflow as it tests the registered workflows. It does not vote in the consensus unless you switch on **Composed workflows vote in the consensus** in **Limits**. It then votes with the model form of its rule: a composed IAST workflow is part of the IAST form. Thus the composed workflows do not change the consensus of a run unless you include them.
 
-The composed workflows are not in the registry file (`workflows.csv`). The number of workflows and models of the benchmark does not change.
+The composed workflows are not in the registry file (`workflows.csv`). They do not change the number of workflows and models of the registry.
 
 ## Symmetry test
 
-Screening tests each workflow, composed or registered, for a symmetric response matrix (the Gibbs adsorption equation). The test is reported for every workflow and excludes a workflow only in the second screen. The background, the three consistency conditions and the results on three data sets are in [thermodynamic consistency of mixture models](thermodynamic-consistency.md).
+The symmetry test checks each workflow, composed or registered, for the symmetric response matrix that the Gibbs adsorption equation requires. Screening reports the result for every workflow. The test excludes a workflow only when you switch it on. The rule `IAST`, and the rule `EXT` with the fit `consistent`, give composed workflows that pass the test. [Thermodynamic consistency of mixture models](thermodynamic-consistency.md) gives the background, the three consistency conditions and the results on three data sets.

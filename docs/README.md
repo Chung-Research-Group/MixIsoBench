@@ -21,7 +21,7 @@ The folders [guides](guides/README.md), [models](models/README.md) and [literatu
 | Document | What you find there |
 | --- | --- |
 | [Workbench](guides/workbench.md) | The workbench in your browser: how to start it, the input tables, AIF files, the views, the temperature fit and the heat of adsorption, and how to select a workflow without binary data. |
-| [Composed workflows and the symmetry test](guides/composer.md) | A pure isotherm for each gas with a mixture rule and a fit, the composed IDs, and the test of the Gibbs adsorption equation in screening. |
+| [Composed workflows and the symmetry test](guides/composer.md) | A mixture rule with a pure isotherm for each gas and a fit, the composed IDs, and the symmetry test of screening. |
 | [Paper benchmark](guides/paper-benchmark.md) | How to rank, replay and verify the saved CO₂/CH₄ benchmark from its Supplementary Data 1 archive. |
 | [Streamlit demo](../app/README.md) | A local Streamlit demo with the same workflow IDs: installation, the synthetic example, CSV uploads and its test. |
 
@@ -29,7 +29,7 @@ The folders [guides](guides/README.md), [models](models/README.md) and [literatu
 
 | Document | What you find there |
 | --- | --- |
-| [Thermodynamic consistency of mixture models](guides/thermodynamic-consistency.md) | Background on the spreading pressure and the Gibbs adsorption equation, the three consistency conditions, the tests of screening, and the first and second screen on three CO2/N2 data sets. |
+| [Thermodynamic consistency of mixture models](guides/thermodynamic-consistency.md) | Background on the spreading pressure and the Gibbs adsorption equation, the three consistency conditions, the stability and symmetry tests of screening, and screening with and without the symmetry test on three CO₂/N₂ data sets. |
 | [Calibrated consensus](guides/calibrated-consensus.md) | The equations of the calibrated consensus, the reason why the pure-fit NRMSE limit of screening is off by default, and the check on the measured CALF-20 example. |
 
 ## Find the equations and the source of a model
@@ -74,16 +74,16 @@ These calculators are not workflows in the registry. Each calculator has its own
 | [A century of binary gas adsorption](literature/century.md) | The 1926–2026 review and the second search of 1 December 2026: method, counts, how to choose a calculation, and open equations. |
 | [Model coverage audit](literature/mixture-model-audit.md) | Which binary mixture models MixIsoBench covers, what the additional sources change, and the reasons to withhold a workflow. |
 | [Source catalogue](literature/model-coverage.csv) | CSV, one row for each entry: year, primary source, role, treatment, related workflows and inputs. |
-| [Second search screen](literature/second-search-screen.csv) | CSV, the papers of the second search: DOI, year, authors, title, how the search found it and whether it is in the catalogue. |
-| [Title follow-up](literature/title-followup.csv) | CSV, 136 titles: the title screen and the later equation checks. |
-| [Hamid–Chen reference screen](literature/hamid-reference-screen.csv) | CSV, each reference position of the two 2024 Hamid–Chen papers with its role and DOI. |
+| [Papers of the second search](literature/second-search-screen.csv) | CSV, the papers of the second search: DOI, year, authors, title, how the search found it and whether it is in the catalogue. |
+| [Title follow-up](literature/title-followup.csv) | CSV, 136 titles: the first check of the titles and the later equation checks. |
+| [Hamid–Chen reference lists](literature/hamid-reference-screen.csv) | CSV, each reference position of the two 2024 Hamid–Chen papers with its role and DOI. |
 
 ## Change the workbench or the catalogue
 
 | Document | What you find there |
 | --- | --- |
 | [Workbench source](../workbench/README.md) | The React source of the workbench: its folders, how the page loads the Python package, the development server and the build of the page. |
-| [Tools](../tools/README.md) | `render_catalog.py`: writes the model index of the README and this `workflows.md` from the workflow CSV, and checks that they agree with it. |
+| [Tools](../tools/README.md) | `render_catalog.py`: writes the model index of the README and `workflows.md` from the workflow CSV, and checks that they agree with it. |
 
 ## Figures and logo
 

@@ -1,6 +1,6 @@
 # Workbench source
 
-This folder holds the source of the MixIsoBench workbench. The workbench is a browser page that fits the mixture workflows to two pure isotherms, screens the workflows, draws the loading surfaces and ranks the workflows against binary reference loadings. The screen tests the thermodynamic consistency of each workflow: the pure-component limits, the stability of the response matrix and the symmetry that the Gibbs adsorption equation requires. The **Thermodynamic consistency** sheet of the page explains these tests.
+This folder holds the source of the MixIsoBench workbench. The workbench is a browser page that fits the mixture workflows to two pure isotherms, screens the workflows, draws the loading surfaces and ranks the workflows against binary reference loadings. The **Thermodynamic consistency** sheet of the page explains the stability and symmetry tests of screening.
 
 The page is one HTML file. It runs the Python package `mixture_isotherms` in the browser with [Pyodide](https://pyodide.org), so the fits and the scores are those of `mixisobench predict`. For the use of the page, see the [workbench guide](../docs/guides/workbench.md).
 
@@ -14,7 +14,7 @@ workbench/
 └── src/
     ├── main.jsx        Entry point. Reads the configuration from the page and starts App.
     ├── App.jsx         Frame of the page: header, tabs, run state and the sheets.
-    ├── views/          One file for each tab: Data, Screen, Surface, Diagrams, Consensus and Ranking.
+    ├── views/          One file for each tab: Data, Screening, Surface, Diagrams, Consensus and Ranking.
     │   └── sheets/     One file for each sheet (dialog): Help, Thermodynamic consistency, Table formats and Wilkins.
     ├── charts/         SVG charts: line chart, heat map, mathematical text, scales and colours.
     ├── shared/         Parts that more than one file uses: controls (ui.jsx), table parts, number format, logo, host functions (host.js).

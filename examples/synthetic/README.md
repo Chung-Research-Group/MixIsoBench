@@ -44,7 +44,7 @@ To fit binary interaction parameters, add the calibration file:
 mixisobench predict --pure-1 examples/synthetic/pure_1.csv --pure-2 examples/synthetic/pure_2.csv --calibration examples/synthetic/calibration.csv --states examples/synthetic/validation.csv --workflow IAST_T --workflow RAST_T --output independent_predictions.csv --summary independent_scores.csv
 ```
 
-To compare workflows on the same observations, add `--comparison common_scores.csv`. For example, repeat the validation command with `--workflow DSL_free_aligned --workflow IAST_L --comparison common_scores.csv`.
+To compare workflows on the same observations, add `--comparison common_scores.csv`. For example, run the validation command again with `--workflow DSL_free_aligned --workflow IAST_L --comparison common_scores.csv`.
 
 In the browser workbench, select **Synthetic: CO2 and CH4** and **Load example**.
 
@@ -62,4 +62,4 @@ The score file counts the states, the predictions, the extrapolated predictions 
 
 **Area ratios.** The Chen generalized Langmuir forms need `--area-ratios R1 R2`. Each positive dimensionless ratio is the molecular area of the adsorbate divided by the vacancy area. Supply physical values for your system. The synthetic Langmuir equation gives no molecular areas.
 
-**Workflow selection.** By default, the CLI runs the available pure-data forms, and the available binary fits when you supply a calibration file. Use repeated `--workflow` options to select forms. With `--workflow all`, the output has a row for each numbered catalogue workflow at each state. A workflow that needs other inputs (for example a temperature-specific binary calibration or molecular areas), an unavailable routine, a failed fit or an unsupported prediction gets a status and blank prediction fields. Tabulated IAST is an extra control that you select separately. New pure-data fits use the portable implementation and its fitting conventions. The archived workflow scores of the paper can be reproduced separately from the saved predictions.
+**Workflow selection.** By default, the CLI runs the available pure-data forms, and the available binary fits when you supply a calibration file. Use repeated `--workflow` options to select forms. With `--workflow all`, the output has a row for each numbered catalogue workflow at each state. A workflow that needs other inputs (for example a temperature-specific binary calibration or molecular areas), an unavailable routine, a failed fit or an unsupported prediction gets a status and blank prediction fields. Tabulated IAST is an extra control that you select separately. New pure-data fits use the portable implementation and its fitting conventions. The [paper benchmark](../../docs/guides/paper-benchmark.md) gives the commands that reproduce the archived workflow scores from the saved predictions.
