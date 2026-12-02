@@ -1,0 +1,89 @@
+{
+  "status": "drafted",
+  "symbols": [
+    {
+      "symbol": "f_i",
+      "meaning": "partial fugacity of gas i (i = 1, 2)",
+      "unit": "bar"
+    },
+    {
+      "symbol": "q_i",
+      "meaning": "absolute loading of gas i in the binary mixture",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "q_{s,i}",
+      "meaning": "saturation capacity of gas i",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "b_i",
+      "meaning": "affinity (Langmuir constant) of gas i",
+      "unit": "1/bar"
+    }
+  ],
+  "hypotheses": [
+    "H1: The loading of each gas is the geometric mean of its loadings in the two filling orders P1 and P2 of the size-corrected extended Langmuir equation.",
+    "All quantities are at one temperature T; T does not appear as a variable."
+  ],
+  "equations": [
+    {
+      "id": "mixture",
+      "latex": "q_i = \\sqrt{q_i^{P1} q_i^{P2}}"
+    }
+  ],
+  "domain": [
+    "f_i >= 0",
+    "q_{s,i} > 0",
+    "b_i > 0"
+  ],
+  "properties": [
+    {
+      "id": "absent_component_limit",
+      "status": "holds",
+      "derivation": "Both orders give the pure Langmuir isotherm when one fugacity is zero."
+    },
+    {
+      "id": "component_order_invariance",
+      "status": "holds",
+      "derivation": "The mixture equation is unchanged when the indices 1 and 2 are exchanged together with the parameters."
+    },
+    {
+      "id": "nonnegative_loadings",
+      "status": "holds",
+      "derivation": "Each term is a product or quotient of nonnegative quantities in the domain."
+    },
+    {
+      "id": "identical_gases_limit",
+      "status": "holds",
+      "derivation": "Both orders give the extended Langmuir equation."
+    },
+    {
+      "id": "gibbs_symmetry",
+      "status": "fails",
+      "counterexample": {
+        "workflow": "dsEL_geometric",
+        "parameters": [
+          [
+            1.0,
+            1.0
+          ],
+          [
+            2.0,
+            1.0
+          ]
+        ],
+        "fugacities_bar": [
+          1.0,
+          1.0
+        ],
+        "observation": "J_12 = -0.1469 and J_21 = -0.1410 mol/kg."
+      }
+    },
+    {
+      "id": "thermodynamic_stability",
+      "status": "supported_numerically",
+      "note": "No negative eigenvalue of the symmetric part of J in the random states of tests/test_formal_statements.py."
+    }
+  ]
+}

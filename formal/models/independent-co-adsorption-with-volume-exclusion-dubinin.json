@@ -1,0 +1,339 @@
+{
+  "schema_version": 1,
+  "id": "independent-co-adsorption-with-volume-exclusion-dubinin",
+  "name": "Independent co-adsorption with volume exclusion (Dubinin)",
+  "family": "Langmuir-type forms",
+  "lean_module": "MixIsoBench.LangmuirTypeForms.IndependentCoAdsorptionWithVolumeExclusionDubinin",
+  "first_source": {
+    "authors": "Stoeckli, Wintgens, Lavanchy & Stöckli",
+    "year": 1997,
+    "url": "https://doi.org/10.1177/026361749701500904",
+    "role": "Co-adsorption of immiscible vapours in micropores"
+  },
+  "sources": [
+    "https://doi.org/10.1177/026361749701500904"
+  ],
+  "ingredients": {
+    "nonideality": [
+      "none"
+    ],
+    "heterogeneity": [
+      "none"
+    ],
+    "size_effect": [
+      "none"
+    ]
+  },
+  "workflows": [
+    {
+      "id": "ICA_DA",
+      "number": 109,
+      "pure_input": "Dubinin–Astakhov (1 ≤ n ≤ 7)",
+      "fit": "Independent Dubinin–Astakhov pure fits, common micropore volume",
+      "site_assignment": "Each gas fills the pore volume that the other leaves free",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Eqs 50 and 51 of D. Wintgens, doctoral thesis, Université de Neuchâtel (1999), for vapours of immiscible liquids, which reprints Stoeckli et al. (1997). The volume fractions are theta1(1 - theta2)/(1 - theta1 theta2) and the same with 1 and 2 exchanged. Both pure limits fill one micropore volume, so the liquid molar volumes cancel. With Langmuir pure isotherms it is EL_free. Table 13 of the thesis is reproduced. Not thermodynamically consistent in general.",
+      "ingredients": {
+        "nonideality": "none",
+        "heterogeneity": "none",
+        "size_effect": "none"
+      },
+      "modules": [
+        "mixture_isotherms.adsorbed_solution.dubinin_mixture",
+        "mixture_isotherms.core._cohort_fit",
+        "mixture_isotherms.core._solution"
+      ],
+      "constraints": []
+    }
+  ],
+  "implementation": [
+    {
+      "module": "mixture_isotherms.adsorbed_solution.dubinin_mixture",
+      "file": "src/mixture_isotherms/adsorbed_solution/dubinin_mixture.py",
+      "documentation": "Binary adsorption with Dubinin-Astakhov pure isotherms: MPD, MPDA and independent co-adsorption.\n\nSource: D. Wintgens, \"Description de l'adsorption mixte, par les charbons nanoporeux, de vapeurs correspondant\nà des liquides miscibles et immiscibles\", doctoral thesis, Université de Neuchâtel (December 1999; imprimatur\n1 February 2000). Equation numbers are those of the thesis. The thesis reprints F. Stoeckli, D. Wintgens,\nA. Lavanchy and M. Stöckli, Adsorpt. Sci. Technol. 15, 677 (1997), DOI 10.1177/026361749701500904, and\nD. Wintgens, A. Lavanchy and F. Stoeckli, Adsorpt. Sci. Technol. 17, 761 (1999).\n\nPure isotherm, eqs 3, 11 and 12 (Dubinin-Astakhov, DA; n = 2 is Dubinin-Radushkevich, DR, eq 4):\n\n    q = q0 exp[-(A / E)^n],   A = R T ln(f_s / f),   q0 = W0 / V_m,   E = beta E0.\n\nMyers-Prausnitz-Dubinin (MPD, eqs 35, 38, 40 to 44) and its DA form (MPDA, eq 46) are the ideal adsorbed\nsolution theory with these pure isotherms. The integral of eq 40 is, with s = E / (R T) and\ny = ln(f_s / f) / s,\n\n    psi(f) = q0 (s / n) Gamma(1/n, y^n)          (eq 46; for n = 2 this is eq 44, with erf)\n\nwhere Gamma(a, u) is the upper incomplete gamma function (eq 47). Workflows IAST_DR (MPD, n = 2) and IAST_DA\n(MPDA, free n) solve psi_1 = psi_2 with p_i = x_i p_i^0 (eq 35) and the total of eq 38 with IASTModel.\n\nIndependent co-adsorption, eqs 50 and 51: each vapour fills the micropore volume that the other leaves free,\nW_1 = (W0 - W_2) theta_1(f_1) and W_2 = (W0 - W_1) theta_2(f_2), with theta_i = q_i^pure / q0_i. The two\nlinear equations give the explicit solution (my algebra)\n\n    W_1 / W0 = theta_1 (1 - theta_2) / (1 - theta_1 theta_2),   and the same with 1 and 2 exchanged.\n\nWorkflow ICA_DA uses DA pure fits for both gases. With Langmuir fillings this solution is the extended\nLangmuir equation with a free capacity for each gas.\n\nConventions of this module (the thesis does not fix them for a pure-data fit):\n\n- The saturation fugacity f_s of each gas is a fitted constant of its pure isotherm. For a gas above its\n  critical temperature it is a pseudo-saturation fugacity with no physical meaning. The thesis uses the\n  measured saturation pressures, the liquid molar volumes and the affinity coefficients; the fit replaces\n  them by q0, f_s and s = E / (R T), so the temperature is not needed.\n- Above f_s the micropores are full: q = q0 and psi grows as q0 ln(f / f_s). This keeps the isotherm\n  monotone at every fugacity. The DA expression itself is not used above f_s.\n- The exponent is bounded to 1 <= n <= 7, the range that the thesis states after eq 12. For n >= 1 the\n  isotherm is continuous, monotone and has a finite slope. The DA isotherm has no Henry law: at low fugacity\n  the loading falls faster than any power of f, but psi(f) is finite and goes to zero.\n- In ICA_DA the volume fraction of gas i is q_i / q0_i. This assumes that both pure limits fill the same\n  micropore volume W0, as eqs 50 and 51 do; then the liquid molar volumes cancel.\n- Fit: absolute loading residuals at one temperature, scaled by the largest loading, with a fixed set of\n  starts from the linear form of eq 13.\n\nThe thesis does not say that the independent co-adsorption model is thermodynamically consistent. It is\nnot in general. MPD and MPDA are IAST and are consistent.",
+      "functions": [
+        {
+          "name": "DubininAstakhov",
+          "kind": "class",
+          "lines": [
+            71,
+            121
+          ],
+          "doc": "q = q0 exp{-[ln(f_s / f) / s]^n} for f < f_s and q = q0 for f >= f_s."
+        },
+        {
+          "name": "fit_dubinin",
+          "kind": "function",
+          "lines": [
+            124,
+            175
+          ],
+          "doc": "Fit q0, f_s, s (and n if exponent is None) to absolute loading residuals at one temperature."
+        },
+        {
+          "name": "independent_coadsorption",
+          "kind": "function",
+          "lines": [
+            178,
+            186
+          ],
+          "doc": "Volume fractions of eqs 50 and 51 from the two pure fillings, given as ln(theta)."
+        },
+        {
+          "name": "_windows",
+          "kind": "function",
+          "lines": [
+            189,
+            190
+          ],
+          "doc": ""
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            193,
+            224
+          ],
+          "doc": "Fit both pure gases independently at one temperature and return predict(fugacities)."
+        }
+      ],
+      "source_equation_mentions": [
+        "Eq. 12",
+        "Eq. 13",
+        "Eq. 35",
+        "Eq. 38",
+        "Eq. 4",
+        "Eq. 40",
+        "Eq. 44",
+        "Eq. 46",
+        "Eq. 47",
+        "Eqs. 3, 11 and 12",
+        "Eqs. 35, 38, 40–44",
+        "Eqs. 50 and 51"
+      ],
+      "imports": [
+        "mixture_isotherms.core._cohort_fit",
+        "mixture_isotherms.core._solution"
+      ]
+    },
+    {
+      "module": "mixture_isotherms.core._cohort_fit",
+      "file": "src/mixture_isotherms/core/_cohort_fit.py",
+      "documentation": "Unary and constrained two-isotherm regressions for binary equilibrium models.",
+      "functions": [
+        {
+          "name": "data_key",
+          "kind": "function",
+          "lines": [
+            12,
+            27
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_unary",
+          "kind": "function",
+          "lines": [
+            30,
+            46
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_solve",
+          "kind": "function",
+          "lines": [
+            49,
+            71
+          ],
+          "doc": ""
+        },
+        {
+          "name": "free",
+          "kind": "function",
+          "lines": [
+            75,
+            113
+          ],
+          "doc": ""
+        },
+        {
+          "name": "parameters",
+          "kind": "function",
+          "lines": [
+            117,
+            170
+          ],
+          "doc": ""
+        },
+        {
+          "name": "stronger",
+          "kind": "function",
+          "lines": [
+            173,
+            176
+          ],
+          "doc": "Index of the gas with the larger Henry constant, sum of q*b over its sites."
+        },
+        {
+          "name": "place",
+          "kind": "function",
+          "lines": [
+            179,
+            193
+          ],
+          "doc": "Sites of the weaker gas: one affinity b and the total capacity of the stronger gas."
+        },
+        {
+          "name": "sequential",
+          "kind": "function",
+          "lines": [
+            196,
+            214
+          ],
+          "doc": "Sequential fit of Nguyen et al. (2022): the DSL of the stronger gas first, then one affinity of the other gas."
+        },
+        {
+          "name": "_paired",
+          "kind": "function",
+          "lines": [
+            217,
+            256
+          ],
+          "doc": ""
+        }
+      ],
+      "source_equation_mentions": [],
+      "imports": [
+        "mixture_isotherms.core._cohort_equations",
+        "mixture_isotherms.core.models"
+      ]
+    },
+    {
+      "module": "mixture_isotherms.core._solution",
+      "file": "src/mixture_isotherms/core/_solution.py",
+      "documentation": "Binary IAST and segregated IAST routes with analytic log-fugacity Jacobians.\n\nInputs/outputs use the caller's consistent pressure and molar-loading units.\nPure parameter conventions: L[q,b], DSL[q1,b1,q2,b2], S[q,b,s] with\n(b*f)**s, T[q,b,t]. No fitting or site-selection decision is performed here.",
+      "functions": [
+        {
+          "name": "RouteDomainError",
+          "kind": "class",
+          "lines": [
+            15,
+            16
+          ],
+          "doc": "Input or numerical state is outside the implemented route's domain."
+        },
+        {
+          "name": "_fugacity",
+          "kind": "function",
+          "lines": [
+            19,
+            23
+          ],
+          "doc": ""
+        },
+        {
+          "name": "PureIsotherm",
+          "kind": "class",
+          "lines": [
+            26,
+            103
+          ],
+          "doc": "Pure loading, d loading/d ln f, and integral(loading d ln f)."
+        },
+        {
+          "name": "IASTModel",
+          "kind": "class",
+          "lines": [
+            106,
+            174
+          ],
+          "doc": "Binary equal-spreading-pressure solution in adsorbed-logit coordinates."
+        },
+        {
+          "name": "DampedWilsonRAST",
+          "kind": "class",
+          "lines": [
+            177,
+            365
+          ],
+          "doc": "Talu/Myers (1988), Eq.23--24, with the Wilson excess Gibbs energy."
+        }
+      ],
+      "source_equation_mentions": [
+        "Eq. 23"
+      ],
+      "imports": []
+    }
+  ],
+  "tests": {
+    "test_dubinin_mixture.py": [
+      "test_closed_forms_agree_with_quadrature_and_differences",
+      "test_eq44_is_the_n2_case_of_eq46",
+      "test_no_henry_law_but_a_finite_spreading_pressure",
+      "test_mpd_reproduces_thesis_tables_5_and_6",
+      "test_mpda_reproduces_thesis_table_11",
+      "test_independent_coadsorption_reproduces_thesis_table_13",
+      "test_fit_recovers_parameters",
+      "test_iast_workflows",
+      "test_independent_coadsorption_workflow",
+      "test_langmuir_fillings_give_extended_langmuir",
+      "test_rejects_bad_input"
+    ]
+  },
+  "formal": {
+    "status": "pending",
+    "symbols": [],
+    "hypotheses": [],
+    "equations": [],
+    "domain": [],
+    "notes": [],
+    "properties": [
+      {
+        "id": "absent_component_limit",
+        "lean_name": "absent_component_limit",
+        "statement": "If the partial fugacity of gas j is zero, the loading of gas j is zero and the loading of gas i is its pure-component isotherm at the partial fugacity of gas i.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "component_order_invariance",
+        "lean_name": "swap_invariant",
+        "statement": "If the labels of the two gases and their parameters are exchanged, the predicted loadings are exchanged.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "identical_gases_limit",
+        "lean_name": "identical_gases",
+        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity, and the loading of each gas is its gas-phase mole fraction times the total loading.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "nonnegative_loadings",
+        "lean_name": "loading_nonneg",
+        "statement": "The loadings are not negative at nonnegative partial fugacities in the domain of the model.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "gibbs_symmetry",
+        "lean_name": "gibbs_symmetry",
+        "statement": "The response matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "thermodynamic_stability",
+        "lean_name": "response_psd",
+        "statement": "The symmetric part of the response matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      }
+    ]
+  }
+}

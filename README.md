@@ -156,7 +156,8 @@ MixIsoBench/
 │       ├── python/               Pyodide engine and web worker
 │       └── styles/               CSS
 ├── app/                          Streamlit demo with the same workflow IDs
-└── tools/                        render_catalog.py: writes the model index of this README and docs/workflows.md
+├── formal/                       One card for each model and hand-written statements for a Lean library
+└── tools/                        render_catalog.py (model index) and build_formal_cards.py (formal cards)
 ```
 
 ## Documentation
@@ -173,7 +174,8 @@ MixIsoBench/
 | [Paper benchmark](docs/guides/paper-benchmark.md) | Rank, replay and verify the saved CO₂/CH₄ benchmark |
 | [Streamlit demo](app/README.md) | Install and use the local Streamlit demo |
 | [Workbench source](workbench/README.md) | Folders of the React source, how the page loads the package, the development server and the build |
-| [Tools](tools/README.md) | `render_catalog.py`, which writes the model index of this README and `docs/workflows.md` |
+| [Formal model cards](formal/README.md) | One card for each model with its code, sources and tests, and the statements for a Lean library |
+| [Tools](tools/README.md) | `render_catalog.py`, which writes the model index of this README and `docs/workflows.md`, and `build_formal_cards.py`, which writes the formal cards |
 
 The package also includes four specialist calculators with their own inputs (`mixture_isotherms.calculators`): [Grant–Manes for mixed vapours](docs/models/grant-manes.md), [Okazaki for wet activated carbon](docs/models/wet-carbon.md), [CO₂ uptake on prehydrated 13X](docs/models/prehydrated-13x.md) and [OFAST for flexible frameworks](examples/special/ofast/README.md).
 

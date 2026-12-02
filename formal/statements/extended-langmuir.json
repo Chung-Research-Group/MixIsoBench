@@ -1,0 +1,91 @@
+{
+  "status": "drafted",
+  "symbols": [
+    {
+      "symbol": "f_i",
+      "meaning": "partial fugacity of gas i (i = 1, 2)",
+      "unit": "bar"
+    },
+    {
+      "symbol": "q_i",
+      "meaning": "absolute loading of gas i in the binary mixture",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "q_i^0(f)",
+      "meaning": "pure-component isotherm of gas i at fugacity f",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "q_{s,i}",
+      "meaning": "saturation capacity of gas i",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "b_i",
+      "meaning": "affinity (Langmuir constant) of gas i",
+      "unit": "1/bar"
+    }
+  ],
+  "hypotheses": [
+    "H1: Each molecule occupies one site, and a site holds at most one molecule.",
+    "H2: All sites are energetically equivalent for each gas.",
+    "H3: Adsorbed molecules do not interact with each other.",
+    "H4: The gas phase enters only through the partial fugacities f_i.",
+    "All quantities are at one temperature T; T does not appear as a variable."
+  ],
+  "equations": [
+    {
+      "id": "pure",
+      "latex": "q_i^0(f) = \\frac{q_{s,i} b_i f}{1 + b_i f}"
+    },
+    {
+      "id": "mixture",
+      "latex": "q_i = \\frac{q_{s,i} b_i f_i}{1 + b_1 f_1 + b_2 f_2}"
+    }
+  ],
+  "domain": [
+    "f_i >= 0",
+    "q_{s,i} > 0",
+    "b_i > 0"
+  ],
+  "workflow_constraints": {
+    "EL_common": [
+      "q_{s,1} = q_{s,2}"
+    ]
+  },
+  "properties": [
+    {
+      "id": "absent_component_limit",
+      "status": "holds",
+      "derivation": "Set f_j = 0 in the mixture equation."
+    },
+    {
+      "id": "component_order_invariance",
+      "status": "holds",
+      "derivation": "The mixture equation is unchanged when the indices 1 and 2 are exchanged together with the parameters."
+    },
+    {
+      "id": "nonnegative_loadings",
+      "status": "holds",
+      "derivation": "Each term is a product or quotient of nonnegative quantities in the domain."
+    },
+    {
+      "id": "identical_gases_limit",
+      "status": "holds",
+      "derivation": "With q_{s,1} = q_{s,2} = q_s and b_1 = b_2 = b, q_1 + q_2 = q_s b (f_1 + f_2) / (1 + b (f_1 + f_2)) and q_i / (q_1 + q_2) = f_i / (f_1 + f_2)."
+    },
+    {
+      "id": "gibbs_symmetry",
+      "status": "holds_if",
+      "condition": "q_{s,1} = q_{s,2}",
+      "derivation": "With D = 1 + b_1 f_1 + b_2 f_2, J_12 = -q_{s,1} b_1 f_1 b_2 f_2 / D^2 and J_21 = -q_{s,2} b_1 f_1 b_2 f_2 / D^2, so J_12 / J_21 = q_{s,1} / q_{s,2}. With a common capacity q_s, q_i = d Phi / d ln f_i for Phi = q_s ln(1 + b_1 f_1 + b_2 f_2)."
+    },
+    {
+      "id": "thermodynamic_stability",
+      "status": "holds_if",
+      "condition": "q_{s,1} = q_{s,2}",
+      "derivation": "J is the Hessian of Phi = q_s ln(1 + exp(ln b_1 + ln f_1) + exp(ln b_2 + ln f_2)), a log-sum-exp of affine functions of (ln f_1, ln f_2), so it is convex."
+    }
+  ]
+}

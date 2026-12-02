@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "id": "osmotic-theory-of-adsorption",
+  "name": "Osmotic theory of adsorption",
+  "family": "Lattice and exchange models",
+  "lean_module": "MixIsoBench.LatticeAndExchangeModels.OsmoticTheoryOfAdsorption",
+  "first_source": {
+    "authors": "Yakubov, Bering & Serpinskii",
+    "year": 1977,
+    "url": "https://doi.org/10.1007/BF01152680",
+    "role": "Osmotic theory of adsorption of gas mixtures"
+  },
+  "sources": [
+    "https://doi.org/10.1007/BF01108176",
+    "https://doi.org/10.1007/BF01152680"
+  ],
+  "ingredients": {
+    "nonideality": [
+      "osmotic"
+    ],
+    "heterogeneity": [
+      "none"
+    ],
+    "size_effect": [
+      "none"
+    ]
+  },
+  "workflows": [
+    {
+      "id": "Osmotic_BSY",
+      "number": 93,
+      "pure_input": "Osmotic isotherm f = K [a/(a_m - a)]^g",
+      "fit": "Independent osmotic pure fits, additive osmotic coefficient",
+      "site_assignment": "Additive osmotic coefficient (part II, eq 5)",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Part II eqs 4, 5 and 14 of the osmotic theory. With the additive rule all constants are from the pure isotherms. The calculation gives no result where the equations have more than one solution.",
+      "ingredients": {
+        "nonideality": "osmotic",
+        "heterogeneity": "none",
+        "size_effect": "none"
+      },
+      "modules": [
+        "mixture_isotherms.lattice.osmotic"
+      ],
+      "constraints": []
+    }
+  ],
+  "implementation": [
+    {
+      "module": "mixture_isotherms.lattice.osmotic",
+      "file": "src/mixture_isotherms/lattice/osmotic.py",
+      "documentation": "Osmotic theory of adsorption of gas mixtures: a vacancy solution with osmotic coefficients.\n\nPart I: Bering, Serpinskii and Yakubov, Bull. Acad. Sci. USSR Div. Chem. Sci. 26, 659 (1977), DOI 10.1007/BF01108176.\nPart II: Yakubov, Bering and Serpinskii, Bull. Acad. Sci. USSR Div. Chem. Sci. 26, 909 (1977), DOI 10.1007/BF01152680.\n\nThe adsorbed gases and the vacancies form a solution. The integral of the Gibbs adsorption equation is (part II,\neqs 2 and 7)\n\n    Phi / (R T) = -a_m12 g12 ln(1 - theta),    theta = a1 / a_m1 + a2 / a_m2,\n\nwith the limiting adsorption of the mixture 1 / a_m12 = z1 / a_m1 + z2 / a_m2 (eq 4) and the additive osmotic\ncoefficient g12 = g1 z1 + g2 z2 (eq 5, the case that the paper solves from the pure isotherms alone). z_i is the\nmole fraction of gas i in the adsorbed mixture, a_i the loading (mol/kg), a_mi the limiting adsorption of pure gas i\nand g_i its osmotic coefficient.\n\nPure gas (part I, eqs 17 and 30; part II, boundary condition 1):\n\n    f = K [a / (a_m - a)]**g\n\nK is the fugacity at half filling (bar). This is the Sips isotherm with the exponent 1 / g.\n\nMixture (part II, eq 15, equal to eq 14; part I, eqs 33 and 34), with r1 = g12 - z2 dg12/dz2 and\nr2 = g12 + z1 dg12/dz2 (part I, eq IV), which are g1 and g2 for eq 5, and h = ln(1 - theta) / theta + 1:\n\n    ln f1 = ln(K1 z1) + r1 ln[theta / (1 - theta)] + z2 a_m12 (r1 / a_m2 - r2 / a_m1) h\n            + r1 ln[a_m12 g12 / (a_m1 g1)] + z2**2 (r1 - r2) ln[a_m1 g1 / (a_m2 g2)]\n    ln f2 = ln(K2 z2) + r2 ln[theta / (1 - theta)] - z1 a_m12 (r1 / a_m2 - r2 / a_m1) h\n            + r2 ln[a_m12 g12 / (a_m2 g2)] + z1**2 (r2 - r1) ln[a_m2 g2 / (a_m1 g1)]\n\nLimits that the paper states: g1 = g2 = 1 and a_m1 = a_m2 is the Langmuir equation of a mixture; a_m1 g1 = a_m2 g2\nis an ideal adsorbed solution (Raoult's law at constant Phi, part II, eqs 8 to 10).\n\nThe equations satisfy the Gibbs adsorption equation with the Phi above for all parameters. The papers do not discuss\nthe stability of the adsorbed phase. At zero loading the activity coefficients of eq 15 are ln gamma_1 = A z2**2 and\nln gamma_2 = A z1**2 with A = (g1 - g2) ln[a_m1 g1 / (a_m2 g2)] (derived for this code, not in the papers), so the\nequations have more than one solution when the two gases are very different (A > 2 at low loading). Convention of\nthis code: such a state is an error. The code does not select one of the phases.",
+      "functions": [
+        {
+          "name": "_excess",
+          "kind": "function",
+          "lines": [
+            63,
+            69
+          ],
+          "doc": "h = ln(1 - theta) / theta + 1 at theta = expit(t). It is zero at theta = 0 and decreases."
+        },
+        {
+          "name": "pure_loading",
+          "kind": "function",
+          "lines": [
+            72,
+            79
+          ],
+          "doc": "Loading of one gas: f = K [a / (a_m - a)]**g, or a = a_m / [1 + (K / f)**(1 / g)]."
+        },
+        {
+          "name": "fit_pure",
+          "kind": "function",
+          "lines": [
+            82,
+            121
+          ],
+          "doc": "Fit (K, a_m, g) of one gas to absolute loading residuals at one temperature."
+        },
+        {
+          "name": "OsmoticSolution",
+          "kind": "class",
+          "lines": [
+            125,
+            282
+          ],
+          "doc": "Rows of parameters are (K in bar, a_m in mol/kg, g). windows are the fugacity ranges of the pure data."
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            285,
+            296
+          ],
+          "doc": "Fit both gases at one temperature and return the mixture model."
+        }
+      ],
+      "source_equation_mentions": [
+        "Eq. 14",
+        "Eq. 15",
+        "Eq. 4",
+        "Eq. 5",
+        "Eqs. 17 and 30",
+        "Eqs. 2 and 7",
+        "Eqs. 33 and 34",
+        "Eqs. 8–10"
+      ],
+      "imports": []
+    }
+  ],
+  "tests": {
+    "test_osmotic.py": [
+      "test_equilibrium_equation_is_the_printed_equation",
+      "test_gibbs_adsorption_equation_with_the_printed_potential",
+      "test_reciprocity_and_potential_of_the_solved_loadings",
+      "test_pure_isotherm_and_pure_limit",
+      "test_langmuir_limit_of_equal_capacities",
+      "test_equal_products_give_an_ideal_adsorbed_solution",
+      "test_unit_osmotic_coefficients_and_unequal_capacities",
+      "test_activity_coefficients_at_zero_loading",
+      "test_identical_gases_and_component_order",
+      "test_training_recovers_parameters",
+      "test_unstable_adsorbed_phase_is_rejected",
+      "test_bad_input_is_rejected"
+    ],
+    "test_web.py": [
+      "test_benchmark_tables_equal_the_cli_files",
+      "test_info_and_catalog",
+      "test_wilkins_surfaces_retain_decision_and_unresolved_pairings",
+      "test_surfaces_and_pure_limits",
+      "test_screen_and_consensus",
+      "test_pure_fit_limit_is_off_by_default",
+      "test_calibrated_consensus",
+      "test_consensus_selectivity",
+      "test_tabulated_pure_inputs_do_not_set_the_pure_fit_limit",
+      "test_manual_choice_and_limit_change_the_admitted_set",
+      "test_exports",
+      "test_unstable_or_failing_workflow_is_excluded",
+      "test_defect_in_one_workflow_does_not_stop_the_others",
+      "test_several_temperatures",
+      "test_input_errors",
+      "test_json_bridge",
+      "test_time_sliced_bridge_equals_one_call",
+      "test_one_workflow_of_each_form_runs_through_the_bridge"
+    ]
+  },
+  "formal": {
+    "status": "pending",
+    "symbols": [],
+    "hypotheses": [],
+    "equations": [],
+    "domain": [],
+    "notes": [],
+    "properties": [
+      {
+        "id": "absent_component_limit",
+        "lean_name": "absent_component_limit",
+        "statement": "If the partial fugacity of gas j is zero, the loading of gas j is zero and the loading of gas i is its pure-component isotherm at the partial fugacity of gas i.",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_osmotic.py::test_pure_isotherm_and_pure_limit",
+          "tests/test_web.py::test_surfaces_and_pure_limits"
+        ]
+      },
+      {
+        "id": "component_order_invariance",
+        "lean_name": "swap_invariant",
+        "statement": "If the labels of the two gases and their parameters are exchanged, the predicted loadings are exchanged.",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_osmotic.py::test_identical_gases_and_component_order"
+        ]
+      },
+      {
+        "id": "identical_gases_limit",
+        "lean_name": "identical_gases",
+        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity, and the loading of each gas is its gas-phase mole fraction times the total loading.",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_osmotic.py::test_identical_gases_and_component_order"
+        ]
+      },
+      {
+        "id": "nonnegative_loadings",
+        "lean_name": "loading_nonneg",
+        "statement": "The loadings are not negative at nonnegative partial fugacities in the domain of the model.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "gibbs_symmetry",
+        "lean_name": "gibbs_symmetry",
+        "statement": "The response matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_osmotic.py::test_reciprocity_and_potential_of_the_solved_loadings"
+        ]
+      },
+      {
+        "id": "thermodynamic_stability",
+        "lean_name": "response_psd",
+        "statement": "The symmetric part of the response matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "status": "drafted",
+  "symbols": [
+    {
+      "symbol": "f_i",
+      "meaning": "partial fugacity of gas i (i = 1, 2)",
+      "unit": "bar"
+    },
+    {
+      "symbol": "q_i",
+      "meaning": "absolute loading of gas i in the binary mixture",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "q_i^0(f)",
+      "meaning": "pure-component isotherm of gas i at fugacity f",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "q_{s,i}",
+      "meaning": "saturation capacity of gas i",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "b_i",
+      "meaning": "affinity (Langmuir constant) of gas i",
+      "unit": "1/bar"
+    },
+    {
+      "symbol": "t",
+      "meaning": "Toth exponent, one value for both gases",
+      "unit": "-"
+    },
+    {
+      "symbol": "S",
+      "meaning": "b_1 f_1 + b_2 f_2",
+      "unit": "-"
+    }
+  ],
+  "hypotheses": [
+    "H1: The Toth heterogeneity exponent t is the same for both gases and acts on the sum S of the Langmuir terms.",
+    "All quantities are at one temperature T; T does not appear as a variable."
+  ],
+  "equations": [
+    {
+      "id": "pure",
+      "latex": "q_i^0(f) = \\frac{q_{s,i} b_i f}{\\left(1 + (b_i f)^t\\right)^{1/t}}"
+    },
+    {
+      "id": "mixture",
+      "latex": "q_i = \\frac{q_{s,i} b_i f_i}{\\left(1 + S^t\\right)^{1/t}}, \\quad S = b_1 f_1 + b_2 f_2"
+    }
+  ],
+  "domain": [
+    "f_i >= 0",
+    "q_{s,i} > 0",
+    "b_i > 0",
+    "t > 0"
+  ],
+  "workflow_constraints": {
+    "Toth_common_exponent_free_q": [
+      "one exponent t for both gases"
+    ],
+    "Toth_consistent": [
+      "one exponent t for both gases",
+      "q_{s,1} = q_{s,2}"
+    ]
+  },
+  "properties": [
+    {
+      "id": "absent_component_limit",
+      "status": "holds",
+      "derivation": "Set f_j = 0 in the mixture equation."
+    },
+    {
+      "id": "component_order_invariance",
+      "status": "holds",
+      "derivation": "The mixture equation is unchanged when the indices 1 and 2 are exchanged together with the parameters."
+    },
+    {
+      "id": "nonnegative_loadings",
+      "status": "holds",
+      "derivation": "Each term is a product or quotient of nonnegative quantities in the domain."
+    },
+    {
+      "id": "identical_gases_limit",
+      "status": "holds",
+      "derivation": "With equal parameters, q_1 + q_2 = q_s b F / (1 + (b F)^t)^{1/t} with F = f_1 + f_2, and q_i is proportional to f_i."
+    },
+    {
+      "id": "gibbs_symmetry",
+      "status": "holds_if",
+      "condition": "q_{s,1} = q_{s,2}",
+      "derivation": "J_12 = -q_{s,1} b_1 f_1 b_2 f_2 S^{t-1} (1 + S^t)^{-1/t-1} and J_21 is the same with q_{s,2}. With a common capacity q_s, q_i = d Phi / d ln f_i for Phi = q_s int_0^S (1 + s^t)^{-1/t} ds, because d S / d ln f_i = b_i f_i."
+    },
+    {
+      "id": "thermodynamic_stability",
+      "status": "holds_if",
+      "condition": "q_{s,1} = q_{s,2}",
+      "derivation": "With u_i = b_i f_i, the Hessian of Phi(S) is Phi'(S) diag(u) + Phi''(S) u u^T, with Phi' = q_s (1 + S^t)^{-1/t} > 0 and -Phi''/Phi' = S^{t-1}/(1 + S^t). For a vector w, the Cauchy-Schwarz inequality (sum u_i w_i)^2 <= S sum u_i w_i^2 gives w^T H w >= Phi' (sum u_i w_i^2) / (1 + S^t) >= 0."
+    }
+  ]
+}

@@ -55,6 +55,12 @@ Each model note gives the equations, the inputs and the check against the source
 | [Multispace adsorption and cavity filling](models/multispace-and-cavity.md) | `MSAM_Jensen` and `Ustinov_cavity`: near-wall and outer-space adsorption with the BPL carbon example, and ordered filling in a zeolite cage with the N₂/Ar check on NaX. |
 | [Workflows from the second literature search](models/literature-workflows.md) | 21 workflows: source equations, pure isotherm, check of the code and conventions. Also the workflows from the papers read later, and the papers that give no new workflow. |
 
+## Prepare a formal (Lean) library
+
+| Document | What you find there |
+| --- | --- |
+| [Formal model cards](../formal/README.md) | One card for each model with its workflows, sources, code locations and tests, the hand-written statements with their hypotheses, equations and properties, and the proposed Lean layout. |
+
 ## Use a specialist calculator
 
 These calculators are not workflows in the registry. Each calculator has its own inputs.

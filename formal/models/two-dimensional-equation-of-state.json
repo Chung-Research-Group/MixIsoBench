@@ -1,0 +1,288 @@
+{
+  "schema_version": 1,
+  "id": "two-dimensional-equation-of-state",
+  "name": "Two-dimensional equation of state",
+  "family": "Surface equations of state",
+  "lean_module": "MixIsoBench.SurfaceEquationsOfState.TwoDimensionalEquationOfState",
+  "first_source": {
+    "authors": "Zhou, Hall, Gasem & Robinson",
+    "year": 1994,
+    "url": "https://doi.org/10.1021/ie00029a026",
+    "role": "Two-dimensional equation of state for adsorbed mixtures"
+  },
+  "sources": [
+    "https://doi.org/10.1021/ie00029a026"
+  ],
+  "ingredients": {
+    "nonideality": [
+      "mean-field"
+    ],
+    "heterogeneity": [
+      "none"
+    ],
+    "size_effect": [
+      "covolume"
+    ]
+  },
+  "workflows": [
+    {
+      "id": "EOS2D_vdW",
+      "number": 72,
+      "pure_input": "Two-dimensional van der Waals (Hill–de Boer)",
+      "fit": "Two-dimensional van der Waals pure fits (m = 1, U = W = 0)",
+      "site_assignment": "One-fluid mixing with arithmetic attraction and geometric covolume (eqs 6 to 9)",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Eq 5 with eqs 6 to 9 and the equilibrium equation 19, in the predictive mode of the paper (binary interaction parameters zero). Hoory and Prausnitz (1967) used the same equation of state with a linear covolume rule.",
+      "ingredients": {
+        "nonideality": "mean-field",
+        "heterogeneity": "none",
+        "size_effect": "covolume"
+      },
+      "modules": [
+        "mixture_isotherms.surface_eos.surface_eos"
+      ],
+      "constraints": []
+    },
+    {
+      "id": "EOS2D_ZGR",
+      "number": 73,
+      "pure_input": "Two-dimensional EOS-S (ZGR) equation of state",
+      "fit": "EOS-S pure fits (m = 1/3, U = W = 0)",
+      "site_assignment": "One-fluid mixing with arithmetic attraction and geometric covolume (eqs 6 to 9)",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Same equations as 72 with m = 1/3. The paper names this form EOS-S; later reports of the group name it ZGR.",
+      "ingredients": {
+        "nonideality": "mean-field",
+        "heterogeneity": "none",
+        "size_effect": "covolume"
+      },
+      "modules": [
+        "mixture_isotherms.surface_eos.surface_eos"
+      ],
+      "constraints": []
+    },
+    {
+      "id": "EOS2D_Eyring",
+      "number": 74,
+      "pure_input": "Two-dimensional Eyring equation of state",
+      "fit": "Two-dimensional Eyring pure fits (m = 1/2, U = W = 0)",
+      "site_assignment": "One-fluid mixing with arithmetic attraction and geometric covolume (eqs 6 to 9)",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Same equations as 72 with m = 1/2.",
+      "ingredients": {
+        "nonideality": "mean-field",
+        "heterogeneity": "none",
+        "size_effect": "covolume"
+      },
+      "modules": [
+        "mixture_isotherms.surface_eos.surface_eos"
+      ],
+      "constraints": []
+    },
+    {
+      "id": "EOS2D_SRK",
+      "number": 75,
+      "pure_input": "Two-dimensional Soave–Redlich–Kwong equation of state",
+      "fit": "Two-dimensional Soave–Redlich–Kwong pure fits (m = 1, U = 1, W = 0)",
+      "site_assignment": "One-fluid mixing with arithmetic attraction and geometric covolume (eqs 6 to 9)",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Eq 5 with U = 1 and the equilibrium equations 15 to 17.",
+      "ingredients": {
+        "nonideality": "mean-field",
+        "heterogeneity": "none",
+        "size_effect": "covolume"
+      },
+      "modules": [
+        "mixture_isotherms.surface_eos.surface_eos"
+      ],
+      "constraints": []
+    },
+    {
+      "id": "EOS2D_PR",
+      "number": 76,
+      "pure_input": "Two-dimensional Peng–Robinson equation of state",
+      "fit": "Two-dimensional Peng–Robinson pure fits (m = 1, U = 2, W = -1)",
+      "site_assignment": "One-fluid mixing with arithmetic attraction and geometric covolume (eqs 6 to 9)",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Eq 5 with U = 2 and W = -1 and the equilibrium equations 15 to 17.",
+      "ingredients": {
+        "nonideality": "mean-field",
+        "heterogeneity": "none",
+        "size_effect": "covolume"
+      },
+      "modules": [
+        "mixture_isotherms.surface_eos.surface_eos"
+      ],
+      "constraints": []
+    }
+  ],
+  "implementation": [
+    {
+      "module": "mixture_isotherms.surface_eos.surface_eos",
+      "file": "src/mixture_isotherms/surface_eos/surface_eos.py",
+      "documentation": "Mixture adsorption from a two-dimensional equation of state of a mobile adsorbed phase.\n\nZhou, Hall, Gasem and Robinson, Ind. Eng. Chem. Res. 33, 1280 (1994), DOI 10.1021/ie00029a026, eq 5:\n\n    [A pi + alpha w**2 / (1 + U beta w + W (beta w)**2)] [1 - (beta w)**m] = w R T\n\nw is the total loading (mol/kg), pi the spreading pressure and A the specific area. The paper names five\nsets of (m, U, W): van der Waals (1, 0, 0), Eyring (1/2, 0, 0), EOS-S (1/3, 0, 0; ZGR in later reports),\nSoave-Redlich-Kwong (1, 1, 0) and Peng-Robinson (1, 2, -1).\n\nMixing rules (eqs 6 to 9) with the binary interaction parameters at zero, the predictive mode of the paper:\nalpha = sum_ij x_i x_j alpha_ij, beta = sum_ij x_i x_j beta_ij, alpha_ij = (alpha_i + alpha_j) / 2 and\nbeta_ij = sqrt(beta_i beta_j).\n\nEquilibrium equation of each gas (eqs 15 to 17 of the paper; eq 19 for U = W = 0), with T = beta w,\nG(T) = integral of dT / (1 + U T + W T**2) from zero, c_i = 2 sum_j x_j beta_ij / beta - 1 and a = 2 alpha / (A R T):\n\n    ln(k_i f_i) = ln w_i - ln(1 - T**m) / m + [T**m / (1 - T**m)] c_i\n                  - [(a_i + a) G / 2 + a c_i (T G' - G) / 2] / beta\n\nk_i is the Henry coefficient (mol/kg/bar). See docs/models/surface-eos.md.\n\nThe mixture calculation follows the low-density branch from the Henry limit and stops at the limit of local\nstability. It does not make an equal-area construction for a two-dimensional phase change.",
+      "functions": [
+        {
+          "name": "_attraction",
+          "kind": "function",
+          "lines": [
+            59,
+            67
+          ],
+          "doc": "G(t) = integral of ds / (1 + u s + w s**2) from zero, with its first and second derivatives."
+        },
+        {
+          "name": "critical_attraction",
+          "kind": "function",
+          "lines": [
+            70,
+            77
+          ],
+          "doc": "Largest a / beta for which the pure isotherm has no van der Waals loop (27/4 for m = 1, U = W = 0)."
+        },
+        {
+          "name": "_pure_log_fugacity",
+          "kind": "function",
+          "lines": [
+            80,
+            85
+          ],
+          "doc": ""
+        },
+        {
+          "name": "pure_loading",
+          "kind": "function",
+          "lines": [
+            88,
+            104
+          ],
+          "doc": "Loading of one gas on the single-valued branch, by bisection on the coverage."
+        },
+        {
+          "name": "fit_pure",
+          "kind": "function",
+          "lines": [
+            107,
+            142
+          ],
+          "doc": "Fit (ln k, beta, a) of one gas to absolute loading residuals at one temperature."
+        },
+        {
+          "name": "SurfaceEOS",
+          "kind": "class",
+          "lines": [
+            146,
+            261
+          ],
+          "doc": "Rows of parameters are (ln k with k in mol/kg/bar, beta in kg/mol, a in kg/mol). form is (m, U, W)."
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            264,
+            276
+          ],
+          "doc": "Fit both gases at one temperature and return the mixture model."
+        }
+      ],
+      "source_equation_mentions": [
+        "Eq. 19",
+        "Eq. 5",
+        "Eqs. 15–17",
+        "Eqs. 6–9"
+      ],
+      "imports": []
+    }
+  ],
+  "tests": {
+    "test_registry.py": [
+      "test_families",
+      "test_readme_index_has_the_order_of_the_families",
+      "test_families_are_in_order_of_the_first_model",
+      "test_each_workflow_has_one_value_for_each_attribute",
+      "test_attributes_cross_the_families",
+      "test_catalogue_output_and_control",
+      "test_the_two_indexes_are_current"
+    ],
+    "test_surface_eos.py": [
+      "test_critical_attraction_of_the_van_der_waals_film",
+      "test_pure_isotherm_is_hill_de_boer_for_the_van_der_waals_form",
+      "test_equilibrium_equation_is_the_printed_equation",
+      "test_fugacity_derivatives_and_symmetry",
+      "test_gibbs_adsorption_reciprocity_of_the_solved_loadings",
+      "test_limits",
+      "test_no_attraction_and_equal_covolume_reduce_to_one_explicit_isotherm",
+      "test_training_recovers_parameters",
+      "test_unstable_film_and_bad_input_are_rejected"
+    ]
+  },
+  "formal": {
+    "status": "pending",
+    "symbols": [],
+    "hypotheses": [],
+    "equations": [],
+    "domain": [],
+    "notes": [],
+    "properties": [
+      {
+        "id": "absent_component_limit",
+        "lean_name": "absent_component_limit",
+        "statement": "If the partial fugacity of gas j is zero, the loading of gas j is zero and the loading of gas i is its pure-component isotherm at the partial fugacity of gas i.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "component_order_invariance",
+        "lean_name": "swap_invariant",
+        "statement": "If the labels of the two gases and their parameters are exchanged, the predicted loadings are exchanged.",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_registry.py::test_families_are_in_order_of_the_first_model",
+          "tests/test_registry.py::test_readme_index_has_the_order_of_the_families"
+        ]
+      },
+      {
+        "id": "identical_gases_limit",
+        "lean_name": "identical_gases",
+        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity, and the loading of each gas is its gas-phase mole fraction times the total loading.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "nonnegative_loadings",
+        "lean_name": "loading_nonneg",
+        "statement": "The loadings are not negative at nonnegative partial fugacities in the domain of the model.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "gibbs_symmetry",
+        "lean_name": "gibbs_symmetry",
+        "statement": "The response matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_surface_eos.py::test_fugacity_derivatives_and_symmetry",
+          "tests/test_surface_eos.py::test_gibbs_adsorption_reciprocity_of_the_solved_loadings"
+        ]
+      },
+      {
+        "id": "thermodynamic_stability",
+        "lean_name": "response_psd",
+        "statement": "The symmetric part of the response matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      }
+    ]
+  }
+}

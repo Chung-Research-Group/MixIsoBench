@@ -1,0 +1,97 @@
+{
+  "status": "drafted",
+  "symbols": [
+    {
+      "symbol": "f_i",
+      "meaning": "partial fugacity of gas i (i = 1, 2)",
+      "unit": "bar"
+    },
+    {
+      "symbol": "q_i",
+      "meaning": "absolute loading of gas i in the binary mixture",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "q_i^0(f)",
+      "meaning": "pure-component isotherm of gas i at fugacity f",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "k",
+      "meaning": "site type, k in {A, B}",
+      "unit": "-"
+    },
+    {
+      "symbol": "q_{s,ik}",
+      "meaning": "capacity of gas i on site type k",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "b_{ik}",
+      "meaning": "affinity of gas i on site type k",
+      "unit": "1/bar"
+    }
+  ],
+  "hypotheses": [
+    "H1: The adsorbent has two independent site types A and B, taken from dual-site Langmuir fits of the pure isotherms.",
+    "H2: On each site type, the P1 order of the size-corrected extended Langmuir equation holds with the capacities and affinities of that site type.",
+    "H3: The workflow fixes which pure-component term of each gas is on which site type (aligned or crossed).",
+    "All quantities are at one temperature T; T does not appear as a variable."
+  ],
+  "equations": [
+    {
+      "id": "pure",
+      "latex": "q_i^0(f) = \\sum_{k} \\frac{q_{s,ik} b_{ik} f}{1 + b_{ik} f}"
+    },
+    {
+      "id": "mixture",
+      "latex": "q_i = \\sum_{k} q_{i}^{P1}\\left(f_1, f_2; q_{s,1k}, b_{1k}, q_{s,2k}, b_{2k}\\right)"
+    }
+  ],
+  "domain": [
+    "f_i >= 0",
+    "q_{s,ik} > 0",
+    "b_{ik} > 0"
+  ],
+  "workflow_constraints": {
+    "SEI_DSL_aligned": [
+      "site A holds the higher-affinity term of each gas"
+    ],
+    "SEI_DSL_crossed": [
+      "site A holds the higher-affinity term of gas 1 and the lower-affinity term of gas 2"
+    ]
+  },
+  "properties": [
+    {
+      "id": "absent_component_limit",
+      "status": "holds",
+      "derivation": "Set f_j = 0 in the mixture equation."
+    },
+    {
+      "id": "component_order_invariance",
+      "status": "holds",
+      "derivation": "The mixture equation is unchanged when the indices 1 and 2 are exchanged together with the parameters."
+    },
+    {
+      "id": "nonnegative_loadings",
+      "status": "holds",
+      "derivation": "Each term is a product or quotient of nonnegative quantities in the domain."
+    },
+    {
+      "id": "identical_gases_limit",
+      "status": "holds_if",
+      "condition": "the same parameters for both gases on each site type (aligned pairing)",
+      "derivation": "Each site type then gives the extended Langmuir equation of identical gases."
+    },
+    {
+      "id": "gibbs_symmetry",
+      "status": "holds",
+      "derivation": "The potential is the sum over site types of the P1 potentials of the size-corrected extended Langmuir equation."
+    },
+    {
+      "id": "thermodynamic_stability",
+      "status": "holds",
+      "derivation": "A sum of convex potentials is convex."
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "status": "drafted",
+  "symbols": [
+    {
+      "symbol": "f_i",
+      "meaning": "partial fugacity of gas i (i = 1, 2)",
+      "unit": "bar"
+    },
+    {
+      "symbol": "q_i",
+      "meaning": "absolute loading of gas i in the binary mixture",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "q_i^0(f)",
+      "meaning": "pure-component isotherm of gas i at fugacity f",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "q_{s,i}",
+      "meaning": "saturation capacity of gas i",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "b_i",
+      "meaning": "affinity (Langmuir constant) of gas i",
+      "unit": "1/bar"
+    },
+    {
+      "symbol": "n_i",
+      "meaning": "heterogeneity exponent of gas i",
+      "unit": "-"
+    },
+    {
+      "symbol": "z_i",
+      "meaning": "(b_i f_i)^{n_i}",
+      "unit": "-"
+    }
+  ],
+  "hypotheses": [
+    "H1: The competitive denominator of the extended Langmuir equation is applied to the Sips (Langmuir-Freundlich) terms z_i of the pure isotherms. The equation is a correlation; it is not derived from a site model.",
+    "All quantities are at one temperature T; T does not appear as a variable."
+  ],
+  "equations": [
+    {
+      "id": "pure",
+      "latex": "q_i^0(f) = \\frac{q_{s,i} (b_i f)^{n_i}}{1 + (b_i f)^{n_i}}"
+    },
+    {
+      "id": "mixture",
+      "latex": "q_i = \\frac{q_{s,i} z_i}{1 + z_1 + z_2}, \\quad z_i = (b_i f_i)^{n_i}"
+    }
+  ],
+  "domain": [
+    "f_i >= 0",
+    "q_{s,i} > 0",
+    "b_i > 0",
+    "n_i > 0"
+  ],
+  "workflow_constraints": {
+    "LRC_consistent": [
+      "q_{s,i} = c n_i with one constant c > 0, that is, q_{s,1}/n_1 = q_{s,2}/n_2"
+    ]
+  },
+  "properties": [
+    {
+      "id": "absent_component_limit",
+      "status": "holds",
+      "derivation": "Set f_j = 0 in the mixture equation."
+    },
+    {
+      "id": "component_order_invariance",
+      "status": "holds",
+      "derivation": "The mixture equation is unchanged when the indices 1 and 2 are exchanged together with the parameters."
+    },
+    {
+      "id": "nonnegative_loadings",
+      "status": "holds",
+      "derivation": "Each term is a product or quotient of nonnegative quantities in the domain."
+    },
+    {
+      "id": "identical_gases_limit",
+      "status": "holds_if",
+      "condition": "n_1 = n_2 = 1 (the extended Langmuir case)",
+      "derivation": "For n = 1 the equation is the extended Langmuir equation.",
+      "counterexample": {
+        "workflow": "LRC_free",
+        "parameters": [
+          [
+            1.0,
+            1.0,
+            0.5
+          ],
+          [
+            1.0,
+            1.0,
+            0.5
+          ]
+        ],
+        "fugacities_bar": [
+          1.0,
+          1.0
+        ],
+        "observation": "q_1 + q_2 = 2/3 mol/kg, but q^0(2 bar) = sqrt(2)/(1 + sqrt(2)) = 0.586 mol/kg."
+      }
+    },
+    {
+      "id": "gibbs_symmetry",
+      "status": "holds_if",
+      "condition": "q_{s,1}/n_1 = q_{s,2}/n_2",
+      "derivation": "With D = 1 + z_1 + z_2, J_12 = -q_{s,1} n_2 z_1 z_2 / D^2 and J_21 = -q_{s,2} n_1 z_1 z_2 / D^2. They are equal if q_{s,1} n_2 = q_{s,2} n_1. Then q_i = d Phi / d ln f_i for Phi = c ln(1 + z_1 + z_2) with q_{s,i} = c n_i."
+    },
+    {
+      "id": "thermodynamic_stability",
+      "status": "holds_if",
+      "condition": "q_{s,1}/n_1 = q_{s,2}/n_2",
+      "derivation": "J is the Hessian of Phi = c ln(1 + exp(n_1 (ln b_1 + ln f_1)) + exp(n_2 (ln b_2 + ln f_2))), a log-sum-exp of affine functions of (ln f_1, ln f_2), so it is convex."
+    }
+  ]
+}

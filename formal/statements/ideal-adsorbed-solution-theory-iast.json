@@ -1,0 +1,112 @@
+{
+  "status": "drafted",
+  "symbols": [
+    {
+      "symbol": "f_i",
+      "meaning": "partial fugacity of gas i (i = 1, 2)",
+      "unit": "bar"
+    },
+    {
+      "symbol": "q_i",
+      "meaning": "absolute loading of gas i in the binary mixture",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "q_i^0(f)",
+      "meaning": "pure-component isotherm of gas i at fugacity f",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "x_i",
+      "meaning": "mole fraction of gas i in the adsorbed phase",
+      "unit": "-"
+    },
+    {
+      "symbol": "f_i^0",
+      "meaning": "fugacity of pure gas i at the spreading pressure of the mixture",
+      "unit": "bar"
+    },
+    {
+      "symbol": "psi_i(f)",
+      "meaning": "reduced spreading pressure of pure gas i, pi A / (R T)",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "q_t",
+      "meaning": "total loading",
+      "unit": "mol/kg"
+    }
+  ],
+  "hypotheses": [
+    "H1: The adsorbed phase is an ideal solution: no excess Gibbs energy of mixing and no excess area at constant spreading pressure and T.",
+    "H2: The adsorbent is inert and has the same accessible surface for both gases and for the mixture.",
+    "H3: Each pure isotherm is known from f = 0 to the fugacities f_i^0 that the mixture needs, and q_i^0(f)/f has a finite limit at f -> 0.",
+    "H4: The gas phase enters only through the partial fugacities f_i.",
+    "All quantities are at one temperature T; T does not appear as a variable."
+  ],
+  "equations": [
+    {
+      "id": "spreading_pressure",
+      "latex": "\\psi_i(f) = \\int_0^{f} \\frac{q_i^0(t)}{t}\\, dt"
+    },
+    {
+      "id": "isostatic",
+      "latex": "\\psi_1(f_1^0) = \\psi_2(f_2^0)"
+    },
+    {
+      "id": "raoult",
+      "latex": "f_i = x_i f_i^0"
+    },
+    {
+      "id": "closure",
+      "latex": "x_1 + x_2 = 1"
+    },
+    {
+      "id": "total_loading",
+      "latex": "\\frac{1}{q_t} = \\frac{x_1}{q_1^0(f_1^0)} + \\frac{x_2}{q_2^0(f_2^0)}"
+    },
+    {
+      "id": "loading",
+      "latex": "q_i = x_i q_t"
+    }
+  ],
+  "domain": [
+    "f_i >= 0, f_1 + f_2 > 0",
+    "q_i^0 increasing, q_i^0(0) = 0"
+  ],
+  "notes": [
+    "The 18 workflows of this card differ in the pure-isotherm equation q_i^0 (Langmuir, dual-site Langmuir, Sips, Toth, Unilan, Freundlich, Dubinin and others) and in the solution method (numerical or explicit)."
+  ],
+  "properties": [
+    {
+      "id": "absent_component_limit",
+      "status": "holds",
+      "derivation": "f_j = 0 gives x_j = 0, x_i = 1, f_i^0 = f_i and q_i = q_i^0(f_i)."
+    },
+    {
+      "id": "component_order_invariance",
+      "status": "holds",
+      "derivation": "The mixture equation is unchanged when the indices 1 and 2 are exchanged together with the parameters."
+    },
+    {
+      "id": "nonnegative_loadings",
+      "status": "holds",
+      "derivation": "x_i is in [0, 1] and q_t > 0 for increasing pure isotherms with q_i^0(0) = 0."
+    },
+    {
+      "id": "identical_gases_limit",
+      "status": "holds",
+      "derivation": "Identical pure isotherms give f_1^0 = f_2^0 = f_1 + f_2, x_i = f_i / (f_1 + f_2) and q_t = q^0(f_1 + f_2)."
+    },
+    {
+      "id": "gibbs_symmetry",
+      "status": "holds",
+      "derivation": "Let psi be the common value of psi_i(f_i^0). Differentiate sum_i f_i / f_i^0(psi) = 1 with d ln f_i^0 / d psi = 1 / q_i^0: d psi / d ln f_k = x_k / sum_i (x_i / q_i^0) = x_k q_t = q_k. So J is the Hessian of psi(ln f_1, ln f_2)."
+    },
+    {
+      "id": "thermodynamic_stability",
+      "status": "supported_numerically",
+      "note": "Checked for Sips pure isotherms in tests/test_formal_statements.py; no proof is given here."
+    }
+  ]
+}

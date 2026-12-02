@@ -26,3 +26,15 @@ python tools/render_catalog.py --check
 ```
 
 With `--check`, the script writes no file. It stops with exit code 1 and the message `Regenerate <file> with render_catalog.py` if a file is different from the output. The test suite runs this check (`tests/test_registry.py`).
+
+## build_formal_cards.py
+
+`build_formal_cards.py` writes one card for each model of the registry to `formal/models/<id>.json`, and `formal/index.csv`. A card collects the workflows, the sources, the modules and functions that compute the model, the module documentation and the tests. The tool copies the hand-written statement `formal/statements/<id>.json` into the card of the same model. See [formal/README.md](../formal/README.md).
+
+From the repository root, run the tool after you change `workflows.csv`, a model module or a statement file:
+
+```sh
+python tools/build_formal_cards.py
+```
+
+To check that the cards are current, add `--check`. With `--check`, the tool writes no file. It stops with exit code 1 and lists the files that are not current. The test suite runs the same comparison (`tests/test_formal_cards.py`).

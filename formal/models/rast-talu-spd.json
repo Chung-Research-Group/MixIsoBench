@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "id": "rast-talu-spd",
+  "name": "RAST (Talu SPD)",
+  "family": "Adsorbed solution theories",
+  "lean_module": "MixIsoBench.AdsorbedSolutionTheories.RASTTaluSPD",
+  "first_source": {
+    "authors": "Talu & Zwiebel",
+    "year": 1986,
+    "url": "https://doi.org/10.1002/aic.690320805",
+    "role": "Journal origin of the spreading-pressure-dependent activity model"
+  },
+  "sources": [
+    "https://doi.org/10.1002/aic.690320805",
+    "https://doi.org/10.1021/acs.langmuir.2c01491"
+  ],
+  "ingredients": {
+    "nonideality": [
+      "SPD"
+    ],
+    "heterogeneity": [
+      "none"
+    ],
+    "size_effect": [
+      "none"
+    ]
+  },
+  "workflows": [
+    {
+      "id": "RAST_DSL_SPD",
+      "number": 52,
+      "pure_input": "Dual-site Langmuir",
+      "fit": "DSL + Talu SPD (adsorbed mole fractions)",
+      "site_assignment": "none",
+      "needs_binary_calibration": true,
+      "needs_site_capacity": false,
+      "observable": "adsorbed_composition",
+      "provenance": "Talu & Zwiebel (1986), introduced the distinct SPD adsorption activity model. Yancey et al. (2022), Eqs. 31–34 and Table S7 specify the fitted single-isobar DSL application.",
+      "ingredients": {
+        "nonideality": "SPD",
+        "heterogeneity": "none",
+        "size_effect": "none"
+      },
+      "modules": [
+        "mixture_isotherms.adsorbed_solution.literature",
+        "mixture_isotherms.adsorbed_solution.yancey_spd"
+      ],
+      "constraints": []
+    }
+  ],
+  "implementation": [
+    {
+      "module": "mixture_isotherms.adsorbed_solution.literature",
+      "file": "src/mixture_isotherms/adsorbed_solution/literature.py",
+      "documentation": "Published mixture adsorption models outside the original 44 workflows.",
+      "functions": [
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            8,
+            31
+          ],
+          "doc": ""
+        }
+      ],
+      "source_equation_mentions": [],
+      "imports": []
+    },
+    {
+      "module": "mixture_isotherms.adsorbed_solution.yancey_spd",
+      "file": "src/mixture_isotherms/adsorbed_solution/yancey_spd.py",
+      "documentation": "Single-isobar, binary DSL–RAST composition with Talu's SPD activity model.\n\nYancey et al., Langmuir 38 (2022), doi:10.1021/acs.langmuir.2c01491,\nEqs. 22 and 31–34 and Tables 2–3. The fitted interaction factors carry\nimplicit spreading-pressure dependence. A single set does not specify the\npressure derivatives needed for the total or component loadings (Eq. 37).",
+      "functions": [
+        {
+          "name": "_log_gamma",
+          "kind": "function",
+          "lines": [
+            19,
+            25
+          ],
+          "doc": "Yancey Eqs. 31–34 with alpha11 = alpha22 = 1 (SI Table S7)."
+        },
+        {
+          "name": "_single_phase",
+          "kind": "function",
+          "lines": [
+            28,
+            51
+          ],
+          "doc": ""
+        },
+        {
+          "name": "SingleIsobarSPD",
+          "kind": "class",
+          "lines": [
+            55,
+            113
+          ],
+          "doc": "Composition-only equilibrium predictor at one T and total pressure."
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            116,
+            183
+          ],
+          "doc": "Fit the SPD composition relation at one isobar from paired binary q."
+        }
+      ],
+      "source_equation_mentions": [
+        "Eq. 37",
+        "Eqs. 22 and 31–34",
+        "Eqs. 31–34"
+      ],
+      "imports": [
+        "mixture_isotherms.core.models"
+      ]
+    }
+  ],
+  "tests": {
+    "test_cli.py": [
+      "test_catalog_separates_numbered_workflows_and_control",
+      "test_grouped_catalog_matches_csv_and_labels_required_inputs",
+      "test_literature_selection_and_observables",
+      "test_camt_requires_a_physical_capacity",
+      "test_component_and_total_validation",
+      "test_process_metadata_and_unmeasured_temperature",
+      "test_zero_reference_and_unsupported_binary_calibration",
+      "test_tabulated_upper_bound_is_unscored",
+      "test_provider_gets_only_its_binary_calibration",
+      "test_overlap_rejected_even_when_ids_and_rounding_differ",
+      "test_component_calibration_required_and_never_read_from_evaluation",
+      "test_chen_area_ratios",
+      "test_swapped_components_and_mixed_materials",
+      "test_optional_labels_inferred_from_states",
+      "test_common_comparison_reads_saved_predictions"
+    ],
+    "test_paper_benchmark.py": [
+      "test_registry_preserves_named_archive_scopes",
+      "test_activity_archive_uses_validated_source_rows",
+      "test_registry_and_equal_gas_weight",
+      "test_archive_and_incomplete_rows",
+      "test_saved_node_replay_and_masks"
+    ],
+    "test_web.py": [
+      "test_benchmark_tables_equal_the_cli_files",
+      "test_info_and_catalog",
+      "test_wilkins_surfaces_retain_decision_and_unresolved_pairings",
+      "test_surfaces_and_pure_limits",
+      "test_screen_and_consensus",
+      "test_pure_fit_limit_is_off_by_default",
+      "test_calibrated_consensus",
+      "test_consensus_selectivity",
+      "test_tabulated_pure_inputs_do_not_set_the_pure_fit_limit",
+      "test_manual_choice_and_limit_change_the_admitted_set",
+      "test_exports",
+      "test_unstable_or_failing_workflow_is_excluded",
+      "test_defect_in_one_workflow_does_not_stop_the_others",
+      "test_several_temperatures",
+      "test_input_errors",
+      "test_json_bridge",
+      "test_time_sliced_bridge_equals_one_call",
+      "test_one_workflow_of_each_form_runs_through_the_bridge"
+    ],
+    "test_yancey_spd.py": [
+      "test_published_composition_and_selectivity",
+      "test_limits_and_component_order",
+      "test_calibration_on_synthetic_compositions"
+    ]
+  },
+  "formal": {
+    "status": "pending",
+    "symbols": [],
+    "hypotheses": [],
+    "equations": [],
+    "domain": [],
+    "notes": [],
+    "properties": [
+      {
+        "id": "absent_component_limit",
+        "lean_name": "absent_component_limit",
+        "statement": "If the partial fugacity of gas j is zero, the loading of gas j is zero and the loading of gas i is its pure-component isotherm at the partial fugacity of gas i.",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_web.py::test_surfaces_and_pure_limits"
+        ]
+      },
+      {
+        "id": "component_order_invariance",
+        "lean_name": "swap_invariant",
+        "statement": "If the labels of the two gases and their parameters are exchanged, the predicted loadings are exchanged.",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_cli.py::test_swapped_components_and_mixed_materials",
+          "tests/test_yancey_spd.py::test_limits_and_component_order"
+        ]
+      },
+      {
+        "id": "identical_gases_limit",
+        "lean_name": "identical_gases",
+        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity, and the loading of each gas is its gas-phase mole fraction times the total loading.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "nonnegative_loadings",
+        "lean_name": "loading_nonneg",
+        "statement": "The loadings are not negative at nonnegative partial fugacities in the domain of the model.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "gibbs_symmetry",
+        "lean_name": "gibbs_symmetry",
+        "statement": "The response matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "thermodynamic_stability",
+        "lean_name": "response_psd",
+        "statement": "The symmetric part of the response matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      }
+    ]
+  }
+}

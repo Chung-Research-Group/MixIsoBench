@@ -1,0 +1,116 @@
+{
+  "status": "drafted",
+  "symbols": [
+    {
+      "symbol": "f_i",
+      "meaning": "partial fugacity of gas i (i = 1, 2)",
+      "unit": "bar"
+    },
+    {
+      "symbol": "q_i",
+      "meaning": "absolute loading of gas i in the binary mixture",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "q_i^0(f)",
+      "meaning": "pure-component isotherm of gas i at fugacity f",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "M",
+      "meaning": "site capacity, the same for both gases",
+      "unit": "mol of sites/kg"
+    },
+    {
+      "symbol": "a_i",
+      "meaning": "number of sites that one molecule of gas i occupies",
+      "unit": "-"
+    },
+    {
+      "symbol": "b_i",
+      "meaning": "affinity of gas i",
+      "unit": "1/bar"
+    },
+    {
+      "symbol": "theta_i",
+      "meaning": "fraction of sites occupied by gas i",
+      "unit": "-"
+    },
+    {
+      "symbol": "theta_v",
+      "meaning": "fraction of vacant sites",
+      "unit": "-"
+    }
+  ],
+  "hypotheses": [
+    "H1: A molecule of gas i occupies a_i equivalent sites (Nitta et al. 1984).",
+    "H2: The probability that a_i sites are vacant is theta_v^{a_i}.",
+    "H3: Adsorbed molecules do not interact with each other.",
+    "All quantities are at one temperature T; T does not appear as a variable."
+  ],
+  "equations": [
+    {
+      "id": "occupancy",
+      "latex": "\\theta_i = a_i b_i f_i \\theta_v^{a_i}"
+    },
+    {
+      "id": "site_balance",
+      "latex": "\\theta_v + \\theta_1 + \\theta_2 = 1"
+    },
+    {
+      "id": "loading",
+      "latex": "q_i = M \\theta_i / a_i"
+    },
+    {
+      "id": "pure",
+      "latex": "b_i f = \\frac{\\theta}{a_i (1 - \\theta)^{a_i}},\\quad q_i^0 = M \\theta / a_i"
+    }
+  ],
+  "domain": [
+    "f_i >= 0",
+    "M > 0",
+    "a_i > 0",
+    "b_i > 0",
+    "0 < theta_v <= 1"
+  ],
+  "notes": [
+    "For f_1, f_2 >= 0 the site balance has one root theta_v in (0, 1], because theta_v + sum_i a_i b_i f_i theta_v^{a_i} increases from 0 to a value >= 1 on (0, 1]."
+  ],
+  "workflow_constraints": {
+    "multisite_Langmuir": [
+      "one site capacity M for both gases"
+    ]
+  },
+  "properties": [
+    {
+      "id": "absent_component_limit",
+      "status": "holds",
+      "derivation": "Set f_j = 0 in the mixture equation."
+    },
+    {
+      "id": "component_order_invariance",
+      "status": "holds",
+      "derivation": "The mixture equation is unchanged when the indices 1 and 2 are exchanged together with the parameters."
+    },
+    {
+      "id": "nonnegative_loadings",
+      "status": "holds",
+      "derivation": "Each term is a product or quotient of nonnegative quantities in the domain."
+    },
+    {
+      "id": "identical_gases_limit",
+      "status": "holds",
+      "derivation": "With a_1 = a_2 = a and b_1 = b_2 = b, theta_1 + theta_2 = a b F theta_v^a with F = f_1 + f_2, which is the pure equation at F."
+    },
+    {
+      "id": "gibbs_symmetry",
+      "status": "holds",
+      "derivation": "Let Phi = M [-ln theta_v - sum_i theta_i (1 - 1/a_i)]. With d theta_i = theta_i (d ln f_i + a_i d theta_v / theta_v) and sum_i d theta_i = -d theta_v, d Phi = sum_i (M theta_i / a_i) d ln f_i, so q_i = d Phi / d ln f_i."
+    },
+    {
+      "id": "thermodynamic_stability",
+      "status": "supported_numerically",
+      "note": "No negative eigenvalue in the random states of tests/test_formal_statements.py; no proof is given here."
+    }
+  ]
+}

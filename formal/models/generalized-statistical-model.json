@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "id": "generalized-statistical-model",
+  "name": "Generalized statistical model",
+  "family": "Lattice and exchange models",
+  "lean_module": "MixIsoBench.LatticeAndExchangeModels.GeneralizedStatisticalModel",
+  "first_source": {
+    "authors": "Ruthven & Wong",
+    "year": 1985,
+    "url": "https://doi.org/10.1021/i100017a005",
+    "role": "Generalized statistical model for binary equilibria in zeolites"
+  },
+  "sources": [
+    "https://doi.org/10.1021/i100017a005",
+    "https://doi.org/10.1021/ie00077a022"
+  ],
+  "ingredients": {
+    "nonideality": [
+      "none"
+    ],
+    "heterogeneity": [
+      "none"
+    ],
+    "size_effect": [
+      "none"
+    ]
+  },
+  "workflows": [
+    {
+      "id": "Ruthven_generalized",
+      "number": 92,
+      "pure_input": "Generalized statistical isotherm (eq 5)",
+      "fit": "Joint fit, shared subsystem density, three molecules per subsystem",
+      "site_assignment": "Mixed coefficient equal to the geometric mean of the pure coefficients of the same occupancy (eq 6)",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Eqs 1 and 3 to 7 of Ruthven and Wong (1985). The code corrects two misprints of eq 7, with Rota et al. (1988) eq 2 and Figure 4 as evidence. The paper takes the cage density from the structure; here one shared density is fitted, or supplied as a model input.",
+      "ingredients": {
+        "nonideality": "none",
+        "heterogeneity": "none",
+        "size_effect": "none"
+      },
+      "modules": [
+        "mixture_isotherms.lattice.ruthven_wong"
+      ],
+      "constraints": []
+    }
+  ],
+  "implementation": [
+    {
+      "module": "mixture_isotherms.lattice.ruthven_wong",
+      "file": "src/mixture_isotherms/lattice/ruthven_wong.py",
+      "documentation": "Generalized statistical model of Ruthven and Wong for two gases in a zeolite.\n\nRuthven and Wong, Ind. Eng. Chem. Fundam. 24, 27 (1985), DOI 10.1021/i100017a005, eqs 1 and 3 to 7.\n\nThe adsorbent is a set of equal, independent subsystems (a cage, or a part of a cage). One subsystem holds at\nmost m molecules. With a = K f the activity of a gas (K is the Henry constant in molecules per subsystem per\nbar) the grand partition function of one subsystem is (eqs 1 and 4, with R_1 = 1)\n\n    Xi = 1 + sum over s = 1..m of (K f)**s R_s / s!\n\nand the loading in molecules per subsystem is c = d ln Xi / d ln a (eq 3), which gives eq 5:\n\n    c = sum_s (K f)**s R_s / (s - 1)!  /  [1 + sum_s (K f)**s R_s / s!]\n\nFor two gases the paper takes the geometric mean of the pure coefficients of the same occupancy s = i + j (eq 6):\n\n    Z_ij a_A**i a_B**j = (K_A f_A)**i (K_B f_B)**j / (i! j!) * (R_A,s**i R_B,s**j)**(1 / s)\n\n    Xi = sum over i + j <= m of Z_ij a_A**i a_B**j,      c_A = d ln Xi / d ln a_A      (eqs 3 and 7)\n\nNotes on the printed equations:\n\n- Printed eq 7 has no factor i in the numerator and no K_B P_B term in the denominator. Eq 3 with eq 6 gives\n  both. Rota et al., Ind. Eng. Chem. Res. 27, 848 (1988), DOI 10.1021/ie00077a022, eq 2, print the m = 2 form\n  with both terms. With the values of Table I the form used here gives the crossing of the two curves of\n  Figure 4 of Ruthven and Wong (409 K, 100 Torr) at Y_A = 0.77 and 1.34 molecules per cage.\n- Printed eq 5 and the tables of the paper give the name R_1 to the coefficient of the two-molecule term.\n  This module numbers the coefficients by the occupancy: R_s belongs to s molecules (eq 4) and R_1 = 1.\n\nWith R_A,s = R_B,s = m! / ((m - s)! m**s) the model is the extended Langmuir equation with one capacity. For\nm = 2 the model is the \"ideal statistical model\" of Rota et al. (their eqs 2 to 4 with delta_ij = 0).\n\nThe loadings come from one grand partition function. The model is thermodynamically consistent.",
+      "functions": [
+        {
+          "name": "_occupancy",
+          "kind": "function",
+          "lines": [
+            61,
+            68
+          ],
+          "doc": "Mean occupancy of one subsystem and its derivative with respect to the ln(coefficients) (eq 3)."
+        },
+        {
+          "name": "_positive",
+          "kind": "function",
+          "lines": [
+            71,
+            78
+          ],
+          "doc": ""
+        },
+        {
+          "name": "RuthvenWong",
+          "kind": "class",
+          "lines": [
+            82,
+            182
+          ],
+          "doc": "Two gases in subsystems of the given density (mol/kg)."
+        },
+        {
+          "name": "_pure_data",
+          "kind": "function",
+          "lines": [
+            185,
+            198
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_count_word",
+          "kind": "function",
+          "lines": [
+            201,
+            202
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_langmuir_start",
+          "kind": "function",
+          "lines": [
+            205,
+            211
+          ],
+          "doc": "ln(coefficients) of (1 + b x)**m: the Langmuir isotherm of the given capacity."
+        },
+        {
+          "name": "_fit_gas",
+          "kind": "function",
+          "lines": [
+            214,
+            231
+          ],
+          "doc": "Fit ln(coefficients) of one gas at a fixed density to absolute loading residuals."
+        },
+        {
+          "name": "fit_pure_pair",
+          "kind": "function",
+          "lines": [
+            234,
+            316
+          ],
+          "doc": "Fit the density (if not supplied) and ln K, ln R_s of both gases. Return a RuthvenWong model."
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            319,
+            333
+          ],
+          "doc": "Fit both pure isotherms at one temperature and return the mixture model."
+        }
+      ],
+      "source_equation_mentions": [
+        "Eq. 2",
+        "Eq. 3",
+        "Eq. 4",
+        "Eq. 5",
+        "Eq. 6",
+        "Eq. 7",
+        "Eqs. 1 and 3–7",
+        "Eqs. 1 and 4",
+        "Eqs. 2–4",
+        "Eqs. 3 and 7"
+      ],
+      "imports": []
+    }
+  ],
+  "tests": {
+    "test_ruthven_wong.py": [
+      "test_pure_isotherm_is_eq_5",
+      "test_binary_is_eqs_3_and_6",
+      "test_two_molecule_subsystem_is_the_ideal_model_of_rota",
+      "test_crossing_of_the_curves_of_figure_4",
+      "test_limits",
+      "test_loadings_are_derivatives_of_one_partition_function",
+      "test_ideal_lattice_coefficients_give_the_extended_langmuir_equation",
+      "test_training_recovers_parameters",
+      "test_training_with_two_molecules_in_a_subsystem",
+      "test_langmuir_data_with_one_capacity_give_the_extended_langmuir_equation",
+      "test_bad_input_is_rejected"
+    ]
+  },
+  "formal": {
+    "status": "pending",
+    "symbols": [],
+    "hypotheses": [],
+    "equations": [],
+    "domain": [],
+    "notes": [],
+    "properties": [
+      {
+        "id": "absent_component_limit",
+        "lean_name": "absent_component_limit",
+        "statement": "If the partial fugacity of gas j is zero, the loading of gas j is zero and the loading of gas i is its pure-component isotherm at the partial fugacity of gas i.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "component_order_invariance",
+        "lean_name": "swap_invariant",
+        "statement": "If the labels of the two gases and their parameters are exchanged, the predicted loadings are exchanged.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "identical_gases_limit",
+        "lean_name": "identical_gases",
+        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity, and the loading of each gas is its gas-phase mole fraction times the total loading.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "nonnegative_loadings",
+        "lean_name": "loading_nonneg",
+        "statement": "The loadings are not negative at nonnegative partial fugacities in the domain of the model.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "gibbs_symmetry",
+        "lean_name": "gibbs_symmetry",
+        "statement": "The response matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "thermodynamic_stability",
+        "lean_name": "response_psd",
+        "statement": "The symmetric part of the response matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      }
+    ]
+  }
+}

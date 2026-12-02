@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "id": "heterogeneous-zeolite-cavity-model",
+  "name": "Heterogeneous zeolite cavity model",
+  "family": "Lattice and exchange models",
+  "lean_module": "MixIsoBench.LatticeAndExchangeModels.HeterogeneousZeoliteCavityModel",
+  "first_source": {
+    "authors": "Ustinov, Vashchenko & Polyakov",
+    "year": 2001,
+    "url": "https://doi.org/10.1023/A:1009561830576",
+    "role": "Energy-dependent rearrangement within zeolite cavities"
+  },
+  "sources": [
+    "https://doi.org/10.1023/A:1009561830576"
+  ],
+  "ingredients": {
+    "nonideality": [
+      "none"
+    ],
+    "heterogeneity": [
+      "site types"
+    ],
+    "size_effect": [
+      "none"
+    ]
+  },
+  "workflows": [
+    {
+      "id": "Ustinov_cavity",
+      "number": 110,
+      "pure_input": "Two pure isotherms, cage density, common maximum occupancy and free-energy polynomial degree",
+      "fit": "Fit unary filling free energies at one temperature",
+      "site_assignment": "Sum species assignments over successively accessible centres",
+      "needs_binary_calibration": false,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Eqs. 1, 2, 12 and 16 of Ustinov et al. sum component assignments over the first n centres of a cavity. Each pure isotherm supplies the free energy per molecule as a function of occupancy. The common cutoff and polynomial degree must be specified.",
+      "ingredients": {
+        "nonideality": "none",
+        "heterogeneity": "site types",
+        "size_effect": "none"
+      },
+      "modules": [
+        "mixture_isotherms.lattice.ustinov_cavity",
+        "mixture_isotherms.lattice.vacancy"
+      ],
+      "constraints": []
+    }
+  ],
+  "implementation": [
+    {
+      "module": "mixture_isotherms.lattice.ustinov_cavity",
+      "file": "src/mixture_isotherms/lattice/ustinov_cavity.py",
+      "documentation": "Ustinov, Vashchenko & Polyakov's binary zeolite-cavity model (2001).\n\nEq. 1 fixes each gas's unary partition coefficients at one temperature.\nEqs. 2, 12 and 16 fill the first n localization centres, summing all ways\nof assigning component labels. The random and fully ordered bounds in the\npaper are not alternative predictions made by this workflow.",
+      "functions": [
+        {
+          "name": "_density",
+          "kind": "function",
+          "lines": [
+            20,
+            26
+          ],
+          "doc": ""
+        },
+        {
+          "name": "UstinovCavity",
+          "kind": "class",
+          "lines": [
+            29,
+            60
+          ],
+          "doc": "Sequentially accessible centres, with two unary step constants per centre."
+        },
+        {
+          "name": "_fit_steps",
+          "kind": "function",
+          "lines": [
+            63,
+            100
+          ],
+          "doc": ""
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            103,
+            133
+          ],
+          "doc": "Fit the two unary curves independently at fixed T and known cage density."
+        }
+      ],
+      "source_equation_mentions": [
+        "Eq. 1",
+        "Eqs. 2, 12 and 16"
+      ],
+      "imports": [
+        "mixture_isotherms.lattice.vacancy"
+      ]
+    },
+    {
+      "module": "mixture_isotherms.lattice.vacancy",
+      "file": "src/mixture_isotherms/lattice/vacancy.py",
+      "documentation": "Binary vacancy solution theory at one temperature.\n\nWilson activities follow Suwanayuen & Danner (doi:10.1002/aic.690260113).\nFlory–Huggins activities follow Cochran et al. (doi:10.1002/aic.690310214).\nThe original closure averages pure capacities using vacancy-free adsorbed\nmole fractions. The shared variant (doi:10.1007/s10450-026-00678-z) jointly\nfits a common capacity to the two pure isotherms. No gas–gas interaction\nparameter is fitted. The unequal-capacity closure does not in general recover\nthe pure Henry coefficients along every dilute binary composition.",
+      "functions": [
+        {
+          "name": "_pure_correction",
+          "kind": "function",
+          "lines": [
+            24,
+            36
+          ],
+          "doc": "Activity correction to log(fH/Q) = log(theta/(1-theta)) + correction."
+        },
+        {
+          "name": "_pure_loading",
+          "kind": "function",
+          "lines": [
+            39,
+            68
+          ],
+          "doc": "Invert the unary fugacity relation on log occupied-to-vacant odds."
+        },
+        {
+          "name": "VacancyPrediction",
+          "kind": "class",
+          "lines": [
+            72,
+            168
+          ],
+          "doc": "Parameters per gas are (Q, H, Lambda_iv, Lambda_vi) or (Q, H, size)."
+        },
+        {
+          "name": "_training_data",
+          "kind": "function",
+          "lines": [
+            171,
+            182
+          ],
+          "doc": ""
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            185,
+            252
+          ],
+          "doc": "Fit both pure isotherms at one T. Every gas receives equal RMS weight."
+        }
+      ],
+      "source_equation_mentions": [],
+      "imports": []
+    }
+  ],
+  "tests": {
+    "test_century_dispatch.py": [
+      "test_equal_loading_graphical_construction",
+      "test_material_and_component_identity",
+      "test_supplemental_inputs_match_cli_and_browser_at_the_correct_temperature"
+    ],
+    "test_ustinov_cavity.py": [
+      "test_source_nax_160k_nitrogen_argon",
+      "test_direct_enumeration_and_exchange_symmetry",
+      "test_training_on_unary_data_recovers_mixture_and_range"
+    ],
+    "test_vacancy.py": [
+      "test_equal_capacity_ideal_solution_and_pure_limits",
+      "test_nonideal_component_fugacities_from_direct_activity_formula",
+      "test_fit_synthetic_pure_isotherms",
+      "test_invalid_inputs"
+    ]
+  },
+  "formal": {
+    "status": "pending",
+    "symbols": [],
+    "hypotheses": [],
+    "equations": [],
+    "domain": [],
+    "notes": [],
+    "properties": [
+      {
+        "id": "absent_component_limit",
+        "lean_name": "absent_component_limit",
+        "statement": "If the partial fugacity of gas j is zero, the loading of gas j is zero and the loading of gas i is its pure-component isotherm at the partial fugacity of gas i.",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_vacancy.py::test_equal_capacity_ideal_solution_and_pure_limits"
+        ]
+      },
+      {
+        "id": "component_order_invariance",
+        "lean_name": "swap_invariant",
+        "statement": "If the labels of the two gases and their parameters are exchanged, the predicted loadings are exchanged.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "identical_gases_limit",
+        "lean_name": "identical_gases",
+        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity, and the loading of each gas is its gas-phase mole fraction times the total loading.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "nonnegative_loadings",
+        "lean_name": "loading_nonneg",
+        "statement": "The loadings are not negative at nonnegative partial fugacities in the domain of the model.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "gibbs_symmetry",
+        "lean_name": "gibbs_symmetry",
+        "statement": "The response matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_ustinov_cavity.py::test_direct_enumeration_and_exchange_symmetry"
+        ]
+      },
+      {
+        "id": "thermodynamic_stability",
+        "lean_name": "response_psd",
+        "statement": "The symmetric part of the response matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      }
+    ]
+  }
+}

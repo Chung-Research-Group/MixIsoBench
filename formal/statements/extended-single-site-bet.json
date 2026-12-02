@@ -1,0 +1,109 @@
+{
+  "status": "drafted",
+  "symbols": [
+    {
+      "symbol": "f_i",
+      "meaning": "partial fugacity of gas i (i = 1, 2)",
+      "unit": "bar"
+    },
+    {
+      "symbol": "q_i",
+      "meaning": "absolute loading of gas i in the binary mixture",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "q_i^0(f)",
+      "meaning": "pure-component isotherm of gas i at fugacity f",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "q_{s,i}",
+      "meaning": "monolayer capacity of gas i",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "b_i",
+      "meaning": "first-layer affinity of gas i",
+      "unit": "1/bar"
+    },
+    {
+      "symbol": "l_i",
+      "meaning": "affinity of gas i in the second and higher layers",
+      "unit": "1/bar"
+    },
+    {
+      "symbol": "L",
+      "meaning": "l_1 f_1 + l_2 f_2",
+      "unit": "-"
+    },
+    {
+      "symbol": "M",
+      "meaning": "(b_1 - l_1) f_1 + (b_2 - l_2) f_2",
+      "unit": "-"
+    }
+  ],
+  "hypotheses": [
+    "H1: Molecules in the first layer adsorb with affinity b_i; molecules in the higher layers adsorb with affinity l_i.",
+    "H2: For one gas the equation is the BET isotherm with x = l f and BET constant c = b/l.",
+    "All quantities are at one temperature T; T does not appear as a variable."
+  ],
+  "equations": [
+    {
+      "id": "pure",
+      "latex": "q_i^0(f) = q_{s,i}\\left[\\frac{l_i f}{1 - l_i f} + \\frac{(b_i - l_i) f}{1 + (b_i - l_i) f}\\right] = \\frac{q_{s,i} c_i x}{(1 - x)(1 + (c_i - 1) x)},\\ x = l_i f,\\ c_i = b_i / l_i"
+    },
+    {
+      "id": "mixture",
+      "latex": "q_i = q_{s,i}\\left[\\frac{l_i f_i}{1 - L} + \\frac{(b_i - l_i) f_i}{1 + M}\\right]"
+    }
+  ],
+  "domain": [
+    "f_i >= 0",
+    "q_{s,i} > 0",
+    "b_i > 0",
+    "l_i >= 0",
+    "L < 1 (the multilayer pole)"
+  ],
+  "notes": [
+    "L < 1 and b_i > 0 give 1 + M > 1 - L > 0, so the second denominator is positive in the domain."
+  ],
+  "workflow_constraints": {
+    "BET_common": [
+      "q_{s,1} = q_{s,2}"
+    ]
+  },
+  "properties": [
+    {
+      "id": "absent_component_limit",
+      "status": "holds",
+      "derivation": "Set f_j = 0 in the mixture equation."
+    },
+    {
+      "id": "component_order_invariance",
+      "status": "holds",
+      "derivation": "The mixture equation is unchanged when the indices 1 and 2 are exchanged together with the parameters."
+    },
+    {
+      "id": "nonnegative_loadings",
+      "status": "holds",
+      "derivation": "If b_i >= l_i both terms are nonnegative. If b_i < l_i, then 1 + M > 1 - L > 0 and (b_i - l_i) f_i / (1 + M) > -l_i f_i / (1 + M) > -l_i f_i / (1 - L), so q_i > 0."
+    },
+    {
+      "id": "identical_gases_limit",
+      "status": "holds",
+      "derivation": "With equal parameters, L = l F and M = (b - l) F with F = f_1 + f_2, so q_1 + q_2 = q^0(F) and q_i is proportional to f_i."
+    },
+    {
+      "id": "gibbs_symmetry",
+      "status": "holds_if",
+      "condition": "q_{s,1} = q_{s,2}",
+      "derivation": "J_12 = q_{s,1} f_1 f_2 [l_1 l_2 / (1 - L)^2 - (b_1 - l_1)(b_2 - l_2) / (1 + M)^2] and J_21 is the same with q_{s,2}. With a common capacity q_s, q_i = d Phi / d ln f_i for Phi = q_s [-ln(1 - L) + ln(1 + M)]."
+    },
+    {
+      "id": "thermodynamic_stability",
+      "status": "holds_if",
+      "condition": "q_{s,1} = q_{s,2} and b_i >= l_i",
+      "derivation": "-ln(1 - L) = ln sum_{k>=0} L^k is the logarithm of a sum of exponentials of affine functions of (ln f_1, ln f_2), so it is convex. For b_i >= l_i, ln(1 + M) is a log-sum-exp of affine functions of (ln f_1, ln f_2), so it is convex. J is the Hessian of their sum."
+    }
+  ]
+}

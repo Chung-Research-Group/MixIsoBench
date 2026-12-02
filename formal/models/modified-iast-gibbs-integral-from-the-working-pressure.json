@@ -1,0 +1,424 @@
+{
+  "schema_version": 1,
+  "id": "modified-iast-gibbs-integral-from-the-working-pressure",
+  "name": "Modified IAST (Gibbs integral from the working pressure)",
+  "family": "Adsorbed solution theories",
+  "lean_module": "MixIsoBench.AdsorbedSolutionTheories.ModifiedIASTGibbsIntegralFromTheWorkingPressure",
+  "first_source": {
+    "authors": "Gamba, Rota, Storti, Carrà & Morbidelli",
+    "year": 1989,
+    "url": "https://doi.org/10.1002/aic.690350609",
+    "role": "IAST with the Gibbs integral from the working pressure"
+  },
+  "sources": [
+    "https://doi.org/10.1002/aic.690350609"
+  ],
+  "ingredients": {
+    "nonideality": [
+      "none"
+    ],
+    "heterogeneity": [
+      "none"
+    ],
+    "size_effect": [
+      "none"
+    ]
+  },
+  "workflows": [
+    {
+      "id": "IAST_modified_Gamba",
+      "number": 97,
+      "pure_input": "Langmuir",
+      "fit": "Langmuir fits of the upper loading range; one spreading-pressure constant from binary data",
+      "site_assignment": "One difference of the pure spreading pressures",
+      "needs_binary_calibration": true,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Modified IAST of Gamba et al. (1989), eqs 1, 3, 4, 5, 9 and 11. The code reproduces the modified column of Table 9. The paper defines the constant at one total pressure; the code keeps the equivalent offset at other pressures and flags states outside the calibration pressures. The model has no Henry limit.",
+      "ingredients": {
+        "nonideality": "none",
+        "heterogeneity": "none",
+        "size_effect": "none"
+      },
+      "modules": [
+        "mixture_isotherms.adsorbed_solution.iast_modified_gamba",
+        "mixture_isotherms.core._solution",
+        "mixture_isotherms.adsorbed_solution.activity",
+        "mixture_isotherms.core.models"
+      ],
+      "constraints": []
+    }
+  ],
+  "implementation": [
+    {
+      "module": "mixture_isotherms.adsorbed_solution.iast_modified_gamba",
+      "file": "src/mixture_isotherms/adsorbed_solution/iast_modified_gamba.py",
+      "documentation": "IAST with the Gibbs integral started at the working pressure and one constant from binary data.\n\nSource: Gamba, Rota, Storti, Carra and Morbidelli, AIChE J. 35, 959 (1989), DOI 10.1002/aic.690350609.\nThe code uses the \"modified IAST\" of the paper: eqs 1, 3, 4, 5 with activity coefficients of one, eq 9 in the\nplace of eq 2, and the Langmuir isotherm of eq 11.\n\nEquations of the paper for two gases at the total pressure P. psi_i* is the reduced spreading pressure of pure\ngas i at the pressure P, Delta psi_2* = psi_2* - psi_1* is the constant of the pair, and Delta psi = psi - psi_1*\nis the unknown:\n\n    f_i = f_i0 x_i,   x_1 + x_2 = 1                                             (eqs 1 and 3)\n    Delta psi                = integral of q_1 d ln f from P to f_10            (eq 9, gas 1)\n    Delta psi - Delta psi_2* = integral of q_2 d ln f from P to f_20            (eq 9, gas 2)\n    1 / q_t = x_1 / q_1(f_10) + x_2 / q_2(f_20),   q_i = x_i q_t                (eqs 4 and 5)\n\nThe pure isotherms are needed only between P and f_i0, not down to zero pressure. Delta psi_2* is fitted to\nbinary data (the paper also gives the integral of eq 15 over binary data at constant P for it).\n\nForm of the code. With psi_i(f) the integral of the fitted pure isotherm from zero, eq 9 is\n\n    psi_2(f_20) = psi_1(f_10) + delta,    delta = psi_2(P) - psi_1(P) - Delta psi_2*\n\nso the model is IAST with a constant offset delta between the spreading pressures of the two fitted isotherms.\ndelta = 0 is the classic IAST. The offset is the error of the fitted isotherms in the integral below P.\n\nRange of validity. The paper defines and fits Delta psi_2* at one total pressure. For calibration and prediction\nat that pressure this module is the model of the paper. At another total pressure the constant of the paper\nchanges, because psi_i* is the integral of the true isotherm to that pressure:\n\n    d(Delta psi_2*)/d ln P = q_2(P) - q_1(P)\n\nThe paper does not print this relation. It follows from the definition of psi_i*, and it means that the offset\ndelta does not change with the pressure as long as the fitted isotherms are correct between the two pressures.\nThe module therefore keeps delta constant. This is an extension of the paper. The prediction flag is set when\nthe total fugacity of a state is outside the range of the total fugacities of the calibration states. The\nmodel has no Henry limit for delta not equal to zero, and it is not for low coverage.\n\nConventions:\n\n* Pure isotherm: Langmuir (eq 11), fitted to absolute loading residuals. The paper fits each pure isotherm only\n  from about half of the saturation load upward (Tables 1 and 2). Here the fit uses the points with a loading of\n  at least FIT_FRACTION of the largest measured loading, if four or more distinct fugacities remain, and all\n  points otherwise.\n* The fit of delta minimises the residuals of both loadings, each divided by its root-mean-square calibration\n  loading. The paper minimises the sum of squares of the loading residuals.\n* Gas 1 of the input is the reference gas (Delta psi_1* = 0). The prediction does not depend on this choice.",
+      "functions": [
+        {
+          "name": "_Offset",
+          "kind": "class",
+          "lines": [
+            63,
+            71
+          ],
+          "doc": "A pure isotherm whose spreading pressure is counted from a constant."
+        },
+        {
+          "name": "ModifiedIAST",
+          "kind": "class",
+          "lines": [
+            74,
+            106
+          ],
+          "doc": "Eq 9 of Gamba et al. (1989) for two gases: psi_2(f_20) = psi_1(f_10) + offset (mol/kg)."
+        },
+        {
+          "name": "fit_model",
+          "kind": "function",
+          "lines": [
+            109,
+            135
+          ],
+          "doc": "Fit the offset to the two loadings of the binary calibration states at one temperature."
+        },
+        {
+          "name": "fit_langmuir_upper_range",
+          "kind": "function",
+          "lines": [
+            138,
+            151
+          ],
+          "doc": "Fit the Langmuir isotherm (eq 11) to the upper part of one pure isotherm. See the module docstring."
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            154,
+            177
+          ],
+          "doc": "Fit two Langmuir isotherms and the offset. Return predict(fugacities) -> (q1, q2, outside)."
+        }
+      ],
+      "source_equation_mentions": [
+        "Eq. 11",
+        "Eq. 15",
+        "Eq. 2",
+        "Eq. 9",
+        "Eqs. 1 and 3",
+        "Eqs. 1, 3, 4, 5",
+        "Eqs. 4 and 5"
+      ],
+      "imports": [
+        "mixture_isotherms.core._solution",
+        "mixture_isotherms.adsorbed_solution.activity",
+        "mixture_isotherms.core.models"
+      ]
+    },
+    {
+      "module": "mixture_isotherms.core._solution",
+      "file": "src/mixture_isotherms/core/_solution.py",
+      "documentation": "Binary IAST and segregated IAST routes with analytic log-fugacity Jacobians.\n\nInputs/outputs use the caller's consistent pressure and molar-loading units.\nPure parameter conventions: L[q,b], DSL[q1,b1,q2,b2], S[q,b,s] with\n(b*f)**s, T[q,b,t]. No fitting or site-selection decision is performed here.",
+      "functions": [
+        {
+          "name": "RouteDomainError",
+          "kind": "class",
+          "lines": [
+            15,
+            16
+          ],
+          "doc": "Input or numerical state is outside the implemented route's domain."
+        },
+        {
+          "name": "_fugacity",
+          "kind": "function",
+          "lines": [
+            19,
+            23
+          ],
+          "doc": ""
+        },
+        {
+          "name": "PureIsotherm",
+          "kind": "class",
+          "lines": [
+            26,
+            103
+          ],
+          "doc": "Pure loading, d loading/d ln f, and integral(loading d ln f)."
+        },
+        {
+          "name": "IASTModel",
+          "kind": "class",
+          "lines": [
+            106,
+            174
+          ],
+          "doc": "Binary equal-spreading-pressure solution in adsorbed-logit coordinates."
+        },
+        {
+          "name": "DampedWilsonRAST",
+          "kind": "class",
+          "lines": [
+            177,
+            365
+          ],
+          "doc": "Talu/Myers (1988), Eq.23--24, with the Wilson excess Gibbs energy."
+        }
+      ],
+      "source_equation_mentions": [
+        "Eq. 23"
+      ],
+      "imports": []
+    },
+    {
+      "module": "mixture_isotherms.adsorbed_solution.activity",
+      "file": "src/mixture_isotherms/adsorbed_solution/activity.py",
+      "documentation": "Binary adsorbed-solution and generalized Langmuir workflows.\n\nEach train call applies at a single temperature. Equations and DOIs are given\nin the model modules and the workflow registry. Calibration fits component\nloadings, with each component scaled by its RMS calibration loading.",
+      "functions": [
+        {
+          "name": "_best_fit",
+          "kind": "function",
+          "lines": [
+            22,
+            38
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_pure_activity",
+          "kind": "function",
+          "lines": [
+            42,
+            65
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_calibrate",
+          "kind": "function",
+          "lines": [
+            68,
+            97
+          ],
+          "doc": ""
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            100,
+            154
+          ],
+          "doc": "Fit a workflow and return a function of two component fugacities (bar)."
+        }
+      ],
+      "source_equation_mentions": [],
+      "imports": [
+        "mixture_isotherms.thermodynamic_langmuir._generalized_langmuir",
+        "mixture_isotherms.core._solution",
+        "mixture_isotherms.thermodynamic_langmuir._thermodynamic_langmuir",
+        "mixture_isotherms.core.models"
+      ]
+    },
+    {
+      "module": "mixture_isotherms.core.models",
+      "file": "src/mixture_isotherms/core/models.py",
+      "documentation": "Single-temperature binary adsorption from pure absolute isotherms.\n\nFugacity is in bar. Absolute loading and reduced spreading pressure are in\nmol/kg. These independent fits use ordinary least squares in loading. Fitting\ncontrols in the archived manuscript workflows can differ from these defaults.",
+      "functions": [
+        {
+          "name": "one_site",
+          "kind": "function",
+          "lines": [
+            35,
+            57
+          ],
+          "doc": "Equal capacities and one shape if the data show one site, else None."
+        },
+        {
+          "name": "_name",
+          "kind": "function",
+          "lines": [
+            60,
+            61
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_method",
+          "kind": "function",
+          "lines": [
+            64,
+            68
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_fugacity",
+          "kind": "function",
+          "lines": [
+            71,
+            75
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_term_loading",
+          "kind": "function",
+          "lines": [
+            78,
+            79
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_toth_spreading",
+          "kind": "function",
+          "lines": [
+            82,
+            108
+          ],
+          "doc": "Integral of the unit-capacity Toth isotherm with respect to log fugacity."
+        },
+        {
+          "name": "FittedPure",
+          "kind": "class",
+          "lines": [
+            112,
+            213
+          ],
+          "doc": "One gas at one temperature. DSL terms are sorted by decreasing affinity."
+        },
+        {
+          "name": "_initial_parameters",
+          "kind": "function",
+          "lines": [
+            216,
+            232
+          ],
+          "doc": ""
+        },
+        {
+          "name": "fit_pure",
+          "kind": "function",
+          "lines": [
+            235,
+            309
+          ],
+          "doc": "Fit a single pure isotherm at constant T using absolute-loading residuals."
+        },
+        {
+          "name": "_iast",
+          "kind": "function",
+          "lines": [
+            312,
+            373
+          ],
+          "doc": ""
+        },
+        {
+          "name": "predict",
+          "kind": "function",
+          "lines": [
+            376,
+            415
+          ],
+          "doc": "Return (q_A, q_B, extrapolated) at two ideal-gas partial pressures."
+        }
+      ],
+      "source_equation_mentions": [],
+      "imports": []
+    }
+  ],
+  "tests": {
+    "test_activity.py": [
+      "test_ideal_limit",
+      "test_required_external_data",
+      "test_nonideal_wilson_calibration_predicts_held_out_loading"
+    ],
+    "test_iast_modified_gamba.py": [
+      "test_table_9_of_the_paper",
+      "test_regression_of_the_paper_for_the_constant",
+      "test_code_agrees_with_the_printed_equations",
+      "test_classic_iast_is_the_case_of_zero_offset",
+      "test_constant_of_the_paper_changes_with_the_total_pressure",
+      "test_pure_limit_and_component_order",
+      "test_reciprocity_of_the_loadings",
+      "test_no_henry_limit_for_a_nonzero_offset",
+      "test_upper_range_rule_of_the_pure_fit",
+      "test_trained_workflow_recovers_the_offset",
+      "test_rejects_bad_input"
+    ],
+    "test_models.py": [
+      "test_deterministic_pure_fits",
+      "test_curve_integrals_against_direct_quadrature",
+      "test_replicates_and_invalid_measurements",
+      "test_iast_common_saturation_reduces_to_extended_langmuir",
+      "test_binary_reference_fugacities_not_partial_pressures_control_flag",
+      "test_identical_adsorbates_and_finite_tabulation",
+      "test_edsl_uses_component_specific_capacities_and_pairs",
+      "test_toth_iast_same_species_and_zero_fugacity_limit"
+    ]
+  },
+  "formal": {
+    "status": "pending",
+    "symbols": [],
+    "hypotheses": [],
+    "equations": [],
+    "domain": [],
+    "notes": [],
+    "properties": [
+      {
+        "id": "absent_component_limit",
+        "lean_name": "absent_component_limit",
+        "statement": "If the partial fugacity of gas j is zero, the loading of gas j is zero and the loading of gas i is its pure-component isotherm at the partial fugacity of gas i.",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_iast_modified_gamba.py::test_pure_limit_and_component_order"
+        ]
+      },
+      {
+        "id": "component_order_invariance",
+        "lean_name": "swap_invariant",
+        "statement": "If the labels of the two gases and their parameters are exchanged, the predicted loadings are exchanged.",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_iast_modified_gamba.py::test_pure_limit_and_component_order"
+        ]
+      },
+      {
+        "id": "identical_gases_limit",
+        "lean_name": "identical_gases",
+        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity, and the loading of each gas is its gas-phase mole fraction times the total loading.",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_models.py::test_identical_adsorbates_and_finite_tabulation"
+        ]
+      },
+      {
+        "id": "nonnegative_loadings",
+        "lean_name": "loading_nonneg",
+        "statement": "The loadings are not negative at nonnegative partial fugacities in the domain of the model.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "gibbs_symmetry",
+        "lean_name": "gibbs_symmetry",
+        "statement": "The response matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_iast_modified_gamba.py::test_reciprocity_of_the_loadings"
+        ]
+      },
+      {
+        "id": "thermodynamic_stability",
+        "lean_name": "response_psd",
+        "statement": "The symmetric part of the response matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      }
+    ]
+  }
+}

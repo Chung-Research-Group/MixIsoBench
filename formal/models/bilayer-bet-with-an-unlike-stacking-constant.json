@@ -1,0 +1,348 @@
+{
+  "schema_version": 1,
+  "id": "bilayer-bet-with-an-unlike-stacking-constant",
+  "name": "Bilayer BET with an unlike stacking constant",
+  "family": "Multilayer forms",
+  "lean_module": "MixIsoBench.MultilayerForms.BilayerBETWithAnUnlikeStackingConstant",
+  "first_source": {
+    "authors": "Garbacz, Dąbrowski & Jaroniec",
+    "year": 1982,
+    "url": "https://doi.org/10.1016/0040-6090(82)90033-5",
+    "role": "Statistical thermodynamics of multilayer adsorption from binary gas mixtures"
+  },
+  "sources": [
+    "https://doi.org/10.1016/0040-6090(82)90033-5"
+  ],
+  "ingredients": {
+    "nonideality": [
+      "none"
+    ],
+    "heterogeneity": [
+      "none"
+    ],
+    "size_effect": [
+      "none"
+    ]
+  },
+  "workflows": [
+    {
+      "id": "Garbacz_bilayer",
+      "number": 102,
+      "pure_input": "Bilayer BET (eq 38)",
+      "fit": "Joint bilayer fit with one monolayer capacity; unlike constant from binary data",
+      "site_assignment": "One unlike stacking constant C_AB",
+      "needs_binary_calibration": true,
+      "needs_site_capacity": false,
+      "observable": "loadings",
+      "provenance": "Eqs 24, 28 and 33 to 38 of Garbacz, Dąbrowski and Jaroniec (1982), gas part. The unlike constant C_AB is fitted to binary data. omega = 1 gives Jaroniec_associates (eq 40). Eq 39 as printed does not give eq 40; the code uses K_k/k = K_k/l.",
+      "ingredients": {
+        "nonideality": "none",
+        "heterogeneity": "none",
+        "size_effect": "none"
+      },
+      "modules": [
+        "mixture_isotherms.multilayer.garbacz_bilayer",
+        "mixture_isotherms.core._cohort_fit",
+        "mixture_isotherms.multilayer.jaroniec_associates"
+      ],
+      "constraints": []
+    }
+  ],
+  "implementation": [
+    {
+      "module": "mixture_isotherms.multilayer.garbacz_bilayer",
+      "file": "src/mixture_isotherms/multilayer/garbacz_bilayer.py",
+      "documentation": "Bilayer adsorption of a binary gas mixture on a homogeneous surface with an unlike stacking constant.\n\nGarbacz, Dabrowski and Jaroniec, Thin Solid Films 94, 79 (1982), DOI 10.1016/0040-6090(82)90033-5,\neqs 24, 28 (layer i = 2), 33 to 36, 37 and 38.\n\nM sites of one size for both gases (the paper treats molecules of one size). v = M - N_A(1) - N_B(1) is the\nnumber of bare sites. The equilibrium conditions of the paper give, for the bilayer (no third layer):\n\n    eq 24:  N_k(1) - N_A/k(2) - N_B/k(2) = K_k p_k v               (bare first-layer molecules of gas k)\n    eq 28:  N_k/l(2) = K_k/l p_k [N_l(1) - N_A/l(2) - N_B/l(2)]    (gas k in layer 2 on top of gas l)\n\nand with M = v + N_A(1) + N_B(1) (eqs 33 and 34):\n\n    (N(1) - N(2)) / v = K_A p_A + K_B p_B\n    N(2) / v = C_A p_A**2 + C_B p_B**2 + C_AB p_A p_B\n    eq 35: C_k = K_k K_k/k      (= K_k / p_s,k with the BET assumption of eq 23)\n    eq 36: C_AB = K_A K_B/A + K_B K_A/B\n\nThe paper prints only the total coverage (eq 37). The loading of each gas here is the count of its molecules in\nthe two layers, from eqs 24 and 28:\n\n    theta_A = (K_A p_A + 2 C_A p_A**2 + C_AB p_A p_B) / Xi\n    theta_B = (K_B p_B + 2 C_B p_B**2 + C_AB p_A p_B) / Xi\n    Xi = 1 + K_A p_A + K_B p_B + C_A p_A**2 + C_B p_B**2 + C_AB p_A p_B\n\nOnly the sum C_AB of the two unlike constants enters the loadings. Each loading is p_k d(ln Xi)/d(p_k), so\nd(q1)/d(ln f2) = d(q2)/d(ln f1) for every C_AB. The sum of the two loadings is eq 37; with p_B = 0 the loading\nof A is the pure isotherm of eq 38, theta = K p (1 + 2 L p) / (1 + K p (1 + L p)) with L = 1 / p_s.\n\nWith C_AB = K_A L_B + K_B L_A (molecule k on molecule l has the constant of k on k) the total is eq 40, and the\nmodel is the workflow Jaroniec_associates (Jaroniec 1978, eq 29). The paper prints that assumption (eq 39) as\nK_k = K_k/l; that literal form does not give eq 40 and does not give the pure isotherm for two equal gases.\n\nConventions of this module (the paper has no fit rule):\n* The pure fit is that of Jaroniec_associates: one monolayer capacity M for both gases and free constants K_k\n  and L_k = K_k/k. L_k is a fitted constant, not the vapour pressure of eq 23.\n* The unlike constant C_AB comes from binary data. It is fitted to the two loadings of the calibration states,\n  each divided by its root-mean-square calibration loading. The result also reports\n  omega = C_AB / (K_A L_B + K_B L_A); omega = 1 is the closure of eq 40.",
+      "functions": [
+        {
+          "name": "GarbaczBilayer",
+          "kind": "class",
+          "lines": [
+            56,
+            110
+          ],
+          "doc": "capacity is M (mol/kg); first is (K_A, K_B), second is (L_A, L_B) = (K_A/A, K_B/B) and cross is C_AB, all per bar (C_AB per bar squared). windows holds the fugacity range of each pure isotherm."
+        },
+        {
+          "name": "fit_cross",
+          "kind": "function",
+          "lines": [
+            113,
+            145
+          ],
+          "doc": "Fit C_AB of eq 36 to binary calibration loadings, with the pure constants of base kept fixed."
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            148,
+            159
+          ],
+          "doc": "Fit both pure gases with one monolayer capacity (eq 38), then C_AB to the binary calibration states. Return predict(fugacities) -> (q1, q2, outside); the flag reports a partial fugacity outside its pure range."
+        }
+      ],
+      "source_equation_mentions": [
+        "Eq. 23",
+        "Eq. 24",
+        "Eq. 28",
+        "Eq. 29",
+        "Eq. 35",
+        "Eq. 36",
+        "Eq. 37",
+        "Eq. 38",
+        "Eq. 39",
+        "Eq. 40",
+        "Eqs. 24 and 28",
+        "Eqs. 24, 28",
+        "Eqs. 33 and 34"
+      ],
+      "imports": [
+        "mixture_isotherms.core._cohort_fit",
+        "mixture_isotherms.multilayer.jaroniec_associates"
+      ]
+    },
+    {
+      "module": "mixture_isotherms.core._cohort_fit",
+      "file": "src/mixture_isotherms/core/_cohort_fit.py",
+      "documentation": "Unary and constrained two-isotherm regressions for binary equilibrium models.",
+      "functions": [
+        {
+          "name": "data_key",
+          "kind": "function",
+          "lines": [
+            12,
+            27
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_unary",
+          "kind": "function",
+          "lines": [
+            30,
+            46
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_solve",
+          "kind": "function",
+          "lines": [
+            49,
+            71
+          ],
+          "doc": ""
+        },
+        {
+          "name": "free",
+          "kind": "function",
+          "lines": [
+            75,
+            113
+          ],
+          "doc": ""
+        },
+        {
+          "name": "parameters",
+          "kind": "function",
+          "lines": [
+            117,
+            170
+          ],
+          "doc": ""
+        },
+        {
+          "name": "stronger",
+          "kind": "function",
+          "lines": [
+            173,
+            176
+          ],
+          "doc": "Index of the gas with the larger Henry constant, sum of q*b over its sites."
+        },
+        {
+          "name": "place",
+          "kind": "function",
+          "lines": [
+            179,
+            193
+          ],
+          "doc": "Sites of the weaker gas: one affinity b and the total capacity of the stronger gas."
+        },
+        {
+          "name": "sequential",
+          "kind": "function",
+          "lines": [
+            196,
+            214
+          ],
+          "doc": "Sequential fit of Nguyen et al. (2022): the DSL of the stronger gas first, then one affinity of the other gas."
+        },
+        {
+          "name": "_paired",
+          "kind": "function",
+          "lines": [
+            217,
+            256
+          ],
+          "doc": ""
+        }
+      ],
+      "source_equation_mentions": [],
+      "imports": [
+        "mixture_isotherms.core._cohort_equations",
+        "mixture_isotherms.core.models"
+      ]
+    },
+    {
+      "module": "mixture_isotherms.multilayer.jaroniec_associates",
+      "file": "src/mixture_isotherms/multilayer/jaroniec_associates.py",
+      "documentation": "Bilayer mixture adsorption from single and double associates normal to a homogeneous surface.\n\nJaroniec, Colloid Polym. Sci. 256, 1089 (1978), DOI 10.1007/BF01638300, eqs 3 and 12 to 21, 28 and 29.\n\nReactions (eqs 12 and 13): A + S = A1 (K_A), B + S = B1 (K_B), A1 + A = A1A (L_A1A), B1 + B = B1B (L_B1B),\nA1 + B = A1B (L_A1B) and B1 + A = B1A (L_B1A). Mass action (eqs 3 and 14), with theta the covered fraction of\nthe sites:\n\n    theta_A1 = K_A p_A (1 - theta)            theta_A1A = L_A1A theta_A1 p_A      theta_A1B = L_A1B theta_A1 p_B\n    theta_B1 = K_B p_B (1 - theta)            theta_B1B = L_B1B theta_B1 p_B      theta_B1A = L_B1A theta_B1 p_A\n\nTotal adsorption in monolayers (eqs 18 to 20), with D = L_A1B K_A + L_B1A K_B:\n\n    theta_M = [K_A p_A + K_B p_B + 2 (L_A1A K_A p_A**2 + L_B1B K_B p_B**2 + D p_A p_B)]\n              / [1 + K_A p_A + K_B p_B + L_A1A K_A p_A**2 + L_B1B K_B p_B**2 + D p_A p_B]\n\nPure gas (eq 21): theta_M = K p (1 + 2 L p) / (1 + K p (1 + L p)).\n\nThe constant D needs mixture data in the general model. The paper gives one closure from the pure constants,\nthe assumption of Gonzalez and Holland (eq 28): L_A1A = L_B1A and L_B1B = L_A1B. Then (eq 29):\n\n    theta_M = (K_A p_A + K_B p_B) (1 + 2 L_A p_A + 2 L_B p_B) / [1 + (K_A p_A + K_B p_B) (1 + L_A p_A + L_B p_B)]\n\nThis module uses eq 29. The paper prints only the total coverage. The loading of each gas here is the count of\nits molecules in the associates of eqs 3 and 14 (A1A holds two molecules of A; A1B and B1A hold one of each):\n\n    n_A / N_m = theta_A1 + 2 theta_A1A + theta_A1B + theta_B1A\n\nThe same loadings are p_i d(ln Xi)/d(p_i) of the site partition function Xi (the denominator of eq 20), so the\nmodel obeys d(q1)/d(ln f2) = d(q2)/d(ln f1).",
+      "functions": [
+        {
+          "name": "associate_coverages",
+          "kind": "function",
+          "lines": [
+            45,
+            59
+          ],
+          "doc": "Coverages of the six associates of eqs 3 and 14 and the free fraction 1 - theta."
+        },
+        {
+          "name": "bilayer_coverage",
+          "kind": "function",
+          "lines": [
+            62,
+            65
+          ],
+          "doc": "Pure gas, eq 21: K p (1 + 2 L p) / (1 + K p (1 + L p)), in monolayers."
+        },
+        {
+          "name": "fit_pair",
+          "kind": "function",
+          "lines": [
+            68,
+            117
+          ],
+          "doc": "Fit (N_m, K_A, L_A, K_B, L_B) to the two pure isotherms together, with absolute loading residuals."
+        },
+        {
+          "name": "AssociateBilayer",
+          "kind": "class",
+          "lines": [
+            121,
+            151
+          ],
+          "doc": "capacity is N_m (mol/kg), first is (K_A, K_B) and second is (L_A, L_B), both per bar."
+        },
+        {
+          "name": "train",
+          "kind": "function",
+          "lines": [
+            154,
+            161
+          ],
+          "doc": "Fit both pure gases with one monolayer capacity and return the mixture model of eq 29."
+        }
+      ],
+      "source_equation_mentions": [
+        "Eq. 20",
+        "Eq. 21",
+        "Eq. 28",
+        "Eq. 29",
+        "Eqs. 12 and 13",
+        "Eqs. 18–20",
+        "Eqs. 3 and 12–21, 28 and 29",
+        "Eqs. 3 and 14"
+      ],
+      "imports": [
+        "mixture_isotherms.core._cohort_fit"
+      ]
+    }
+  ],
+  "tests": {
+    "test_garbacz_bilayer.py": [
+      "test_layer_count_of_eqs_24_and_28_and_totals_of_eqs_33_to_37",
+      "test_closure_of_eq_40_is_the_jaroniec_associates_workflow",
+      "test_loadings_are_derivatives_of_the_site_partition_function_and_reciprocal",
+      "test_pure_and_henry_limits",
+      "test_identical_gases_and_component_order",
+      "test_training_recovers_the_pure_constants_and_the_cross_constant",
+      "test_cross_fit_keeps_the_pure_constants",
+      "test_bad_input_is_rejected"
+    ],
+    "test_jaroniec_associates.py": [
+      "test_associates_obey_the_printed_mass_action_and_totals",
+      "test_component_loadings_count_the_molecules_and_sum_to_eq_29",
+      "test_loadings_are_derivatives_of_the_site_partition_function",
+      "test_reciprocity_of_the_cross_slopes",
+      "test_pure_and_henry_limits",
+      "test_identical_gases_and_component_order",
+      "test_training_recovers_parameters",
+      "test_langmuir_data_give_the_langmuir_mixture",
+      "test_bad_input_is_rejected"
+    ]
+  },
+  "formal": {
+    "status": "pending",
+    "symbols": [],
+    "hypotheses": [],
+    "equations": [],
+    "domain": [],
+    "notes": [],
+    "properties": [
+      {
+        "id": "absent_component_limit",
+        "lean_name": "absent_component_limit",
+        "statement": "If the partial fugacity of gas j is zero, the loading of gas j is zero and the loading of gas i is its pure-component isotherm at the partial fugacity of gas i.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "component_order_invariance",
+        "lean_name": "swap_invariant",
+        "statement": "If the labels of the two gases and their parameters are exchanged, the predicted loadings are exchanged.",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_garbacz_bilayer.py::test_identical_gases_and_component_order",
+          "tests/test_jaroniec_associates.py::test_identical_gases_and_component_order"
+        ]
+      },
+      {
+        "id": "identical_gases_limit",
+        "lean_name": "identical_gases",
+        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity, and the loading of each gas is its gas-phase mole fraction times the total loading.",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_garbacz_bilayer.py::test_identical_gases_and_component_order",
+          "tests/test_jaroniec_associates.py::test_identical_gases_and_component_order"
+        ]
+      },
+      {
+        "id": "nonnegative_loadings",
+        "lean_name": "loading_nonneg",
+        "statement": "The loadings are not negative at nonnegative partial fugacities in the domain of the model.",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      },
+      {
+        "id": "gibbs_symmetry",
+        "lean_name": "gibbs_symmetry",
+        "statement": "The response matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": [
+          "tests/test_garbacz_bilayer.py::test_loadings_are_derivatives_of_the_site_partition_function_and_reciprocal",
+          "tests/test_jaroniec_associates.py::test_reciprocity_of_the_cross_slopes"
+        ]
+      },
+      {
+        "id": "thermodynamic_stability",
+        "lean_name": "response_psd",
+        "statement": "The symmetric part of the response matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "status": "unchecked",
+        "tests_named_for_property": []
+      }
+    ]
+  }
+}
