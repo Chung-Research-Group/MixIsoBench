@@ -109,5 +109,9 @@ th.num>.sort{flex-direction:row-reverse}
 #calibrated-score dd.score-sub{margin:1px 0 0;font-size:13px;font-weight:400;letter-spacing:0;color:var(--ink-2)}
 #calibrated-score dd.score-name{font-size:18px}
 #calibrated-score dd.score-pair{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:17px}
+/* IAST with the band: the same score row as the calibrated consensus. */
+#iast-score dd.score-sub{margin:1px 0 0;font-size:13px;font-weight:400;letter-spacing:0;color:var(--ink-2)}
+#iast-score dd.score-pair{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:17px}
+#iast-score{margin:0 0 12px}
 .calibrated-bar{align-items:flex-end;gap:12px;flex-wrap:wrap}
 #weight-table td:nth-child(2){color:var(--ink-2)}

@@ -2053,6 +2053,7 @@
       "test_calibrated_consensus",
       "test_defect_in_one_workflow_does_not_stop_the_others",
       "test_exports",
+      "test_iast_with_the_band",
       "test_info_and_catalog",
       "test_json_bridge",
       "test_manual_choice_and_limit_change_the_retained_set",
