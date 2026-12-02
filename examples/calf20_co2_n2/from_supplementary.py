@@ -85,8 +85,11 @@ def write_binary(path, book, temperature=BINARY_T_K):
 
 
 def main():
+    if len(sys.argv) not in (2, 3):
+        sys.exit("Usage: python from_supplementary.py mmc2.xlsx [output folder]")
     book = openpyxl.load_workbook(sys.argv[1], data_only=True, read_only=True)
     out = Path(sys.argv[2] if len(sys.argv) > 2 else Path(__file__).parent)
+    out.mkdir(parents=True, exist_ok=True)
     found = isotherms(book)
     for gas, number in (("CO2", 1), ("N2", 2)):
         for kind, suffix in (("volumetric", ""), ("gravimetric", "_gravimetric")):
