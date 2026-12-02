@@ -107,7 +107,7 @@ class Checker:
         start = clock()
         try:
             analyzed = self._call("analyze", {"workflows": [workflow], "temperature": self.temperature, **GRID,
-                                              "screen": {"floor": 1e9}}, note)
+                                              "screening": {"floor": 1e9}}, note)
             middle = clock()
             scored = self._call("benchmark", {"workflows": [workflow]}) if self.has_states else None
             end = clock()
@@ -166,7 +166,7 @@ def run_all(examples, cases=None, workflows=None, log=print):
 
 
 # Below these magnitudes a difference is absolute: loadings in mol/kg, NRMSE in percent (1 % is the default
-# floor of the screen).
+# floor of screening).
 FLOORS = {"nrmse": 1.0}
 FLOOR = 1e-10
 TOLERANCE = 1e-8

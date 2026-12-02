@@ -15,10 +15,10 @@ export function pct(v, digits = 2) {
 
 export const shortForm = (form) => form.replace(/ \(.*\)$/, "");
 
-// Why the screen admits or excludes a workflow, as one sentence part for the tag.
+// Why screening retains or excludes a workflow, as one sentence part for the tag.
 export function screenReason(row) {
-  if (row.overridden) return row.admitted ? "included by hand" : "excluded by hand";
-  return row.admitted ? "" : row.reasons.join("; ");
+  if (row.overridden) return row.retained ? "included by hand" : "excluded by hand";
+  return row.retained ? "" : row.reasons.join("; ");
 }
 
 // Chemical formulas. A formula is a sequence of element symbols, each with an optional count: CO2, CH4, H2O, C2H6, SF6.

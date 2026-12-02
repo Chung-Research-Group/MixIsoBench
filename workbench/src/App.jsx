@@ -371,7 +371,7 @@ export default function App({ config }) {
     const onProgress = (stage) => (p) => setProgress({ fraction: p.total ? p.done / p.total : 0, label: p.label ? `${stage}: fitting ${p.label}` : stage });
     setProgress({ fraction: 0, label: "Starting" });
     try {
-      const next = await engine.current.call("analyze", { workflows: order, temperature: all, pressures: P, y1: y, stride: 2, screen: { ...screen, overrides: {} } }, onProgress("Surfaces"));
+      const next = await engine.current.call("analyze", { workflows: order, temperature: all, pressures: P, y1: y, stride: 2, screening: { ...screen, overrides: {} } }, onProgress("Surfaces"));
       const scored = info.n_states ? await engine.current.call("benchmark", { workflows: order }, onProgress("Binary states")) : null;
       setOverrides({});
       setResult(next);
@@ -527,7 +527,7 @@ export default function App({ config }) {
                     <h1 className="wf-name" id="wf-name">{wf}</h1>
                     <select id="workflow" aria-label="Workflow" value={wf} onChange={(e) => setWf(e.target.value)}>
                       {report.table.map((t) => (
-                        <option key={t.workflow} value={t.workflow}>{t.workflow + (t.admitted ? "" : " (excluded)")}</option>
+                        <option key={t.workflow} value={t.workflow}>{t.workflow + (t.retained ? "" : " (excluded)")}</option>
                       ))}
                     </select>
                   </div>
@@ -535,7 +535,7 @@ export default function App({ config }) {
                 </div>
                 <span className="stepper-count">{position} of {report.workflows.length}<span className="wide-only"> workflows</span></span>
                 <span className="wf-state">
-                  <Tag kind={row.admitted ? "ok" : "out"}><Term id="screen">{row.admitted ? "retained" : "excluded"}</Term></Tag>
+                  <Tag kind={row.retained ? "ok" : "out"}><Term id="screen">{row.retained ? "retained" : "excluded"}</Term></Tag>
                   {screenReason(row) ? <span className="wf-reason" id="wf-reason">{screenReason(row)}</span> : null}
                 </span>
               </div>
@@ -589,7 +589,7 @@ export default function App({ config }) {
         ) : view === "screen" ? (
           <ScreenView report={report} across={across} names={names2} wf={wf} onWorkflow={setWf} onDownloadParameters={() => download("fit_parameters.json", "parameters_json", {})} onGuide={() => setGuide(true)} screen={screen} onScreen={(patch) => rescreen({ ...screen, ...patch }, overrides)} overrides={overrides} onOverride={(id, on) => rescreen(screen, { ...overrides, [id]: on })} onResetOverrides={() => rescreen(screen, {})} />
         ) : view === "surface" ? (
-          <SurfaceView report={report} across={across} names={names2} wf={wf} source={source} onSource={setSource} pick={pick} onPick={setPick} refs={refs} gridLog={gridLog} showBand={showBand} onShowBand={setShowBand} onDownloadAll={(every) => download(`all_workflows_${every ? "all_temperatures" : report.temperature + "K"}.csv`, "surfaces_csv", { temperature: every ? null : report.temperature, screen: screenArgs })} onDownload={(every) => download(`surface_${source === "workflow" ? wf : source}_${every ? "all_temperatures" : report.temperature + "K"}.csv`, "surface_csv", { workflow: source === "workflow" ? wf : null, calibrated: source === "calibrated", temperature: every ? null : report.temperature, screen: screenArgs })} />
+          <SurfaceView report={report} across={across} names={names2} wf={wf} source={source} onSource={setSource} pick={pick} onPick={setPick} refs={refs} gridLog={gridLog} showBand={showBand} onShowBand={setShowBand} onDownloadAll={(every) => download(`all_workflows_${every ? "all_temperatures" : report.temperature + "K"}.csv`, "surfaces_csv", { temperature: every ? null : report.temperature, screening: screenArgs })} onDownload={(every) => download(`surface_${source === "workflow" ? wf : source}_${every ? "all_temperatures" : report.temperature + "K"}.csv`, "surface_csv", { workflow: source === "workflow" ? wf : null, calibrated: source === "calibrated", temperature: every ? null : report.temperature, screening: screenArgs })} />
         ) : view === "diagrams" ? (
           <DiagramsView report={report} names={names2} wf={wf} pick={pick} onPick={setPick} refs={refs} gridLog={gridLog} compare={compare} onCompare={setCompare} showBand={showBand} onShowBand={setShowBand} />
         ) : view === "consensus" ? (

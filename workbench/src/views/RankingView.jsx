@@ -155,7 +155,7 @@ export default function RankingView({ report, bench, names, wf, onWorkflow, onSa
                   )}
                   <td className="num">{r.n_supported} / {r.n_states}</td>
                   <td>
-                    {s ? <Tag kind={s.admitted ? "ok" : "out"}><Term id="screen" note={screenReason(s) ? `${r.workflow}: ${screenReason(s)}.` : ""}>{s.admitted ? "retained" : "excluded"}</Term></Tag> : null}
+                    {s ? <Tag kind={s.retained ? "ok" : "out"}><Term id="screen" note={screenReason(s) ? `${r.workflow}: ${screenReason(s)}.` : ""}>{s.retained ? "retained" : "excluded"}</Term></Tag> : null}
                   </td>
                 </tr>
               );

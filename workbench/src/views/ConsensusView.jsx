@@ -16,12 +16,12 @@ const range = (values, show) => {
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-// The tag of a workflow in a table of the Consensus view: admitted or excluded, with the reason in the bubble.
+// The tag of a workflow in a table of the Consensus view: retained or excluded, with the reason in the bubble.
 function ScreenTag({ row }) {
   const why = screenReason(row);
   return (
-    <Tag kind={row.admitted ? "ok" : "out"}>
-      <Term id="screen" note={why ? `${row.workflow}: ${why}.` : ""}>{row.admitted ? "retained" : "excluded"}</Term>
+    <Tag kind={row.retained ? "ok" : "out"}>
+      <Term id="screen" note={why ? `${row.workflow}: ${why}.` : ""}>{row.retained ? "retained" : "excluded"}</Term>
     </Tag>
   );
 }
@@ -167,7 +167,7 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
   const r = report;
   const sum = r.spread_summary;
   const forms = Object.keys(r.forms).length;
-  const nAdmitted = r.table.filter((t) => t.admitted).length;
+  const nRetained = r.table.filter((t) => t.retained).length;
   const rep = r.representative ? r.table.find((t) => t.workflow === r.representative) : null;
   const ranked = r.table.filter((t) => fin(t.distance)).sort((a, b) => a.distance - b.distance);
   const z = r.consensus[which];
@@ -186,7 +186,7 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
           <div>
             <dt>Retained workflows</dt>
             <dd>
-              {nAdmitted} <small>of {r.table.length}</small>
+              {nRetained} <small>of {r.table.length}</small>
             </dd>
             <dd className="score-sub">
               <Term id="consensus">{plural(forms, "model form")}</Term> in the consensus
@@ -335,12 +335,12 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
                       <td className="num">
                         <button type="button" className="wf-button">{rep_.temperature}</button>
                       </td>
-                      <td className="num">{rep_.table.filter((t) => t.admitted).length} / {rep_.table.length}</td>
+                      <td className="num">{rep_.table.filter((t) => t.retained).length} / {rep_.table.length}</td>
                       <td><span className="wf-label">{rep_.representative || "–"}</span></td>
                       <td className="num">{rep_.spread_summary ? pctValue(rep_.spread_summary.median, 1) : "–"}</td>
                       <td className="num">{rep_.spread_summary ? pctValue(rep_.spread_summary.max, 1) : "–"}</td>
                       <td className="num">
-                        {mine && !mine.admitted ? <span className="flag">excluded</span> : null}
+                        {mine && !mine.retained ? <span className="flag">excluded</span> : null}
                         {mine ? pctValue(mine.distance) : "–"}
                       </td>
                     </tr>

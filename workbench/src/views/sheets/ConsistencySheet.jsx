@@ -1,6 +1,6 @@
 import { Sheet } from "../../shared/ui.jsx";
 
-// An explanation of the three thermodynamic consistency conditions and of the tests of the screen.
+// An explanation of the three thermodynamic consistency conditions and of the tests of screening.
 // The full text is docs/guides/thermodynamic-consistency.md in the repository.
 
 const I = ({ children }) => <i className="math-it">{children}</i>;

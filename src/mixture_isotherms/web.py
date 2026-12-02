@@ -675,7 +675,7 @@ class Session:
                 return analysis
         raise ValueError(f"The analysis has no temperature {temperature} K")
 
-    def _admit(self, a, factor, floor, overrides, nrmse_limit=False, gibbs_check=False):
+    def _screen(self, a, factor, floor, overrides, nrmse_limit=False, gibbs_check=False):
         errors = a["nrmse"]
         n_errors = np.count_nonzero(~np.isnan(errors), axis=1)
         fit = np.divide(np.nansum(errors, axis=1), n_errors, out=np.full(len(errors), np.nan), where=n_errors > 0)
@@ -705,9 +705,9 @@ class Session:
                                    f"{int(a['asymmetric'][w].sum())} of {int(a['checked'][w].sum())} tested states")
                 if nrmse_limit and fit[w] > limit:
                     reasons.append(f"pure-fit NRMSE {fit[w]:.2f}% above the limit {limit:.2f}%")
-            admitted = not reasons
+            retained = not reasons
             if wf in overrides:
-                admitted = bool(overrides[wf])
+                retained = bool(overrides[wf])
             table.append({
                 "workflow": wf, "form": self.registry[wf]["model_form"], "family": self.registry[wf]["model_family"],
                 "origin": {"url": self.registry[wf].get("origin_url", ""), "year": self.registry[wf].get("origin_year", ""),
@@ -719,7 +719,7 @@ class Session:
                 "max_asymmetry": (float(np.nanmax(a["asymmetry"][w])) if np.isfinite(a["asymmetry"][w]).any()
                                   else None),
                 "composed": self.registry[wf].get("composed") == "true",
-                "reasons": reasons, "admitted": admitted, "overridden": wf in overrides,
+                "reasons": reasons, "retained": retained, "overridden": wf in overrides,
                 "energy": self._energy(wf), "heat": self._heat(wf),
             })
         return table, limit, best
@@ -747,7 +747,7 @@ class Session:
 
         Without ``temperature`` this is the first temperature of the last analysis.
 
-        A workflow passes the screen if its calculation fails at no grid state and its response
+        A workflow passes screening if its calculation fails at no grid state and its response
         matrix has no negative eigenvalue on the tested states. A workflow that reproduces the pure
         tables gives no value at a state that needs the tables outside their range. With
         ``nrmse_limit``, a workflow also needs a mean pure-fit NRMSE of at most
@@ -760,9 +760,9 @@ class Session:
         Each workflow also gets the symmetry test of its response matrix: the Gibbs adsorption equation
         makes dn_1/dln f_2 equal to dn_2/dln f_1. ``n_asymmetric`` counts the tested states where the two
         differ by more than _SYMMETRY_TOL of the largest element. With ``gibbs_check``, a workflow with such a
-        state does not pass the screen. The test is off by default.
+        state does not pass screening. The test is off by default.
 
-        A composed workflow (core/composer.py) passes the screen as the others do, but it does not vote in the
+        A composed workflow (core/composer.py) passes screening as the others do, but it does not vote in the
         consensus unless ``composed_votes``. It then votes with the model form of its rule.
 
         The consensus surface is the median over model forms of the median over the retained
@@ -781,11 +781,11 @@ class Session:
         ``binary_states`` limits the measured states to these state IDs.
         """
         a = self._select(temperature)
-        table, limit, best = self._admit(a, float(factor), float(floor), dict(overrides or {}), bool(nrmse_limit),
-                                         bool(gibbs_check))
-        admitted = [n for n, row in enumerate(table) if row["admitted"]]
+        table, limit, best = self._screen(a, float(factor), float(floor), dict(overrides or {}), bool(nrmse_limit),
+                                          bool(gibbs_check))
+        retained = [n for n, row in enumerate(table) if row["retained"]]
         forms = {}
-        voters = [n for n in admitted if table[n]["workflow"] != "Wilkins_selected"
+        voters = [n for n in retained if table[n]["workflow"] != "Wilkins_selected"
                   and (composed_votes or not table[n]["composed"])]
         for n in voters:
             forms.setdefault(table[n]["form"], []).append(n)
@@ -985,10 +985,10 @@ class Session:
 
     def reports(self, *, factor=2.0, floor=1.0, nrmse_limit=False, overrides=None, n_suggest=6,
                 uncertainty=(10.0, 10.0), binary_states=None, gibbs_check=False, composed_votes=False):
-        """The report at each analyzed temperature, and the screen across the temperatures.
+        """The report at each analyzed temperature, and screening across the temperatures.
 
         A process uses one model over its temperature range. ``across`` therefore lists, for each
-        workflow, the temperatures at which it passes the screen and its mean distance to the
+        workflow, the temperatures at which it passes screening and its mean distance to the
         consensus. ``across["representative"]`` is the workflow that passes at every temperature
         and is closest to the consensus on average.
         """
@@ -1005,11 +1005,11 @@ class Session:
             distances = [entry["distance"] for entry in entries]
             complete = all(d is not None for d in distances) and all(entry["coverage"] >= 0.95 for entry in entries)
             rows.append({
-                "workflow": workflow, "admitted": [entry["admitted"] for entry in entries],
-                "n_admitted": sum(entry["admitted"] for entry in entries), "distance": distances,
+                "workflow": workflow, "retained": [entry["retained"] for entry in entries],
+                "n_retained": sum(entry["retained"] for entry in entries), "distance": distances,
                 "distance_mean": sum(distances) / len(distances) if complete else None,
             })
-        everywhere = [row for row in rows if row["n_admitted"] == len(temperatures)]
+        everywhere = [row for row in rows if row["n_retained"] == len(temperatures)]
         candidates = [row for row in everywhere if row["distance_mean"] is not None and row["workflow"] != "Wilkins_selected"]
         return {
             "temperatures": temperatures, "reports": each,
@@ -1114,12 +1114,12 @@ class Session:
                      gibbs_check=False):
         """The surfaces of all analyzed workflows in one CSV table, one row for each workflow and grid state.
 
-        ``admitted`` gives the result of screening with these limits (True if retained). Without ``temperature`` the table has the
+        ``retained`` is True if the workflow passes screening with these limits. Without ``temperature`` the table has the
         rows of every analyzed temperature.
         """
         self._select(temperature)
         temperatures = sorted(self._analyses) if temperature is None else [temperature]
-        fields = ["material", "component_1", "component_2", "T_K", "workflow", "family", "form", "admitted",
+        fields = ["material", "component_1", "component_2", "T_K", "workflow", "family", "form", "retained",
                   "P_bar_abs", "y1", "f1_bar", "f2_bar", "q1_mol_kg", "q2_mol_kg", "selectivity", "status"]
         names = {OK: "ok", EXTRAPOLATED: "extrapolated", NO_PREDICTION: "outside_pure_range",
                  FAILED: "unavailable", SELECTION_PENDING: "selection_pending"}
@@ -1128,13 +1128,13 @@ class Session:
         rows = []
         for value in temperatures:
             a = self._select(value)
-            table, _, _ = self._admit(a, float(factor), float(floor), dict(overrides or {}), bool(nrmse_limit),
-                                      bool(gibbs_check))
+            table, _, _ = self._screen(a, float(factor), float(floor), dict(overrides or {}), bool(nrmse_limit),
+                                       bool(gibbs_check))
             sel = _selectivity(a["q"], a["y1"])
             for w, workflow in enumerate(a["workflows"]):
                 head = {**self.labels, "T_K": a["temperature"], "workflow": workflow,
                         "family": info.get(workflow, {}).get("family", ""), "form": table[w]["form"],
-                        "admitted": table[w]["admitted"]}
+                        "retained": table[w]["retained"]}
                 for i, pressure in enumerate(a["P"]):
                     for j, y in enumerate(a["y1"]):
                         rows.append({**head, "P_bar_abs": pressure, "y1": y, "f1_bar": pressure * y,
@@ -1218,16 +1218,16 @@ def _steps(method, args, progress):
     if method == "analyze":
         yield from _session._analyze_steps(args["workflows"], args["temperature"], args["pressures"], args["y1"],
                                            stride=int(args.get("stride", 2)), progress=progress)
-        return _session.reports(**args.get("screen", {}))
+        return _session.reports(**args.get("screening", {}))
     if method == "report":
         return _session.reports(**args)
     if method == "surface_csv":
         return {"text": _session.surface_csv(args.get("workflow"), temperature=args.get("temperature"),
-                                             calibrated=bool(args.get("calibrated")), **args.get("screen", {}))}
+                                             calibrated=bool(args.get("calibrated")), **args.get("screening", {}))}
     if method == "surfaces_csv":
-        screen = {k: v for k, v in args.get("screen", {}).items()
-                  if k in ("factor", "floor", "nrmse_limit", "overrides", "gibbs_check")}
-        return {"text": _session.surfaces_csv(temperature=args.get("temperature"), **screen)}
+        screening = {k: v for k, v in args.get("screening", {}).items()
+                     if k in ("factor", "floor", "nrmse_limit", "overrides", "gibbs_check")}
+        return {"text": _session.surfaces_csv(temperature=args.get("temperature"), **screening)}
     if method == "parameters_json":
         return {"text": _session.parameters_json()}
     if method == "suggestions_csv":

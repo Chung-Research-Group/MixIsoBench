@@ -213,7 +213,7 @@ export function useWidth(initial = 420) {
 }
 
 // Colours of the charts. Each gas has one colour in all charts: c1 (blue) for gas 1, c2 (orange) for gas 2.
-// ref: reference data (open circles). ink: consensus (dashed) and text. faint: the other admitted workflows.
+// ref: reference data (open circles). ink: consensus (dashed) and text. faint: the other retained workflows.
 // wf: the selected workflow in a chart of mixture quantities (composition, selectivity), where no gas colour applies.
 // Blue, orange and bluish green stay different for readers with red-green colour blindness.
 export const COLORS = { c1: "#1f7fd6", c2: "#c47a00", ref: "#12a46f", ink: "#18212c", faint: "#b8c2ce", rule: "#9aa5b3", grid: "#e9edf2", wf: "#c0264e", cal: "#3f3fa0" };

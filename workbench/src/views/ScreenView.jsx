@@ -17,10 +17,10 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
   const [all, setAll] = useState(allColumns);
   const [sort, onSort] = useSort(["order", 1]);
   const box = useKeepInView(wf);
-  const admitted = report.table.filter((t) => t.admitted).length;
+  const retained = report.table.filter((t) => t.retained).length;
   const current = report.table.find((t) => t.workflow === wf);
   const w = report.workflows.indexOf(wf);
-  const passed = across ? Object.fromEntries(across.workflows.map((row) => [row.workflow, row.n_admitted])) : null;
+  const passed = across ? Object.fromEntries(across.workflows.map((row) => [row.workflow, row.n_retained])) : null;
   const manual = Object.keys(overrides).length;
   const fit = report.temperature_fit;
   const order = new Map(report.table.map((t, i) => [t.workflow, i]));
@@ -32,7 +32,7 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
     <div className="view">
       <div className="view-controls screen-bar">
         <span id="screen-count">
-          {admitted} of {report.table.length} retained{report.nrmse_limit ? <>, <Term id="limit">NRMSE limit</Term> {pct(report.limit)}</> : <>, <Term id="limit">NRMSE limit</Term> off</>}
+          {retained} of {report.table.length} retained{report.nrmse_limit ? <>, <Term id="limit">NRMSE limit</Term> {pct(report.limit)}</> : <>, <Term id="limit">NRMSE limit</Term> off</>}
         </span>
         {onDownloadParameters ? (
           <span className="download-group" role="group" aria-label="Download">
@@ -99,7 +99,7 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
             {rows.map((t) => (
               <tr key={t.workflow} className={t.workflow === wf ? "is-current" : ""} title={t.reasons.join("; ") || undefined} onClick={(e) => e.target.tagName !== "INPUT" && onWorkflow(t.workflow)}>
                 <td className="col-use">
-                  <input type="checkbox" checked={t.admitted} aria-label={`Use ${t.workflow}`} onChange={(e) => onOverride(t.workflow, e.target.checked)} />
+                  <input type="checkbox" checked={t.retained} aria-label={`Use ${t.workflow}`} onChange={(e) => onOverride(t.workflow, e.target.checked)} />
                 </td>
                 <td className="col-wf">
                   <span className="wf-line">
@@ -121,7 +121,7 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
                 {all && fit === "sites" ? <td className="energy">{t.energy ? <Chem text={t.energy.map((sites, c) => `${names[c]} ${sites.map(kj).join(", ")}`).join("; ")} /> : "–"}</td> : null}
                 {all && fit === "heat" ? <td className="energy">{t.heat ? <Chem text={t.heat.delta_h.map((v, c) => `${names[c]} ${kj(v)}`).join("; ")} /> : "–"}</td> : null}
                 <td className="verdict">
-                  <Tag kind={t.admitted ? "ok" : "out"}>{t.admitted ? "retained" : "excluded"}</Tag>
+                  <Tag kind={t.retained ? "ok" : "out"}>{t.retained ? "retained" : "excluded"}</Tag>
                   {screenReason(t) ? <span className="reason">{screenReason(t)}</span> : null}
                 </td>
               </tr>

@@ -30,7 +30,7 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
   const [hi, hj] = hover || pick;
   const pairingValues = ranges?.wilkins_candidates[hi][hj];
   const inGrid = refs.filter((s) => s.P_bar_abs >= r.P[0] * 0.999 && s.P_bar_abs <= r.P[r.P.length - 1] * 1.001 && s.y1 >= r.y1[0] - 1e-9 && s.y1 <= r.y1[r.y1.length - 1] + 1e-9);
-  const admitted = r.table.filter((t) => t.admitted).map((t) => r.workflows.indexOf(t.workflow));
+  const retained = r.table.filter((t) => t.retained).map((t) => r.workflows.indexOf(t.workflow));
   const all = [r.q1, r.q2];
   const cons = [r.consensus.q1, r.consensus.q2];
   const dy = halfGap(r.y1, pj);
@@ -46,13 +46,13 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
     [0, 1].some((c) => anyCell((i, j) => !fin(q[c][i][j]) || !!blankAt(c)?.(i, j))) ? { kind: "blank", label: "No prediction" } : null,
     negative && anyCell((i, j) => negative[i][j]) ? { kind: "hatch", label: "Negative eigenvalue" } : null,
   ].filter(Boolean);
-  // The other admitted workflows are thin grey lines. One of them has the legend entry for all.
+  // The other retained workflows are thin grey lines. One of them has the legend entry for all.
   const others = (list, at) => list.map((k, n) => ({ label: n ? undefined : "Retained workflows", legendOrder: ORDER.others, color: COLORS.faint, width: 1, x: at.x, y: at.y(k), legend: n === 0 }));
 
   const section = (c, along) => {
     const xs = along === "P" ? r.P : r.y1;
     const at = (grid) => (along === "P" ? r.P.map((_, i) => grid[i][pj]) : grid[pi]);
-    const series = others(admitted, { x: xs, y: (k) => at(all[c][k]) });
+    const series = others(retained, { x: xs, y: (k) => at(all[c][k]) });
     series.push({ label: "Consensus", legendOrder: ORDER.consensus, color: COLORS.ink, dash: "5 4", width: 1.8, x: xs, y: at(cons[c]) });
     if (ranges) {
       series.push({ label: "Pairing minimum", legendOrder: ORDER.workflow, color: c ? COLORS.c2 : COLORS.c1, width: 2, x: xs, y: at(ranges[`wilkins_q${c + 1}_min_mol_kg`]) });
@@ -74,10 +74,10 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
     );
   };
 
-  // Selectivity of each admitted workflow on the grid, for the thin grey lines.
+  // Selectivity of each retained workflow on the grid, for the thin grey lines.
   const selAll = useMemo(
-    () => admitted.map((k) => r.q1[k].map((row, i) => row.map((v, j) => selectivity(v, r.q2[k][i][j], r.y1[j])))),
-    [r, admitted.join(",")],
+    () => retained.map((k) => r.q1[k].map((row, i) => row.map((v, j) => selectivity(v, r.q2[k][i][j], r.y1[j])))),
+    [r, retained.join(",")],
   );
   const sel = r.consensus.selectivity;
   const calSel = r.calibrated ? r.calibrated.selectivity : null;
@@ -120,7 +120,7 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
   const against = (c) => {
     const key = c ? "q2" : "q1";
     const at = (k) => across.reports.map((rep) => rep[key][k][pi][pj]);
-    const everywhere = across.workflows.filter((row) => row.n_admitted === T.length).map((row) => r.workflows.indexOf(row.workflow));
+    const everywhere = across.workflows.filter((row) => row.n_retained === T.length).map((row) => r.workflows.indexOf(row.workflow));
     const series = others(everywhere, { x: T, y: at });
     const cons_ = across.reports.map((rep) => rep.consensus[key][pi][pj]);
     series.push({ label: "Consensus", legendOrder: ORDER.consensus, color: COLORS.ink, dash: "5 4", width: 1.8, marker: true, x: T, y: cons_ });
