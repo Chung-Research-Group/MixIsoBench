@@ -63,7 +63,7 @@ Each model note gives the equations, the inputs and the check against the source
 
 ## Use a specialist calculator
 
-These calculators are not workflows in the registry. Each calculator has its own inputs.
+These calculators are not workflows in the library. Each calculator has its own inputs.
 
 | Document | What you find there |
 | --- | --- |

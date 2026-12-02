@@ -1,6 +1,6 @@
 # CO₂ adsorption on prehydrated zeolite 13X
 
-This note covers the specialist calculator `mixture_isotherms.calculators.prehydrated_13x`. It gives the CO₂ uptake on zeolite 13X with a known initial water loading. It is not a workflow in the registry.
+This note covers the specialist calculator `mixture_isotherms.calculators.prehydrated_13x`. It gives the CO₂ uptake on zeolite 13X with a known initial water loading. It is not a workflow in the library.
 
 Use this correlation when the **initial amount of adsorbed water is known**. Its inputs are the temperature (K), the CO₂ partial pressure (bar), and the initial water loading divided by the saturation water loading of the sample. It returns the CO₂ uptake in mol/kg. The relative humidity alone does not specify the necessary water fraction. The experiments added CO₂ after the bed was preloaded with water, and assumed that CO₂ did not displace the water.
 

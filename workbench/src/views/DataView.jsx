@@ -112,7 +112,7 @@ function WorkflowCheck({ c, checked, sites, onToggle }) {
 }
 
 // The composer: a mixture model, a pure isotherm for each gas and a fitting procedure make one workflow. A combination that is a
-// registered workflow selects that workflow. A new combination joins the list under Composed workflows.
+// workflow of the library selects that workflow. A new combination joins the list under Composed workflows.
 function Composer({ options, onCompose, names }) {
   const [rule, setRule] = useState("IAST");
   const [pure, setPure] = useState(["DSL", "L"]);
@@ -131,7 +131,7 @@ function Composer({ options, onCompose, names }) {
   const add = async () => {
     try {
       const entry = await onCompose({ rule, pure_1: pure[0], pure_2: pure[1], fit });
-      setNote({ ok: true, text: entry.registered ? `This combination is the registered workflow ${entry.workflow}. It is selected.` : `${entry.workflow} is in the list under Composed workflows and is selected.` });
+      setNote({ ok: true, text: entry.registered ? `This combination is the library workflow ${entry.workflow}. It is selected.` : `${entry.workflow} is in the list under Composed workflows and is selected.` });
     } catch (err) {
       setNote({ ok: false, text: err.message });
     }

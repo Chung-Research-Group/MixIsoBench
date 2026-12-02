@@ -1,6 +1,6 @@
 # Formal model cards
 
-This folder holds the assets for a Lean library of the mixture models of MixIsoBench. Each model of the registry has one card. A card gives the data that you need to state the model and its properties in Lean. This folder does not contain Lean code.
+This folder holds the assets for a Lean library of the mixture models of MixIsoBench. Each model of MixIsoBench has one card. A card gives the data that you need to state the model and its properties in Lean. This folder does not contain Lean code.
 
 ## Contents
 
@@ -15,7 +15,7 @@ formal/
 
 | File | Purpose |
 | --- | --- |
-| [`tools/build_formal_cards.py`](../tools/build_formal_cards.py) | Writes the cards and `index.csv` from the registry, the code and the statement files. |
+| [`tools/build_formal_cards.py`](../tools/build_formal_cards.py) | Writes the cards and `index.csv` from the workflow table, the code and the statement files. |
 | [`tests/test_formal_cards.py`](../tests/test_formal_cards.py) | Makes sure that each model has one card, that the cards are current and that the statement files are valid. |
 | [`tests/test_formal_statements.py`](../tests/test_formal_statements.py) | Compares each statement with the code and checks each property claim numerically. |
 
@@ -76,7 +76,7 @@ A counterexample gives the workflow, the parameters in the order of the code, th
 
 ## Status of the statements
 
-The table gives the numbers for this version of the registry.
+The table gives the numbers for this version of MixIsoBench.
 
 | Item | Number |
 | --- | --- |
