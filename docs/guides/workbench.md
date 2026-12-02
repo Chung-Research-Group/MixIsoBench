@@ -4,7 +4,7 @@ This guide shows how to start the workbench, load your tables and use each view.
 
 The workbench is a browser app for MixIsoBench. It fits the selected workflows to two pure isotherms, screens them and shows the binary loading surfaces. It helps you to select a workflow when you have no binary data. When you have binary reference loadings, it ranks the workflows and calibrates the consensus.
 
-The page runs this package in the browser with [Pyodide](https://pyodide.org). The fits and the scores are those of `mixisobench predict`. Your tables stay in the browser.
+The page runs this package in the browser with [Pyodide](https://pyodide.org). The fits and the error metrics are those of `mixisobench predict`. Your tables stay in the browser.
 
 ## Start the workbench
 
