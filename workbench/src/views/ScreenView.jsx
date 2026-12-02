@@ -51,12 +51,12 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
                 {report.nrmse_limit ? "" : " The limit is off: it excludes no workflow."}
               </>
             ) : (
-              "No workflow has a pure fit, so screening has no limit."
+              "No workflow has a pure-component fit, so screening has no limit."
             )}
           </p>
-          <Switch id="screen-gibbs" label={<>Exclude if the <Term id="symmetry">response matrix is not symmetric</Term></>} checked={!!screen.gibbs_check} onChange={(on) => onScreen({ gibbs_check: on })} />
+          <Switch id="screen-gibbs" label={<>Exclude if the <Term id="symmetry">Jacobian matrix is not symmetric</Term></>} checked={!!screen.gibbs_check} onChange={(on) => onScreen({ gibbs_check: on })} />
           <p className="limit-line" id="screen-symmetry-line">
-            {nAsym} of {report.table.length} workflows fail the symmetry test at one tested state or more.{screen.gibbs_check ? "" : " The test is off: it excludes no workflow."}{" "}
+            {nAsym} of {report.table.length} workflows fail the symmetry test at one tested grid point or more.{screen.gibbs_check ? "" : " The test is off: it excludes no workflow."}{" "}
             {onGuide ? <button type="button" className="text-button" id="consistency-guide-open" aria-haspopup="dialog" onClick={onGuide}>How the tests work</button> : null}
           </p>
           {nComposed ? <Switch id="screen-composed-votes" label={<><Term id="composed">Composed workflows</Term> vote in the consensus</>} checked={!!screen.composed_votes} onChange={(on) => onScreen({ composed_votes: on })} /> : null}
@@ -146,7 +146,7 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
             legendAt="br"
             series={[
               { label: "Workflow", color: c ? COLORS.c2 : COLORS.c1, x: p.curve_f, y: p.curve[w], width: 2.4 },
-              { label: "Pure data", color: COLORS.ref, x: p.f, y: p.q, points: true },
+              { label: "Pure-component data", color: COLORS.ref, x: p.f, y: p.q, points: true },
             ]}
           />
         ))}

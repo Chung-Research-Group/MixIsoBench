@@ -2,11 +2,11 @@
 
 This guide gives the equations of the calibrated consensus, the check on the measured CALF-20 example, and the reason why the pure-fit NRMSE limit of screening is off by default.
 
-The consensus uses the pure isotherms only. The calibrated consensus also uses a small number of measured binary states.
+The consensus uses the pure isotherms only. The calibrated consensus also uses a small number of measured binary data points.
 
 ## Equations
 
-The calibrated consensus uses the retained workflows at one temperature and the measured binary states at that temperature. For workflow w, gas i and measured state k:
+The calibrated consensus uses the retained workflows at one temperature and the measured binary data points at that temperature. For workflow w, gas i and measured data point k:
 
 $$r_{i,w,k} = \ln\frac{q_{i,w}(P_k, y_k)}{q_{i,k}^{\mathrm{meas}}}$$
 
@@ -15,19 +15,19 @@ $$\omega_w = \frac{1}{Z}\,\frac{1}{n_{F(w)}}\exp\left[-\frac{1}{2}\sum_i\sum_k\l
 $$Q^*_i(P, y) = \exp\left[\sum_w \omega_w \ln q_{i,w}(P, y)\right]$$
 
 - $s_i$ is the relative uncertainty of the measured loadings of gas i. The default is 10% for each gas. Set it to the uncertainty of your measurement.
-- $n_{F(w)}$ is the number of retained workflows in the model form of w. Each form thus has the same prior weight, and its workflows share it. A form with many variants does not get more weight, and the binary states can still select one variant of a form.
+- $n_{F(w)}$ is the number of retained workflows in the model form of w. Each form thus has the same prior weight, and its workflows share it. A form with many variants does not get more weight, and the binary data points can still select one variant of a form.
 - $Z$ makes the sum of the weights equal to 1.
-- A workflow without a value at a measured state that has a reference loading gets no weight.
+- A workflow without a value at a measured data point that has a reference loading gets no weight.
 - The band of the calibrated surface is the weighted 16th to 84th percentiles of the workflow loadings.
-- The calibrated selectivity is $S^* = \exp\left[\sum_w \omega_w \ln S_w\right]$, with $S_w = (q_{1,w}/q_{2,w})/(y_1/y_2)$ of each workflow. Its band is the weighted 16th to 84th percentiles of $\ln S_w$. The error at held-out states is also given for the selectivity.
+- The calibrated selectivity is $S^* = \exp\left[\sum_w \omega_w \ln S_w\right]$, with $S_w = (q_{1,w}/q_{2,w})/(y_1/y_2)$ of each workflow. Its band is the weighted 16th to 84th percentiles of $\ln S_w$. The error at held-out data points is also given for the selectivity.
 - The effective number of workflows is $1/\sum_w \omega_w^2$.
-- The error at held-out states: each measured state in turn is held out, and the weights from the other states predict it. The value is the mean absolute percentage error of these predictions. The workbench shows it as **Error at a left-out state**.
+- The error at held-out data points: each measured data point in turn is held out, and the weights from the other data points predict it. The value is the mean absolute percentage error of these predictions. The workbench shows it as **Error at a held-out data point**.
 
 The code is `Session._calibrate` in `src/mixture_isotherms/web.py`.
 
 ## The pure-fit NRMSE limit is off by default
 
-The stability test retains a workflow if its calculation fails at no grid state and the symmetric part of its response matrix has no negative eigenvalue. The pure-fit NRMSE limit, max(2 × best NRMSE, 1%), is an option. The CALF-20 example ([data](../../examples/calf20_co2_n2/README.md)) gave these results for the retained workflows that predict all seven binary states:
+The stability test retains a workflow if its calculation fails at no grid point and the symmetric part of its Jacobian matrix has no negative eigenvalue. The pure-fit NRMSE limit, max(2 × best NRMSE, 1%), is an option. The CALF-20 example ([data](../../examples/calf20_co2_n2/README.md)) gave these results for the retained workflows that predict all seven binary data points:
 
 | | 25 °C fits, 73 workflows | Heat fit at 22 °C, 74 workflows |
 | --- | --- | --- |
@@ -51,7 +51,7 @@ The seven binary states are at 0.97 bar from one breakthrough experiment at 22 �
 | Heat fit, 22 °C | 2 | 1.95 (1.25 to 2.67) | 7.1 (3.1 to 9.5) |
 | Heat fit, 22 °C | 7, each held out in turn | 1.96 | 6.5 |
 
-The selectivity (x1/x2)/(y1/y2) at the same states, with the 25 °C fits and the same uncertainties:
+The selectivity (x1/x2)/(y1/y2) at the same data points, with the 25 °C fits and the same uncertainties:
 
 | Prediction | Selectivity error (%) |
 | --- | --- |
@@ -68,6 +68,6 @@ With 10% for both gases at 25 °C, one state gives an N2 error of 6.9% (5.2 to 1
 ## Limits of the check
 
 - There is one adsorbent and one gas pair.
-- The seven states have one pressure and come from one experiment. Their errors are correlated, so the error at held-out states is optimistic for other pressures and temperatures. Measure binary states at the conditions that you will use.
+- The seven data points have one pressure and come from one experiment. Their errors are correlated, so the error at held-out data points is optimistic for other pressures and temperatures. Measure binary data points at the conditions that you will use.
 - The N2 loadings have an uncertainty of approximately 10%. Differences smaller than this are not significant.
 - The 25 °C fits are compared with data at 22 °C. The data README gives the size of this difference.

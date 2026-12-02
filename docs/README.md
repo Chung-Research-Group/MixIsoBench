@@ -21,7 +21,7 @@ The folders [guides](guides/README.md), [models](models/README.md) and [literatu
 | Document | What you find there |
 | --- | --- |
 | [Workbench](guides/workbench.md) | The workbench in your browser: how to start it, the input tables, AIF files, the views, the temperature fit and the heat of adsorption, and how to select a workflow without binary data. |
-| [Composed workflows and the symmetry test](guides/composer.md) | A mixture rule with a pure isotherm for each gas and a fit, the composed IDs, and the symmetry test of screening. |
+| [Composed workflows and the symmetry test](guides/composer.md) | A mixture model with a pure isotherm for each gas and a fitting procedure, the composed IDs, and the symmetry test of screening. |
 | [Paper benchmark](guides/paper-benchmark.md) | How to rank, replay and verify the saved CO₂/CH₄ benchmark from its Supplementary Data 1 archive. |
 | [Streamlit demo](../app/README.md) | A local Streamlit demo with the same workflow IDs: installation, the synthetic example, CSV uploads and its test. |
 
@@ -41,7 +41,7 @@ Each model note gives the equations, the inputs and the check against the source
 | [Binary adsorption models](workflows.md) | All workflows by model family, with the source paper of each model, the attributes across families and notes on the inputs. [`tools/render_catalog.py`](../tools/README.md) writes this file from the [workflow CSV](../src/mixture_isotherms/data/workflows.csv). |
 | [Site and occupancy models](models/site-models.md) | 30 workflows: extended Langmuir, LRC, competitive Toth, BET, dual-site pairings (aligned, crossed, EES, sequential), size-corrected forms, multisite Langmuir, IAST with Sips and segregated models, and the Python interface. |
 | [Wilkins workflow](models/wilkins.md) | Workflow 67 (`Wilkins_selected`): selection of the pure forms, site pairing, loading ranges for an unresolved pairing, pairing from binary calibration, and the F-200 example. |
-| [RAST with Margules activities](models/rast-margules.md) | Workflows 55 and 62 (fitted spreading-pressure damping), 68 and 69 (composition-only activities) and 70 (damping from the pure saturation capacities). All five fit binary calibration data and compare both gas loadings at held-out states. |
+| [RAST with Margules activities](models/rast-margules.md) | Workflows 55 and 62 (fitted spreading-pressure damping), 68 and 69 (composition-only activities) and 70 (damping from the pure saturation capacities). All five fit binary calibration data and compare both gas loadings at held-out data points. |
 | [RAST with ordinary NRTL or UNIQUAC](models/sochard.md) | The two Sochard workflows: inputs, binary fit, parameter bounds and numerical checks. |
 | [Virial excess mixing coefficients](models/vemc.md) | `VEMC_T`: binary calibration, the solver and the numerical validation, with one open literature check. |
 | [CAMT and VSM–aNRTL](models/camt-vsm-anrtl.md) | Co-adsorption mean-field theory with its site capacity, and the vacancy solution model with adsorption NRTL, with the sign of the published parameter. |

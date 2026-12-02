@@ -8,12 +8,12 @@ The tests, the browser workbench and the documentation read these files by their
 
 ## Standard comparisons
 
-These examples give two pure isotherms and a table of binary states. Use them to compare the numbered workflows on the same states.
+These examples give two pure isotherms and a table of binary data points. Use them to compare the numbered workflows on the same data points.
 
 | Folder | Material and gases | What it shows | Workflows and checks that use it |
 | --- | --- | --- | --- |
 | [synthetic](synthetic/README.md) | Synthetic adsorbent; CO₂ and CH₄ at 300 K | The input files and units, the score tables and the binary calibration. The data come from a two-site Langmuir equation. | `IAST_L`, `DSL_free_aligned` and `IAST_tabulated` in the command of its README; `IAST_T` and `RAST_T` with `calibration.csv`. Browser workbench example. The test workflow (`.github/workflows/tests.yml`) and the tests `test_cli.py`, `test_web.py`, `test_aif.py`, `test_composer.py`, `test_century_dispatch.py` and `test_sochard_cli.py`. |
-| [calf20_co2_n2](calf20_co2_n2/README.md) | Structured CALF-20; CO₂ and N₂, pure isotherms at 25 to 100 °C | Measured pure isotherms and seven binary states from column breakthrough (Nguyen et al., 2022). `validation_22C.csv` gives the states at 22 °C for a fit with a temperature term. | All pure-data workflows that the inputs support (default selection). Two browser workbench examples. `test_workbench.py`. |
+| [calf20_co2_n2](calf20_co2_n2/README.md) | Structured CALF-20; CO₂ and N₂, pure isotherms at 25 to 100 °C | Measured pure isotherms and seven binary data points from column breakthrough (Nguyen et al., 2022). `validation_22C.csv` gives the data points at 22 °C for a fit with a temperature term. | All workflows that need only pure-component data and that the inputs support (default selection). Two browser workbench examples. `test_workbench.py`. |
 
 The browser workbench loads copies of these two examples from `src/mixture_isotherms/app/example/`. `tests/test_workbench.py` makes sure that the copies are equal to the files in this folder.
 

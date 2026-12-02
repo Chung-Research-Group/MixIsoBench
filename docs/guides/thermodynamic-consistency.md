@@ -8,7 +8,7 @@ A binary mixture model gives two loadings, $q_1(f_1, f_2)$ and $q_2(f_1, f_2)$, 
 
 1. [Background: the spreading pressure](#1-background-the-spreading-pressure)
 2. [Condition 1: the pure-component limits](#2-condition-1-the-pure-component-limits)
-3. [Condition 2: a symmetric response matrix](#3-condition-2-a-symmetric-response-matrix)
+3. [Condition 2: a symmetric Jacobian matrix](#3-condition-2-a-symmetric-jacobian-matrix)
 4. [Condition 3: a stable adsorbed phase](#4-condition-3-a-stable-adsorbed-phase)
 5. [The tests in MixIsoBench](#5-the-tests-in-mixisobench)
 6. [Results on three data sets](#6-results-on-three-data-sets)
@@ -45,9 +45,9 @@ If gas 2 is absent ($f_2 = 0$), then $q_2 = 0$ and $q_1$ is the pure isotherm of
 
 This condition looks trivial, but some published equations do not obey it. For example, eq 5 of Chilev, Langlois and Lamari (2022) gives a nonzero loading for a gas that is absent (see the [mixture model audit](../literature/mixture-model-audit.md)).
 
-## 3. Condition 2: a symmetric response matrix
+## 3. Condition 2: a symmetric Jacobian matrix
 
-The response matrix tells how the loadings change when the fugacities change:
+The Jacobian matrix tells how the loadings change when the fugacities change:
 
 $$J_{ij} = \frac{\partial q_i}{\partial \ln f_j}$$
 
@@ -93,7 +93,7 @@ Two consequences are easy to see:
 - $J_{11} \ge 0$ and $J_{22} \ge 0$. When the fugacity of a gas increases, the loading of that gas does not decrease.
 - $J_{11} J_{22} \ge J_{12} J_{21}$. The competition between the two gases is not stronger than the uptake of each gas.
 
-A model with a negative eigenvalue at a state describes an adsorbed phase that can split into two phases. The model then gives a loading that is not the equilibrium loading. On the CALF-20 data of section 6, five workflows had a negative eigenvalue at a tested state: `DBET_free_aligned`, `DBET_free_crossed`, `ICA_DA`, `Jovanovic_mixture` and `PT_DA`.
+A model with a negative eigenvalue at a point ($f_1$, $f_2$) describes an adsorbed phase that can split into two phases. The model then gives a loading that is not the equilibrium loading. On the CALF-20 data of section 6, five workflows had a negative eigenvalue at a tested grid point: `DBET_free_aligned`, `DBET_free_crossed`, `ICA_DA`, `Jovanovic_mixture` and `PT_DA`.
 
 ## 5. The tests in MixIsoBench
 
@@ -103,11 +103,11 @@ A model with a negative eigenvalue at a state describes an adsorbed phase that c
 | 2. Symmetric response matrix (symmetry test) | $D = \|J_{12} - J_{21}\| / \max_{ij}\|J_{ij}\|$ at each tested state. A workflow fails at a state if $D > 10^{-3}$. | Screening view, column **Not symmetric** and switch in **Limits**; `Session.report(gibbs_check=True)` | Reported. Excludes only when the symmetry test is on |
 | 3. Stable adsorbed phase (stability test) | The smallest eigenvalue of $(J + J^\mathsf{T})/2$ at each tested state. A workflow fails at a state if the eigenvalue is less than $-10^{-4} \max_{ij}\|J_{ij}\|$. | Screening view, reason "negative eigenvalue" | Excludes |
 
-Screening calculates $J$ by central differences. It changes $\ln f_1$ and $\ln f_2$ by $\pm 0.001$ at every second node of the grid. The symmetric workflows of the CALF-20 example give $D < 10^{-7}$ with this step. The workflows that fail give $D > 10^{-2}$. Thus the limit $10^{-3}$ is far from both groups.
+Screening calculates $J$ by central differences. It changes $\ln f_1$ and $\ln f_2$ by $\pm 0.001$ at every second grid point. The symmetric workflows of the CALF-20 example give $D < 10^{-7}$ with this step. The workflows that fail give $D > 10^{-2}$. Thus the limit $10^{-3}$ is far from both groups.
 
 The stability test uses only the symmetric part of $J$. Thus a workflow with a nonsymmetric $J$ can pass it. For this reason, the symmetry test is a separate test.
 
-**Stability test and symmetry test.** The stability test applies condition 3. It also excludes a workflow whose calculation fails at a grid state. Screening always uses the stability test. The symmetry test applies condition 2 and is optional. In the workbench, switch on **Exclude if the response matrix is not symmetric** in **Limits** on the Screening view. In Python:
+**Stability test and symmetry test.** The stability test applies condition 3. It also excludes a workflow whose calculation fails at a grid point. Screening always uses the stability test. The symmetry test applies condition 2 and is optional. In the workbench, switch on **Exclude if the Jacobian matrix is not symmetric** in **Limits** on the Screening view. In Python:
 
 ```python
 report = session.report()                      # stability test
@@ -135,7 +135,7 @@ Which workflows fail depends on the model and also on the fitted parameters:
 - **Fail on some data sets (3 workflows):** `DSL_sequential_PN` fails on ZSM-5 but not on CALF-20. On CALF-20 the weaker CO2 site has a very large capacity, so the N2 capacity on that site is almost equal to the CO2 capacity. `HEL_matched_U` and `Wilkins_selected` fail on CALF-20 only.
 - **Pass on all three (58 workflows):** all IAST workflows, the vacancy solution and two-dimensional equation-of-state workflows, `EL_common`, `LRC_consistent`, `Toth_consistent`, the workflows with shared site capacities (`DSL_common_*`, `DBET_common_*`, `BET_common`), `DSL_sequential_EES`, `SIAST_*`, `SEI_*`, `HIAS_*`, `MREL`, `MR_MSL`, `multisite_Langmuir`, `Jaroniec_associates`, `Ruthven_generalized`, `Osmotic_BSY`, `Nitta_mobile`, `Nakahara_HdB`, `Franses_*`, `LV2`, `aNRTL_tL_predictive`, and `dsEL_P1`, `dsEL_P2` and `dsEL_arithmetic`.
 
-Eight workflows gave no response matrix on these data, because they need an input that was not given or failed at the tested states.
+Eight workflows gave no Jacobian matrix on these data, because they need an input that was not given or failed at the tested grid points.
 
 ## 7. Consistency and accuracy
 
@@ -148,10 +148,10 @@ On CALF-20 the symmetry test moved the consensus closer to the measured loadings
 
 ## 8. Limits of the tests
 
-- The tests use the grid nodes of the run. A workflow can fail between the nodes or outside the grid.
+- The tests use the grid points of the run. A workflow can fail between the grid points or outside the grid.
 - The central differences have a numerical error. A model whose capacities are almost equal can pass the symmetry test although it is not exactly symmetric.
 - The tests are for binary mixtures at one temperature. They do not test the temperature dependence, for example the consistency of the isosteric heats of the two gases.
-- A workflow that fails at the tested states gets no response matrix there. Screening then excludes it as a failure, not as an asymmetry.
+- A workflow that fails at the tested grid points gets no Jacobian matrix there. Screening then excludes it as a failure, not as an asymmetry.
 
 ## References
 

@@ -26,7 +26,7 @@ PREDICTED = ("ok", "extrapolated")
 
 
 def _zeolite_inputs(material, components, temperature):
-    # The parameter forms of examples/zeolite_models, with capacities above the loadings of the example.
+    # The parameter forms of examples/special/zeolite_models, with capacities above the loadings of the example.
     return {"material": material, "components": components, "conditions": [
         {"workflow": "Nitta_heterogeneous", "T_K": temperature, "parameters": {
             "site_capacity_mol_kg": 6.0, "site_fractions": [0.67, 0.33], "occupancies": [[1.375, 0], [0, 1.624]],

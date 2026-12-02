@@ -6,7 +6,7 @@ import { Chem } from "../charts/MathText.jsx";
 import { fin, halfGap, num, pct, selectivity } from "../shared/format.js";
 import { Disclosure, Segmented, Switch, Term } from "../shared/ui.jsx";
 
-// Text of the status codes of a grid state. Code 1: a prediction from a pure fugacity outside the measured range.
+// Text of the status codes of a grid point. Code 1: a prediction from a pure fugacity outside the measured range.
 const STATUS = ["", "Outside pure range", "No prediction", "No prediction", "Selection pending"];
 // The legend has the same order in each chart: the selected workflow, the consensus, the other workflows, the reference data.
 const ORDER = { workflow: 0, consensus: 1, others: 2, reference: 3 };
@@ -16,7 +16,7 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
   const [bound, setBound] = useState("min");
   const r = report;
   const w = r.workflows.indexOf(wf);
-  // The calibrated consensus needs binary states at this temperature; without them the view shows the consensus.
+  // The calibrated consensus needs binary data points at this temperature; without them the view shows the consensus.
   const shown = source === "calibrated" && !r.calibrated ? "consensus" : source;
   const calibrated = shown === "calibrated";
   const consensus = shown !== "workflow";
@@ -41,8 +41,8 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
   const anyCell = (test) => r.P.some((_, i) => r.y1.some((_, j) => test(i, j)));
   // The key of the maps lists only the marks that the maps show.
   const mapKeys = [
-    { kind: "pick", label: "Selected state (click a map to move it)" },
-    inGrid.length ? { kind: "ring", label: "Binary state" } : null,
+    { kind: "pick", label: "Selected grid point (click a map to move it)" },
+    inGrid.length ? { kind: "ring", label: "Binary data point" } : null,
     [0, 1].some((c) => anyCell((i, j) => !fin(q[c][i][j]) || !!blankAt(c)?.(i, j))) ? { kind: "blank", label: "No prediction" } : null,
     negative && anyCell((i, j) => negative[i][j]) ? { kind: "hatch", label: "Negative eigenvalue" } : null,
   ].filter(Boolean);
@@ -84,7 +84,7 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
   // The selectivity against total pressure at one composition, as the selectivity curves of measured papers, or
   // against composition at one pressure. The consensus line and the grey band are the vote of the form medians of
   // the selectivity; the calibrated source adds its band. The thin lines of the workflows can leave the axes: the
-  // axes fit the band, the selected line and the binary states.
+  // axes fit the band, the selected line and the binary data points.
   const selSection = (along) => {
     const xs = along === "P" ? r.P : r.y1;
     const at = (grid) => (along === "P" ? r.P.map((_, i) => grid[i][pj]) : grid[pi]);
@@ -115,7 +115,7 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
     );
   };
 
-  // Loading at the selected state against temperature. Each temperature has its own fits.
+  // Loading at the selected grid point against temperature. Each temperature has its own fits.
   const T = across ? across.temperatures : [];
   const against = (c) => {
     const key = c ? "q2" : "q1";
@@ -137,7 +137,7 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
           <span aria-hidden="true">Download</span>
           <button type="button" className="text-button" id="surface-csv" onClick={() => onDownload(false)}>CSV</button>
           {across ? <button type="button" className="text-button" id="surface-csv-all" onClick={() => onDownload(true)}>CSV, all temperatures</button> : null}
-          {onDownloadAll ? <button type="button" className="text-button" id="surface-csv-workflows" title="One table with every analyzed workflow at every grid state" onClick={() => onDownloadAll(false)}>All workflows</button> : null}
+          {onDownloadAll ? <button type="button" className="text-button" id="surface-csv-workflows" title="One table with every analyzed workflow at every grid point" onClick={() => onDownloadAll(false)}>All workflows</button> : null}
           {onDownloadAll && across ? <button type="button" className="text-button" id="surface-csv-workflows-all" onClick={() => onDownloadAll(true)}>All workflows, all temperatures</button> : null}
         </span>
       </div>

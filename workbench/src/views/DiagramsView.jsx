@@ -46,7 +46,7 @@ export default function DiagramsView({ report, names, wf, pick, onPick, refs, gr
   const atY = both.filter((s) => Math.abs(s.y1 - r.y1[pj]) <= dy);
 
   // Selectivity: the consensus is the vote on the selectivity of each workflow, not the selectivity of the
-  // consensus loadings. The bands are the 16th to 84th percentile of the form medians and, with binary states,
+  // consensus loadings. The bands are the 16th to 84th percentile of the form medians and, with binary data points,
   // of the calibrated weights.
   const sel = r.consensus.selectivity;
   const cal = r.calibrated ? r.calibrated.selectivity : null;
@@ -73,7 +73,7 @@ export default function DiagramsView({ report, names, wf, pick, onPick, refs, gr
           <span>Pressure</span>
           <select id="diagram-pressure" value={pi} onChange={(e) => onPick([parseInt(e.target.value, 10), pj])}>
             {r.P.map((p, i) => (
-              <option key={i} value={i}>{num(p)} bar{near(both, i).length ? " (binary states)" : ""}</option>
+              <option key={i} value={i}>{num(p)} bar{near(both, i).length ? " (binary data points)" : ""}</option>
             ))}
           </select>
         </label>

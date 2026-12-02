@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { fin, num, pct } from "./format.js";
 
-// Parts that the Screen, Consensus and Ranking tables share.
+// Parts that the Screening, Consensus and Ranking tables share.
 
 // A percentage without the percent sign, for a column that has the unit in its heading.
 export const pctValue = (v, digits = 2) => (fin(v) ? pct(v, digits).slice(0, -1) : "–");

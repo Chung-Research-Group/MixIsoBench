@@ -26,7 +26,7 @@ function ScreenTag({ row }) {
   );
 }
 
-// The weights from the measured binary states: the summary, the uncertainty of each gas and the table of weights.
+// The weights from the measured binary data points: the summary, the uncertainty of each gas and the table of weights.
 function Calibrated({ cal, names, wf, onWorkflow, screen, onScreen, onOpenSurface }) {
   const shown = cal.workflows.filter((row) => row.weight >= 0.001);
   const rest = cal.workflows.length - shown.length;
@@ -43,7 +43,7 @@ function Calibrated({ cal, names, wf, onWorkflow, screen, onScreen, onOpenSurfac
     <>
       <dl className="score calibrated-score" id="calibrated-score">
         <div>
-          <dt>Binary states</dt>
+          <dt>Binary data points</dt>
           <dd>{cal.states.length}</dd>
           <dd className="score-sub">at this temperature</dd>
         </div>
@@ -53,9 +53,9 @@ function Calibrated({ cal, names, wf, onWorkflow, screen, onScreen, onOpenSurfac
           <dd className="score-sub">1 / sum of squared weights</dd>
         </div>
         <div>
-          <dt><Term id="loo">Error at a left-out state</Term></dt>
+          <dt><Term id="loo">Error at a held-out data point</Term></dt>
           <dd className="score-pair">{loo.some(fin) ? loo.map((v, c) => <span key={c}><Chem text={names[c]} /> {fin(v) ? pct(v, 1) : "–"}</span>) : "–"}</dd>
-          <dd className="score-sub">{cal.states.length > 1 ? "mean absolute percentage error" : "needs two binary states"}</dd>
+          <dd className="score-sub">{cal.states.length > 1 ? "mean absolute percentage error" : "needs two binary data points"}</dd>
         </div>
         <div>
           <dt>Closest workflow</dt>
@@ -69,7 +69,7 @@ function Calibrated({ cal, names, wf, onWorkflow, screen, onScreen, onOpenSurfac
         <button type="button" className="button" id="calibrated-surface" onClick={() => onOpenSurface("calibrated")}>Calibrated surface</button>
       </div>
       <p className="part-note" id="calibrated-note">
-        Give the relative uncertainty of the measured loadings. A smaller value gives the weight to fewer workflows. The weights use only these binary states, so check the calibrated surface at the pressures and compositions that you will use.
+        Give the relative uncertainty of the measured loadings. A smaller value gives the weight to fewer workflows. The weights use only these binary data points, so check the calibrated surface at the pressures and compositions that you will use.
       </p>
       <div className="table-wrap">
         <table className="grid-table result-table" id="weight-table">
@@ -100,9 +100,9 @@ function Calibrated({ cal, names, wf, onWorkflow, screen, onScreen, onOpenSurfac
   );
 }
 
-// The consensus selectivity and its band at the measured binary states, with the measured selectivity. With
-// calibration, the last column is the selectivity at the state from the weights of the other states.
-// The table of the binary states as CSV text: measured and consensus values, the bands and the left-out
+// The consensus selectivity and its band at the measured binary data points, with the measured selectivity. With
+// calibration, the last column is the selectivity at the data point from the weights of the other data points.
+// The table of the binary data points as CSV text: measured and consensus values, the bands and the held-out
 // calibrated selectivity.
 function atStatesCsv(r, held) {
   const fields = ["state_id", "P_bar_abs", "y1", "q1_ref_mol_kg", "q2_ref_mol_kg", "selectivity_ref", "q1_consensus_mol_kg", "q1_low_mol_kg", "q1_high_mol_kg",
@@ -126,8 +126,8 @@ function AtStates({ r, onSave }) {
       <div className="view-controls measure-bar">
         <p className="part-note" id="at-states-note">
           {measured.length
-            ? `The measured selectivity is inside the consensus band at ${inside} of ${measured.length} binary states.`
-            : "No binary state has measured loadings of both gases."}
+            ? `The measured selectivity is inside the consensus band at ${inside} of ${measured.length} binary data points.`
+            : "No binary data point has measured loadings of both gases."}
         </p>
         {onSave ? <button type="button" className="button" id="at-states-csv" onClick={() => onSave(`selectivity_at_binary_states_${r.temperature}K.csv`, atStatesCsv(r, held))}>Download table</button> : null}
       </div>
@@ -140,7 +140,7 @@ function AtStates({ r, onSave }) {
               <th className="num">Measured</th>
               <th className="num"><Term id="consensus">Consensus</Term></th>
               <th className="num"><Term id="selectivity">Band</Term></th>
-              {cal ? <th className="num"><Term id="loo">Calibrated, state left out</Term></th> : null}
+              {cal ? <th className="num"><Term id="loo">Calibrated, data point held out</Term></th> : null}
             </tr>
           </thead>
           <tbody>
@@ -200,7 +200,7 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
           <div>
             <dt>Spread below 5%</dt>
             <dd>{sum ? pct(100 * sum.fraction_below_5, 0) : "–"}</dd>
-            <dd className="score-sub">of the grid states</dd>
+            <dd className="score-sub">of the grid points</dd>
           </div>
         </dl>
         <div className="score-foot">
@@ -240,7 +240,7 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
             unit="%"
             zmax={Math.min(100, Math.max(5, ...flat))}
             marks={states.map((s) => ({ x: s.P, y: s.y1 }))}
-            keys={states.length ? [{ kind: "ring", label: "State to measure" }] : undefined}
+            keys={states.length ? [{ kind: "ring", label: "Point to measure" }] : undefined}
           />
         </div>
         <Disclosure id="consensus-distance" label="Distance to consensus" summary={`${plural(ranked.length, "workflow")}${ranked.length ? ", " + range(ranked.map((t) => t.distance), pct) : ""}`} defaultOpen>
@@ -280,15 +280,15 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
 
       <Disclosure
         id="consensus-calibrated"
-        label="Calibrated with binary states"
-        summary={r.calibrated ? `${plural(r.calibrated.states.length, "state")}, ${num(r.calibrated.n_effective, 2)} effective workflows` : "No binary state at this temperature"}
+        label="Calibrated with binary data"
+        summary={r.calibrated ? `${plural(r.calibrated.states.length, "data point")}, ${num(r.calibrated.n_effective, 2)} effective workflows` : "No binary data point at this temperature"}
         defaultOpen={!!r.calibrated}
       >
         {r.calibrated ? (
           <Calibrated cal={r.calibrated} names={names} wf={wf} onWorkflow={onWorkflow} screen={screen} onScreen={onScreen} onOpenSurface={onOpenSurface} />
         ) : (
           <p className="part-note" id="calibrated-none">
-            Load measured binary loadings at this temperature as Binary states on the Data view and run again. The page then gives each retained workflow a weight from its error at these states. One or two states at the conditions of interest can be sufficient: use States to measure to choose them.
+            Load measured binary loadings at this temperature as Binary data on the Data view and run again. The page then gives each retained workflow a weight from its error at these data points. One or two data points at the conditions of interest can be sufficient: use Points to measure to choose them.
           </p>
         )}
       </Disclosure>
@@ -296,8 +296,8 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
       {r.consensus.at_states && r.consensus.at_states.length ? (
         <Disclosure
           id="consensus-at-states"
-          label="Selectivity at the binary states"
-          summary={`${plural(r.consensus.at_states.length, "state")}, (x1/x2) / (y1/y2)`}
+          label="Selectivity at the binary data points"
+          summary={`${plural(r.consensus.at_states.length, "data point")}, (x1/x2) / (y1/y2)`}
           defaultOpen
         >
           <AtStates r={r} onSave={onSave} />
@@ -352,11 +352,11 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
         </Disclosure>
       ) : null}
 
-      <Disclosure id="consensus-measure" label="States to measure" summary={states.length ? `${plural(states.length, "state")}, spread ${range(states.map((s) => s.spread), spread1)}` : "No state"}>
+      <Disclosure id="consensus-measure" label="Points to measure" summary={states.length ? `${plural(states.length, "point")}, spread ${range(states.map((s) => s.spread), spread1)}` : "No point"}>
         {states.length ? (
           <>
             <div className="view-controls measure-bar">
-              <p className="part-note">The rings on the spread map show these grid states. The forms disagree most there.</p>
+              <p className="part-note">The rings on the spread map show these grid points. The forms disagree most there.</p>
               <span className="measure-actions">
                 <Term id="measure">Use of the table</Term>
                 <button type="button" className="button" onClick={onDownloadStates}>Download table</button>
@@ -372,7 +372,7 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
                     <th colSpan={2} className="group"><span>Fugacity (bar)</span></th>
                     <th rowSpan={2} className="num"><Term id="spread">Spread</Term> (%)</th>
                     <th colSpan={2} className="group">
-                      <span><Term id="spread" note="The two values are the 16th and the 84th percentile of the form medians at the state.">Loading range</Term> (mol/kg)</span>
+                      <span><Term id="spread" note="The two values are the 16th and the 84th percentile of the form medians at the grid point.">Loading range</Term> (mol/kg)</span>
                     </th>
                   </tr>
                   <tr>
@@ -400,7 +400,7 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
             </div>
           </>
         ) : (
-          <p className="table-empty">No state. The list needs one retained workflow or more.</p>
+          <p className="table-empty">No point. The list needs one retained workflow or more.</p>
         )}
       </Disclosure>
     </div>

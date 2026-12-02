@@ -1,32 +1,32 @@
 # Composed workflows and the symmetry test
 
-This guide shows how to make a workflow from a mixture rule, a pure isotherm for each gas and a fit. It also gives the composed IDs and the symmetry test of composed workflows.
+This guide shows how to make a workflow from a mixture model, a pure isotherm for each gas and a fitting procedure. It also gives the composed IDs and the symmetry test of composed workflows.
 
 ## Composed workflows
 
-A composed workflow has three parts: a mixture rule, a pure isotherm for each gas and a fit. The two gases can have different pure isotherms. For example, IAST with a dual-site Langmuir fit of CO2 and a Langmuir fit of N2 is the IAST calculation of Nguyen et al. (2022) for CALF-20.
+A composed workflow has three parts: a mixture model, a pure isotherm for each gas and a fitting procedure. The two gases can have different pure isotherms. For example, IAST with a dual-site Langmuir fit of CO2 and a Langmuir fit of N2 is the IAST calculation of Nguyen et al. (2022) for CALF-20.
 
 The ID of a composed workflow has five parts. A hyphen separates the parts:
 
 ```
-C-<rule>-<pure isotherm of gas 1>-<pure isotherm of gas 2>-<fit>
+C-<mixture model>-<pure isotherm of gas 1>-<pure isotherm of gas 2>-<fitting procedure>
 ```
 
 Use the ID in the workbench, in `mixisobench predict --workflow`, or in `Session.analyze` and `Session.evaluate`. A combination that is a registered workflow becomes the registered ID. For example, `C-IAST-DSL-DSL-free` becomes `IAST_DSL`.
 
 ### Pure isotherms
 
-| Key | Pure isotherm | Fit |
+| Key | Pure isotherm | Pure-component fit |
 | --- | --- | --- |
 | `L` | Langmuir | The same fit as `IAST_L` |
 | `DSL` | Dual-site Langmuir | The same fit as `IAST_DSL` |
 | `S` | Sips | The same fit as `IAST_S` |
 | `T` | Toth | The same fit as `IAST_T` |
-| `tab` | Tabulated pure data | The same table as `IAST_tabulated` (IAST only) |
+| `tab` | Tabulated pure-component data | The same table as `IAST_tabulated` (IAST only) |
 
-### Rules and fits
+### Mixture models and fitting procedures
 
-| Rule | Pure isotherms | Fits | Registered combinations |
+| Mixture model | Pure isotherms | Fitting procedures | Registered combinations |
 | --- | --- | --- | --- |
 | `IAST` | Any two | `free` | Two equal pure isotherms: `IAST_L`, `IAST_DSL`, `IAST_S`, `IAST_T`, `IAST_tabulated` |
 | `EXT` | `L` or `S` for each gas | `free`, `consistent` | `EL_free`, `EL_common`, `LRC_free`, `LRC_consistent` |
@@ -39,16 +39,16 @@ Use the ID in the workbench, in `mixisobench predict --workflow`, or in `Session
 
 q_i = q_si u_i / (1 + u_1 + u_2), with u_i = (b_i f_i)^n_i.
 
-A Langmuir isotherm has n_i = 1. The fit `free` fits each gas alone. The fit `consistent` fits the two gases together with q_s1/n_1 = q_s2/n_2. Then ∂q_1/∂ln f_2 = ∂q_2/∂ln f_1, and the loadings obey the Gibbs adsorption equation. With two Langmuir isotherms this is `EL_common`, and with two Sips isotherms it is `LRC_consistent`.
+A Langmuir isotherm has n_i = 1. The fitting procedure `free` fits each gas alone. The fitting procedure `consistent` fits the two gases together with q_s1/n_1 = q_s2/n_2. Then ∂q_1/∂ln f_2 = ∂q_2/∂ln f_1, and the loadings obey the Gibbs adsorption equation. With two Langmuir isotherms this is `EL_common`, and with two Sips isotherms it is `LRC_consistent`.
 
-The fits `joint` and `sequential` are those of the registered EDSL workflows. [Site models](../models/site-models.md)
+The fitting procedures `joint` and `sequential` are those of the registered EDSL workflows. [Site models](../models/site-models.md)
 
 ### Composed workflows in the workbench
 
-Screening tests a composed workflow as it tests the registered workflows. It does not vote in the consensus unless you switch on **Composed workflows vote in the consensus** in **Limits**. It then votes with the model form of its rule: a composed IAST workflow is part of the IAST form. Thus the composed workflows do not change the consensus of a run unless you include them.
+Screening tests a composed workflow as it tests the registered workflows. It does not vote in the consensus unless you switch on **Composed workflows vote in the consensus** in **Limits**. It then votes with the model form of its mixture model: a composed IAST workflow is part of the IAST form. Thus the composed workflows do not change the consensus of a run unless you include them.
 
 The composed workflows are not in the registry file (`workflows.csv`). They do not change the number of workflows and models of the registry.
 
 ## Symmetry test
 
-The symmetry test checks each workflow, composed or registered, for the symmetric response matrix that the Gibbs adsorption equation requires. Screening reports the result for every workflow. The test excludes a workflow only when you switch it on. The rule `IAST`, and the rule `EXT` with the fit `consistent`, give composed workflows that pass the test. [Thermodynamic consistency of mixture models](thermodynamic-consistency.md) gives the background, the three consistency conditions and the results on three data sets.
+The symmetry test checks each workflow, composed or registered, for the symmetric Jacobian matrix that the Gibbs adsorption equation requires. Screening reports the result for every workflow. The test excludes a workflow only when you switch it on. The mixture model `IAST`, and the mixture model `EXT` with the fitting procedure `consistent`, give composed workflows that pass the test. [Thermodynamic consistency of mixture models](thermodynamic-consistency.md) gives the background, the three consistency conditions and the results on three data sets.

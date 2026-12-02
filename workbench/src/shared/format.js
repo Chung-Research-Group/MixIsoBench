@@ -65,5 +65,5 @@ export const chemText = (text) => (typeof text === "string" ? text.replace(/[A-Z
 export const selectivity = (q1, q2, y) => (fin(q1) && fin(q2) && q1 > 0 && q2 > 0 && y > 0 && y < 1 ? q1 / q2 / (y / (1 - y)) : NaN);
 
 // Half the distance from list[j] to its nearest neighbour: the reference points closer than this to a grid value
-// belong to it. The grid can be uneven, because it also contains the compositions and pressures of binary states.
+// belong to it. The grid can be uneven, because it also contains the compositions and pressures of binary data points.
 export const halfGap = (list, j) => Math.min(j > 0 ? list[j] - list[j - 1] : Infinity, j < list.length - 1 ? list[j + 1] - list[j] : Infinity) / 2;

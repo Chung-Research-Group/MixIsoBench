@@ -8,12 +8,12 @@ import { Disclosure, Empty, Segmented, Tag, Term } from "../shared/ui.jsx";
 
 const DOWNLOADS = [["predictions.csv", "predictions_csv"], ["scores.csv", "scores_csv"], ["comparison.csv", "comparison_csv"]];
 
-// The status of a prediction at a binary state, in words.
+// The status of a prediction at a binary data point, in words.
 const STATUS = {
   ok: "inside the pure range",
   extrapolated: "outside the pure range",
   outside_pure_range: "outside the pure range, no prediction",
-  missing_pure_temperature: "no pure data at this temperature",
+  missing_pure_temperature: "no pure-component data at this temperature",
 };
 const statusText = (status) => STATUS[status] || String(status).replace(/_/g, " ");
 
@@ -22,11 +22,11 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 // A list of names as one text: "A", "A and B", "A, B and C".
 const listText = (items) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`);
 
-// Why a workflow has no score: the counts of its binary states that the comparison cannot use.
+// Why a workflow has no score: the counts of its binary data points that the comparison cannot use.
 function notScored(r, rows) {
-  if (!r.n_states) return "no binary state";
+  if (!r.n_states) return "no binary data point";
   const parts = [];
-  if (r.n_extrapolated) parts.push(`${r.n_extrapolated} of ${r.n_states} states outside the pure range`);
+  if (r.n_extrapolated) parts.push(`${r.n_extrapolated} of ${r.n_states} data points outside the pure range`);
   if (r.n_unavailable) {
     const kinds = [...new Set(rows.filter((row) => row.status !== "ok" && row.status !== "extrapolated").map((row) => statusText(row.status)))];
     parts.push(`${r.n_unavailable} without a prediction` + (kinds.length ? ` (${kinds.slice(0, 2).join("; ")})` : ""));
@@ -42,7 +42,7 @@ export default function RankingView({ report, bench, names, wf, onWorkflow, onSa
   if (!bench)
     return (
       <div className="view">
-        <Empty title="No binary reference loadings">Load Binary states with q1_ref_mol_kg and q2_ref_mol_kg, then Run. The Consensus view lists states to measure.</Empty>
+        <Empty title="No binary reference loadings">Load Binary data with q1_ref_mol_kg and q2_ref_mol_kg, then Run. The Consensus view lists points to measure.</Empty>
       </div>
     );
   const all = bench.rows || [];
@@ -50,7 +50,7 @@ export default function RankingView({ report, bench, names, wf, onWorkflow, onSa
   if (!bench.rows_omitted && !all.some(refs))
     return (
       <div className="view">
-        <Empty title="No binary reference loadings">The Binary states table has no values in q1_ref_mol_kg or q2_ref_mol_kg. Fill in the measured loadings, then Run. The Consensus view lists states to measure.</Empty>
+        <Empty title="No binary reference loadings">The Binary data table has no values in q1_ref_mol_kg or q2_ref_mol_kg. Fill in the measured loadings, then Run. The Consensus view lists points to measure.</Empty>
       </div>
     );
 
@@ -61,7 +61,7 @@ export default function RankingView({ report, bench, names, wf, onWorkflow, onSa
   const nCommon = compared.length ? compared[0].n_common : 0;
   const nStates = bench.ranking.length ? bench.ranking[0].n_states : 0;
 
-  // A state is scored if every compared workflow predicts it inside its pure range.
+  // A data point is scored if every compared workflow predicts it inside its pure range.
   const group = new Set(compared.map((r) => r.workflow));
   const outOfCommon = new Set(all.filter((row) => group.has(row.workflow) && row.status !== "ok").map((row) => row.state_id));
   const scored = (row) => group.has(row.workflow) && row.status === "ok" && !outOfCommon.has(row.state_id);
@@ -80,13 +80,13 @@ export default function RankingView({ report, bench, names, wf, onWorkflow, onSa
   const screenOf = (id) => report.table.find((t) => t.workflow === id);
   const fewer = compared.filter((r) => r.n_supported < r.n_states);
 
-  const states = nStates === 1 ? "the only binary state" : `the ${nCommon} of ${nStates} binary states`;
+  const states = nStates === 1 ? "the only binary data point" : `the ${nCommon} of ${nStates} binary data points`;
   const rule = !compared.length ? (
-    <><Term id="ranking">No score</Term>: no workflow predicts a binary state with reference loadings inside its pure range.</>
+    <><Term id="ranking">No score</Term>: no workflow predicts a binary data point with reference loadings inside its pure range.</>
   ) : !nCommon ? (
     <>
-      <Term id="ranking">No score</Term>: no binary state is inside the pure range of every compared workflow.
-      {fewer.length ? ` Fewer states are in range for ${listText(fewer.map((r) => `${r.workflow} (${r.n_supported} of ${r.n_states})`))}. Remove one or more of them from the selection and run again.` : ""}
+      <Term id="ranking">No score</Term>: no binary data point is inside the pure range of every compared workflow.
+      {fewer.length ? ` Fewer data points are in range for ${listText(fewer.map((r) => `${r.workflow} (${r.n_supported} of ${r.n_states})`))}. Remove one or more of them from the selection and run again.` : ""}
     </>
   ) : (
     <>
@@ -118,7 +118,7 @@ export default function RankingView({ report, bench, names, wf, onWorkflow, onSa
               <th colSpan={4} className="group">
                 <span>{metric === "mape" ? <Term id="mape">MAPE</Term> : "MAE"} ({unit})</span>
               </th>
-              <SortTh id="inrange" sort={sort} onSort={onSort} first={-1} rowSpan={2} label="Sort by the states inside the pure range">In pure range</SortTh>
+              <SortTh id="inrange" sort={sort} onSort={onSort} first={-1} rowSpan={2} label="Sort by the data points inside the pure range">In pure range</SortTh>
               <th rowSpan={2}><Term id="screen">Screening</Term> at {report.temperature} K</th>
             </tr>
             <tr>
@@ -164,7 +164,7 @@ export default function RankingView({ report, bench, names, wf, onWorkflow, onSa
         </table>
       </div>
 
-      <Disclosure id="ranking-states" label="Predicted against reference" summary={`${wf}, ${nScored} of ${plural(current.length, "state")} scored`}>
+      <Disclosure id="ranking-states" label="Predicted against reference" summary={`${wf}, ${nScored} of ${plural(current.length, "data point")} scored`}>
         {bench.rows_omitted ? (
           <p className="table-empty">The table of predictions is too large to show here. Download predictions.csv.</p>
         ) : (
@@ -189,7 +189,7 @@ export default function RankingView({ report, bench, names, wf, onWorkflow, onSa
                     ydomain={[0, hi]}
                     height={300}
                     legendAt="br"
-                    empty="No predicted state with a reference loading"
+                    empty="No predicted data point with a reference loading"
                     series={[
                       { color: COLORS.rule, dash: "4 4", width: 1.4, x: [0, hi], y: [0, hi], legend: false },
                       ...parts.map(([label, color, part]) => ({ label, color, points: true, x: part.map((row) => row[ref]), y: part.map((row) => row[pred]) })),
@@ -203,7 +203,7 @@ export default function RankingView({ report, bench, names, wf, onWorkflow, onSa
                 <table className="grid-table result-table" id="state-table">
                   <thead>
                     <tr>
-                      <th rowSpan={2}>State</th>
+                      <th rowSpan={2}>Data point</th>
                       <th rowSpan={2} className="num">T (K)</th>
                       <th rowSpan={2} className="num">P (bar)</th>
                       <th rowSpan={2} className="num">y<sub>1</sub></th>
