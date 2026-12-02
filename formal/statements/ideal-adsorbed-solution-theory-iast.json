@@ -40,8 +40,9 @@
   "hypotheses": [
     "H1: The adsorbed phase is an ideal solution: no excess Gibbs energy of mixing and no excess area at constant spreading pressure and T.",
     "H2: The adsorbent is inert and has the same accessible surface for both gases and for the mixture.",
-    "H3: Each pure isotherm is known from f = 0 to the fugacities f_i^0 that the mixture needs, and q_i^0(f)/f has a finite limit at f -> 0.",
-    "H4: The gas phase enters only through the partial fugacities f_i.",
+    "H3: Each pure isotherm q_i^0 is continuous and nondecreasing on [0, infinity), with q_i^0(f) > 0 for f > 0.",
+    "H4: The integral of q_i^0(t)/t from 0 to 1 is finite, so psi_i(f) is finite (this allows Freundlich and Sips with s < 1).",
+    "H5: The gas phase enters only through the partial fugacities f_i.",
     "All quantities are at one temperature T; T does not appear as a variable."
   ],
   "equations": [
@@ -71,11 +72,12 @@
     }
   ],
   "domain": [
-    "f_i >= 0, f_1 + f_2 > 0",
-    "q_i^0 increasing, q_i^0(0) = 0"
+    "f_1, f_2 >= 0",
+    "the equations apply for f_1, f_2 > 0; if f_j = 0, then q_j = 0 and q_i = q_i^0(f_i)"
   ],
   "notes": [
-    "The 18 workflows of this card differ in the pure-isotherm equation q_i^0 (Langmuir, dual-site Langmuir, Sips, Toth, Unilan, Freundlich, Dubinin and others) and in the solution method (numerical or explicit)."
+    "Existence and uniqueness (a lemma to prove first): by H3 and H4, psi_i is continuous and strictly increasing with psi_i(0) = 0, and unbounded because psi_i(f) >= q_i^0(1) ln f for f >= 1. So sum_i f_i / f_i^0(psi) decreases strictly from +infinity to 0 and has one root psi.",
+    "The 18 workflows of this card differ in the pure-isotherm equation q_i^0 (Langmuir, dual-site Langmuir, Sips, Toth, Unilan, Freundlich, Dubinin and others) and in the solution method (numerical or explicit). A tabulated isotherm known only up to a finite fugacity does not satisfy H3 above that fugacity; the code then returns no value."
   ],
   "properties": [
     {
@@ -91,7 +93,7 @@
     {
       "id": "nonnegative_loadings",
       "status": "holds",
-      "derivation": "x_i is in [0, 1] and q_t > 0 for increasing pure isotherms with q_i^0(0) = 0."
+      "derivation": "x_i = f_i / f_i^0 is in [0, 1], f_i^0 > 0, and q_i^0(f_i^0) > 0 by H3, so q_t > 0 and q_i = x_i q_t >= 0."
     },
     {
       "id": "identical_gases_limit",
@@ -101,12 +103,12 @@
     {
       "id": "gibbs_symmetry",
       "status": "holds",
-      "derivation": "Let psi be the common value of psi_i(f_i^0). Differentiate sum_i f_i / f_i^0(psi) = 1 with d ln f_i^0 / d psi = 1 / q_i^0: d psi / d ln f_k = x_k / sum_i (x_i / q_i^0) = x_k q_t = q_k. So J is the Hessian of psi(ln f_1, ln f_2)."
+      "derivation": "Assume q_i^0 is differentiable at f_i^0. Let psi be the common value of psi_i(f_i^0). Differentiate sum_i f_i / f_i^0(psi) = 1 with d ln f_i^0 / d psi = 1 / q_i^0: d psi / d ln f_k = x_k / sum_i (x_i / q_i^0) = x_k q_t = q_k. So J is the Hessian of psi(ln f_1, ln f_2)."
     },
     {
       "id": "thermodynamic_stability",
-      "status": "supported_numerically",
-      "note": "Checked for Sips pure isotherms in tests/test_formal_statements.py; no proof is given here."
+      "status": "holds",
+      "derivation": "With v_i = ln f_i, psi_i is convex and increasing in ln f because q_i^0 is nondecreasing, so its inverse G_i(psi) = ln f_i^0(psi) is concave and increasing. H(v, psi) = ln sum_i exp(v_i - G_i(psi)) is jointly convex and decreasing in psi. The epigraph of psi(v) is the sublevel set {H <= 0}, which is convex, so psi(v) is convex and J, its Hessian, is positive semidefinite."
     }
   ]
 }

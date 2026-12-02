@@ -44,7 +44,8 @@
       "modules": [
         "mixture_isotherms.langmuir.cohort",
         "mixture_isotherms.core._cohort_equations",
-        "mixture_isotherms.core._cohort_fit"
+        "mixture_isotherms.core._cohort_fit",
+        "mixture_isotherms.core.models"
       ],
       "constraints": []
     }
@@ -75,6 +76,7 @@
         }
       ],
       "source_equation_mentions": [],
+      "source_dois": [],
       "imports": [
         "mixture_isotherms.core._cohort_equations",
         "mixture_isotherms.core._cohort_fit"
@@ -159,6 +161,7 @@
         }
       ],
       "source_equation_mentions": [],
+      "source_dois": [],
       "imports": [
         "mixture_isotherms.core.models"
       ]
@@ -251,22 +254,132 @@
         }
       ],
       "source_equation_mentions": [],
+      "source_dois": [],
       "imports": [
         "mixture_isotherms.core._cohort_equations",
         "mixture_isotherms.core.models"
       ]
+    },
+    {
+      "module": "mixture_isotherms.core.models",
+      "file": "src/mixture_isotherms/core/models.py",
+      "documentation": "Single-temperature binary adsorption from pure absolute isotherms.\n\nFugacity is in bar. Absolute loading and reduced spreading pressure are in\nmol/kg. These independent fits use ordinary least squares in loading. Fitting\ncontrols in the archived manuscript workflows can differ from these defaults.",
+      "functions": [
+        {
+          "name": "one_site",
+          "kind": "function",
+          "lines": [
+            35,
+            57
+          ],
+          "doc": "Equal capacities and one shape if the data show one site, else None."
+        },
+        {
+          "name": "_name",
+          "kind": "function",
+          "lines": [
+            60,
+            61
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_method",
+          "kind": "function",
+          "lines": [
+            64,
+            68
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_fugacity",
+          "kind": "function",
+          "lines": [
+            71,
+            75
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_term_loading",
+          "kind": "function",
+          "lines": [
+            78,
+            79
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_toth_spreading",
+          "kind": "function",
+          "lines": [
+            82,
+            108
+          ],
+          "doc": "Integral of the unit-capacity Toth isotherm with respect to log fugacity."
+        },
+        {
+          "name": "FittedPure",
+          "kind": "class",
+          "lines": [
+            112,
+            213
+          ],
+          "doc": "One gas at one temperature. DSL terms are sorted by decreasing affinity."
+        },
+        {
+          "name": "_initial_parameters",
+          "kind": "function",
+          "lines": [
+            216,
+            232
+          ],
+          "doc": ""
+        },
+        {
+          "name": "fit_pure",
+          "kind": "function",
+          "lines": [
+            235,
+            309
+          ],
+          "doc": "Fit a single pure isotherm at constant T using absolute-loading residuals."
+        },
+        {
+          "name": "_iast",
+          "kind": "function",
+          "lines": [
+            312,
+            373
+          ],
+          "doc": ""
+        },
+        {
+          "name": "predict",
+          "kind": "function",
+          "lines": [
+            376,
+            415
+          ],
+          "doc": "Return (q_A, q_B, extrapolated) at two ideal-gas partial pressures."
+        }
+      ],
+      "source_equation_mentions": [],
+      "source_dois": [],
+      "imports": []
     }
   ],
   "tests": {
     "test_cohort.py": [
-      "test_classical_langmuir_limit",
       "test_alignment_changes_binary_but_preserves_unary_curves",
-      "test_fit_all_routes_on_synthetic_heterogeneous_isotherms",
+      "test_classical_langmuir_limit",
       "test_domain_and_nonphysical_states",
+      "test_fit_all_routes_on_synthetic_heterogeneous_isotherms",
       "test_identical_sites_get_equal_capacities",
       "test_pairing_does_not_change_the_loading_of_a_gas_with_identical_sites",
-      "test_recovers_the_published_parameters_and_the_ees_loadings",
       "test_pp_and_pn_put_the_total_capacity_on_one_site",
+      "test_recovers_the_published_parameters_and_the_ees_loadings",
       "test_the_stronger_gas_gives_the_sites_in_either_order"
     ]
   },
@@ -292,6 +405,11 @@
         "symbol": "b_i",
         "meaning": "affinity (Langmuir constant) of gas i",
         "unit": "1/bar"
+      },
+      {
+        "symbol": "q_i^{P1}, q_i^{P2}",
+        "meaning": "loading of gas i in the filling orders P1 and P2 (card size-corrected-extended-langmuir)",
+        "unit": "mol/kg"
       }
     ],
     "hypotheses": [
@@ -332,7 +450,7 @@
       {
         "id": "identical_gases_limit",
         "lean_name": "identical_gases",
-        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity, and the loading of each gas is its gas-phase mole fraction times the total loading.",
+        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity F = f_1 + f_2, and q_i F = f_i (q_1 + q_2).",
         "status": "holds",
         "derivation": "Both orders give the extended Langmuir equation.",
         "tests_named_for_property": [
@@ -351,7 +469,7 @@
       {
         "id": "gibbs_symmetry",
         "lean_name": "gibbs_symmetry",
-        "statement": "The response matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "statement": "At f_1, f_2 > 0, the response matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
         "status": "fails",
         "counterexample": {
           "workflow": "dsEL_geometric",
@@ -369,16 +487,65 @@
             1.0,
             1.0
           ],
-          "observation": "J_12 = -0.1469 and J_21 = -0.1410 mol/kg."
+          "observation": "J_12 = -0.1469 and J_21 = -0.1410 mol/kg.",
+          "expected": {
+            "q": [
+              0.24203,
+              0.81409
+            ],
+            "J": [
+              [
+                0.16985,
+                -0.14694
+              ],
+              [
+                -0.14102,
+                0.52337
+              ]
+            ]
+          }
         },
         "tests_named_for_property": []
       },
       {
         "id": "thermodynamic_stability",
         "lean_name": "response_psd",
-        "statement": "The symmetric part of the response matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
-        "status": "supported_numerically",
-        "note": "No negative eigenvalue of the symmetric part of J in the random states of tests/test_formal_statements.py.",
+        "statement": "At f_1, f_2 > 0, the symmetric part of the response matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "status": "fails",
+        "counterexample": {
+          "workflow": "dsEL_geometric",
+          "parameters": [
+            [
+              2.0,
+              10.0
+            ],
+            [
+              10.0,
+              1.0
+            ]
+          ],
+          "fugacities_bar": [
+            100.0,
+            1.0
+          ],
+          "observation": "The symmetric part of J has the eigenvalue -0.011 at q = (1.759, 0.558) mol/kg.",
+          "expected": {
+            "q": [
+              1.75922,
+              0.55786
+            ],
+            "J": [
+              [
+                0.06343,
+                -0.24475
+              ],
+              [
+                -0.31482,
+                1.03811
+              ]
+            ]
+          }
+        },
         "tests_named_for_property": []
       }
     ]

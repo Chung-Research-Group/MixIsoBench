@@ -85,7 +85,7 @@
     {
       "id": "identical_gases_limit",
       "status": "holds",
-      "derivation": "With equal parameters, q_1 + q_2 = q_s b F / (1 + (b F)^t)^{1/t} with F = f_1 + f_2, and q_i is proportional to f_i."
+      "derivation": "With equal parameters, q_1 + q_2 = q_s b F / (1 + (b F)^t)^{1/t} with F = f_1 + f_2, and q_i (f_1 + f_2) = f_i (q_1 + q_2)."
     },
     {
       "id": "gibbs_symmetry",

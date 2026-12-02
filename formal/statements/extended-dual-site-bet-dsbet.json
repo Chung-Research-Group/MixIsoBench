@@ -66,21 +66,38 @@
   "domain": [
     "f_i >= 0",
     "q_{s,ik} >= 0",
-    "b_{ik} > 0",
+    "b_{ik} >= 0",
     "l_{ik} >= 0",
     "L_k < 1 for k = A, B"
   ],
   "workflow_constraints": {
+    "DBET_free_aligned": [
+      "each gas is fitted alone; the terms of each gas are sorted by decreasing b - l",
+      "site A takes the first term of each gas"
+    ],
+    "DBET_free_crossed": [
+      "each gas is fitted alone; the terms of each gas are sorted by decreasing b - l",
+      "site A takes the first term of gas 1 and the second term of gas 2"
+    ],
     "DBET_common_aligned": [
-      "q_{s,1k} = q_{s,2k} for k = A, B"
+      "q_{s,1k} = q_{s,2k} for k = A, B",
+      "site A has the larger b - l for gas 1: b_{1A} - l_{1A} >= b_{1B} - l_{1B}",
+      "b_{2A} - l_{2A} >= b_{2B} - l_{2B}"
     ],
     "DBET_common_crossed": [
       "q_{s,1k} = q_{s,2k} for k = A, B",
-      "the terms of gas 2 are exchanged between the site types"
+      "site A has the larger b - l for gas 1: b_{1A} - l_{1A} >= b_{1B} - l_{1B}",
+      "b_{2A} - l_{2A} <= b_{2B} - l_{2B}"
     ],
     "DBET_common_EES": [
       "q_{s,1k} = q_{s,2k} for k = A, B",
+      "site A has the larger b - l for gas 1: b_{1A} - l_{1A} >= b_{1B} - l_{1B}",
       "b_{2A} = b_{2B} and l_{2A} = l_{2B} = 0"
+    ],
+    "Wilkins_selected": [
+      "the pure forms and the pairing are selected per data set (see docs/models/wilkins.md)",
+      "capacities are not shared between the gases",
+      "PP and PN put a single-site gas on one site type with all of its constants and set q, b and l of that gas to 0 on the other site type"
     ]
   },
   "properties": [
@@ -97,7 +114,7 @@
     {
       "id": "nonnegative_loadings",
       "status": "holds",
-      "derivation": "Each term is a product or quotient of nonnegative quantities in the domain."
+      "derivation": "On each site type, 1 + M_k >= 1 - L_k > 0, so the site term of gas i is at least q_{s,ik} b_{ik} f_i / (1 + M_k) >= 0."
     },
     {
       "id": "identical_gases_limit",
@@ -114,8 +131,8 @@
     {
       "id": "thermodynamic_stability",
       "status": "holds_if",
-      "condition": "q_{s,1k} = q_{s,2k} and b_{ik} >= l_{ik}",
-      "derivation": "Sum of two convex potentials of the extended single-site BET form."
+      "condition": "q_{s,1k} = q_{s,2k} for k = A, B",
+      "derivation": "The potential is a sum over site types of the extended single-site BET potential, whose Hessian is positive semidefinite for b, l >= 0 (card extended-single-site-bet). A sum of positive semidefinite matrices is positive semidefinite."
     }
   ]
 }

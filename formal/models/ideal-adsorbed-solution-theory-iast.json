@@ -3,7 +3,7 @@
   "id": "ideal-adsorbed-solution-theory-iast",
   "name": "Ideal adsorbed solution theory (IAST)",
   "family": "Adsorbed solution theories",
-  "lean_module": "MixIsoBench.AdsorbedSolutionTheories.IdealAdsorbedSolutionTheoryIAST",
+  "lean_module": "MixIsoBench.AdsorbedSolutionTheories.IdealAdsorbedSolutionTheory",
   "first_source": {
     "authors": "Myers & Prausnitz",
     "year": 1965,
@@ -105,7 +105,8 @@
       "modules": [
         "mixture_isotherms.langmuir.cohort",
         "mixture_isotherms.core._cohort_equations",
-        "mixture_isotherms.core._cohort_fit"
+        "mixture_isotherms.core._cohort_fit",
+        "mixture_isotherms.core.models"
       ],
       "constraints": []
     },
@@ -190,7 +191,8 @@
       },
       "modules": [
         "mixture_isotherms.adsorbed_solution.literature",
-        "mixture_isotherms.adsorbed_solution.jensen_seaton"
+        "mixture_isotherms.adsorbed_solution.jensen_seaton",
+        "mixture_isotherms.core._solution"
       ],
       "constraints": []
     },
@@ -398,7 +400,9 @@
       "modules": [
         "mixture_isotherms.adsorbed_solution.dubinin_mixture",
         "mixture_isotherms.core._cohort_fit",
-        "mixture_isotherms.core._solution"
+        "mixture_isotherms.core._solution",
+        "mixture_isotherms.core._cohort_equations",
+        "mixture_isotherms.core.models"
       ],
       "constraints": []
     },
@@ -420,7 +424,9 @@
       "modules": [
         "mixture_isotherms.adsorbed_solution.dubinin_mixture",
         "mixture_isotherms.core._cohort_fit",
-        "mixture_isotherms.core._solution"
+        "mixture_isotherms.core._solution",
+        "mixture_isotherms.core._cohort_equations",
+        "mixture_isotherms.core.models"
       ],
       "constraints": []
     }
@@ -532,6 +538,7 @@
         }
       ],
       "source_equation_mentions": [],
+      "source_dois": [],
       "imports": []
     },
     {
@@ -559,6 +566,7 @@
         }
       ],
       "source_equation_mentions": [],
+      "source_dois": [],
       "imports": [
         "mixture_isotherms.core._cohort_equations",
         "mixture_isotherms.core._cohort_fit"
@@ -643,6 +651,7 @@
         }
       ],
       "source_equation_mentions": [],
+      "source_dois": [],
       "imports": [
         "mixture_isotherms.core.models"
       ]
@@ -735,6 +744,7 @@
         }
       ],
       "source_equation_mentions": [],
+      "source_dois": [],
       "imports": [
         "mixture_isotherms.core._cohort_equations",
         "mixture_isotherms.core.models"
@@ -783,6 +793,7 @@
         }
       ],
       "source_equation_mentions": [],
+      "source_dois": [],
       "imports": [
         "mixture_isotherms.thermodynamic_langmuir._generalized_langmuir",
         "mixture_isotherms.core._solution",
@@ -837,6 +848,9 @@
         "Eq. 28",
         "Eq. 29",
         "Eqs. 16, 23–26 and 29–31"
+      ],
+      "source_dois": [
+        "10.1002/aic.17663"
       ],
       "imports": []
     },
@@ -894,6 +908,7 @@
       "source_equation_mentions": [
         "Eq. 23"
       ],
+      "source_dois": [],
       "imports": []
     },
     {
@@ -934,6 +949,7 @@
         "Eqs. 1–16",
         "Eqs. 4–5"
       ],
+      "source_dois": [],
       "imports": []
     },
     {
@@ -952,6 +968,7 @@
         }
       ],
       "source_equation_mentions": [],
+      "source_dois": [],
       "imports": []
     },
     {
@@ -997,6 +1014,9 @@
         }
       ],
       "source_equation_mentions": [],
+      "source_dois": [
+        "10.1021/la9509460"
+      ],
       "imports": [
         "mixture_isotherms.core._solution"
       ]
@@ -1053,6 +1073,10 @@
         }
       ],
       "source_equation_mentions": [],
+      "source_dois": [
+        "10.1016/0009-2509",
+        "10.1021/j150493a027"
+      ],
       "imports": [
         "mixture_isotherms.core._solution"
       ]
@@ -1109,6 +1133,7 @@
         }
       ],
       "source_equation_mentions": [
+        "Eq. 15",
         "Eq. 22",
         "Eq. 25",
         "Eq. 28",
@@ -1121,11 +1146,16 @@
         "Eq. 6",
         "Eq. 9",
         "Eqs. 14 and 15",
-        "Eqs. 15, 1988",
         "Eqs. 23 and 24",
         "Eqs. 30 and 31",
         "Eqs. 32 and 33",
         "Eqs. 9, 1"
+      ],
+      "source_dois": [
+        "10.1021/i200031a049",
+        "10.1021/ie00070a019",
+        "10.1021/ie00083a021",
+        "10.1039/F19848001467"
       ],
       "imports": []
     },
@@ -1179,6 +1209,9 @@
         "Eqs. 1–5",
         "Eqs. 4 and 5"
       ],
+      "source_dois": [
+        "10.1002/aic.690350609"
+      ],
       "imports": []
     },
     {
@@ -1228,6 +1261,9 @@
         "Eq. 7",
         "Eqs. 5–8",
         "Eqs. 9–12"
+      ],
+      "source_dois": [
+        "10.1021/i200027a014"
       ],
       "imports": [
         "mixture_isotherms.lattice.vacancy",
@@ -1286,6 +1322,11 @@
         }
       ],
       "source_equation_mentions": [],
+      "source_dois": [
+        "10.1002/aic.690260113",
+        "10.1002/aic.690310214",
+        "10.1007/s10450-026-00678-z"
+      ],
       "imports": []
     },
     {
@@ -1341,6 +1382,9 @@
         "Eq. 9",
         "Eqs. 1 and 3",
         "Eqs. 8 and 6"
+      ],
+      "source_dois": [
+        "10.1002/aic.690400121"
       ],
       "imports": [
         "mixture_isotherms.core.models"
@@ -1419,6 +1463,9 @@
         "Eqs. 22 and 23",
         "Eqs. 24 and 25",
         "Eqs. 26 and 27"
+      ],
+      "source_dois": [
+        "10.1002/ceat.201100274"
       ],
       "imports": []
     },
@@ -1514,6 +1561,9 @@
         "Eqs. 26 and 29",
         "Eqs. 40 and 41",
         "Eqs. 42–47"
+      ],
+      "source_dois": [
+        "10.1021/la00008a050"
       ],
       "imports": []
     },
@@ -1620,13 +1670,19 @@
         "Eq. 16",
         "Eq. 4",
         "Eq. 9",
+        "Eq. A1",
         "Eqs. 10–15",
         "Eqs. 12–14",
-        "Eqs. 15",
         "Eqs. 15 and 16",
+        "Eqs. 15 and A2–A5",
         "Eqs. 24 and 25",
-        "Eqs. 4, 9–16",
-        "Eqs. 6 and 9"
+        "Eqs. 4, 9–16 and A1–A10",
+        "Eqs. 6 and 9",
+        "Eqs. A2–A5"
+      ],
+      "source_dois": [
+        "10.1016/j.chroma.2010.02.006",
+        "10.1016/j.chroma.2011.06.076"
       ],
       "imports": [
         "mixture_isotherms.adsorbed_solution.tarafder_mazzotti"
@@ -1729,6 +1785,9 @@
         "Eqs. 3, 7, 8, 11, 12 and 14–16",
         "Eqs. 7 and 8"
       ],
+      "source_dois": [
+        "10.1016/j.cplett.2009.07.031"
+      ],
       "imports": [
         "mixture_isotherms.core.models"
       ]
@@ -1798,6 +1857,9 @@
         "Eqs. 35, 38, 40–44",
         "Eqs. 50 and 51"
       ],
+      "source_dois": [
+        "10.1177/026361749701500904"
+      ],
       "imports": [
         "mixture_isotherms.core._cohort_fit",
         "mixture_isotherms.core._solution"
@@ -1807,268 +1869,202 @@
   "tests": {
     "test_activity.py": [
       "test_ideal_limit",
-      "test_required_external_data",
-      "test_nonideal_wilson_calibration_predicts_held_out_loading"
+      "test_nonideal_wilson_calibration_predicts_held_out_loading",
+      "test_required_external_data"
     ],
     "test_aif.py": [
-      "test_pure_isotherm_units_and_names",
-      "test_loading_units",
-      "test_other_layouts",
-      "test_several_files_make_one_table",
-      "test_binary_states",
       "test_aif_tables_give_the_results_of_the_csv_tables",
       "test_bridge_and_command_line"
     ],
     "test_cli.py": [
-      "test_catalog_separates_numbered_workflows_and_control",
-      "test_grouped_catalog_matches_csv_and_labels_required_inputs",
+      "test_common_comparison_reads_saved_predictions",
       "test_literature_selection_and_observables",
-      "test_camt_requires_a_physical_capacity",
-      "test_component_and_total_validation",
-      "test_process_metadata_and_unmeasured_temperature",
-      "test_zero_reference_and_unsupported_binary_calibration",
-      "test_tabulated_upper_bound_is_unscored",
-      "test_provider_gets_only_its_binary_calibration",
-      "test_overlap_rejected_even_when_ids_and_rounding_differ",
-      "test_component_calibration_required_and_never_read_from_evaluation",
-      "test_chen_area_ratios",
-      "test_swapped_components_and_mixed_materials",
       "test_optional_labels_inferred_from_states",
-      "test_common_comparison_reads_saved_predictions"
+      "test_process_metadata_and_unmeasured_temperature",
+      "test_swapped_components_and_mixed_materials",
+      "test_zero_reference_and_unsupported_binary_calibration"
     ],
     "test_cohort.py": [
-      "test_classical_langmuir_limit",
       "test_alignment_changes_binary_but_preserves_unary_curves",
-      "test_fit_all_routes_on_synthetic_heterogeneous_isotherms",
+      "test_classical_langmuir_limit",
       "test_domain_and_nonphysical_states",
+      "test_fit_all_routes_on_synthetic_heterogeneous_isotherms",
       "test_identical_sites_get_equal_capacities",
       "test_pairing_does_not_change_the_loading_of_a_gas_with_identical_sites",
-      "test_recovers_the_published_parameters_and_the_ees_loadings",
       "test_pp_and_pn_put_the_total_capacity_on_one_site",
+      "test_recovers_the_published_parameters_and_the_ees_loadings",
       "test_the_stronger_gas_gives_the_sites_in_either_order"
     ],
     "test_composer.py": [
-      "test_registered_combinations_resolve_to_registry_entries",
-      "test_new_combinations_get_a_composed_id",
-      "test_invalid_combinations_raise",
-      "test_options_list_every_rule",
-      "test_composer_equals_the_registered_workflows",
-      "test_pure_limits_follow_the_fit_of_each_gas",
-      "test_tabulated_isotherm_gives_no_value_past_its_last_point",
-      "test_registered_combinations_are_not_trained_as_composed",
-      "test_consistent_fit_gives_a_symmetric_response",
-      "test_iast_with_different_pure_isotherms_is_symmetric",
-      "test_compose_screen_and_vote",
       "test_bridge",
-      "test_command_line_takes_a_composed_id"
+      "test_command_line_takes_a_composed_id",
+      "test_compose_screen_and_vote",
+      "test_composer_equals_the_registered_workflows",
+      "test_new_combinations_get_a_composed_id"
     ],
     "test_dubinin_mixture.py": [
       "test_closed_forms_agree_with_quadrature_and_differences",
       "test_eq44_is_the_n2_case_of_eq46",
-      "test_no_henry_law_but_a_finite_spreading_pressure",
-      "test_mpd_reproduces_thesis_tables_5_and_6",
-      "test_mpda_reproduces_thesis_table_11",
-      "test_independent_coadsorption_reproduces_thesis_table_13",
       "test_fit_recovers_parameters",
       "test_iast_workflows",
+      "test_independent_coadsorption_reproduces_thesis_table_13",
       "test_independent_coadsorption_workflow",
       "test_langmuir_fillings_give_extended_langmuir",
+      "test_mpd_reproduces_thesis_tables_5_and_6",
+      "test_mpda_reproduces_thesis_table_11",
+      "test_no_henry_law_but_a_finite_spreading_pressure",
       "test_rejects_bad_input"
     ],
     "test_fastias.py": [
       "test_closed_forms_agree_with_the_printed_equations",
-      "test_henry_limit_and_saturation",
-      "test_zero_variance_is_langmuir",
-      "test_monotone_range_of_the_variance",
+      "test_fastias_equals_the_bracketed_iast_solver",
       "test_fit_recovers_parameters",
       "test_fit_stays_in_the_monotone_range",
-      "test_table_2_of_the_1985_paper",
+      "test_henry_limit_and_saturation",
+      "test_loadings_are_reciprocal",
+      "test_monotone_range_of_the_variance",
+      "test_pure_limit_henry_limit_identical_gases_and_order",
+      "test_rejects_bad_input",
       "test_sample_calculations_of_moon_and_tien",
       "test_single_equation_iteration_of_moon_and_tien_gives_the_same_state",
       "test_solution_satisfies_the_printed_equations",
-      "test_fastias_equals_the_bracketed_iast_solver",
-      "test_pure_limit_henry_limit_identical_gases_and_order",
-      "test_loadings_are_reciprocal",
+      "test_table_2_of_the_1985_paper",
       "test_train_refits_generated_data_and_flags_extrapolation",
-      "test_rejects_bad_input"
+      "test_zero_variance_is_langmuir"
     ],
     "test_franses.py": [
-      "test_pure_isotherm_is_equations_40_and_41",
-      "test_scaled_particle_isotherm_is_the_printed_equation",
-      "test_scaled_particle_derivatives_and_symmetry",
-      "test_ideal_adsorbed_solution_is_the_printed_equations_and_equal_to_iast",
-      "test_gibbs_adsorption_reciprocity_of_the_solved_loadings",
-      "test_limits",
-      "test_range_flags",
-      "test_equal_capacities_make_the_two_models_equal",
+      "test_bad_input_is_rejected",
       "test_conditions_of_figure_6_of_the_paper",
-      "test_training_recovers_parameters",
-      "test_bad_input_is_rejected"
+      "test_equal_capacities_make_the_two_models_equal",
+      "test_gibbs_adsorption_reciprocity_of_the_solved_loadings",
+      "test_ideal_adsorbed_solution_is_the_printed_equations_and_equal_to_iast",
+      "test_limits",
+      "test_pure_isotherm_is_equations_40_and_41",
+      "test_range_flags",
+      "test_scaled_particle_derivatives_and_symmetry",
+      "test_scaled_particle_isotherm_is_the_printed_equation",
+      "test_training_recovers_parameters"
     ],
     "test_frey_rodrigues.py": [
-      "test_pure_isotherm_is_eq_9_with_the_reference_pressure_of_eq_7",
-      "test_table_1_and_figure_1_of_the_paper",
       "test_explicit_solution_equals_the_numerical_iast_solver",
-      "test_gibbs_adsorption_reciprocity",
-      "test_limits",
-      "test_state_above_the_limit_of_the_pade_form_is_rejected",
       "test_fit_recovers_parameters_and_training_reproduces_the_mixture",
+      "test_gibbs_adsorption_reciprocity",
       "test_langmuir_route_trains_on_langmuir_data",
-      "test_rejects_bad_input"
+      "test_limits",
+      "test_pure_isotherm_is_eq_9_with_the_reference_pressure_of_eq_7",
+      "test_rejects_bad_input",
+      "test_state_above_the_limit_of_the_pade_form_is_rejected",
+      "test_table_1_and_figure_1_of_the_paper"
     ],
     "test_heatfit.py": [
-      "test_published_aim_parameters",
-      "test_heat_weights",
-      "test_virial",
       "test_session",
-      "test_tabulated_and_calibration",
-      "test_command_line"
+      "test_tabulated_and_calibration"
     ],
     "test_iast_freundlich.py": [
       "test_code_agrees_with_the_printed_equations",
-      "test_pure_isotherm_slope_and_spreading_pressure",
-      "test_same_loadings_as_the_general_iast_solver",
-      "test_equal_beta_has_the_explicit_solution",
-      "test_pure_limit_of_the_mixture",
-      "test_linear_isotherms_do_not_compete",
-      "test_two_identical_gases_share_the_pure_loading",
       "test_component_order",
-      "test_reciprocity_of_the_loadings",
-      "test_fit_recovers_parameters_and_trained_model_is_iast",
+      "test_equal_beta_has_the_explicit_solution",
       "test_fit_keeps_the_exponent_in_the_stated_range",
-      "test_rejects_bad_input"
+      "test_fit_recovers_parameters_and_trained_model_is_iast",
+      "test_linear_isotherms_do_not_compete",
+      "test_pure_isotherm_slope_and_spreading_pressure",
+      "test_pure_limit_of_the_mixture",
+      "test_reciprocity_of_the_loadings",
+      "test_rejects_bad_input",
+      "test_same_loadings_as_the_general_iast_solver",
+      "test_two_identical_gases_share_the_pure_loading"
     ],
     "test_ilic_quadratic.py": [
       "test_code_is_the_printed_equations_10_to_16_and_a1_to_a7",
-      "test_explicit_solution_equals_the_numerical_iast_solver",
-      "test_langmuir_special_cases",
-      "test_figure_1_of_the_paper",
-      "test_pure_henry_and_identical_gas_limits",
       "test_component_order_and_reciprocity",
+      "test_explicit_solution_equals_the_numerical_iast_solver",
+      "test_figure_1_of_the_paper",
       "test_fit_recovers_parameters_and_trains",
+      "test_langmuir_special_cases",
+      "test_pure_henry_and_identical_gas_limits",
       "test_rejects_bad_input"
     ],
-    "test_jensen_seaton.py": [
-      "test_published_refrigerant_selectivities",
-      "test_closed_form_spreading_for_unit_exponent_including_compression",
-      "test_fractional_exponent_against_direct_fugacity_quadrature",
-      "test_reduces_to_toth_and_langmuir_with_zero_compressibility",
-      "test_fit_and_iast_reference_fugacity_flag",
-      "test_iast_reciprocity_for_different_species",
-      "test_invalid_data_and_parameters"
-    ],
     "test_kaul.py": [
-      "test_pure_isotherm_is_the_printed_equation",
       "test_closed_forms_agree_with_quadrature_and_differences",
+      "test_fit_recovers_generated_isotherms",
+      "test_gibbs_adsorption_reciprocity",
       "test_henry_limit_saturation_and_langmuir_form",
       "test_isotherm_increases_for_all_wilson_parameters_of_the_fit",
       "test_mixture_is_iast_of_the_fitted_isotherms",
-      "test_gibbs_adsorption_reciprocity",
-      "test_fit_recovers_generated_isotherms",
-      "test_vacancy_solution_model_of_the_paper_is_the_registered_workflow",
-      "test_rejects_bad_input"
+      "test_pure_isotherm_is_the_printed_equation",
+      "test_rejects_bad_input",
+      "test_vacancy_solution_model_of_the_paper_is_the_registered_workflow"
     ],
     "test_kmer_1d.py": [
-      "test_solution_satisfies_eqs_14_and_15",
-      "test_pure_isotherm_is_eq_14_with_one_gas",
-      "test_crossing_coverage_of_fig_2_is_0_4998",
-      "test_monomer_mixture_of_fig_1_and_eq_18",
-      "test_equals_iast_with_the_same_pure_isotherms",
-      "test_unit_lengths_give_extended_langmuir",
-      "test_differs_from_multisite_langmuir",
-      "test_pure_limit_and_henry_limit",
-      "test_two_identical_gases",
+      "test_bad_input",
       "test_component_order",
-      "test_thermodynamic_consistency",
+      "test_crossing_coverage_of_fig_2_is_0_4998",
+      "test_differs_from_multisite_langmuir",
+      "test_equals_iast_with_the_same_pure_isotherms",
+      "test_monomer_mixture_of_fig_1_and_eq_18",
+      "test_pure_isotherm_is_eq_14_with_one_gas",
+      "test_pure_limit_and_henry_limit",
       "test_refit_of_generated_pure_data",
+      "test_solution_satisfies_eqs_14_and_15",
       "test_supplied_lengths_and_site_density",
-      "test_bad_input"
+      "test_thermodynamic_consistency",
+      "test_two_identical_gases",
+      "test_unit_lengths_give_extended_langmuir"
     ],
     "test_models.py": [
-      "test_deterministic_pure_fits",
-      "test_curve_integrals_against_direct_quadrature",
-      "test_replicates_and_invalid_measurements",
-      "test_iast_common_saturation_reduces_to_extended_langmuir",
       "test_binary_reference_fugacities_not_partial_pressures_control_flag",
-      "test_identical_adsorbates_and_finite_tabulation",
+      "test_curve_integrals_against_direct_quadrature",
+      "test_deterministic_pure_fits",
       "test_edsl_uses_component_specific_capacities_and_pairs",
+      "test_iast_common_saturation_reduces_to_extended_langmuir",
+      "test_identical_adsorbates_and_finite_tabulation",
+      "test_replicates_and_invalid_measurements",
       "test_toth_iast_same_species_and_zero_fugacity_limit"
     ],
     "test_paper_benchmark.py": [
-      "test_registry_preserves_named_archive_scopes",
-      "test_activity_archive_uses_validated_source_rows",
-      "test_registry_and_equal_gas_weight",
-      "test_archive_and_incomplete_rows",
-      "test_saved_node_replay_and_masks"
+      "test_registry_preserves_named_archive_scopes"
     ],
     "test_registry.py": [
-      "test_families",
-      "test_readme_index_has_the_order_of_the_families",
-      "test_families_are_in_order_of_the_first_model",
-      "test_each_workflow_has_one_value_for_each_attribute",
-      "test_attributes_cross_the_families",
-      "test_catalogue_output_and_control",
-      "test_the_two_indexes_are_current"
+      "test_attributes_cross_the_families"
     ],
     "test_tarafder_mazzotti.py": [
-      "test_code_is_the_printed_equations_22_and_23",
-      "test_special_cases_of_equations_24_to_27",
-      "test_integrals_of_the_pure_isotherms_are_equations_15_and_16",
-      "test_explicit_solution_equals_the_numerical_iast_solver",
       "test_bet_pair_equals_an_independent_solution_of_equal_spreading_pressure",
+      "test_code_is_the_printed_equations_22_and_23",
+      "test_explicit_solution_equals_the_numerical_iast_solver",
       "test_gibbs_adsorption_reciprocity",
+      "test_integrals_of_the_pure_isotherms_are_equations_15_and_16",
       "test_limits",
-      "test_training_recovers_parameters_and_the_assignment",
-      "test_rejects_bad_input"
+      "test_rejects_bad_input",
+      "test_special_cases_of_equations_24_to_27",
+      "test_training_recovers_parameters_and_the_assignment"
     ],
     "test_temperature.py": [
-      "test_fit_recovers_the_generating_parameters",
-      "test_prediction_at_a_temperature_without_pure_data",
-      "test_constrained_fits_keep_their_constraint",
-      "test_inputs",
       "test_driver_and_command_line"
     ],
     "test_unilan.py": [
       "test_closed_forms_agree_with_quadrature_and_differences",
-      "test_henry_limit_and_saturation",
-      "test_zero_width_is_langmuir_and_the_series_is_continuous",
       "test_fit_recovers_parameters",
+      "test_henry_limit_and_saturation",
       "test_mixture_is_iast_of_the_fitted_isotherms",
-      "test_rejects_bad_input"
-    ],
-    "test_vacancy.py": [
-      "test_equal_capacity_ideal_solution_and_pure_limits",
-      "test_nonideal_component_fugacities_from_direct_activity_formula",
-      "test_fit_synthetic_pure_isotherms",
-      "test_invalid_inputs"
+      "test_rejects_bad_input",
+      "test_zero_width_is_langmuir_and_the_series_is_continuous"
     ],
     "test_web.py": [
-      "test_benchmark_tables_equal_the_cli_files",
-      "test_info_and_catalog",
-      "test_wilkins_surfaces_retain_decision_and_unresolved_pairings",
-      "test_surfaces_and_pure_limits",
-      "test_screen_and_consensus",
-      "test_pure_fit_limit_is_off_by_default",
       "test_calibrated_consensus",
-      "test_consensus_selectivity",
-      "test_tabulated_pure_inputs_do_not_set_the_pure_fit_limit",
-      "test_manual_choice_and_limit_change_the_admitted_set",
-      "test_exports",
-      "test_unstable_or_failing_workflow_is_excluded",
       "test_defect_in_one_workflow_does_not_stop_the_others",
-      "test_several_temperatures",
-      "test_input_errors",
+      "test_exports",
+      "test_info_and_catalog",
       "test_json_bridge",
+      "test_manual_choice_and_limit_change_the_admitted_set",
+      "test_screen_and_consensus",
+      "test_several_temperatures",
+      "test_tabulated_pure_inputs_do_not_set_the_pure_fit_limit",
       "test_time_sliced_bridge_equals_one_call",
-      "test_one_workflow_of_each_form_runs_through_the_bridge"
+      "test_unstable_or_failing_workflow_is_excluded",
+      "test_wilkins_surfaces_retain_decision_and_unresolved_pairings"
     ],
     "test_workbench.py": [
-      "test_page_carries_the_package_and_the_example",
-      "test_bundled_examples_equal_the_documented_examples",
-      "test_measured_example_runs",
-      "test_measured_example_at_its_temperature",
-      "test_pyodide_url_can_point_to_a_mirror",
-      "test_cli_writes_the_page"
+      "test_measured_example_runs"
     ]
   },
   "formal": {
@@ -2113,8 +2109,9 @@
     "hypotheses": [
       "H1: The adsorbed phase is an ideal solution: no excess Gibbs energy of mixing and no excess area at constant spreading pressure and T.",
       "H2: The adsorbent is inert and has the same accessible surface for both gases and for the mixture.",
-      "H3: Each pure isotherm is known from f = 0 to the fugacities f_i^0 that the mixture needs, and q_i^0(f)/f has a finite limit at f -> 0.",
-      "H4: The gas phase enters only through the partial fugacities f_i.",
+      "H3: Each pure isotherm q_i^0 is continuous and nondecreasing on [0, infinity), with q_i^0(f) > 0 for f > 0.",
+      "H4: The integral of q_i^0(t)/t from 0 to 1 is finite, so psi_i(f) is finite (this allows Freundlich and Sips with s < 1).",
+      "H5: The gas phase enters only through the partial fugacities f_i.",
       "All quantities are at one temperature T; T does not appear as a variable."
     ],
     "equations": [
@@ -2144,11 +2141,12 @@
       }
     ],
     "domain": [
-      "f_i >= 0, f_1 + f_2 > 0",
-      "q_i^0 increasing, q_i^0(0) = 0"
+      "f_1, f_2 >= 0",
+      "the equations apply for f_1, f_2 > 0; if f_j = 0, then q_j = 0 and q_i = q_i^0(f_i)"
     ],
     "notes": [
-      "The 18 workflows of this card differ in the pure-isotherm equation q_i^0 (Langmuir, dual-site Langmuir, Sips, Toth, Unilan, Freundlich, Dubinin and others) and in the solution method (numerical or explicit)."
+      "Existence and uniqueness (a lemma to prove first): by H3 and H4, psi_i is continuous and strictly increasing with psi_i(0) = 0, and unbounded because psi_i(f) >= q_i^0(1) ln f for f >= 1. So sum_i f_i / f_i^0(psi) decreases strictly from +infinity to 0 and has one root psi.",
+      "The 18 workflows of this card differ in the pure-isotherm equation q_i^0 (Langmuir, dual-site Langmuir, Sips, Toth, Unilan, Freundlich, Dubinin and others) and in the solution method (numerical or explicit). A tabulated isotherm known only up to a finite fugacity does not satisfy H3 above that fugacity; the code then returns no value."
     ],
     "properties": [
       {
@@ -2158,12 +2156,10 @@
         "status": "holds",
         "derivation": "f_j = 0 gives x_j = 0, x_i = 1, f_i^0 = f_i and q_i = q_i^0(f_i).",
         "tests_named_for_property": [
-          "tests/test_composer.py::test_pure_limits_follow_the_fit_of_each_gas",
           "tests/test_fastias.py::test_pure_limit_henry_limit_identical_gases_and_order",
           "tests/test_iast_freundlich.py::test_pure_limit_of_the_mixture",
           "tests/test_kmer_1d.py::test_pure_limit_and_henry_limit",
-          "tests/test_vacancy.py::test_equal_capacity_ideal_solution_and_pure_limits",
-          "tests/test_web.py::test_surfaces_and_pure_limits"
+          "tests/test_models.py::test_toth_iast_same_species_and_zero_fugacity_limit"
         ]
       },
       {
@@ -2175,18 +2171,15 @@
         "tests_named_for_property": [
           "tests/test_cli.py::test_swapped_components_and_mixed_materials",
           "tests/test_cohort.py::test_the_stronger_gas_gives_the_sites_in_either_order",
-          "tests/test_fastias.py::test_pure_limit_henry_limit_identical_gases_and_order",
           "tests/test_iast_freundlich.py::test_component_order",
           "tests/test_ilic_quadratic.py::test_component_order_and_reciprocity",
-          "tests/test_kmer_1d.py::test_component_order",
-          "tests/test_registry.py::test_families_are_in_order_of_the_first_model",
-          "tests/test_registry.py::test_readme_index_has_the_order_of_the_families"
+          "tests/test_kmer_1d.py::test_component_order"
         ]
       },
       {
         "id": "identical_gases_limit",
         "lean_name": "identical_gases",
-        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity, and the loading of each gas is its gas-phase mole fraction times the total loading.",
+        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity F = f_1 + f_2, and q_i F = f_i (q_1 + q_2).",
         "status": "holds",
         "derivation": "Identical pure isotherms give f_1^0 = f_2^0 = f_1 + f_2, x_i = f_i / (f_1 + f_2) and q_t = q^0(f_1 + f_2).",
         "tests_named_for_property": [
@@ -2204,25 +2197,22 @@
         "lean_name": "loading_nonneg",
         "statement": "The loadings are not negative at nonnegative partial fugacities in the domain of the model.",
         "status": "holds",
-        "derivation": "x_i is in [0, 1] and q_t > 0 for increasing pure isotherms with q_i^0(0) = 0.",
+        "derivation": "x_i = f_i / f_i^0 is in [0, 1], f_i^0 > 0, and q_i^0(f_i^0) > 0 by H3, so q_t > 0 and q_i = x_i q_t >= 0.",
         "tests_named_for_property": []
       },
       {
         "id": "gibbs_symmetry",
         "lean_name": "gibbs_symmetry",
-        "statement": "The response matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "statement": "At f_1, f_2 > 0, the response matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
         "status": "holds",
-        "derivation": "Let psi be the common value of psi_i(f_i^0). Differentiate sum_i f_i / f_i^0(psi) = 1 with d ln f_i^0 / d psi = 1 / q_i^0: d psi / d ln f_k = x_k / sum_i (x_i / q_i^0) = x_k q_t = q_k. So J is the Hessian of psi(ln f_1, ln f_2).",
+        "derivation": "Assume q_i^0 is differentiable at f_i^0. Let psi be the common value of psi_i(f_i^0). Differentiate sum_i f_i / f_i^0(psi) = 1 with d ln f_i^0 / d psi = 1 / q_i^0: d psi / d ln f_k = x_k / sum_i (x_i / q_i^0) = x_k q_t = q_k. So J is the Hessian of psi(ln f_1, ln f_2).",
         "tests_named_for_property": [
-          "tests/test_composer.py::test_consistent_fit_gives_a_symmetric_response",
-          "tests/test_composer.py::test_iast_with_different_pure_isotherms_is_symmetric",
           "tests/test_fastias.py::test_loadings_are_reciprocal",
           "tests/test_franses.py::test_gibbs_adsorption_reciprocity_of_the_solved_loadings",
           "tests/test_franses.py::test_scaled_particle_derivatives_and_symmetry",
           "tests/test_frey_rodrigues.py::test_gibbs_adsorption_reciprocity",
           "tests/test_iast_freundlich.py::test_reciprocity_of_the_loadings",
           "tests/test_ilic_quadratic.py::test_component_order_and_reciprocity",
-          "tests/test_jensen_seaton.py::test_iast_reciprocity_for_different_species",
           "tests/test_kaul.py::test_gibbs_adsorption_reciprocity",
           "tests/test_tarafder_mazzotti.py::test_gibbs_adsorption_reciprocity"
         ]
@@ -2230,9 +2220,9 @@
       {
         "id": "thermodynamic_stability",
         "lean_name": "response_psd",
-        "statement": "The symmetric part of the response matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
-        "status": "supported_numerically",
-        "note": "Checked for Sips pure isotherms in tests/test_formal_statements.py; no proof is given here.",
+        "statement": "At f_1, f_2 > 0, the symmetric part of the response matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "status": "holds",
+        "derivation": "With v_i = ln f_i, psi_i is convex and increasing in ln f because q_i^0 is nondecreasing, so its inverse G_i(psi) = ln f_i^0(psi) is concave and increasing. H(v, psi) = ln sum_i exp(v_i - G_i(psi)) is jointly convex and decreasing in psi. The epigraph of psi(v) is the sublevel set {H <= 0}, which is convex, so psi(v) is convex and J, its Hessian, is positive semidefinite.",
         "tests_named_for_property": []
       }
     ]

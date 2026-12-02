@@ -101,7 +101,13 @@
           1.0,
           1.0
         ],
-        "observation": "q_1 + q_2 = 2/3 mol/kg, but q^0(2 bar) = sqrt(2)/(1 + sqrt(2)) = 0.586 mol/kg."
+        "observation": "q_1 + q_2 = 2/3 mol/kg, but q^0(2 bar) = sqrt(2)/(1 + sqrt(2)) = 0.586 mol/kg.",
+        "expected": {
+          "q": [
+            0.33333,
+            0.33333
+          ]
+        }
       }
     },
     {

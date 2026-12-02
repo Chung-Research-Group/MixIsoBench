@@ -73,7 +73,7 @@
     {
       "id": "identical_gases_limit",
       "status": "holds",
-      "derivation": "With q_{s,1} = q_{s,2} = q_s and b_1 = b_2 = b, q_1 + q_2 = q_s b (f_1 + f_2) / (1 + b (f_1 + f_2)) and q_i / (q_1 + q_2) = f_i / (f_1 + f_2)."
+      "derivation": "With q_{s,1} = q_{s,2} = q_s and b_1 = b_2 = b, q_1 + q_2 = q_s b (f_1 + f_2) / (1 + b (f_1 + f_2)) and q_i (f_1 + f_2) = f_i (q_1 + q_2)."
     },
     {
       "id": "gibbs_symmetry",

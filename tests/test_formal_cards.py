@@ -81,11 +81,24 @@ def test_statement_file_is_valid(path, built):
             assert prop.get("note")
         if "counterexample" in prop:
             example = prop["counterexample"]
-            assert set(example) == {"workflow", "parameters", "fugacities_bar", "observation"}
+            assert {"workflow", "parameters", "fugacities_bar", "observation"} <= set(example)
+            assert set(example) <= {"workflow", "parameters", "fugacities_bar", "observation", "expected"}
+            assert set(example.get("expected", {})) <= {"q", "J"}
             assert example["workflow"] in workflows
     assert seen == PROPERTY_IDS
 
 
+def test_cards_follow_the_schema(built):
+    jsonschema = pytest.importorskip("jsonschema")
+    schema = json.loads((FORMAL / "schema" / "model-card.schema.json").read_text(encoding="utf-8"))
+    validator = jsonschema.Draft202012Validator(schema)
+    for card in built.values():
+        errors = sorted(validator.iter_errors(card), key=str)
+        assert not errors, (card["id"], [e.message for e in errors[:3]])
+
+
 def test_no_em_dash_in_the_hand_written_files():
-    for path in [*(FORMAL / "statements").glob("*.json"), FORMAL / "README.md"]:
+    files = [*(FORMAL / "statements").glob("*.json"), FORMAL / "README.md", ROOT / "tools" / "README.md",
+             ROOT / "docs" / "README.md", FORMAL / "schema" / "model-card.schema.json"]
+    for path in files:
         assert "—" not in path.read_text(encoding="utf-8"), path

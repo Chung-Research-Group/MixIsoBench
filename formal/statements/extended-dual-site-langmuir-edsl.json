@@ -70,6 +70,7 @@
     ],
     "DSL_common_EES": [
       "q_{s,1k} = q_{s,2k} for k = A, B",
+      "b_{1A} >= b_{1B}",
       "b_{2A} = b_{2B}"
     ],
     "DSL_sequential_EES": [
@@ -104,21 +105,21 @@
     {
       "id": "identical_gases_limit",
       "status": "holds_if",
-      "condition": "q_{s,1k} = q_{s,2k} and b_{1k} = b_{2k} for each site type (true for identical gases with the aligned pairing)",
-      "derivation": "Each site type is then an extended Langmuir term of identical gases.",
+      "condition": "q_{s,1k} = q_{s,2k} and b_{1k} = b_{2k} for each site type",
+      "derivation": "Each site type is then an extended Langmuir term of identical gases, and q_i (f_1 + f_2) = f_i (q_1 + q_2). Identical gases meet this condition with the aligned pairing of two-term fits; the sequential workflows refit the weaker gas with one Langmuir term and do not.",
       "counterexample": {
         "workflow": "DSL_common_crossed",
         "parameters": [
           [
-            2.0,
+            1.5,
             5.0,
-            1.0,
+            1.5,
             0.2
           ],
           [
-            2.0,
+            1.5,
             5.0,
-            1.0,
+            1.5,
             0.2
           ]
         ],
@@ -126,7 +127,13 @@
           1.0,
           1.0
         ],
-        "observation": "Identical gases with the crossed pairing give q_1 + q_2 = 3.29 mol/kg, but q^0(2 bar) = 2.10 mol/kg."
+        "observation": "Identical gases with the crossed pairing (site capacities shared, as the workflow requires) give q_1 + q_2 = 2.516 mol/kg, but q^0(2 bar) = 1.792 mol/kg.",
+        "expected": {
+          "q": [
+            1.25806,
+            1.25806
+          ]
+        }
       }
     },
     {

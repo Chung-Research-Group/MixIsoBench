@@ -44,7 +44,8 @@
       "modules": [
         "mixture_isotherms.langmuir.cohort",
         "mixture_isotherms.core._cohort_equations",
-        "mixture_isotherms.core._cohort_fit"
+        "mixture_isotherms.core._cohort_fit",
+        "mixture_isotherms.core.models"
       ],
       "constraints": [
         "one site capacity M for both gases"
@@ -77,6 +78,7 @@
         }
       ],
       "source_equation_mentions": [],
+      "source_dois": [],
       "imports": [
         "mixture_isotherms.core._cohort_equations",
         "mixture_isotherms.core._cohort_fit"
@@ -161,6 +163,7 @@
         }
       ],
       "source_equation_mentions": [],
+      "source_dois": [],
       "imports": [
         "mixture_isotherms.core.models"
       ]
@@ -253,68 +256,139 @@
         }
       ],
       "source_equation_mentions": [],
+      "source_dois": [],
       "imports": [
         "mixture_isotherms.core._cohort_equations",
         "mixture_isotherms.core.models"
       ]
+    },
+    {
+      "module": "mixture_isotherms.core.models",
+      "file": "src/mixture_isotherms/core/models.py",
+      "documentation": "Single-temperature binary adsorption from pure absolute isotherms.\n\nFugacity is in bar. Absolute loading and reduced spreading pressure are in\nmol/kg. These independent fits use ordinary least squares in loading. Fitting\ncontrols in the archived manuscript workflows can differ from these defaults.",
+      "functions": [
+        {
+          "name": "one_site",
+          "kind": "function",
+          "lines": [
+            35,
+            57
+          ],
+          "doc": "Equal capacities and one shape if the data show one site, else None."
+        },
+        {
+          "name": "_name",
+          "kind": "function",
+          "lines": [
+            60,
+            61
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_method",
+          "kind": "function",
+          "lines": [
+            64,
+            68
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_fugacity",
+          "kind": "function",
+          "lines": [
+            71,
+            75
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_term_loading",
+          "kind": "function",
+          "lines": [
+            78,
+            79
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_toth_spreading",
+          "kind": "function",
+          "lines": [
+            82,
+            108
+          ],
+          "doc": "Integral of the unit-capacity Toth isotherm with respect to log fugacity."
+        },
+        {
+          "name": "FittedPure",
+          "kind": "class",
+          "lines": [
+            112,
+            213
+          ],
+          "doc": "One gas at one temperature. DSL terms are sorted by decreasing affinity."
+        },
+        {
+          "name": "_initial_parameters",
+          "kind": "function",
+          "lines": [
+            216,
+            232
+          ],
+          "doc": ""
+        },
+        {
+          "name": "fit_pure",
+          "kind": "function",
+          "lines": [
+            235,
+            309
+          ],
+          "doc": "Fit a single pure isotherm at constant T using absolute-loading residuals."
+        },
+        {
+          "name": "_iast",
+          "kind": "function",
+          "lines": [
+            312,
+            373
+          ],
+          "doc": ""
+        },
+        {
+          "name": "predict",
+          "kind": "function",
+          "lines": [
+            376,
+            415
+          ],
+          "doc": "Return (q_A, q_B, extrapolated) at two ideal-gas partial pressures."
+        }
+      ],
+      "source_equation_mentions": [],
+      "source_dois": [],
+      "imports": []
     }
   ],
   "tests": {
     "test_cohort.py": [
-      "test_classical_langmuir_limit",
       "test_alignment_changes_binary_but_preserves_unary_curves",
-      "test_fit_all_routes_on_synthetic_heterogeneous_isotherms",
+      "test_classical_langmuir_limit",
       "test_domain_and_nonphysical_states",
+      "test_fit_all_routes_on_synthetic_heterogeneous_isotherms",
       "test_identical_sites_get_equal_capacities",
       "test_pairing_does_not_change_the_loading_of_a_gas_with_identical_sites",
-      "test_recovers_the_published_parameters_and_the_ees_loadings",
       "test_pp_and_pn_put_the_total_capacity_on_one_site",
+      "test_recovers_the_published_parameters_and_the_ees_loadings",
       "test_the_stronger_gas_gives_the_sites_in_either_order"
     ],
     "test_kmer_1d.py": [
-      "test_solution_satisfies_eqs_14_and_15",
-      "test_pure_isotherm_is_eq_14_with_one_gas",
-      "test_crossing_coverage_of_fig_2_is_0_4998",
-      "test_monomer_mixture_of_fig_1_and_eq_18",
-      "test_equals_iast_with_the_same_pure_isotherms",
-      "test_unit_lengths_give_extended_langmuir",
-      "test_differs_from_multisite_langmuir",
-      "test_pure_limit_and_henry_limit",
-      "test_two_identical_gases",
-      "test_component_order",
-      "test_thermodynamic_consistency",
-      "test_refit_of_generated_pure_data",
-      "test_supplied_lengths_and_site_density",
       "test_bad_input"
     ],
     "test_registry.py": [
-      "test_families",
-      "test_readme_index_has_the_order_of_the_families",
-      "test_families_are_in_order_of_the_first_model",
-      "test_each_workflow_has_one_value_for_each_attribute",
-      "test_attributes_cross_the_families",
-      "test_catalogue_output_and_control",
-      "test_the_two_indexes_are_current"
-    ],
-    "test_web.py": [
-      "test_benchmark_tables_equal_the_cli_files",
-      "test_info_and_catalog",
-      "test_wilkins_surfaces_retain_decision_and_unresolved_pairings",
-      "test_surfaces_and_pure_limits",
-      "test_screen_and_consensus",
-      "test_pure_fit_limit_is_off_by_default",
-      "test_calibrated_consensus",
-      "test_consensus_selectivity",
-      "test_tabulated_pure_inputs_do_not_set_the_pure_fit_limit",
-      "test_manual_choice_and_limit_change_the_admitted_set",
-      "test_exports",
-      "test_unstable_or_failing_workflow_is_excluded",
-      "test_defect_in_one_workflow_does_not_stop_the_others",
-      "test_several_temperatures",
-      "test_input_errors",
-      "test_json_bridge",
-      "test_time_sliced_bridge_equals_one_call",
-      "test_one_workflow_of_each_form_runs_through_the_bridge"
+      "test_attributes_cross_the_families"
     ]
   },
   "formal": {
@@ -359,6 +433,16 @@
         "symbol": "theta_v",
         "meaning": "fraction of vacant sites",
         "unit": "-"
+      },
+      {
+        "symbol": "theta",
+        "meaning": "fraction of sites occupied by a pure gas",
+        "unit": "-"
+      },
+      {
+        "symbol": "Delta",
+        "meaning": "theta_v + a_1 theta_1 + a_2 theta_2",
+        "unit": "-"
       }
     ],
     "hypotheses": [
@@ -389,11 +473,11 @@
       "f_i >= 0",
       "M > 0",
       "a_i > 0",
-      "b_i > 0",
-      "0 < theta_v <= 1"
+      "b_i > 0"
     ],
     "notes": [
-      "For f_1, f_2 >= 0 the site balance has one root theta_v in (0, 1], because theta_v + sum_i a_i b_i f_i theta_v^{a_i} increases from 0 to a value >= 1 on (0, 1]."
+      "Lemma to prove first: for f_1, f_2 >= 0 the site balance theta_v + sum_i a_i b_i f_i theta_v^{a_i} = 1 has one root theta_v in (0, 1], because the left side increases strictly from 0 to a value >= 1 on (0, 1].",
+      "The derivative of the left side with respect to theta_v is 1 + sum_i a_i^2 b_i f_i theta_v^{a_i - 1} > 0, so by the implicit function theorem theta_v is a smooth function of (ln f_1, ln f_2) at f_1, f_2 > 0."
     ],
     "properties": [
       {
@@ -401,35 +485,28 @@
         "lean_name": "absent_component_limit",
         "statement": "If the partial fugacity of gas j is zero, the loading of gas j is zero and the loading of gas i is its pure-component isotherm at the partial fugacity of gas i.",
         "status": "holds",
-        "derivation": "Set f_j = 0 in the mixture equation.",
-        "tests_named_for_property": [
-          "tests/test_kmer_1d.py::test_pure_limit_and_henry_limit",
-          "tests/test_web.py::test_surfaces_and_pure_limits"
-        ]
+        "derivation": "f_j = 0 gives theta_j = 0 in the occupancy equation, so q_j = 0, and the site balance becomes the pure equation of gas i.",
+        "tests_named_for_property": []
       },
       {
         "id": "component_order_invariance",
         "lean_name": "swap_invariant",
         "statement": "If the labels of the two gases and their parameters are exchanged, the predicted loadings are exchanged.",
         "status": "holds",
-        "derivation": "The mixture equation is unchanged when the indices 1 and 2 are exchanged together with the parameters.",
+        "derivation": "The occupancy, site balance and loading equations are unchanged when the indices 1 and 2 are exchanged together with a_i and b_i.",
         "tests_named_for_property": [
-          "tests/test_cohort.py::test_the_stronger_gas_gives_the_sites_in_either_order",
-          "tests/test_kmer_1d.py::test_component_order",
-          "tests/test_registry.py::test_families_are_in_order_of_the_first_model",
-          "tests/test_registry.py::test_readme_index_has_the_order_of_the_families"
+          "tests/test_cohort.py::test_the_stronger_gas_gives_the_sites_in_either_order"
         ]
       },
       {
         "id": "identical_gases_limit",
         "lean_name": "identical_gases",
-        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity, and the loading of each gas is its gas-phase mole fraction times the total loading.",
+        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity F = f_1 + f_2, and q_i F = f_i (q_1 + q_2).",
         "status": "holds",
-        "derivation": "With a_1 = a_2 = a and b_1 = b_2 = b, theta_1 + theta_2 = a b F theta_v^a with F = f_1 + f_2, which is the pure equation at F.",
+        "derivation": "With a_1 = a_2 = a and b_1 = b_2 = b, theta_1 + theta_2 = a b F theta_v^a with F = f_1 + f_2, which is the pure equation at F, and q_i (f_1 + f_2) = f_i (q_1 + q_2).",
         "tests_named_for_property": [
           "tests/test_cohort.py::test_identical_sites_get_equal_capacities",
-          "tests/test_cohort.py::test_pairing_does_not_change_the_loading_of_a_gas_with_identical_sites",
-          "tests/test_kmer_1d.py::test_two_identical_gases"
+          "tests/test_cohort.py::test_pairing_does_not_change_the_loading_of_a_gas_with_identical_sites"
         ]
       },
       {
@@ -443,7 +520,7 @@
       {
         "id": "gibbs_symmetry",
         "lean_name": "gibbs_symmetry",
-        "statement": "The response matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "statement": "At f_1, f_2 > 0, the response matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
         "status": "holds",
         "derivation": "Let Phi = M [-ln theta_v - sum_i theta_i (1 - 1/a_i)]. With d theta_i = theta_i (d ln f_i + a_i d theta_v / theta_v) and sum_i d theta_i = -d theta_v, d Phi = sum_i (M theta_i / a_i) d ln f_i, so q_i = d Phi / d ln f_i.",
         "tests_named_for_property": []
@@ -451,9 +528,9 @@
       {
         "id": "thermodynamic_stability",
         "lean_name": "response_psd",
-        "statement": "The symmetric part of the response matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
-        "status": "supported_numerically",
-        "note": "No negative eigenvalue in the random states of tests/test_formal_statements.py; no proof is given here.",
+        "statement": "At f_1, f_2 > 0, the symmetric part of the response matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "status": "holds",
+        "derivation": "Differentiating the occupancy and site balance equations gives J_ij = M (theta_i delta_ij / a_i - theta_i theta_j / Delta). For a vector y, the Cauchy-Schwarz inequality (sum_i theta_i y_i)^2 <= (sum_i a_i theta_i)(sum_i theta_i y_i^2 / a_i) gives y^T J y >= M (theta_v / Delta) sum_i theta_i y_i^2 / a_i >= 0.",
         "tests_named_for_property": []
       }
     ]

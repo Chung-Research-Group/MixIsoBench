@@ -50,7 +50,8 @@
   "domain": [
     "f_i >= 0",
     "q_{s,i} > 0",
-    "b_i > 0"
+    "b_i > 0",
+    "U > 0 for the equation; q_1 = q_2 = 0 at f_1 = f_2 = 0"
   ],
   "notes": [
     "The code uses a series in U for U < 1e-4 to avoid cancellation; the series is the same function to the order kept."
@@ -85,7 +86,13 @@
           1.0,
           1.0
         ],
-        "observation": "q_1 = -0.639 mol/kg. The correction term U/(1 + U) - ln(1 + U) is negative and grows with U."
+        "observation": "q_1 = -0.639 mol/kg. The correction term U/(1 + U) - ln(1 + U) is negative, and its magnitude grows with U.",
+        "expected": {
+          "q": [
+            -0.63854,
+            4.30521
+          ]
+        }
       }
     },
     {
@@ -117,7 +124,23 @@
           10.0,
           10.0
         ],
-        "observation": "q = (0.315, 0.935) mol/kg, both positive, but det J = -0.011 (mol/kg)^2, so J has a negative eigenvalue."
+        "observation": "q = (0.315, 0.935) mol/kg, both positive, but det J = -0.011 (mol/kg)^2, so J has a negative eigenvalue.",
+        "expected": {
+          "q": [
+            0.31491,
+            0.93509
+          ],
+          "J": [
+            [
+              0.31053,
+              -0.51886
+            ],
+            [
+              -0.51886,
+              0.83136
+            ]
+          ]
+        }
       }
     }
   ]

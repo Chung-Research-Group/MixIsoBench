@@ -44,7 +44,7 @@ MODULE_OVERRIDES = {
 }
 # core.temperature wraps other modules for fits at several temperatures. It does not compute a model.
 WRAPPERS = {"mixture_isotherms.core.temperature"}
-SKIP = (".app", ".web", ".cli", ".workbench")
+SKIP = {"app", "web", "cli", "workbench"}  # package parts that hold no model
 # Modules that every workflow can use. They hold no model equation, so a card does not list them.
 INFRASTRUCTURE = {f"{PACKAGE}.core.{name}" for name in (
     "registry", "aif", "benchmark", "comparison", "composer", "temperature", "model_inputs", "heatfit",
@@ -56,36 +56,40 @@ PROPERTIES = [
     {"id": "absent_component_limit", "lean_name": "absent_component_limit",
      "statement": "If the partial fugacity of gas j is zero, the loading of gas j is zero and the loading of "
                   "gas i is its pure-component isotherm at the partial fugacity of gas i.",
-     "words": ("absent", "pure_limit", "pure_component", "single_component")},
+     "words": ("absent_component", "pure_limit", "pure_component", "single_component", "zero_fugacity")},
     {"id": "component_order_invariance", "lean_name": "swap_invariant",
      "statement": "If the labels of the two gases and their parameters are exchanged, the predicted loadings "
                   "are exchanged.",
-     "words": ("order", "swap", "permut")},
+     "words": ("swap", "permut", "component_order", "gas_order", "either_order", "order_of_the_gases")},
     {"id": "identical_gases_limit", "lean_name": "identical_gases",
      "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at "
-                  "the total fugacity, and the loading of each gas is its gas-phase mole fraction times the "
-                  "total loading.",
+                  "the total fugacity F = f_1 + f_2, and q_i F = f_i (q_1 + q_2).",
      "words": ("identical",)},
     {"id": "nonnegative_loadings", "lean_name": "loading_nonneg",
      "statement": "The loadings are not negative at nonnegative partial fugacities in the domain of the model.",
      "words": ("nonneg",)},
     {"id": "gibbs_symmetry", "lean_name": "gibbs_symmetry",
-     "statement": "The response matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the "
-                  "loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+     "statement": "At f_1, f_2 > 0, the response matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds "
+                  "if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
      "words": ("symmetr", "reciproc")},
     {"id": "thermodynamic_stability", "lean_name": "response_psd",
-     "statement": "The symmetric part of the response matrix J_ij = d q_i / d ln f_j has no negative "
-                  "eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in "
+     "statement": "At f_1, f_2 > 0, the symmetric part of the response matrix J_ij = d q_i / d ln f_j has no "
+                  "negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in "
                   "(ln f_1, ln f_2).",
      "words": ("eigen", "stabil")},
 ]
 STATUSES = ("holds", "holds_if", "fails", "supported_numerically", "unchecked")
-EQ_MENTION = re.compile(r"\b(Eqs?|eqs?|[Ee]quations?)\.?\s*\(?(\d+[a-z]?)\)?"
-                        r"((?:\s*(?:,|and|to|-|–)\s*\(?\d+[a-z]?\)?)*)")
+# A number of an equation: 12, 12a, A3, 5.31. A list goes on only after a comma, "and", "to" or a dash, and not to a year.
+EQ_NUMBER = r"\(?[A-Z]?\d{1,3}(?:\.\d+)?[a-z]?\)?"
+EQ_MENTION = re.compile(r"\b(Eqs?|eqs?|[Ee]quations?)\.?\s*(" + EQ_NUMBER + r")"
+                        r"((?:\s*(?:,|and|to|-|–)\s*(?!\d{4}\b)" + EQ_NUMBER + r"(?![\d/]))*)")
+DOI = re.compile(r"\b10\.\d{4,9}/[^\s,;()\]]+[^\s,;()\].]")
+# Lean names: a parenthetical acronym after a name of two or more words is dropped, unless listed here.
+LEAN_NAMES = {"Adsorbed solution theory (AST-aNRTL)": "AdsorbedSolutionTheoryANRTL"}
 
 
 def ascii_words(text):
-    text = re.sub("[\u2010-\u2015\u2212]", "-", text)
+    text = re.sub("[‐-―−]", "-", text)
     return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
 
 
@@ -101,18 +105,39 @@ def camel(text):
     return name if name[:1].isalpha() else "M" + name
 
 
+def lean_name(form):
+    if form in LEAN_NAMES:
+        return LEAN_NAMES[form]
+    match = re.fullmatch(r"(.+?)\s*\(([^\s,()]+)\)", form)
+    if match and len(match[1].split()) >= 2:
+        return camel(match[1])
+    return camel(form)
+
+
 def module_file(name):
-    return Path(importlib.import_module(name).__file__).resolve()
+    """Source file of a package module in this repository (not of an installed copy)."""
+    base = ROOT / "src" / Path(*name.split("."))
+    return base / "__init__.py" if base.is_dir() else base.with_suffix(".py")
+
+
+def is_module(name):
+    base = ROOT / "src" / Path(*name.split("."))
+    return (base / "__init__.py").is_file() or base.with_suffix(".py").is_file()
 
 
 def relative(path):
     return path.relative_to(ROOT).as_posix()
 
 
+def skipped(name):
+    parts = name.split(".")
+    return any(part in SKIP for part in parts) or name in WRAPPERS
+
+
 def module_owners(workflows):
     owners = {}
-    for info in pkgutil.walk_packages(mixture_isotherms.__path__, PACKAGE + "."):
-        if any(part in info.name for part in SKIP) or info.name in WRAPPERS:
+    for info in pkgutil.walk_packages([str(ROOT / "src" / PACKAGE)], PACKAGE + "."):
+        if skipped(info.name):
             continue
         module = importlib.import_module(info.name)
         ids = getattr(module, "IDS", None)
@@ -137,6 +162,7 @@ def absolute_import(node, module_name, is_package):
 
 
 def package_imports(nodes, module_name, is_package):
+    """Package modules that these AST nodes import. A name is a module if its file exists in src/."""
     found = []
     for node in nodes:
         if isinstance(node, ast.ImportFrom):
@@ -145,12 +171,16 @@ def package_imports(nodes, module_name, is_package):
                 continue
             for alias in node.names:
                 candidate = f"{target}.{alias.name}"
-                try:
-                    importlib.import_module(candidate)
-                    found.append(candidate)
-                except ImportError:
-                    found.append(target)
-    return [name for name in dict.fromkeys(found) if name not in INFRASTRUCTURE and name != module_name]
+                found.append(candidate if is_module(candidate) else target)
+        elif isinstance(node, ast.Import):
+            found += [a.name for a in node.names if a.name.split(".")[0] == PACKAGE]
+    return [n for n in dict.fromkeys(found)
+            if n not in INFRASTRUCTURE and n != module_name and not skipped(n) and n != PACKAGE]
+
+
+def parse(name):
+    path = module_file(name)
+    return ast.parse(path.read_text(encoding="utf-8")), path.name == "__init__.py"
 
 
 def constant_set(node, names):
@@ -169,13 +199,11 @@ def constant_set(node, names):
 
 def branch_delegates(module_name, workflow):
     """Modules imported in the branch of a train function that handles this workflow."""
-    path = module_file(module_name)
-    tree = ast.parse(path.read_text(encoding="utf-8"))
+    tree, is_package = parse(module_name)
     names = {}
     for node in tree.body:
         if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
             names[node.targets[0].id] = constant_set(node.value, names)
-    is_package = path.name == "__init__.py"
     for function in (n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "train"):
         for node in ast.walk(function):
             if not isinstance(node, ast.If) or not isinstance(node.test, ast.Compare):
@@ -190,9 +218,14 @@ def branch_delegates(module_name, workflow):
     return []
 
 
+def all_imports(name):
+    tree, is_package = parse(name)
+    return package_imports(list(ast.walk(tree)), name, is_package)
+
+
 def describe_module(name):
     path = module_file(name)
-    tree = ast.parse(path.read_text(encoding="utf-8"))
+    tree, is_package = parse(name)
     doc = (ast.get_docstring(tree) or "").strip()
     functions = []
     for node in tree.body:
@@ -202,39 +235,74 @@ def describe_module(name):
                               "lines": [node.lineno, node.end_lineno],
                               "doc": text.split("\n\n")[0].replace("\n", " ") if text else ""})
     mentions = []
-    for text in [doc] + [f["doc"] for f in functions]:
+    texts = [doc] + [f["doc"] for f in functions]
+    for text in texts:
         for match in EQ_MENTION.finditer(text):
+            first = match.group(2).strip("()")
             rest = re.sub(r"[()]", "", match.group(3))
-            rest = re.sub(r"\s*(,|and|to|-|\u2013)\s*",
-                          lambda m: {",": ", ", "and": " and "}.get(m.group(1), "\u2013"), rest)
+            rest = re.sub(r"\s*(,|and|to|-|–)\s*",
+                          lambda m: {",": ", ", "and": " and "}.get(m.group(1), "–"), rest)
             plural = match.group(1).lower().startswith(("eqs", "equations")) or bool(rest.strip())
-            mentions.append(("Eqs. " if plural else "Eq. ") + match.group(2) + rest.rstrip())
-    is_package = path.name == "__init__.py"
+            mentions.append(("Eqs. " if plural else "Eq. ") + first + rest.rstrip())
+    dois = sorted({m.group(0) for text in texts for m in DOI.finditer(text)})
     return {"module": name, "file": relative(path), "documentation": doc, "functions": functions,
-            "source_equation_mentions": sorted(set(mentions)),
+            "source_equation_mentions": sorted(set(mentions)), "source_dois": dois,
             "imports": package_imports(tree.body, name, is_package)}
 
 
 def implementation_modules(workflow, owner):
-    delegates = branch_delegates(owner, workflow)
-    if delegates:
-        return [owner] + delegates
-    path = module_file(owner)
+    """The owner, then every package module that the code for this workflow can reach by imports.
+
+    In the owner, only the branch of its train function for this workflow counts, if it has one. From there the tool
+    follows all imports (top-level and inside functions) of each module it reaches. The list can hold modules that a
+    given input does not call; it does not miss a module that the code can call.
+    """
+    start = branch_delegates(owner, workflow)
+    if not start:
+        tree, is_package = parse(owner)
+        start = package_imports(list(ast.walk(tree)), owner, is_package)
+    seen, queue = [owner], list(start)
+    while queue:
+        name = queue.pop(0)
+        if name in seen:
+            continue
+        seen.append(name)
+        queue += [n for n in all_imports(name) if n not in seen]
+    return seen
+
+
+def test_functions(path):
+    """Each test function of a test file with the text of its body (strings and names, no comments)."""
     tree = ast.parse(path.read_text(encoding="utf-8"))
-    return [owner] + package_imports(tree.body, owner, path.name == "__init__.py")
+    out = {}
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith("test_"):
+            strings = [n.value for n in ast.walk(node) if isinstance(n, ast.Constant) and isinstance(n.value, str)]
+            decorators = [n.value for d in node.decorator_list for n in ast.walk(d)
+                          if isinstance(n, ast.Constant) and isinstance(n.value, (str, int))]
+            out[node.name] = " ".join(map(str, strings + decorators))
+    return out
 
 
-def tests_for(workflow_ids, module_names):
-    """Test files named after a module of the model, or that name one of its workflows."""
-    files = {f"test_{name.rsplit('.', 1)[1].lstrip('_')}.py" for name in module_names}
+def tests_for(rows, owner_modules):
+    """Test functions that name a workflow of the model (or its number after --workflow), and all tests of a file
+    named after a module that owns one of its workflows (test_<module>.py or test_<module>_*.py)."""
+    ids = [r["workflow"] for r in rows]
+    numbers = [r["row"] for r in rows]
+    stems = {name.rsplit(".", 1)[1].lstrip("_") for name in owner_modules}
     found = {}
     for path in sorted((ROOT / "tests").glob("test_*.py")):
         if path.name in ("test_formal_cards.py", "test_formal_statements.py"):
             continue
-        text = path.read_text(encoding="utf-8")
-        if path.name in files or any(re.search(rf"(?<![A-Za-z0-9_]){re.escape(w)}(?![A-Za-z0-9_])", text)
-                                     for w in workflow_ids):
-            found[path.name] = re.findall(r"^\s*def (test_\w+)", text, flags=re.M)
+        functions = test_functions(path)
+        if any(path.stem == f"test_{s}" or path.stem.startswith(f"test_{s}_") for s in stems):
+            hits = sorted(functions)
+        else:
+            hits = sorted(fn for fn, text in functions.items()
+                          if any(re.search(rf"(?<![A-Za-z0-9_]){re.escape(w)}(?![A-Za-z0-9_])", text) for w in ids)
+                          or any(re.search(rf"--workflow\s+{n}\b", text) for n in numbers))
+        if hits:
+            found[path.name] = hits
     return found
 
 
@@ -271,7 +339,7 @@ def build():
         modules = list(dict.fromkeys(m for names in per_workflow.values() for m in names))
         for name in modules:
             described.setdefault(name, describe_module(name))
-        tests = tests_for([r["workflow"] for r in rows], modules)
+        tests = tests_for(rows, sorted({owners[r["workflow"]] for r in rows}))
         named = tests_named_for(tests)
         card_id = slug(form)
         statement = statements.get(card_id, {})
@@ -289,7 +357,7 @@ def build():
             "id": card_id,
             "name": form,
             "family": rows[0]["model_family"],
-            "lean_module": f"MixIsoBench.{camel(rows[0]['model_family'])}.{camel(form)}",
+            "lean_module": f"MixIsoBench.{camel(rows[0]['model_family'])}.{lean_name(form)}",
             "first_source": {"authors": first["origin_authors"],
                              "year": int(first["origin_year"]) if first["origin_year"] else None,
                              "url": first["origin_url"], "role": first["origin_role"]},

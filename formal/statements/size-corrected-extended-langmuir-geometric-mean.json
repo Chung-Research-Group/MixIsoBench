@@ -20,6 +20,11 @@
       "symbol": "b_i",
       "meaning": "affinity (Langmuir constant) of gas i",
       "unit": "1/bar"
+    },
+    {
+      "symbol": "q_i^{P1}, q_i^{P2}",
+      "meaning": "loading of gas i in the filling orders P1 and P2 (card size-corrected-extended-langmuir)",
+      "unit": "mol/kg"
     }
   ],
   "hypotheses": [
@@ -77,13 +82,62 @@
           1.0,
           1.0
         ],
-        "observation": "J_12 = -0.1469 and J_21 = -0.1410 mol/kg."
+        "observation": "J_12 = -0.1469 and J_21 = -0.1410 mol/kg.",
+        "expected": {
+          "q": [
+            0.24203,
+            0.81409
+          ],
+          "J": [
+            [
+              0.16985,
+              -0.14694
+            ],
+            [
+              -0.14102,
+              0.52337
+            ]
+          ]
+        }
       }
     },
     {
       "id": "thermodynamic_stability",
-      "status": "supported_numerically",
-      "note": "No negative eigenvalue of the symmetric part of J in the random states of tests/test_formal_statements.py."
+      "status": "fails",
+      "counterexample": {
+        "workflow": "dsEL_geometric",
+        "parameters": [
+          [
+            2.0,
+            10.0
+          ],
+          [
+            10.0,
+            1.0
+          ]
+        ],
+        "fugacities_bar": [
+          100.0,
+          1.0
+        ],
+        "observation": "The symmetric part of J has the eigenvalue -0.011 at q = (1.759, 0.558) mol/kg.",
+        "expected": {
+          "q": [
+            1.75922,
+            0.55786
+          ],
+          "J": [
+            [
+              0.06343,
+              -0.24475
+            ],
+            [
+              -0.31482,
+              1.03811
+            ]
+          ]
+        }
+      }
     }
   ]
 }

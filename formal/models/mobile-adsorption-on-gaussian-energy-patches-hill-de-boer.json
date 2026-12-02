@@ -188,32 +188,29 @@
         "Eqs. 1–5 and 9",
         "Eqs. 6–9"
       ],
+      "source_dois": [
+        "10.1016/0009-2509"
+      ],
       "imports": []
     }
   ],
   "tests": {
     "test_nakahara.py": [
-      "test_patch_counts_and_pairs_of_figures_3_and_4",
+      "test_bad_input",
+      "test_component_order",
+      "test_fit_recovers_generated_parameters",
       "test_hill_de_boer_equation_2",
-      "test_table_1_reproduces_the_lines_of_figure_2",
+      "test_identical_gases_share_the_pure_loading_at_the_total_fugacity",
+      "test_patch_counts_and_pairs_of_figures_3_and_4",
       "test_patch_mixture_satisfies_equation_6_as_printed",
       "test_pure_limits_henry_limit_and_continuity",
-      "test_identical_gases_share_the_pure_loading_at_the_total_fugacity",
-      "test_component_order",
       "test_reciprocal_loadings_with_one_surface_area",
-      "test_unstable_state_gives_no_result",
-      "test_fit_recovers_generated_parameters",
+      "test_table_1_reproduces_the_lines_of_figure_2",
       "test_train_uses_the_pure_fits_and_the_capacity_ratio",
-      "test_bad_input"
+      "test_unstable_state_gives_no_result"
     ],
     "test_registry.py": [
-      "test_families",
-      "test_readme_index_has_the_order_of_the_families",
-      "test_families_are_in_order_of_the_first_model",
-      "test_each_workflow_has_one_value_for_each_attribute",
-      "test_attributes_cross_the_families",
-      "test_catalogue_output_and_control",
-      "test_the_two_indexes_are_current"
+      "test_attributes_cross_the_families"
     ]
   },
   "formal": {
@@ -239,15 +236,13 @@
         "statement": "If the labels of the two gases and their parameters are exchanged, the predicted loadings are exchanged.",
         "status": "unchecked",
         "tests_named_for_property": [
-          "tests/test_nakahara.py::test_component_order",
-          "tests/test_registry.py::test_families_are_in_order_of_the_first_model",
-          "tests/test_registry.py::test_readme_index_has_the_order_of_the_families"
+          "tests/test_nakahara.py::test_component_order"
         ]
       },
       {
         "id": "identical_gases_limit",
         "lean_name": "identical_gases",
-        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity, and the loading of each gas is its gas-phase mole fraction times the total loading.",
+        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity F = f_1 + f_2, and q_i F = f_i (q_1 + q_2).",
         "status": "unchecked",
         "tests_named_for_property": [
           "tests/test_nakahara.py::test_identical_gases_share_the_pure_loading_at_the_total_fugacity"
@@ -263,7 +258,7 @@
       {
         "id": "gibbs_symmetry",
         "lean_name": "gibbs_symmetry",
-        "statement": "The response matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "statement": "At f_1, f_2 > 0, the response matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
         "status": "unchecked",
         "tests_named_for_property": [
           "tests/test_nakahara.py::test_reciprocal_loadings_with_one_surface_area"
@@ -272,7 +267,7 @@
       {
         "id": "thermodynamic_stability",
         "lean_name": "response_psd",
-        "statement": "The symmetric part of the response matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "statement": "At f_1, f_2 > 0, the symmetric part of the response matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
         "status": "unchecked",
         "tests_named_for_property": []
       }

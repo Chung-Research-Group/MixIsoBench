@@ -27,19 +27,19 @@ formal/
 | `lean_module` | Proposed Lean module name, `MixIsoBench.<Family>.<Model>`. |
 | `first_source`, `sources` | First paper of the model and all source URLs of its workflows. |
 | `ingredients` | Non-ideal mixing, surface heterogeneity and size effect over the workflows. |
-| `workflows` | Each workflow: pure input, fit rule, site assignment, inputs, the modules that compute it and its fit constraints. |
-| `implementation` | Each module: file, docstring, functions and classes with line numbers, and the equation numbers of the sources that the docstrings name. |
-| `tests` | Test files that name a workflow of the model, or that have the name of one of its modules. |
+| `workflows` | Each workflow: pure input, fit rule, site assignment, inputs, the modules that its code can reach and its fit constraints. |
+| `implementation` | Each module: file, docstring, functions and classes with line numbers, and the equation numbers and DOIs of the sources that the docstrings name. |
+| `tests` | Test functions that name a workflow of the model, and all tests of a file named after a module that owns one of its workflows. |
 | `formal` | The statement: symbols, hypotheses, equations, domain, notes and the six properties. |
 
-The tool finds the modules of a workflow from the `IDS` set of each module. If the `train` function of the module sends the workflow to another module, the tool follows that branch. Otherwise the card lists the package modules that the module imports.
+The tool finds the module that owns a workflow from the `IDS` set of each module. If the `train` function of that module sends the workflow to another module, the tool starts from that branch. From there it follows all package imports, also the imports inside functions. The list can hold modules that a given input does not call, but it does not miss a module that the code can call.
 
 ## Conventions
 
 - The two gases have the indices 1 and 2.
 - `f_i` is the partial fugacity of gas i in bar. `q_i` is the absolute loading of gas i in mol/kg.
 - All quantities are at one temperature. The temperature is not a variable.
-- `J_ij = d q_i / d ln f_j` is the response matrix.
+- `J_ij = d q_i / d ln f_j` is the response matrix. `J` and the properties `gibbs_symmetry` and `thermodynamic_stability` apply at `f_1, f_2 > 0`.
 - `Phi(ln f_1, ln f_2)` is a potential with `q_i = d Phi / d ln f_i`. If `Phi` exists, `J` is its Hessian.
 - Equations are in LaTeX. Derivations and conditions are in plain text.
 
@@ -72,7 +72,7 @@ Each card has six properties. Each property has a status.
 | `supported_numerically` | The numerical check passes. No derivation is given. | `note` |
 | `unchecked` | No claim. | none |
 
-A counterexample gives the workflow, the parameters in the order of the code, the fugacities in bar and the observation. `tests_named_for_property` lists the tests whose names contain a word of the property. Read these tests before you use them as evidence.
+A counterexample gives the workflow, the parameters in the order of the code, the fugacities in bar and the observation. Its `expected` field gives the loadings `q` and the response matrix `J` that the test checks. `tests_named_for_property` lists the tests whose names contain a word of the property. Read these tests before you use them as evidence.
 
 ## Status of the statements
 
@@ -82,14 +82,15 @@ The table gives the numbers for this version of the registry.
 | --- | --- |
 | Cards | 64 (114 workflows) |
 | Cards with a drafted statement | 13 (50 workflows) |
+| Workflows that the statement test evaluates | 19 |
 | Cards without a statement | 51 |
 
-The drafted statements are the explicit site models and IAST: extended Langmuir, LRC, competitive Toth, extended BET, dual-site Langmuir, dual-site BET, multisite Langmuir, the size-corrected forms, the LeVan and Vermeulen approximation, SEI, SIAST and IAST. The IAST statement covers all pure isotherms. The test checks it with Sips pure isotherms only.
+The drafted statements are the explicit site models and IAST: extended Langmuir, LRC, competitive Toth, extended BET, dual-site Langmuir, dual-site BET, multisite Langmuir, the size-corrected forms, the LeVan and Vermeulen approximation, SEI, SIAST and IAST. The IAST statement covers the pure isotherms that satisfy its hypotheses H3 and H4. The test checks it with Sips pure isotherms only.
 
 The numerical checks found these results:
 
-- The geometric mean of the size-corrected forms does not satisfy the Gibbs symmetry.
-- The LeVan and Vermeulen approximation can give negative loadings and a response matrix with a negative eigenvalue.
+- The geometric mean of the size-corrected forms does not satisfy the Gibbs symmetry, and its response matrix can have a negative eigenvalue.
+- The LeVan and Vermeulen approximation can give negative loadings, and a response matrix with a negative eigenvalue at positive loadings.
 - The LRC equation does not reduce to the pure isotherm for identical gases unless the exponent is 1.
 - The dual-site Langmuir equation with the crossed pairing does not reduce to the pure isotherm for identical gases.
 
@@ -97,23 +98,31 @@ The numerical checks found these results:
 
 1. Read the card in `models/<id>.json`. Read the code at the line numbers and the source papers.
 2. Write `statements/<id>.json`. Use the fields of an existing statement. Give a status for each of the six properties.
-3. Add a case for the card to `CASES` in `tests/test_formal_statements.py`. Write the mixture equation again from the statement. Do not call the code of the model.
-4. Run `python tools/build_formal_cards.py`.
-5. Run `pytest tests/test_formal_cards.py tests/test_formal_statements.py`.
+3. Add a case for the card to `CASES` in `tests/test_formal_statements.py`. Write the mixture equation again from the statement. Do not call the code of the model in the reference equation.
+4. If `core/_cohort_equations.py` does not compute the model, give the case a function `predict(workflow, parameters, fugacities)`. This function calls the code of the model with the parameters of the test.
+5. Run `python tools/build_formal_cards.py`.
+6. Run `pytest tests/test_formal_cards.py tests/test_formal_statements.py`.
 
 If a property claim fails the test, correct the claim. Do not change the test to make it pass.
+
+Run the tool again after you change `workflows.csv`, a model module, a statement file or a test file. A card lists the test functions that name its workflows, so a new test can change a card.
 
 ## Proposed Lean layout
 
 ```text
+lakefile.toml                    Lake project, with Mathlib as a dependency
+lean-toolchain                   Lean version of the Mathlib release
+MixIsoBench.lean                 imports all modules
 MixIsoBench/
-├── Basic.lean                  binary state, loading map, response matrix, the six properties as Prop
+├── Basic.lean                   binary state, loading map, response matrix, the six properties as Prop
 └── <Family>/<Model>.lean        one file for each card, named by lean_module
 ```
 
-- Use `Real.log`, `Real.rpow` and `deriv` from Mathlib for the equations.
-- State `gibbs_symmetry` with a potential `Phi` and `q_i = d Phi / d ln f_i`. Then the symmetry follows from the symmetry of second derivatives.
-- State `response_psd` as convexity of `Phi` in `(ln f_1, ln f_2)` where a potential exists.
+- Write the equations with `Real.log` and `Real.rpow`. Use `Real.rpow` only with a positive base, or state the case of a zero base.
+- `deriv` is for functions of one variable. For the partial derivatives in `(ln f_1, ln f_2)`, use `fderiv` or `lineDeriv`.
+- State `gibbs_symmetry` with a potential `Phi` and `q_i = d Phi / d ln f_i`. The symmetry then follows from the symmetry of second derivatives (`second_derivative_symmetric`, or `ContDiffAt.isSymmSndFDerivAt` for a `C^2` potential).
+- State `response_psd` as `ConvexOn ℝ s Phi` where a potential exists. Mathlib gives the second-derivative test for one variable (`convexOn_of_deriv2_nonneg`), so a proof in two variables goes through the restriction to lines.
+- Where no potential exists, state `response_psd` for the symmetric part: `∀ v, 0 ≤ v ⬝ᵥ (J *ᵥ v)`. `Matrix.PosSemidef` also requires a Hermitian matrix.
 - Give each theorem the `lean_name` of the property. Put a `holds_if` condition into the hypotheses of the theorem.
 - A `fails` claim needs a counterexample in Lean. You can use the parameters and the state of the card.
 

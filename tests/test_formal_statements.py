@@ -20,14 +20,18 @@ ROOT = Path(__file__).resolve().parents[1]
 STATEMENTS = {p.stem: json.loads(p.read_text(encoding="utf-8"))
               for p in sorted((ROOT / "formal" / "statements").glob("*.json"))}
 WIDE = np.array([[1e-9, 1e9], [1e-9, 1e9]])  # no extrapolation flag matters here
-STATES = 40
+STATES = 600     # random states per workflow and claim; the ranges below reach b f = 1e3 and a capacity ratio of 20
 
 
-def code(workflow, p, f):
+def code(workflow, p, f, case=None):
+    """Loadings from the code under test. A case can give its own predict(workflow, parameters, fugacities)
+    for a model that core/_cohort_equations.py does not compute."""
+    if case and "predict" in case:
+        return np.asarray(case["predict"](workflow, p, np.asarray(f, float)), float)
     return evaluate(workflow, np.asarray(p, float), np.asarray(f, float), WIDE)[0]
 
 
-def response(workflow, p, f, h=1e-6):
+def response(workflow, p, f, case=None, h=1e-5):
     """J_ij = d q_i / d ln f_j by central differences."""
     f = np.asarray(f, float)
     m = np.zeros((2, 2))
@@ -35,7 +39,7 @@ def response(workflow, p, f, h=1e-6):
         up, dn = f.copy(), f.copy()
         up[j] *= np.exp(h)
         dn[j] *= np.exp(-h)
-        m[:, j] = (code(workflow, p, up) - code(workflow, p, dn)) / (2 * h)
+        m[:, j] = (code(workflow, p, up, case) - code(workflow, p, dn, case)) / (2 * h)
     return m
 
 
@@ -172,8 +176,8 @@ def gen_rows(columns):
     return make
 
 
-Q = lambda r: r.uniform(0.5, 5.)        # noqa: E731
-Bf = lambda r: logu(r, 0.05, 5.)        # noqa: E731
+Q = lambda r: r.uniform(0.25, 5.)       # noqa: E731
+Bf = lambda r: logu(r, 0.05, 50.)       # noqa: E731
 
 
 def common_q(make, column=0):
@@ -206,20 +210,14 @@ def toth_rows(rng):
 
 
 def bet_rows(rng, ordered=False):
-    l = rng.uniform(0.005, 0.08, 2)
+    l = rng.uniform(0.001, 0.02, 2)      # l_1 f_1 + l_2 f_2 <= 0.8 for f <= 20 bar
     b = l + logu(rng, 0.05, 5., 2) if ordered else logu(rng, 0.002, 5., 2)
     return np.c_[rng.uniform(0.5, 5., 2), b, l]
 
 
-def bet_common_ordered(rng):
-    p = bet_rows(rng, ordered=True)
-    p[1, 0] = p[0, 0]
-    return p
-
-
 def dsl_rows(rng):
-    return np.c_[rng.uniform(0.5, 5., 2), logu(rng, 0.5, 20., 2),
-                 rng.uniform(0.5, 5., 2), logu(rng, 0.01, 0.5, 2)]
+    return np.c_[rng.uniform(0.25, 5., 2), logu(rng, 0.5, 50., 2),
+                 rng.uniform(0.25, 5., 2), logu(rng, 0.01, 0.5, 2)]
 
 
 def dsl_common(rng):
@@ -246,7 +244,7 @@ def multisite_identical(rng):
 
 
 def fug(rng):
-    return rng.uniform(0.01, 5., 2)
+    return logu(rng, 1e-3, 20., 2)
 
 
 def row_pure(fn):
@@ -288,7 +286,7 @@ CASES = {
         workflows=["BET_free"], general=bet_rows,
         mixture=lambda w, p, f: bet_mix(p[:, 0], p[:, 1], p[:, 2], f), pure=row_pure(bet),
         identical=identical(bet_rows),
-        conditioned={"gibbs_symmetry": common_q(bet_rows), "thermodynamic_stability": bet_common_ordered}),
+        conditioned={"gibbs_symmetry": common_q(bet_rows), "thermodynamic_stability": common_q(bet_rows)}),
     "extended-dual-site-langmuir-edsl": dict(
         workflows=["DSL_common_aligned", "DSL_common_crossed"], general=dsl_rows,
         mixture=lambda w, p, f: dsl_mix(p, f, crossed=w.endswith("crossed")), pure=dsl_pure,
@@ -300,7 +298,7 @@ CASES = {
         mixture=lambda w, p, f: dbet_mix(p, f, crossed=w.endswith("crossed")), pure=dbet_pure,
         identical=identical(dbet_rows), conditioned_workflows=["DBET_free_aligned"],
         conditioned={"gibbs_symmetry": lambda r: dbet_rows(r, common=True),
-                     "thermodynamic_stability": lambda r: dbet_rows(r, common=True, ordered=True),
+                     "thermodynamic_stability": lambda r: dbet_rows(r, common=True),
                      "identical_gases_limit": identical(dbet_rows)}),
     "multisite-langmuir": dict(
         workflows=["multisite_Langmuir"], general=multisite_params,
@@ -340,7 +338,7 @@ def absent_ok(case, w, p, f):
     for i in range(2):
         g = np.zeros(2)
         g[i] = f[i]
-        q = code(w, p, g)
+        q = code(w, p, g, case)
         if abs(q[1 - i]) > 1e-12 or not np.isclose(q[i], case["pure"](p, i, f[i]), rtol=1e-8, atol=1e-12):
             return False
     return True
@@ -348,28 +346,28 @@ def absent_ok(case, w, p, f):
 
 def order_ok(case, w, p, f):
     swap = case.get("swap", swap_rows)
-    return np.allclose(code(w, swap(p), np.asarray(f)[::-1]), code(w, p, f)[::-1], rtol=1e-9, atol=1e-12)
+    return np.allclose(code(w, swap(p), np.asarray(f)[::-1], case), code(w, p, f, case)[::-1], rtol=1e-9, atol=1e-12)
 
 
 def identical_ok(case, w, p, f):
-    q = code(w, p, f)
+    q = code(w, p, f, case)
     total = f.sum()
     return (np.isclose(q.sum(), case["pure"](p, 0, total), rtol=1e-7, atol=1e-12)
             and np.allclose(q / q.sum(), f / total, rtol=1e-7, atol=1e-12))
 
 
 def nonneg_ok(case, w, p, f):
-    return bool(np.all(code(w, p, f) >= -1e-12))
+    return bool(np.all(code(w, p, f, case) >= -1e-12))
 
 
 def gibbs_ok(case, w, p, f):
-    m = response(w, p, f)
-    return abs(m[0, 1] - m[1, 0]) <= 1e-6 * np.abs(m).max()
+    m = response(w, p, f, case)
+    return abs(m[0, 1] - m[1, 0]) <= 1e-6 * np.abs(m).max() + 1e-10
 
 
 def stable_ok(case, w, p, f):
-    m = response(w, p, f)
-    return np.linalg.eigvalsh((m + m.T) / 2).min() >= -1e-6 * np.abs(m).max()
+    m = response(w, p, f, case)
+    return np.linalg.eigvalsh((m + m.T) / 2).min() >= -1e-6 * np.abs(m).max() - 1e-10
 
 
 CHECKS = {"absent_component_limit": absent_ok, "component_order_invariance": order_ok,
@@ -382,16 +380,26 @@ def test_every_statement_has_a_numerical_check():
     assert set(STATEMENTS) == set(CASES)
 
 
+def with_ties(case, rng):
+    """General states, then states with equal capacities (tie rule), then states with b f below 1e-4."""
+    for k in range(STATES + 40):
+        p, f = case["general"](rng), fug(rng)
+        if k >= STATES and p.ndim == 2:
+            p[1, 0] = p[0, 0]
+            if k >= STATES + 20:
+                f = logu(rng, 1e-9, 1e-6, 2)
+        yield p, f
+
+
 @pytest.mark.parametrize("card", sorted(CASES))
 def test_statement_equations_match_the_code(card):
     case = CASES[card]
     rng = np.random.default_rng(20261202)
     for workflow in case["workflows"]:
-        for _ in range(STATES):
-            p, f = case["general"](rng), fug(rng)
-            q = code(workflow, p, f)
+        for p, f in with_ties(case, rng):
+            q = code(workflow, p, f, case)
             if "mixture" in case:
-                np.testing.assert_allclose(q, case["mixture"](workflow, p, f), rtol=1e-9, atol=1e-12)
+                np.testing.assert_allclose(q, case["mixture"](workflow, p, f), rtol=1e-8, atol=1e-14)
             else:
                 assert np.max(np.abs(case["residual"](p, f, q))) < 1e-9
 
@@ -408,6 +416,11 @@ def test_property_claims(card, prop):
         assert example["workflow"] in {w["id"] for w in json.loads(
             (ROOT / "formal" / "models" / f"{card}.json").read_text(encoding="utf-8"))["workflows"]}
         assert not check(case, example["workflow"], p, f)
+        expected = example.get("expected", {})
+        if "q" in expected:
+            np.testing.assert_allclose(code(example["workflow"], p, f, case), expected["q"], rtol=1e-3, atol=1e-5)
+        if "J" in expected:
+            np.testing.assert_allclose(response(example["workflow"], p, f, case), expected["J"], rtol=1e-3, atol=1e-5)
     if status in ("unchecked", "fails"):
         assert status == "unchecked" or example
         return

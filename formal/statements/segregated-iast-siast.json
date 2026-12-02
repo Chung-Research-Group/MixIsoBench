@@ -30,6 +30,11 @@
       "symbol": "b_{ik}",
       "meaning": "affinity of gas i on site type k",
       "unit": "1/bar"
+    },
+    {
+      "symbol": "q_i^{IAST}(f_1, f_2; Langmuir(q_{s,1k}, b_{1k}), Langmuir(q_{s,2k}, b_{2k}))",
+      "meaning": "loading of gas i from IAST (card ideal-adsorbed-solution-theory-iast) with the Langmuir terms of site type k as pure isotherms",
+      "unit": "mol/kg"
     }
   ],
   "hypotheses": [
@@ -55,10 +60,10 @@
   ],
   "workflow_constraints": {
     "SIAST_DSL_aligned": [
-      "site A holds the higher-affinity term of each gas"
+      "site A takes the first term of each gas; the terms of each dual-site Langmuir pure fit are sorted by decreasing affinity"
     ],
     "SIAST_DSL_crossed": [
-      "site A holds the higher-affinity term of gas 1 and the lower-affinity term of gas 2"
+      "site A takes the first term of gas 1 and the second term of gas 2; the terms of each pure fit are sorted by decreasing affinity"
     ]
   },
   "properties": [
@@ -70,12 +75,12 @@
     {
       "id": "component_order_invariance",
       "status": "holds",
-      "derivation": "The mixture equation is unchanged when the indices 1 and 2 are exchanged together with the parameters."
+      "derivation": "IAST is symmetric in the labels. For the crossed pairing, exchanging the gases also exchanges the site labels A and B, which leaves the sum unchanged."
     },
     {
       "id": "nonnegative_loadings",
       "status": "holds",
-      "derivation": "Each term is a product or quotient of nonnegative quantities in the domain."
+      "derivation": "Each site term is an IAST loading with Langmuir pure isotherms, which is nonnegative (card ideal-adsorbed-solution-theory-iast)."
     },
     {
       "id": "identical_gases_limit",
@@ -90,8 +95,8 @@
     },
     {
       "id": "thermodynamic_stability",
-      "status": "supported_numerically",
-      "note": "No negative eigenvalue in the random states of tests/test_formal_statements.py; no proof is given here."
+      "status": "holds",
+      "derivation": "The potential is a sum over site types of IAST spreading pressures, each convex in (ln f_1, ln f_2) (card ideal-adsorbed-solution-theory-iast)."
     }
   ]
 }

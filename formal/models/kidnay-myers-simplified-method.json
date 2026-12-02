@@ -84,6 +84,10 @@
       "source_equation_mentions": [
         "Eqs. 3–9"
       ],
+      "source_dois": [
+        "10.1002/aic.690120525",
+        "10.1002/aic.690140225"
+      ],
       "imports": [
         "mixture_isotherms.core.models"
       ]
@@ -194,49 +198,20 @@
         }
       ],
       "source_equation_mentions": [],
+      "source_dois": [],
       "imports": []
     }
   ],
   "tests": {
     "test_kidnay_myers.py": [
-      "test_solution_satisfies_the_printed_equations_3_to_9",
-      "test_equal_to_iast_for_isotherms_that_coincide_after_a_shift_of_log_pressure",
+      "test_closed_form_of_the_inverse_isotherm",
       "test_different_from_iast_and_not_reciprocal_for_other_isotherms",
+      "test_equal_to_iast_for_isotherms_that_coincide_after_a_shift_of_log_pressure",
       "test_gas_with_a_capacity_below_the_total_loading_has_no_loading",
       "test_limits",
-      "test_closed_form_of_the_inverse_isotherm",
-      "test_training_recovers_parameters",
-      "test_rejects_bad_input"
-    ],
-    "test_models.py": [
-      "test_deterministic_pure_fits",
-      "test_curve_integrals_against_direct_quadrature",
-      "test_replicates_and_invalid_measurements",
-      "test_iast_common_saturation_reduces_to_extended_langmuir",
-      "test_binary_reference_fugacities_not_partial_pressures_control_flag",
-      "test_identical_adsorbates_and_finite_tabulation",
-      "test_edsl_uses_component_specific_capacities_and_pairs",
-      "test_toth_iast_same_species_and_zero_fugacity_limit"
-    ],
-    "test_web.py": [
-      "test_benchmark_tables_equal_the_cli_files",
-      "test_info_and_catalog",
-      "test_wilkins_surfaces_retain_decision_and_unresolved_pairings",
-      "test_surfaces_and_pure_limits",
-      "test_screen_and_consensus",
-      "test_pure_fit_limit_is_off_by_default",
-      "test_calibrated_consensus",
-      "test_consensus_selectivity",
-      "test_tabulated_pure_inputs_do_not_set_the_pure_fit_limit",
-      "test_manual_choice_and_limit_change_the_admitted_set",
-      "test_exports",
-      "test_unstable_or_failing_workflow_is_excluded",
-      "test_defect_in_one_workflow_does_not_stop_the_others",
-      "test_several_temperatures",
-      "test_input_errors",
-      "test_json_bridge",
-      "test_time_sliced_bridge_equals_one_call",
-      "test_one_workflow_of_each_form_runs_through_the_bridge"
+      "test_rejects_bad_input",
+      "test_solution_satisfies_the_printed_equations_3_to_9",
+      "test_training_recovers_parameters"
     ]
   },
   "formal": {
@@ -252,9 +227,7 @@
         "lean_name": "absent_component_limit",
         "statement": "If the partial fugacity of gas j is zero, the loading of gas j is zero and the loading of gas i is its pure-component isotherm at the partial fugacity of gas i.",
         "status": "unchecked",
-        "tests_named_for_property": [
-          "tests/test_web.py::test_surfaces_and_pure_limits"
-        ]
+        "tests_named_for_property": []
       },
       {
         "id": "component_order_invariance",
@@ -266,11 +239,9 @@
       {
         "id": "identical_gases_limit",
         "lean_name": "identical_gases",
-        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity, and the loading of each gas is its gas-phase mole fraction times the total loading.",
+        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity F = f_1 + f_2, and q_i F = f_i (q_1 + q_2).",
         "status": "unchecked",
-        "tests_named_for_property": [
-          "tests/test_models.py::test_identical_adsorbates_and_finite_tabulation"
-        ]
+        "tests_named_for_property": []
       },
       {
         "id": "nonnegative_loadings",
@@ -282,7 +253,7 @@
       {
         "id": "gibbs_symmetry",
         "lean_name": "gibbs_symmetry",
-        "statement": "The response matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "statement": "At f_1, f_2 > 0, the response matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
         "status": "unchecked",
         "tests_named_for_property": [
           "tests/test_kidnay_myers.py::test_different_from_iast_and_not_reciprocal_for_other_isotherms"
@@ -291,7 +262,7 @@
       {
         "id": "thermodynamic_stability",
         "lean_name": "response_psd",
-        "statement": "The symmetric part of the response matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "statement": "At f_1, f_2 > 0, the symmetric part of the response matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
         "status": "unchecked",
         "tests_named_for_property": []
       }

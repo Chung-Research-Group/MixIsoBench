@@ -44,13 +44,13 @@
   ],
   "hypotheses": [
     "H1: Molecules in the first layer adsorb with affinity b_i; molecules in the higher layers adsorb with affinity l_i.",
-    "H2: For one gas the equation is the BET isotherm with x = l f and BET constant c = b/l.",
+    "H2: For one gas with l_i > 0 the equation is the BET isotherm with x = l_i f and BET constant c_i = b_i / l_i.",
     "All quantities are at one temperature T; T does not appear as a variable."
   ],
   "equations": [
     {
       "id": "pure",
-      "latex": "q_i^0(f) = q_{s,i}\\left[\\frac{l_i f}{1 - l_i f} + \\frac{(b_i - l_i) f}{1 + (b_i - l_i) f}\\right] = \\frac{q_{s,i} c_i x}{(1 - x)(1 + (c_i - 1) x)},\\ x = l_i f,\\ c_i = b_i / l_i"
+      "latex": "q_i^0(f) = q_{s,i}\\left[\\frac{l_i f}{1 - l_i f} + \\frac{(b_i - l_i) f}{1 + (b_i - l_i) f}\\right];\\ \\text{for } l_i > 0:\\ q_i^0 = \\frac{q_{s,i} c_i x}{(1 - x)(1 + (c_i - 1) x)},\\ x = l_i f,\\ c_i = b_i / l_i"
     },
     {
       "id": "mixture",
@@ -60,12 +60,12 @@
   "domain": [
     "f_i >= 0",
     "q_{s,i} > 0",
-    "b_i > 0",
+    "b_i >= 0",
     "l_i >= 0",
     "L < 1 (the multilayer pole)"
   ],
   "notes": [
-    "L < 1 and b_i > 0 give 1 + M > 1 - L > 0, so the second denominator is positive in the domain."
+    "L < 1 and b_i >= 0 give 1 + M >= 1 - L > 0, so the second denominator is positive in the domain."
   ],
   "workflow_constraints": {
     "BET_common": [
@@ -86,12 +86,12 @@
     {
       "id": "nonnegative_loadings",
       "status": "holds",
-      "derivation": "If b_i >= l_i both terms are nonnegative. If b_i < l_i, then 1 + M > 1 - L > 0 and (b_i - l_i) f_i / (1 + M) > -l_i f_i / (1 + M) > -l_i f_i / (1 - L), so q_i > 0."
+      "derivation": "Since 1 + M >= 1 - L > 0, l_i f_i / (1 - L) >= l_i f_i / (1 + M), so q_i >= q_{s,i} b_i f_i / (1 + M) >= 0."
     },
     {
       "id": "identical_gases_limit",
       "status": "holds",
-      "derivation": "With equal parameters, L = l F and M = (b - l) F with F = f_1 + f_2, so q_1 + q_2 = q^0(F) and q_i is proportional to f_i."
+      "derivation": "With equal parameters, L = l F and M = (b - l) F with F = f_1 + f_2, so q_1 + q_2 = q^0(F) and q_i (f_1 + f_2) = f_i (q_1 + q_2)."
     },
     {
       "id": "gibbs_symmetry",
@@ -102,8 +102,8 @@
     {
       "id": "thermodynamic_stability",
       "status": "holds_if",
-      "condition": "q_{s,1} = q_{s,2} and b_i >= l_i",
-      "derivation": "-ln(1 - L) = ln sum_{k>=0} L^k is the logarithm of a sum of exponentials of affine functions of (ln f_1, ln f_2), so it is convex. For b_i >= l_i, ln(1 + M) is a log-sum-exp of affine functions of (ln f_1, ln f_2), so it is convex. J is the Hessian of their sum."
+      "condition": "q_{s,1} = q_{s,2}",
+      "derivation": "J is the Hessian H of Phi = q_s [-ln(1 - L) + ln(1 + M)] in x_i = ln f_i. Let s = 1/(1 - L), r = 1/(1 + M), m_i = b_i - l_i and B = b_1 f_1 + b_2 f_2. The diagonal entries are H_ii = q_s [l_i f_i s (1 + l_i f_i s) + m_i f_i r (1 - m_i f_i r)]. They are >= 0: if m_i >= 0, then m_i f_i r < 1; if m_i < 0, then |m_i| f_i r <= l_i f_i s. The determinant is det H = q_s^2 f_1 f_2 r^2 [(b_1 + l_1 s B)(b_2 + l_2 s B)(L s + r) - f_1 f_2 s^2 (l_1 b_2 - l_2 b_1)^2]. The bracket is at least s^2 L B (b_1 l_2 + b_2 l_1) - f_1 f_2 s^2 (l_1 b_2 - l_2 b_1)^2 >= 0, because L B >= f_1 f_2 (l_1 b_2 + l_2 b_1). The condition b_i >= l_i is not needed."
     }
   ]
 }

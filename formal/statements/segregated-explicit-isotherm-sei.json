@@ -30,6 +30,11 @@
       "symbol": "b_{ik}",
       "meaning": "affinity of gas i on site type k",
       "unit": "1/bar"
+    },
+    {
+      "symbol": "q_i^{P1}(f_1, f_2; q_{s,1k}, b_{1k}, q_{s,2k}, b_{2k})",
+      "meaning": "loading of gas i in the P1 order of the size-corrected extended Langmuir equation (card size-corrected-extended-langmuir) with the parameters of site type k",
+      "unit": "mol/kg"
     }
   ],
   "hypotheses": [
@@ -55,10 +60,10 @@
   ],
   "workflow_constraints": {
     "SEI_DSL_aligned": [
-      "site A holds the higher-affinity term of each gas"
+      "site A takes the first term of each gas; the terms of each dual-site Langmuir pure fit are sorted by decreasing affinity"
     ],
     "SEI_DSL_crossed": [
-      "site A holds the higher-affinity term of gas 1 and the lower-affinity term of gas 2"
+      "site A takes the first term of gas 1 and the second term of gas 2; the terms of each pure fit are sorted by decreasing affinity"
     ]
   },
   "properties": [
@@ -70,7 +75,7 @@
     {
       "id": "component_order_invariance",
       "status": "holds",
-      "derivation": "The mixture equation is unchanged when the indices 1 and 2 are exchanged together with the parameters."
+      "derivation": "Each site term is symmetric in the labels. For the crossed pairing, exchanging the gases also exchanges the site labels A and B, which leaves the sum unchanged."
     },
     {
       "id": "nonnegative_loadings",

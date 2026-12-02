@@ -3,7 +3,7 @@
   "id": "independent-co-adsorption-with-volume-exclusion-dubinin",
   "name": "Independent co-adsorption with volume exclusion (Dubinin)",
   "family": "Langmuir-type forms",
-  "lean_module": "MixIsoBench.LangmuirTypeForms.IndependentCoAdsorptionWithVolumeExclusionDubinin",
+  "lean_module": "MixIsoBench.LangmuirTypeForms.IndependentCoAdsorptionWithVolumeExclusion",
   "first_source": {
     "authors": "Stoeckli, Wintgens, Lavanchy & Stöckli",
     "year": 1997,
@@ -43,7 +43,9 @@
       "modules": [
         "mixture_isotherms.adsorbed_solution.dubinin_mixture",
         "mixture_isotherms.core._cohort_fit",
-        "mixture_isotherms.core._solution"
+        "mixture_isotherms.core._solution",
+        "mixture_isotherms.core._cohort_equations",
+        "mixture_isotherms.core.models"
       ],
       "constraints": []
     }
@@ -113,6 +115,9 @@
         "Eqs. 3, 11 and 12",
         "Eqs. 35, 38, 40–44",
         "Eqs. 50 and 51"
+      ],
+      "source_dois": [
+        "10.1177/026361749701500904"
       ],
       "imports": [
         "mixture_isotherms.core._cohort_fit",
@@ -207,6 +212,7 @@
         }
       ],
       "source_equation_mentions": [],
+      "source_dois": [],
       "imports": [
         "mixture_isotherms.core._cohort_equations",
         "mixture_isotherms.core.models"
@@ -266,6 +272,200 @@
       "source_equation_mentions": [
         "Eq. 23"
       ],
+      "source_dois": [],
+      "imports": []
+    },
+    {
+      "module": "mixture_isotherms.core._cohort_equations",
+      "file": "src/mixture_isotherms/core/_cohort_equations.py",
+      "documentation": "Binary occupancy models. Inputs are component fugacities in bar and loadings in mol/kg.",
+      "functions": [
+        {
+          "name": "bet",
+          "kind": "function",
+          "lines": [
+            10,
+            16
+          ],
+          "doc": "Explicit first-layer and higher-layer model for one site type."
+        },
+        {
+          "name": "sized_langmuir",
+          "kind": "function",
+          "lines": [
+            19,
+            32
+          ],
+          "doc": "Two binary filling orders of the size-corrected extended Langmuir model."
+        },
+        {
+          "name": "levan",
+          "kind": "function",
+          "lines": [
+            35,
+            48
+          ],
+          "doc": "Two-term LeVan–Vermeulen approximation, retaining the log correction."
+        },
+        {
+          "name": "multisite_pure",
+          "kind": "function",
+          "lines": [
+            51,
+            66
+          ],
+          "doc": "Solve vacancy + a*b*f*vacancy**a = 1; adsorption = occupied sites * M/a."
+        },
+        {
+          "name": "multisite",
+          "kind": "function",
+          "lines": [
+            69,
+            79
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_Sips",
+          "kind": "class",
+          "lines": [
+            82,
+            96
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_iast_pair",
+          "kind": "function",
+          "lines": [
+            99,
+            110
+          ],
+          "doc": ""
+        },
+        {
+          "name": "evaluate",
+          "kind": "function",
+          "lines": [
+            113,
+            160
+          ],
+          "doc": "Return loadings and the relevant pure-input extrapolation flag."
+        }
+      ],
+      "source_equation_mentions": [],
+      "source_dois": [],
+      "imports": [
+        "mixture_isotherms.core.models"
+      ]
+    },
+    {
+      "module": "mixture_isotherms.core.models",
+      "file": "src/mixture_isotherms/core/models.py",
+      "documentation": "Single-temperature binary adsorption from pure absolute isotherms.\n\nFugacity is in bar. Absolute loading and reduced spreading pressure are in\nmol/kg. These independent fits use ordinary least squares in loading. Fitting\ncontrols in the archived manuscript workflows can differ from these defaults.",
+      "functions": [
+        {
+          "name": "one_site",
+          "kind": "function",
+          "lines": [
+            35,
+            57
+          ],
+          "doc": "Equal capacities and one shape if the data show one site, else None."
+        },
+        {
+          "name": "_name",
+          "kind": "function",
+          "lines": [
+            60,
+            61
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_method",
+          "kind": "function",
+          "lines": [
+            64,
+            68
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_fugacity",
+          "kind": "function",
+          "lines": [
+            71,
+            75
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_term_loading",
+          "kind": "function",
+          "lines": [
+            78,
+            79
+          ],
+          "doc": ""
+        },
+        {
+          "name": "_toth_spreading",
+          "kind": "function",
+          "lines": [
+            82,
+            108
+          ],
+          "doc": "Integral of the unit-capacity Toth isotherm with respect to log fugacity."
+        },
+        {
+          "name": "FittedPure",
+          "kind": "class",
+          "lines": [
+            112,
+            213
+          ],
+          "doc": "One gas at one temperature. DSL terms are sorted by decreasing affinity."
+        },
+        {
+          "name": "_initial_parameters",
+          "kind": "function",
+          "lines": [
+            216,
+            232
+          ],
+          "doc": ""
+        },
+        {
+          "name": "fit_pure",
+          "kind": "function",
+          "lines": [
+            235,
+            309
+          ],
+          "doc": "Fit a single pure isotherm at constant T using absolute-loading residuals."
+        },
+        {
+          "name": "_iast",
+          "kind": "function",
+          "lines": [
+            312,
+            373
+          ],
+          "doc": ""
+        },
+        {
+          "name": "predict",
+          "kind": "function",
+          "lines": [
+            376,
+            415
+          ],
+          "doc": "Return (q_A, q_B, extrapolated) at two ideal-gas partial pressures."
+        }
+      ],
+      "source_equation_mentions": [],
+      "source_dois": [],
       "imports": []
     }
   ],
@@ -273,14 +473,14 @@
     "test_dubinin_mixture.py": [
       "test_closed_forms_agree_with_quadrature_and_differences",
       "test_eq44_is_the_n2_case_of_eq46",
-      "test_no_henry_law_but_a_finite_spreading_pressure",
-      "test_mpd_reproduces_thesis_tables_5_and_6",
-      "test_mpda_reproduces_thesis_table_11",
-      "test_independent_coadsorption_reproduces_thesis_table_13",
       "test_fit_recovers_parameters",
       "test_iast_workflows",
+      "test_independent_coadsorption_reproduces_thesis_table_13",
       "test_independent_coadsorption_workflow",
       "test_langmuir_fillings_give_extended_langmuir",
+      "test_mpd_reproduces_thesis_tables_5_and_6",
+      "test_mpda_reproduces_thesis_table_11",
+      "test_no_henry_law_but_a_finite_spreading_pressure",
       "test_rejects_bad_input"
     ]
   },
@@ -309,7 +509,7 @@
       {
         "id": "identical_gases_limit",
         "lean_name": "identical_gases",
-        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity, and the loading of each gas is its gas-phase mole fraction times the total loading.",
+        "statement": "For two gases with the same parameters, the total loading is the pure-component isotherm at the total fugacity F = f_1 + f_2, and q_i F = f_i (q_1 + q_2).",
         "status": "unchecked",
         "tests_named_for_property": []
       },
@@ -323,14 +523,14 @@
       {
         "id": "gibbs_symmetry",
         "lean_name": "gibbs_symmetry",
-        "statement": "The response matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
+        "statement": "At f_1, f_2 > 0, the response matrix J_ij = d q_i / d ln f_j is symmetric (J_12 = J_21). This holds if the loadings are the derivatives q_i = d Phi / d ln f_i of one potential Phi(ln f_1, ln f_2).",
         "status": "unchecked",
         "tests_named_for_property": []
       },
       {
         "id": "thermodynamic_stability",
         "lean_name": "response_psd",
-        "statement": "The symmetric part of the response matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
+        "statement": "At f_1, f_2 > 0, the symmetric part of the response matrix J_ij = d q_i / d ln f_j has no negative eigenvalue. If J is the Hessian of a potential, this is convexity of the potential in (ln f_1, ln f_2).",
         "status": "unchecked",
         "tests_named_for_property": []
       }

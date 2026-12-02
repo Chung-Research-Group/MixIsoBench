@@ -40,11 +40,25 @@
       "symbol": "r",
       "meaning": "q_{s,j} / q_{s,i}",
       "unit": "-"
+    },
+    {
+      "symbol": "D",
+      "meaning": "(1 + u_j)^r + u_i",
+      "unit": "-"
+    },
+    {
+      "symbol": "q^{P1}, q^{P2}",
+      "meaning": "loadings of the filling orders P1 and P2 (equation mixture_order)",
+      "unit": "mol/kg"
+    },
+    {
+      "symbol": "q^{arith}",
+      "meaning": "mean of the P1 and P2 loadings",
+      "unit": "mol/kg"
     }
   ],
   "hypotheses": [
-    "H1: The two gases have different capacities because their molecules have different sizes.",
-    "H2: The equation for the filling order (i, j) follows from one potential (see gibbs_symmetry); P1 and P2 are the two orders.",
+    "H1: The pure isotherm of each gas is a Langmuir isotherm with capacity q_{s,i} and affinity b_i.",
     "All quantities are at one temperature T; T does not appear as a variable."
   ],
   "equations": [
@@ -71,7 +85,9 @@
     "b_i > 0"
   ],
   "notes": [
-    "If q_{s,1} = q_{s,2}, then r = 1 and both orders give the extended Langmuir equation."
+    "The equation describes gases whose capacities differ because their molecules have different sizes; equal capacities are allowed.",
+    "Tie rule: if q_{s,1} = q_{s,2}, then i = 1 in P1 (the code takes the first minimum). Then r = 1 and both orders give the extended Langmuir equation, so the rule does not change the loadings.",
+    "The potential of each order (see gibbs_symmetry) shows that the equations are thermodynamically consistent."
   ],
   "workflow_constraints": {
     "dsEL_P1": [
@@ -93,7 +109,7 @@
     {
       "id": "component_order_invariance",
       "status": "holds",
-      "derivation": "The mixture equation is unchanged when the indices 1 and 2 are exchanged together with the parameters."
+      "derivation": "The order picks i by capacity, not by label. At a capacity tie, r = 1 and the equation is the extended Langmuir equation, which is symmetric in the labels."
     },
     {
       "id": "nonnegative_loadings",
