@@ -1,6 +1,8 @@
 <h1><img src="docs/assets/mixisobench-logo.png" alt="MixIsoBench" width="430"></h1>
 
-MixIsoBench predicts binary gas adsorption from the pure isotherms of the two gases. It fits a catalogue of mixture models to your pure data. It then calculates the loading of each gas at the temperatures, pressures and gas compositions that you specify. A model can have more than one workflow, with different pure fits, site assignments or parameter constraints. A screen tests the thermodynamic consistency of each workflow: the pure-component limits, the stability (no negative eigenvalue of the response matrix) and the symmetry of the response matrix (the Gibbs adsorption equation). [Thermodynamic consistency of mixture models](docs/guides/thermodynamic-consistency.md) explains the tests. Add independent mixture measurements or simulation results to see which models predict each component accurately over your operating range. MixIsoBench is for researchers and engineers who need binary loadings on an adsorbent and have few or no binary measurements.
+MixIsoBench predicts binary gas adsorption from the pure isotherms of the two gases. It fits a catalogue of mixture models to your pure data. It then calculates the loading of each gas at the temperatures, pressures and gas compositions that you specify. A workflow is a mixture model together with its pure fits, site assignments and parameter constraints. A model can have more than one workflow.
+
+Screening tests each workflow for failed calculations and thermodynamic consistency. The consensus of the retained workflows and its band show how much the model forms disagree. Add independent mixture measurements or simulation results to calibrate the consensus and to see which models predict each component accurately over your operating range. MixIsoBench is for researchers and engineers who need binary loadings on an adsorbent and have few or no binary measurements.
 
 ## Install
 
@@ -24,7 +26,7 @@ Use the workbench in your browser, the command line tool `mixisobench` or the Py
 mixisobench app
 ```
 
-The command writes `mixisobench-workbench.html` and opens it. The page runs this package in the browser, so your data stay on your computer. Load two pure isotherms, select the workflows and select **Run**. The page draws the loading surfaces and screens each workflow for thermodynamic consistency (pure-component limits, stability and symmetry of the response matrix). It also shows where the model forms disagree and ranks the workflows against binary reference loadings. [Workbench guide](docs/guides/workbench.md) · [Thermodynamic consistency](docs/guides/thermodynamic-consistency.md)
+The command writes `mixisobench-workbench.html` and opens it. The page runs this package in the browser, so your data stay on your computer. Load two pure isotherms, select the workflows and select **Run**. The page screens the workflows, draws the loading surfaces and gives the consensus with its band. With binary reference loadings, it also ranks the workflows and calibrates the consensus. [Workbench guide](docs/guides/workbench.md)
 
 ### Command line
 
@@ -41,27 +43,13 @@ mixisobench predict --pure-1 examples/synthetic/pure_1.csv --pure-2 examples/syn
 
 ### Python
 
-```python
-from pathlib import Path
-
-import numpy as np
-from mixture_isotherms.web import Session
-
-example = Path("examples/synthetic")
-session = Session((example / "pure_1.csv").read_text(), (example / "pure_2.csv").read_text())
-session.analyze(["IAST_DSL", "DSL_free_aligned", "VST_Wilson_shared"], 300.0,
-                pressures=np.geomspace(0.05, 5.0, 9), y1=np.linspace(0.1, 0.9, 9))
-report = session.report()
-print(report["representative"], report["spread_summary"])
-```
-
-`analyze` fits the workflows and calculates the loadings on a grid of pressures and compositions. `report` screens the workflows and gives the consensus. The representative is the retained workflow nearest to the consensus surface. [Use the driver from Python](docs/guides/workbench.md#use-the-driver-from-python)
+The class `Session` in `mixture_isotherms.web` is the driver of the workbench. Use it in a script or a notebook to fit the workflows, screen them and get the consensus. [Use the driver from Python](docs/guides/workbench.md#use-the-driver-from-python)
 
 ## What MixIsoBench gives
 
 - **Registry of workflows.** One CSV lists the inputs, calibration, fitting choices and sources of each workflow by ID. [Model catalogue](#model-catalogue) · [Workflow CSV](src/mixture_isotherms/data/workflows.csv)
-- **Screening with the stability and symmetry tests.** Screening removes the workflows that fail at a grid state or have a negative eigenvalue of the response matrix. It gives the result of the symmetry test for each workflow. The second screen also removes the workflows that fail the symmetry test.
-- **Consensus and band.** The consensus is the median over the model forms of the retained workflows. Each model form has one vote. The band is the 16th to 84th percentile of the form medians. The workbench lists the states with the largest spread as states to measure. [Views](docs/guides/workbench.md#views)
+- **Screening.** Screening uses the pure isotherms only. The stability test removes the workflows that fail at a grid state or have a negative eigenvalue of the symmetric part of the response matrix. The Gibbs adsorption equation requires a symmetric response matrix. The optional symmetry test also removes the workflows that do not obey this condition. [Thermodynamic consistency](docs/guides/thermodynamic-consistency.md)
+- **Consensus and band.** The consensus is the median over the model forms of the median over the retained workflows of each form. Thus each model form has one vote. The band is the 16th to 84th percentiles of the form medians. The states to measure are the grid states with the largest spread. [Views](docs/guides/workbench.md#views)
 - **Calibrated consensus.** A small number of measured binary states give a weight to each retained workflow. The calibrated consensus is the weighted geometric mean of the workflows. [Calibrated consensus](docs/guides/calibrated-consensus.md)
 - **Ranking against binary data.** The ranking compares the workflows on the binary states that all compared workflows support. It gives the MAE and MAPE of each gas and of the total loading.
 - **Composer.** The composer makes a workflow from a mixture rule, a pure isotherm for each gas and a fit. In the workbench, use **Compose a workflow**. [Composed workflows](docs/guides/composer.md)
@@ -77,7 +65,7 @@ Supply two pure isotherms (`T_K`, `f_bar`, `q_mol_kg`) and a table of states (`T
 | --- | --- |
 | Select all numbered workflows | Use `--workflow all`. |
 | List the catalogue | Run `mixisobench workflows --format grouped`. |
-| Calibrate the models that need binary data | Use `--calibration` with independent binary states that give both component loadings. |
+| Calibrate the workflows that need binary data | Use `--calibration` with independent binary states that give both component loadings. |
 | Compare models without binary data | Compare the predictions. The column `outside_pure_range` shows extrapolation. See [select a workflow without binary data](docs/guides/workbench.md#select-a-workflow-without-binary-data). |
 | Fit a temperature term or the heat of adsorption | Supply pure isotherms at two temperatures or more. Use `--temperature-fit heat` or `mixisobench heat`. |
 | Use a composed workflow | Give a composed ID, for example `--workflow C-IAST-DSL-L-free`. |
@@ -166,7 +154,7 @@ MixIsoBench/
 | [Documentation index](docs/README.md) | All guides, model notes and the literature survey |
 | [Workflows and original papers](docs/workflows.md) | All workflows by model family, with the source paper of each model |
 | [Workbench guide](docs/guides/workbench.md) | Start the workbench, input tables, views, temperature fit and the Python driver |
-| [Thermodynamic consistency](docs/guides/thermodynamic-consistency.md) | The three consistency conditions and the tests of screening |
+| [Thermodynamic consistency](docs/guides/thermodynamic-consistency.md) | The three consistency conditions, and the stability and symmetry tests of screening |
 | [Composed workflows](docs/guides/composer.md) | Composed workflows, their IDs and the symmetry test |
 | [Calibrated consensus](docs/guides/calibrated-consensus.md) | Equations of the calibrated consensus and the CALF-20 check |
 | [Literature survey](docs/literature/README.md) | Sources of the workflows and the models that are not workflows |

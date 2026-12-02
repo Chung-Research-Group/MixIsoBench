@@ -2,7 +2,7 @@
 
 This guide gives the background, the three conditions, the tests in MixIsoBench and the results of the tests on three CO2/N2 data sets.
 
-A binary mixture model gives two loadings, $q_1(f_1, f_2)$ and $q_2(f_1, f_2)$, from the fugacities of the two gases. Measured mixture loadings are rare. Thus, screening of MixIsoBench uses conditions that thermodynamics sets for every equilibrium model. These conditions do not need mixture data. They need only the model.
+A binary mixture model gives two loadings, $q_1(f_1, f_2)$ and $q_2(f_1, f_2)$, from the fugacities of the two gases. Measured mixture loadings are rare. Thus screening in MixIsoBench uses conditions that thermodynamics sets for every equilibrium model. These conditions do not need mixture data. They need only the model.
 
 ## Contents
 
@@ -99,15 +99,15 @@ A model with a negative eigenvalue at a state describes an adsorbed phase that c
 
 | Condition | Test | Where | Default |
 | --- | --- | --- | --- |
-| 1. Pure-component limits | The test suite checks that each workflow gives zero loading for an absent gas and the pure isotherm of the other gas. Screening gives the pure-fit NRMSE: the workflow is evaluated at $y_1 = 0$ and $y_1 = 1$ and compared with the pure data. | Test suite; Screening view, NRMSE columns | The NRMSE limit is off |
-| 2. Symmetric response matrix | $D = \|J_{12} - J_{21}\| / \max_{ij}\|J_{ij}\|$ at each tested state. A workflow fails at a state if $D > 10^{-3}$. | Screening view, **Not symmetric** column and **Limits** switch; `Session.report(gibbs_check=True)` | Reported, does not exclude |
-| 3. Stable adsorbed phase | The smallest eigenvalue of $(J + J^\mathsf{T})/2$ at each tested state. A workflow fails at a state if the eigenvalue is less than $-10^{-4} \max_{ij}\|J_{ij}\|$. | Screening view, code E | Excludes |
+| 1. Pure-component limits | The test suite checks that each workflow gives zero loading for an absent gas and the pure isotherm of the other gas. Screening gives the pure-fit NRMSE: it evaluates the workflow at $y_1 = 0$ and $y_1 = 1$ and compares it with the pure data. | Test suite; Screening view, columns **Pure-fit NRMSE** | The NRMSE limit is off |
+| 2. Symmetric response matrix (symmetry test) | $D = \|J_{12} - J_{21}\| / \max_{ij}\|J_{ij}\|$ at each tested state. A workflow fails at a state if $D > 10^{-3}$. | Screening view, column **Not symmetric** and switch in **Limits**; `Session.report(gibbs_check=True)` | Reported. Excludes only when the symmetry test is on |
+| 3. Stable adsorbed phase (stability test) | The smallest eigenvalue of $(J + J^\mathsf{T})/2$ at each tested state. A workflow fails at a state if the eigenvalue is less than $-10^{-4} \max_{ij}\|J_{ij}\|$. | Screening view, reason "negative eigenvalue" | Excludes |
 
 Screening calculates $J$ by central differences. It changes $\ln f_1$ and $\ln f_2$ by $\pm 0.001$ at every second node of the grid. The symmetric workflows of the CALF-20 example give $D < 10^{-7}$ with this step. The workflows that fail give $D > 10^{-2}$. Thus the limit $10^{-3}$ is far from both groups.
 
-The eigenvalue test uses only the symmetric part of $J$. A workflow with a nonsymmetric $J$ can therefore pass it. This is why the symmetry test is a separate test.
+The stability test uses only the symmetric part of $J$. Thus a workflow with a nonsymmetric $J$ can pass it. For this reason, the symmetry test is a separate test.
 
-**Stability test and symmetry test.** The stability test applies condition 3 and the failure test. The symmetry test also applies condition 2. In the workbench, switch on **Exclude if the response matrix is not symmetric** in **Limits** on the Screening view. In Python:
+**Stability test and symmetry test.** The stability test applies condition 3. It also excludes a workflow whose calculation fails at a grid state. Screening always uses the stability test. The symmetry test applies condition 2 and is optional. In the workbench, switch on **Exclude if the response matrix is not symmetric** in **Limits** on the Screening view. In Python:
 
 ```python
 report = session.report()                      # stability test
@@ -118,7 +118,7 @@ for row in report["table"]:
 
 ## 6. Results on three data sets
 
-Screening with and without the symmetry test was applied to CO2/N2 on structured CALF-20 at 25 °C (Nguyen et al., 2022) and on ZSM-5 at 25 °C and 45 °C (Hefti et al., 2015), with the 114 workflows of the registry. The errors are mean absolute logarithmic errors of the two loadings at the measured binary states.
+Screening ran with and without the symmetry test on three CO2/N2 data sets: structured CALF-20 at 25 °C (Nguyen et al., 2022), and ZSM-5 at 25 °C and 45 °C (Hefti et al., 2015). The runs used the 114 workflows of the registry. The errors are mean absolute logarithmic errors of the two loadings at the measured binary states.
 
 | | CALF-20, 25 °C | ZSM-5, 25 °C | ZSM-5, 45 °C |
 | --- | --- | --- | --- |

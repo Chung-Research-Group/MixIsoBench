@@ -2,7 +2,7 @@
 
 This folder holds the Streamlit demo of MixIsoBench, a small app that runs on your computer. The demo calls the same function as `mixisobench predict`. It fits the selected workflows to two pure isotherms, predicts the binary loadings at the states of a table and shows the results in your browser.
 
-For the full calculation in your browser, use the workbench (`mixisobench app`). Its screening tests the thermodynamic consistency of each workflow: the pure-component limits, the stability of the response matrix and the symmetry that the Gibbs adsorption equation requires. The table below gives the differences.
+For the full calculation in your browser, use the workbench (`mixisobench app`). The table below gives the differences.
 
 ## Run the demo
 
@@ -33,7 +33,7 @@ The plot shows a component loading or an adsorbed mole fraction against the gas 
 | --- | --- | --- |
 | Where it runs | A local Python process with Streamlit | The browser, with Pyodide. One HTML file, no server. |
 | What it calculates | The predictions of `mixisobench predict` at the states of a table, and the errors against reference loadings | Fits, loading surfaces on a grid, screening, the consensus of the model forms and the ranking against binary data |
-| Thermodynamic consistency | No test | Screening tests each workflow: the pure-component limits, the stability of the response matrix and the symmetry that the Gibbs adsorption equation requires |
+| Thermodynamic consistency | No test | Screening with the stability test and the optional symmetry test |
 | Additional inputs | Dew points for gBET, UNIQUAC parameters and the other inputs in step 3 | Some of these inputs only. The command line tool takes all of them. |
 | Installation | Streamlit and its dependencies | Nothing in addition to MixIsoBench |
 
@@ -41,7 +41,7 @@ See the [workbench guide](../docs/guides/workbench.md) for the browser workbench
 
 ## Test the demo
 
-The test runs the demo without a browser. It also makes sure that the predictions of the demo are byte for byte the same as the CLI output. Install Streamlit first (see above), then run:
+The test runs the demo without a browser. It also makes sure that the predictions of the demo are byte for byte the same as the CLI output. Install Streamlit first (see above). Then run:
 
 ```bash
 python -m pip install -e ".[test]"
