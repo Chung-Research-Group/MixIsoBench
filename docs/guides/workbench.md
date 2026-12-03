@@ -25,13 +25,14 @@ On the first start, the page downloads the Python runtime (about 35 MB) from jsD
 
 ### Publish the workbench with GitHub Pages
 
-The workflow `.github/workflows/pages.yml` builds the page and deploys it to GitHub Pages.
+The workflow `.github/workflows/pages.yml` builds the page and deploys it to GitHub Pages. The page contains the source code of the package and the example data, and a GitHub Pages site is public also for a private repository. Thus the workflow deploys only when the repository is public. While the repository is private, the workflow does nothing.
 
-1. In the repository settings, open **Pages** and set **Source** to **GitHub Actions**.
-2. Open **Actions**, select **Workbench** and select **Run workflow**.
-3. To deploy on each push to `main`, add the repository variable `DEPLOY_WORKBENCH` with the value `true`.
+1. Make the repository public: in the repository settings, open **General**, then **Danger Zone**, then **Change repository visibility**.
+2. In the repository settings, open **Pages** and set **Source** to **GitHub Actions**.
+3. Open **Actions**, select **Workbench** and select **Run workflow**.
+4. To deploy on each push to `main`, open **Settings**, then **Secrets and variables**, then **Actions**, and add the repository variable `DEPLOY_WORKBENCH` with the value `true`.
 
-GitHub Pages for a private repository needs a paid GitHub plan. The test workflow also stores the page as the build artifact `mixisobench-workbench`.
+The page is then at `https://chung-research-group.github.io/MixIsoBench/`. The test workflow also stores the page as the build artifact `mixisobench-workbench` for each run, also while the repository is private.
 
 ## Input tables
 
