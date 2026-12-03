@@ -8,10 +8,10 @@ from importlib.resources import files
 # Cook and Basmadjian (April 1965).
 FAMILIES = (
     "Langmuir-type forms",
+    "Multilayer forms",
     "Adsorbed solution theories",
     "Equal-loading correlations",
     "Lattice and exchange models",
-    "Multilayer forms",
     "Size-corrected explicit forms",
     "Surface equations of state",
     "Thermodynamic Langmuir models",

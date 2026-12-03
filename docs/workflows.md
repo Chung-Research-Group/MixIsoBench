@@ -2,9 +2,9 @@
 
 114 workflows for 64 models in eight families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
 
-A family is the framework that builds the mixture equilibrium: an explicit equation for competition on sites, pure reference states at the spreading pressure of the mixture, pure gas pressures at equal uptake, a lattice or a solution with vacancies, successive layers, an explicit equation with a correction for unequal capacities, an equation of state for a mobile two-dimensional adsorbed phase, or a Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites. A variant stays in the family of its parent equation. Three physical effects occur in more than one family. The library gives them as attributes; see [Attributes across families](#attributes-across-families).
+A family is the framework that builds the mixture equilibrium: an explicit equation for competition on sites, successive layers, pure reference states at the spreading pressure of the mixture, pure gas pressures at equal uptake, a lattice or a solution with vacancies, an explicit equation with a correction for unequal capacities, an equation of state for a mobile two-dimensional adsorbed phase, or a Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites. A variant stays in the family of its parent equation. Three physical effects occur in more than one family. The library gives them as attributes; see [Attributes across families](#attributes-across-families).
 
-![Eight approaches to mixture adsorption, in the order of the earliest model of the library: competition for sites (1931), adsorbed solutions (1965), pure-gas pressures at equal uptake (1965), lattice occupancy (1973), successive layers (1978), unequal molecular footprints (1981), a mobile two-dimensional fluid (1986) and local composition (2022).](assets/model-families.svg)
+![Eight approaches to mixture adsorption, in the order of the earliest model of the library: competition for sites (1931), successive layers (1946), adsorbed solutions (1965), pure-gas pressures at equal uptake (1965), lattice occupancy (1973), unequal molecular footprints (1981), a mobile two-dimensional fluid (1986) and local composition (2022).](assets/model-families.svg)
 
 ## Langmuir-type forms
 
@@ -21,6 +21,18 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | Independent co-adsorption with volume exclusion (Dubinin) | [Stoeckli, Wintgens, Lavanchy & Stöckli (1997)](https://doi.org/10.1177/026361749701500904) | `ICA_DA` |
 | Multiregion extended Langmuir (MREL) | [Bai & Yang (2001)](https://doi.org/10.1006/jcis.2001.7563) | `MREL` |
 | Extended Sips–Henry | [Dilipkumar, Shukla, Zhao & Farooq (2025)](https://doi.org/10.1016/j.ces.2025.121663) | `SipsHenry_dry` |
+
+## Multilayer forms
+
+| Model | Formulation source | Workflow IDs |
+| --- | --- | --- |
+| Extended single-site BET | [Hill (1946)](https://doi.org/10.1063/1.1724130) | `BET_free`, `BET_common` |
+| Double-associate model | [Jaroniec (1978)](https://doi.org/10.1007/BF01638300) | `Jaroniec_associates` |
+| Extended Hüttig | [Jabłoński & Paderewski (1981)](https://doi.org/10.1007/BF00901833) | `Huttig_mixture`, `Huttig_layerwise` |
+| Bilayer BET with an unlike stacking constant | [Garbacz, Dąbrowski & Jaroniec (1982)](https://doi.org/10.1016/0040-6090(82)90033-5) | `Garbacz_bilayer` |
+| Extended multilayer Jovanović | [Jabłoński (1984)](https://doi.org/10.1007/BF00810002) | `Jovanovic_multilayer` |
+| Generalized BET (gBET) | [Hamid & Chen (2024)](https://doi.org/10.1021/acs.iecr.4c00666) | `gBET_VLE` |
+| Extended dual-site BET (DSBET) | [Wilkins et al. (2025)](https://doi.org/10.1021/acs.iecr.5c02627) | `DBET_free_aligned`, `DBET_free_crossed`, `DBET_common_aligned`, `DBET_common_crossed`, `DBET_common_EES`, `Wilkins_selected` |
 
 ## Adsorbed solution theories
 
@@ -73,18 +85,6 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | Multiregion multisite Langmuir (MR-MSL) | [Bai, Deng & Yang (2003)](https://doi.org/10.1021/la020838v) | `MR_MSL` |
 | Co-adsorption mean-field theory (CAMT) | [Kundu, Sillar & Sauer (2020)](https://doi.org/10.1039/C9SC03008E) | `CAMT_GM`, `CAMT_AM` |
 | Vacancy solution with adsorption NRTL (VSM–aNRTL) | [Santos, Reinehr, Borba & da Silva (2024)](https://doi.org/10.1016/j.seppur.2024.127000) | `VSM_aNRTL` |
-
-## Multilayer forms
-
-| Model | Formulation source | Workflow IDs |
-| --- | --- | --- |
-| Double-associate model | [Jaroniec (1978)](https://doi.org/10.1007/BF01638300) | `Jaroniec_associates` |
-| Extended Hüttig | [Jabłoński & Paderewski (1981)](https://doi.org/10.1007/BF00901833) | `Huttig_mixture`, `Huttig_layerwise` |
-| Bilayer BET with an unlike stacking constant | [Garbacz, Dąbrowski & Jaroniec (1982)](https://doi.org/10.1016/0040-6090(82)90033-5) | `Garbacz_bilayer` |
-| Extended multilayer Jovanović | [Jabłoński (1984)](https://doi.org/10.1007/BF00810002) | `Jovanovic_multilayer` |
-| Extended single-site BET | [Gritti & Guiochon (2003)](https://doi.org/10.1016/S0021-9797(03)00332-1) | `BET_free`, `BET_common` |
-| Generalized BET (gBET) | [Hamid & Chen (2024)](https://doi.org/10.1021/acs.iecr.4c00666) | `gBET_VLE` |
-| Extended dual-site BET (DSBET) | [Wilkins et al. (2025)](https://doi.org/10.1021/acs.iecr.5c02627) | `DBET_free_aligned`, `DBET_free_crossed`, `DBET_common_aligned`, `DBET_common_crossed`, `DBET_common_EES`, `Wilkins_selected` |
 
 ## Size-corrected explicit forms
 

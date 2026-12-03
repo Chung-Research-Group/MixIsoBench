@@ -5,15 +5,16 @@
   "family": "Multilayer forms",
   "lean_module": "MixIsoBench.MultilayerForms.ExtendedSingleSiteBET",
   "first_source": {
-    "authors": "Gritti & Guiochon",
-    "year": 2003,
-    "url": "https://doi.org/10.1016/S0021-9797(03)00332-1",
-    "role": "Competitive single-site form used here"
+    "authors": "Hill",
+    "year": 1946,
+    "url": "https://doi.org/10.1063/1.1724130",
+    "role": "Mixture BET theory; the form used here is its ideal-solution case"
   },
   "sources": [
     "https://doi.org/10.1016/S0021-9797(03)00332-1",
     "https://doi.org/10.1021/acs.iecr.5c02627",
-    "https://doi.org/10.1021/i160017a018"
+    "https://doi.org/10.1021/i160017a018",
+    "https://doi.org/10.1063/1.1724130"
   ],
   "ingredients": {
     "nonideality": [
@@ -36,7 +37,7 @@
       "needs_binary_calibration": false,
       "needs_site_capacity": false,
       "observable": "loadings",
-      "provenance": "Gritti and Guiochon derived a competitive BET form for liquid adsorption. Wilkins et al. gave its gas-pressure form. This fit lets monolayer capacities differ.",
+      "provenance": "Hill (1946) extended the BET theory to gas mixtures. With Raoult's law for the upper layers (eq 24 with Q = 1), infinitely many layers and area fractions equal to mole fractions, eqs 10 to 14 give this form, printed in closed form as eqs 29 to 31 and 38, with the pressure parameter ell in place of 1/p0. Gritti and Guiochon derived the same competitive form for liquid adsorption, and Wilkins et al. gave its gas-pressure form. This fit lets monolayer capacities differ.",
       "ingredients": {
         "nonideality": "none",
         "heterogeneity": "none",
@@ -59,7 +60,7 @@
       "needs_binary_calibration": false,
       "needs_site_capacity": false,
       "observable": "loadings",
-      "provenance": "Gritti and Guiochon derived a competitive BET form for liquid adsorption. Wilkins et al. gave its gas-pressure form. This fit shares the monolayer capacity. Bussey (1966), eq 22, has the same equation for gas mixtures, with the vapour pressure as the pressure parameter.",
+      "provenance": "Hill (1946) extended the BET theory to gas mixtures. With Raoult's law for the upper layers (eq 24 with Q = 1), infinitely many layers and area fractions equal to mole fractions, eqs 10 to 14 give this form, printed in closed form as eqs 29 to 31 and 38, with the pressure parameter ell in place of 1/p0. Gritti and Guiochon derived the same competitive form for liquid adsorption, and Wilkins et al. gave its gas-pressure form. This fit shares the monolayer capacity. Bussey (1966), eq 22, has the same equation for gas mixtures, with the vapour pressure as the pressure parameter.",
       "ingredients": {
         "nonideality": "none",
         "heterogeneity": "none",

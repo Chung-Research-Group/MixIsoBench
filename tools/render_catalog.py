@@ -13,8 +13,8 @@ README = ROOT / "README.md"
 GUIDE = ROOT / "docs/workflows.md"
 FAMILY_FIGURE_ALT = (
     "Eight approaches to mixture adsorption, in the order of the earliest model of the library: competition for "
-    "sites (1931), adsorbed solutions (1965), pure-gas pressures at equal uptake (1965), lattice occupancy "
-    "(1973), successive layers (1978), unequal molecular footprints (1981), a mobile two-dimensional fluid "
+    "sites (1931), successive layers (1946), adsorbed solutions (1965), pure-gas pressures at equal uptake "
+    "(1965), lattice occupancy (1973), unequal molecular footprints (1981), a mobile two-dimensional fluid "
     "(1986) and local composition (2022)."
 )
 
@@ -49,14 +49,14 @@ DISPLAY = {
 FAMILY_NOTES = {
     "Langmuir-type forms": ("an explicit equation for competition on sites",
                            "Extended Langmuir, competitive Toth, dual-site Langmuir"),
+    "Multilayer forms": ("successive layers",
+                        "Extended BET, generalized BET, extended Hüttig"),
     "Adsorbed solution theories": ("pure reference states at the spreading pressure of the mixture",
                                   "IAST, explicit IAST, RAST, segregated IAST"),
     "Equal-loading correlations": ("pure gas pressures at equal uptake",
                                   "Cook–Basmadjian, Kidnay–Myers, Masukawa–Kobayashi"),
     "Lattice and exchange models": ("a lattice or a solution with vacancies",
                                    "Vacancy solution theory, multisite Langmuir, statistical cage models"),
-    "Multilayer forms": ("successive layers",
-                        "Extended BET, generalized BET, extended Hüttig"),
     "Size-corrected explicit forms": ("an explicit equation with a correction for unequal capacities",
                                      "LeVan–Vermeulen, segregated explicit isotherm"),
     "Surface equations of state": ("an equation of state for a mobile two-dimensional adsorbed phase",
