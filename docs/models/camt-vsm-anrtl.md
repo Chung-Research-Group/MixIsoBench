@@ -20,7 +20,7 @@ Santos et al. treat vacancies as a third species and calculate their activity co
 
 ### Co-adsorption mean-field theory
 
-Supply two unary datasets to `camt.train(pure, site_capacity=...)`. In the workbench, enter the shared site capacity in mol/kg under **Model-specific inputs**. In the CLI, use `--site-capacity`. The supplied capacity must use the same adsorbent mass basis as the pure-component loadings. It can come from a measured site count for a material where a molecule occupies one site. Both gas fugacities are in bar and the output loadings are in mol/kg.
+Supply two unary datasets to `camt.train(pure, site_capacity=...)`. In the workbench, enter the shared site capacity in mol/kg in step 2 (Models), under **Extra inputs for some workflows**. In the CLI, use `--site-capacity`. The supplied capacity must use the same adsorbent mass basis as the pure-component loadings. It can come from a measured site count for a material where a molecule occupies one site. Both gas fugacities are in bar and the output loadings are in mol/kg.
 
 ### Vacancy solution model with adsorption NRTL activities
 

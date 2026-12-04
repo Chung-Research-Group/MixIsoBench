@@ -1,3 +1,6 @@
 // Explanations for step 1 (Data): key: [title, text]. A Term shows an entry in a bubble: <Term id="key">word</Term>.
 // An entry here replaces the entry with the same key in glossary.js.
-export default {};
+export default {
+  tables: ["Tables", "Click a box to choose a file, or drop a file on the box. Each table is a CSV file with a header line. A pure-component isotherm can also be one AIF file for each temperature. The two pure-component isotherms are necessary. Gas 1 is component 1: y1 is its gas mole fraction, and the selectivity is that of gas 1 over gas 2. The Binary data table is optional: with measured loadings, the page ranks the workflows against its data points and calibrates the consensus. The Binary calibration table is optional: the workflows with the tag binary fit an interaction parameter to its data points. Do not use the same data points in the two binary tables. A box with a file shows the file and its number of rows. A file waits until the page has both pure-component isotherms and Python is ready. Click the box again to replace the file. The × button removes the table. Table formats gives the columns of each table and a template."],
+  dashed: ["Dashed isotherm", "Only one of the two pure-component files has this temperature. A run with the temperature fit off does not use it."],
+};

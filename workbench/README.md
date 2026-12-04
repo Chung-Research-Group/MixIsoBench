@@ -13,14 +13,19 @@ workbench/
 ├── scripts/            Node and Python scripts for the build and for the Pyodide checks.
 └── src/
     ├── main.jsx        Entry point. Reads the configuration from the page and starts App.
-    ├── App.jsx         Frame of the page: header, tabs, run state and the sheets.
-    ├── views/          One file for each tab: Data, Screening, Surface, Diagrams, Consensus and Ranking.
+    ├── App.jsx         State of the page. It gives each view its data and puts the parts on the page.
+    ├── nav.js          List of the views: the start view, the steps Data and Models, and the sections of the results.
+    ├── shell/          Top bar with the logo and the three steps, navigation of the results, and a results view before a run.
+    ├── views/          One file for each view: Start, Data, Setup (step 2: Models), Overview, Consensus, Screening, Ranking,
+    │   │               and Surface (Maps) and Diagrams with ExploreBar for the Explore section.
+    │   ├── setup/      Parts of step 2: the workflow list, the conditions of the run and the Run bar.
     │   └── sheets/     One file for each sheet (dialog): Help, Thermodynamic consistency, Table formats and Wilkins.
     ├── charts/         SVG charts: line chart, heat map, mathematical text, scales and colours.
     ├── shared/         Parts that more than one file uses: controls (ui.jsx), table parts, number format, logo, host functions (host.js).
     ├── help/           Help text: the glossary entries for the dotted words and for the Help sheet.
     ├── python/         Bridge to Python: engine.js starts Pyodide in a web worker (worker.js) or on the page.
-    └── styles/         CSS: base.css (fonts, design tokens, shared styles) and one file for each part of the page.
+    └── styles/         CSS: base.css (fonts, design tokens, shared styles), primitives.css (page heading, panel, key
+                        numbers, message) and one file for each area of the page.
 ```
 
 ## How the page loads the Python package

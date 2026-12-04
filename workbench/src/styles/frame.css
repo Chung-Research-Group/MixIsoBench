@@ -1,67 +1,162 @@
-/* Styles of the frame: the top bar with the logo and the three steps, the navigation of the results, and a results view before a run. This file loads after base.css, data.css, results.css, shell.css and primitives.css, so a rule here wins over a rule there. */
+/* Styles of the frame: the top bar with the logo and the three steps, the navigation of the results, and a results view before a run. This file loads after base.css, data.css, results.css, shell.css and primitives.css, so a rule here wins over a rule there. The class names of this file are not in the older files. */
 
-/* The top bar: the logo on the left, the three steps in the middle, the state of Python and Help on the right. */
+/* A link for the keyboard. It shows over the logo when it has the focus, and it goes to the content of the view. */
+.skip-link{position:absolute;left:8px;top:-80px;z-index:30;padding:8px 12px;border-radius:var(--radius);background:var(--ink);color:#fff;font-weight:600;font-size:14px;text-decoration:none}
+.skip-link:focus{top:8px}
+main.content:focus{outline:none}
+/* The row of the result sections stays at the top of the window. A control that gets the focus stays below it. */
+html:has(#results-nav){scroll-padding-top:56px}
+html:has(#results-nav[data-stacked]){scroll-padding-top:96px}
+
+/* The top bar: the logo on the left, the three steps in the middle, the state of Python and Help on the right.
+   The two outer columns have the same width if the window has room, so that the steps stay in the middle. */
 .topbar{position:relative;background:var(--surface);border-bottom:1px solid var(--rule)}
-.topbar-inner{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px 24px;max-width:var(--max);min-height:60px;margin:0 auto;padding:8px var(--pad)}
-.topbar .brand{display:flex;align-items:center;gap:10px;min-width:0;border-radius:var(--radius);color:var(--ink);text-decoration:none;cursor:pointer}
-.topbar .brand:hover .brand-name{opacity:.82}
-.topbar .brand-name{font-size:25px}
-.topbar .brand-sub{font-size:14px}
-.topbar-tools{display:flex;align-items:center;gap:16px;justify-self:end}
-.topbar-tools .text-button{font-size:14.5px;padding:5px 2px}
+.topbar-inner{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(0,1fr);align-items:center;gap:2px 20px;max-width:var(--max);min-height:54px;margin:0 auto;padding:6px var(--pad)}
 
-/* The steps: a number in a circle and a label, joined by a line. */
+/* The logo is a link to the start view: a pointer, a grey box on hover, a focus ring. */
+.home-link{display:inline-flex;align-items:center;gap:10px;justify-self:start;min-width:0;margin:-4px -8px;padding:4px 8px;border-radius:var(--radius);color:var(--ink);text-decoration:none;cursor:pointer;transition:background-color .12s}
+.home-link:hover{background:var(--current)}
+.home-link:active{background:#e4e9f0}
+.home-link svg{flex:none;color:var(--ink)}
+.home-text{display:flex;align-items:baseline;gap:9px;min-width:0}
+.home-name{font-size:25px;line-height:1;letter-spacing:-.025em;white-space:nowrap}
+.home-name b{font-weight:600}
+.home-name b:first-child{color:var(--brand)}
+.home-name span{font-weight:400}
+.home-sub{font-size:14px;font-weight:600;letter-spacing:.01em;color:var(--ink-2);white-space:nowrap}
+
+/* The steps: a mark in a circle and a label, joined by a line. Four looks:
+   current (dark circle), done (green check mark), to do (grey circle) and not yet (dashed circle, lighter text). */
 .steps{justify-self:center;min-width:0}
-.steps ol{display:flex;align-items:center;gap:0;margin:0;padding:0;list-style:none}
-.steps li{display:flex;align-items:center}
-.steps li+li::before{content:"";width:36px;height:2px;margin:0 6px;border-radius:2px;background:var(--rule-strong)}
+.steps ol{display:flex;align-items:center;margin:0;padding:0;list-style:none}
+.steps li{display:flex;align-items:center;min-width:0}
+.steps li+li::before{content:"";flex:none;width:30px;height:2px;margin:0 4px;border-radius:2px;background:var(--rule-strong)}
 .steps li.is-done+li::before{background:var(--brand)}
-.steps button{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px 0 6px;border:0;border-radius:999px;background:none;color:var(--ink-2);font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap}
+.steps button{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 12px 0 6px;border:0;border-radius:999px;background:none;color:var(--ink-2);font-weight:600;font-size:15px;line-height:1;white-space:nowrap;cursor:pointer;transition:background-color .12s}
 .steps button:hover{background:var(--current);color:var(--ink)}
-.step-number{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1.5px solid var(--control-border);border-radius:50%;background:var(--surface);font-size:14px;font-weight:600;color:var(--ink-2)}
-.steps li.is-done .step-number{border-color:var(--brand);background:var(--ok-bg);color:var(--ok-ink)}
-.steps li.is-on button{color:var(--ink)}
-.steps li.is-on .step-number{border-color:var(--ink);background:var(--ink);color:#fff}
+.steps button:active{background:#e4e9f0}
+.step-mark{display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;border:1.5px solid var(--control-border);border-radius:50%;background:var(--surface);font-size:13.5px;font-weight:600;line-height:1;color:var(--ink-2)}
+.step-check{display:block}
+.steps li[data-state=current] button{color:var(--ink)}
+.steps li[data-state=current] .step-mark{border-color:var(--ink);background:var(--ink);color:#fff}
+.steps li[data-state=done] .step-mark{border-color:var(--brand);background:var(--ok-bg);color:var(--ok-ink)}
+.steps li[data-state=wait] button{color:var(--ink-3);font-weight:500}
+.steps li[data-state=wait] button:hover{color:var(--ink)}
+.steps li[data-state=wait] .step-mark{border-style:dashed;background:none;font-weight:500;color:var(--ink-3)}
+
+/* The right side: the state of Python, the Install button (only in a host that can install the page) and Help. */
+.topbar-tools{display:flex;align-items:center;justify-content:flex-end;gap:12px;justify-self:end;min-width:0;max-width:100%}
+.topbar-tools .text-button{flex:none;padding:5px 2px;font-size:14.5px;white-space:nowrap}
+
+/* The state of Python: a dot and a few words. Ready is plain text. Loading and a run are amber, a failure is red. */
+.py-status{display:inline-flex;align-items:center;gap:7px;min-width:0;height:28px;padding:0 10px;border:1px solid transparent;border-radius:999px;font-size:13.5px;font-weight:500;color:var(--ink-2);white-space:nowrap;cursor:default}
+.py-status i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--rule-strong)}
+.py-status span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.py-status[data-state=ready] i{background:var(--brand)}
+.py-status[data-state=loading],.py-status[data-state=busy]{border-color:var(--warn-rule);background:var(--warn-bg);color:var(--warn-ink)}
+.py-status[data-state=loading] i,.py-status[data-state=busy] i{background:var(--warn);animation:py-pulse 1s infinite}
+.py-status[data-state=failed]{border-color:var(--bad-rule);background:var(--bad-bg);color:var(--bad-ink)}
+.py-status[data-state=failed] i{background:var(--bad)}
+.py-short{display:none}
+.py-percent{flex:none;min-width:3.6ch;font-weight:600;text-align:right}
+@keyframes py-pulse{50%{opacity:.3}}
 
 /* Progress of the Python load (no end known) and of a run, on the lower edge of the top bar. */
 .top-progress{position:absolute;left:0;right:0;bottom:-1px;height:2px;overflow:hidden}
 .top-progress i{display:block;height:100%;background:var(--brand);transition:width .2s}
-.top-progress.is-indeterminate::before{content:"";position:absolute;top:0;bottom:0;left:-30%;width:30%;background:var(--brand);animation:slide 1.4s ease-in-out infinite}
+.top-progress.is-indeterminate::before{content:"";position:absolute;top:0;bottom:0;left:-30%;width:30%;background:var(--brand);animation:top-slide 1.4s ease-in-out infinite}
+@keyframes top-slide{to{left:100%}}
 
 /* The message for a failure of Python, below the top bar. */
 .content.alert-row{padding-top:14px;padding-bottom:0}
 
 /* The sections of the results. The row stays at the top of the window. */
-.results-nav{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--rule);box-shadow:0 1px 3px #18212c0a}
-.results-nav-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px;max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
-.results-sections{display:flex;align-items:center;gap:2px;margin:0 -10px;overflow-x:auto;scrollbar-width:none}
+.results-nav{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--rule);box-shadow:0 1px 3px #18212c0a;overflow-x:clip}
+.results-nav-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:24px;max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
+/* The sections scroll sideways in a narrow window. A fade with an arrow at an edge shows that more sections are there. */
+.results-scroll{position:relative;flex:0 1 auto;min-width:0;margin:0 -10px}
+.results-sections{display:flex;align-items:center;gap:2px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
 .results-sections::-webkit-scrollbar{display:none}
-.results-sections button{position:relative;flex:none;padding:12px 10px 11px;border:0;background:none;color:var(--ink-2);font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap}
+.results-sections button{position:relative;flex:none;margin:0;padding:11px 10px 10px;border:0;border-radius:0;background:none;color:var(--ink-2);font-weight:600;font-size:15px;line-height:20px;white-space:nowrap;cursor:pointer}
 .results-sections button::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:transparent}
 .results-sections button:hover{color:var(--ink)}
 .results-sections button:hover::after{background:var(--rule-strong)}
 .results-sections button.is-on{color:var(--ink)}
 .results-sections button.is-on::after{background:var(--ink)}
-.results-sections button.is-quiet:not(.is-on){color:var(--ink-3);font-weight:500}
+/* A section without content for these data (Ranking without binary data): lighter text. Its title gives the reason. */
+.results-sections button.is-quiet:not(.is-on){color:var(--ink-3);font-weight:400}
 .results-sections button:focus-visible{outline-offset:-5px;border-radius:8px}
-.results-temps{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 0}
-.results-temps-label{font-size:13.5px;color:var(--ink-2)}
+.results-scroll::before,.results-scroll::after{content:"";position:absolute;top:0;bottom:1px;z-index:1;width:44px;pointer-events:none;opacity:0;transition:opacity .15s}
+.results-scroll::before{left:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='12'%3E%3Cpath d='M6.5 1 1.5 6l5 5' fill='none' stroke='%234e5967' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat left 6px center,linear-gradient(90deg,var(--surface) 45%,#fff0)}
+.results-scroll::after{right:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='12'%3E%3Cpath d='M1.5 1l5 5-5 5' fill='none' stroke='%234e5967' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 6px center,linear-gradient(270deg,var(--surface) 45%,#fff0)}
+.results-scroll[data-more-left]::before,.results-scroll[data-more-right]::after{opacity:1}
 
+/* The temperature of the results, for a run at two temperatures or more: buttons if the row has room, a list if not.
+   If the switch does not fit next to the sections, it gets its own row below them. */
+.results-temps{display:flex;flex:none;min-width:0;padding:4px 0}
+.results-temps-box{display:flex;align-items:center;gap:8px;width:max-content}
+.results-temps-label{font-size:13.5px;color:var(--ink-2);white-space:nowrap}
+.results-temps select{height:30px;max-width:100%;padding:0 30px 0 10px;border:1px solid var(--control-border);border-radius:var(--radius-sm);background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%234e5967' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 10px center;appearance:none;-webkit-appearance:none;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer}
+.results-temps select:hover{border-color:var(--ink-2)}
+.results-nav[data-stacked] .results-temps{flex:1 0 100%;margin:0 calc(-1*var(--pad));padding:4px var(--pad);border-top:1px solid var(--rule)}
+
+/* A results view before a run: a title, one or two sentences and one button. */
+.gate{display:flex;flex-direction:column;align-items:center;gap:8px;padding:44px 24px 48px;background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);text-align:center}
+.gate-title{margin:0;font-family:var(--serif);font-weight:600;font-size:23px;line-height:1.25;letter-spacing:-.01em}
+.gate-text{margin:0;max-width:56ch;font-size:var(--text-md);color:var(--ink-2)}
+.gate-detail{margin:0;max-width:72ch;font-size:var(--text-base);white-space:pre-wrap;overflow-wrap:anywhere}
+.gate-action{height:40px;margin-top:12px;padding:0 18px;font-size:15px}
+.gate .gate-action.primary{padding:0 20px}
+.gate-run{width:min(380px,100%);margin:6px 0 4px}
+.gate-bar{height:6px;overflow:hidden;border-radius:4px;background:var(--rule)}
+.gate-bar i{display:block;height:100%;border-radius:4px;background:var(--brand);transition:width .15s}
+.gate-stage{display:flex;justify-content:space-between;gap:12px;margin:6px 0 0;font-size:var(--text-sm);color:var(--ink-2);text-align:left}
+.gate-stage span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gate-stage b{flex:none;font-weight:600;color:var(--ink)}
+.gate-bad{border-color:var(--bad-rule);background:var(--bad-bg)}
+.gate-bad .gate-title,.gate-bad .gate-detail,.gate-bad .gate-text{color:var(--bad-ink)}
+
+/* A window of medium width: the word "workbench" goes, and the line between two steps is shorter.
+   With the Install button, the state of Python is short. */
+@media (max-width:1040px){
+  .home-sub{display:none}
+  .steps li+li::before{width:22px}
+  .has-install .py-long{display:none}
+  .has-install .py-short{display:inline}
+}
+/* A narrow window: the logo and the tools are in the first row, and the steps are in the second row.
+   The tools go to a second line if the first row has no room for them. */
 @media (max-width:860px){
-  .topbar-inner{grid-template-columns:auto auto;row-gap:4px}
-  .steps{grid-column:1 / -1;grid-row:2;justify-self:stretch}
+  .topbar-inner{grid-template-columns:auto minmax(0,1fr);min-height:0;padding-top:6px;padding-bottom:4px}
+  .topbar-tools{grid-column:2;grid-row:1;flex-wrap:wrap;row-gap:0}
+  .has-install .py-long{display:inline}
+  .has-install .py-short{display:none}
+  .steps{grid-column:1 / -1;grid-row:2;justify-self:center;width:min(100%,440px)}
   .steps ol{justify-content:space-between}
-  .steps li+li::before{flex:1 1 12px;width:auto;min-width:12px}
   .steps li:not(:first-child){flex:1 1 auto}
+  .steps li+li::before{flex:1 1 12px;width:auto;min-width:10px}
+  .steps button{height:36px}
 }
 @media (max-width:620px){
-  .topbar .brand svg{width:30px;height:30px}
-  .topbar .brand-name{font-size:21px}
-  .topbar .brand-sub{display:none}
-  .topbar-tools{gap:10px}
-  .steps button{height:36px;padding:0 8px 0 4px;font-size:14.5px}
-  .step-number{width:25px;height:25px;font-size:13px}
-  .results-sections{margin:0 -8px}
-  .results-sections button{padding:11px 8px 10px;font-size:14.5px}
+  .home-link{gap:8px}
+  .home-link svg{width:30px;height:30px}
+  .home-name{font-size:22px}
+  .topbar-tools{gap:0 8px}
+  .py-status{height:26px;padding:0 8px;font-size:13px}
+  .py-long,.has-install .py-long{display:none}
+  .py-short,.has-install .py-short{display:inline}
+  .steps button{gap:6px;padding:0 8px 0 4px;font-size:14.5px}
+  .step-mark{width:24px;height:24px;font-size:13px}
+  .results-scroll{margin:0 -8px}
+  .results-sections{gap:0}
+  .results-sections button{padding:10px 8px 9px;font-size:14.5px}
+  .results-sections button::after{left:8px;right:8px}
+  .gate{padding:32px 16px 36px}
+  .gate-title{font-size:21px}
+  .gate-text{font-size:var(--text-base)}
 }
-@media (prefers-reduced-motion:reduce){.top-progress i{transition:none}.top-progress.is-indeterminate::before{left:0;width:100%;opacity:.5;animation:none}}
+@media (prefers-reduced-motion:reduce){
+  .home-link,.steps button,.results-scroll::before,.results-scroll::after,.top-progress i,.gate-bar i{transition:none}
+  .py-status[data-state] i{animation:none}
+  .top-progress.is-indeterminate::before{left:0;width:100%;opacity:.5;animation:none}
+}

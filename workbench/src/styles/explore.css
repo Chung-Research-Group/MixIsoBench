@@ -1,5 +1,102 @@
 /* Styles of the Explore section: the bar with the selected workflow, the Maps view and the Diagrams view. This file loads after base.css, data.css, results.css, shell.css and primitives.css, so a rule here wins over a rule there. */
 
-/* The bar of the Explore section: the switch between Maps and Diagrams, then the selected workflow with its scores. */
-.explore-bar{display:grid;gap:10px;margin:0 0 16px;padding:14px 16px;background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius-lg)}
-.explore-bar .wf-head{padding:0}
+/* The head of the section: the heading with the switch between Maps and Diagrams, then one box with the choice of
+   what the view shows (a workflow, the consensus or the calibrated consensus) and, for a workflow, which one. */
+.explore-bar{display:grid;gap:16px;margin:0 0 20px}
+.explore-switch .segmented button{height:38px;padding:0 18px;font-size:15px}
+
+/* The box. On a wide window the scores of the workflow are at the right of the selection. */
+.explore-pick>.panel-body{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px 36px}
+.explore-pick>.panel-body>*{margin:0}
+.explore-source{grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;min-width:0}
+.explore-source-label{font-size:var(--text-sm);font-weight:600;color:var(--ink-2)}
+.explore-main{display:grid;gap:6px;min-width:0}
+.explore-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0}
+
+/* The selected workflow. One control: previous, the name with the list, next. */
+.explore-stepper{display:flex;align-items:stretch;flex:0 1 auto;min-width:0}
+.explore-step{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:38px;padding:0;border:1px solid var(--control-border);background:var(--surface);color:var(--ink-2);cursor:pointer}
+.explore-step:hover{background:var(--current);color:var(--ink)}
+.explore-step:first-child{border-radius:var(--radius-sm) 0 0 var(--radius-sm)}
+.explore-step:last-child{border-radius:0 var(--radius-sm) var(--radius-sm) 0}
+.explore-step:focus-visible{position:relative;z-index:2}
+.explore-list{position:relative;display:flex;align-items:center;min-width:0;height:38px;margin:0 -1px;padding:0 36px 0 12px;border:1px solid var(--control-border);background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%234e5967' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 12px center}
+.explore-list:hover{background-color:var(--current)}
+.explore-list select{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;opacity:0;cursor:pointer;font-size:15px}
+.explore-list:has(select:focus-visible){outline:2px solid var(--focus);outline-offset:2px;z-index:1}
+.explore-name{margin:0;font-family:var(--serif);font-weight:600;font-size:20px;line-height:1.2;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* The name of the consensus has the height of the workflow control, so that the box keeps its height. */
+.explore-name-plain{display:flex;align-items:center;min-height:38px}
+.explore-count{font-size:14px;color:var(--ink-2);white-space:nowrap}
+.explore-state{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0}
+.explore-state .tag,.explore-sub .tag{margin-left:0}
+.explore-reason{font-size:14.5px;color:var(--ink)}
+.explore-sub{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0;margin:0;color:var(--ink-2);font-size:14.5px}
+
+/* The four scores: a small label above each value. A note below them gives the reason for a missing score. */
+.explore-scores{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:0}
+.explore-metrics{display:flex;flex-wrap:wrap;gap:6px 26px;margin:0}
+.explore-metrics>div{min-width:0}
+.explore-metrics dt{font-size:var(--text-xs);color:var(--ink-2);white-space:nowrap}
+.explore-metrics dd{margin:1px 0 0;font-size:16px;font-weight:600;line-height:1.25;white-space:nowrap}
+.explore-metrics small{font-size:13px;font-weight:400;color:var(--ink-2)}
+/* The note takes the width of the scores and does not make the block wider. */
+.explore-note{width:0;min-width:100%;font-size:13px;line-height:1.4;color:var(--ink-2);text-align:right}
+.explore-scores>.explore-note{margin:0}
+.explore-note b{font-weight:600;color:var(--ink)}
+
+/* The parts of the two views. A chart in a panel has no second box. */
+.explore-view .panel .chart-block{border:0;padding:0;background:none}
+.explore-view .cols2{gap:20px 26px}
+.explore-view .panel-actions .term,.explore-fold-bar .term{font-size:14px;color:var(--ink-2)}
+
+/* Maps: the key of the marks, the readout of the selected grid point and the downloads, below the two maps. */
+#surface-panel .surface-key{margin:12px 0 0}
+#surface-readout{margin:12px 0 0;padding:9px 12px;border-radius:var(--radius);background:var(--page);font-size:15px}
+#surface-readout .readout-head{font-weight:600}
+.explore-downloads{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin:14px 0 0;padding-top:10px;border-top:1px solid var(--rule);font-size:14px;color:var(--ink-2)}
+.explore-downloads-next{margin-left:12px}
+
+/* A part that is closed at first: the title of the part is the head that opens it. */
+.explore-view .explore-fold{padding-top:5px;padding-bottom:5px}
+.explore-fold>.panel-body>.disclosure{margin:0;border-top:0}
+#surface-temperature{margin:0}
+.explore-fold .disclosure-head{padding:10px 0}
+.explore-fold .disclosure-label{font-size:16.5px;line-height:1.3}
+.explore-fold .disclosure-body{padding:4px 0 12px}
+.explore-fold-bar{align-items:center;justify-content:space-between;margin-bottom:10px}
+
+/* Diagrams: one row of controls above the four charts. */
+.explore-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;margin:0 0 18px;padding:0 0 14px;border-bottom:1px solid var(--rule)}
+.explore-controls select{max-width:100%}
+.explore-compare{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.explore-controls>.switch{margin-left:auto}
+
+@media (max-width:980px){
+  .explore-pick>.panel-body{grid-template-columns:minmax(0,1fr)}
+  .explore-scores{align-items:flex-start}
+  .explore-note{text-align:left}
+}
+@media (max-width:620px){
+  .explore-wide{display:none}
+  .explore-switch,.explore-switch .segmented{width:100%}
+  .explore-switch .segmented button{flex:1 1 0;justify-content:center}
+  .explore-source .segmented{width:100%}
+  .explore-source .segmented button{flex:1 1 auto;justify-content:center;padding:0 8px}
+  .explore-stepper{flex:1 1 100%}
+  .explore-list{flex:1 1 auto}
+  .explore-name{font-size:18px}
+  .explore-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;width:100%}
+  .explore-metrics dt{white-space:normal}
+  .explore-controls{gap:10px 16px}
+  .explore-controls>.field-row{flex:1 1 100%}
+  .explore-controls>.field-row>span{flex:0 0 96px}
+  .explore-controls>.field-row>select{flex:1 1 auto;min-width:0}
+  .explore-compare{flex:1 1 100%}
+  .explore-compare>.field-row{flex:1 1 100%}
+  .explore-compare>.field-row>span{flex:0 0 96px}
+  .explore-compare>.field-row>select{flex:1 1 auto;min-width:0}
+  .explore-controls>.switch{margin-left:0}
+  .explore-downloads-next{margin-left:0}
+  .explore-fold .disclosure-summary{display:none}
+}

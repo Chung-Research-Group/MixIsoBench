@@ -228,8 +228,11 @@ export default function App({ config }) {
     if (key === "pure_1" || key === "pure_2" || key === "model_inputs" || key === "calibration") resetWilkins();
     setFiles((f) => ({ ...f, [key]: text }));
     setNames((n) => ({ ...n, [key]: name }));
-    setExample(null);
-    setTref("");
+    // The model-specific inputs are not tables: the tables of an example stay the example.
+    if (key !== "model_inputs" && key !== "site_capacity") {
+      setExample(null);
+      setTref("");
+    }
   };
   const onExample = (id) => {
     resetWilkins();
@@ -285,7 +288,10 @@ export default function App({ config }) {
       setTIndex(0);
       setBench(scored);
       setGridLog(grid.log);
-      setPick([Math.floor(P.length / 2), Math.floor(y.length / 2)]);
+      // The selected grid point starts at a pressure of the binary data points, if the grid has one, so that the
+      // Overview and the Explore section show the measured data points first.
+      const atData = P.findIndex((p) => (info.state_pressures || []).some((s) => Math.abs(Math.log(p / s)) < 1e-3));
+      setPick([atData >= 0 ? atData : Math.floor(P.length / 2), Math.floor(y.length / 2)]);
       setWf((previous) => (previous && order.includes(previous) ? previous : next.across.representative || next.reports[0].representative || order[0]));
       go("overview");
     } catch (err) {
@@ -376,7 +382,6 @@ export default function App({ config }) {
     { id: "download-all", label: "Loadings of all workflows", file: "CSV", onClick: () => download(`all_workflows_${report.temperature}K.csv`, "surfaces_csv", { temperature: report.temperature, screening: screenArgs }) },
     { id: "download-consensus", label: "Consensus loadings", file: "CSV", onClick: () => download(`surface_consensus_${report.temperature}K.csv`, "surface_csv", { workflow: null, calibrated: false, temperature: report.temperature, screening: screenArgs }) },
     { id: "download-parameters", label: "Fit parameters", file: "JSON", onClick: () => download("fit_parameters.json", "parameters_json", {}) },
-    { id: "download-points", label: "Points to measure", file: "CSV", onClick: onDownloadStates },
   ] : [];
   const exploreBar = (
     <ExploreBar view={view} onGo={go} report={report} wf={wf} onWorkflow={setWf} source={source} onSource={setSource} row={row} entry={entry} ranked={ranked} nRanked={nRanked} nStates={info ? info.n_states : 0} />
@@ -414,9 +419,9 @@ export default function App({ config }) {
         </div>
       ) : null}
       {isResultView(view) && report ? <ResultsNav view={view} onGo={go} target={sectionTarget} across={across} hasBinary={!!bench} /> : null}
-      <main className="content" id={"view-" + view} data-step={stepOf(view) || "start"}>
+      <main className="content" id={"view-" + view} data-step={stepOf(view) || "start"} tabIndex={-1}>
         {view === "start" ? (
-          <StartView config={config} examples={config.examples} example={example} session={session} info={info} hasResults={hasResults} runtime={runtime} onExample={(id) => { onExample(id); go("data"); }} onGo={go} onClear={onClear} onHelp={() => setAbout(true)} onGuide={() => setGuide(true)} />
+          <StartView config={config} examples={config.examples} example={example} session={session} info={info} hasResults={hasResults} busy={busy} runtime={runtime} onExample={(id) => { onExample(id); go("data"); }} onGo={go} onClear={onClear} onHelp={() => setAbout(true)} onGuide={() => setGuide(true)} />
         ) : view === "data" ? (
           <DataView files={files} names={names} onFile={onFile} onSave={save} examples={config.examples} example={example} onExample={onExample} onClear={onClear} session={session} dataError={dataError} runtime={runtime} onGo={go} />
         ) : view === "models" ? (
@@ -424,7 +429,7 @@ export default function App({ config }) {
             session={session}
             dataError={dataError}
             onGo={go}
-            picker={{ selected, onSelect: setSelected, tfit, areas, onAreas: setAreas, onWilkins: () => editWilkins(chosenWilkinsT), onClearWilkins: appliedWilkins ? () => { setSession(null); resetWilkins(); } : null, composerOptions, onCompose: runtime.ready && session ? compose : null }}
+            picker={{ onGo: go, selected, onSelect: setSelected, tfit, areas, onAreas: setAreas, onWilkins: () => editWilkins(chosenWilkinsT), onClearWilkins: appliedWilkins ? () => { setSession(null); resetWilkins(); } : null, composerOptions, onCompose: runtime.ready && session ? compose : null }}
             settings={{ files, names, onFile, tfit, onTfit: setTfit, tref, onTref: setTref, grid, onGrid }}
             run={{ selected, grid, tfit, onRun: run, onStop: stopRun, canRun, runNote, progress, runError, hasResults, onGo: go }}
           />

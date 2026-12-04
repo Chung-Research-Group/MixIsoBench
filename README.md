@@ -26,7 +26,7 @@ Use the workbench in your browser, the command line tool `mixisobench` or the Py
 mixisobench app
 ```
 
-The command writes `mixisobench-workbench.html` and opens it. The page runs this package in the browser, so your data stay on your computer. Load two pure-component isotherms, select the workflows and select **Run**. The page screens the workflows, draws the loading surfaces and gives the consensus with its band. With binary reference loadings, it also ranks the workflows and calibrates the consensus. [Workbench guide](docs/guides/workbench.md)
+The command writes `mixisobench-workbench.html` and opens it. The page runs this package in the browser, so your data stay on your computer. The page has three steps: load two pure-component isotherms (**Data**), keep or change the selection of workflows and select **Run** (**Models**), and read the **Results**. The page screens the workflows, draws the loading surfaces and gives the consensus with its band. With binary reference loadings, it also ranks the workflows and calibrates the consensus. [Workbench guide](docs/guides/workbench.md)
 
 ### Command line
 
@@ -137,7 +137,8 @@ MixIsoBench/
 ├── examples/                     Input files and commands of the standard examples and the special cases
 ├── workbench/                    React source of the workbench
 │   └── src/
-│       ├── views/                One file for each tab, and sheets/ for the dialogs
+│       ├── shell/                Top bar with the three steps, and the navigation of the results
+│       ├── views/                One file for each view, setup/ for step 2 and sheets/ for the dialogs
 │       ├── charts/               SVG charts
 │       ├── shared/               Controls, table parts, number format, logo and host functions
 │       ├── help/                 Text of the dotted words and the Help sheet

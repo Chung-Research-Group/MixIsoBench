@@ -50,7 +50,7 @@ The [5A example](../../examples/special/zeolite_models/ruthven_5a.json) uses the
 
 ## Inputs common to the two models
 
-The CLI (`--model-inputs`) and the workbench (**Model-specific inputs**) accept the same JSON format. The file identifies the material, the ordered components, the workflow, the temperature and the parameters. Use the same material and component names as in the pure-component data. Supply pure-component data for each gas at the selected temperature. For example:
+The CLI (`--model-inputs`) and the workbench (**Extra inputs for some workflows** in step 2) accept the same JSON format. The file identifies the material, the ordered components, the workflow, the temperature and the parameters. Use the same material and component names as in the pure-component data. Supply pure-component data for each gas at the selected temperature. For example:
 
 ```sh
 mixisobench predict --pure-1 O2.csv --pure-2 N2.csv --states states.csv --workflow Nitta_heterogeneous --model-inputs examples/special/zeolite_models/nitta_5a.json --output mixture.csv

@@ -1,30 +1,4 @@
-/* Styles of the frame: the header, the tabs, the states of the page (loading, empty, error) and the dialogs.
-   Below them are the styles of the Consensus and Ranking views and the Help sheet. The shared styles are in base.css. */
 
-/* Header. The brand bar, then the selected workflow: the selection and the model on the left, the four scores on the right. */
-.top{background:var(--surface)}
-.top-inner{max-width:var(--max);margin:0 auto;padding-left:var(--pad);padding-right:var(--pad)}
-.brand-bar{border-bottom:1px solid var(--rule)}
-.brand-row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:60px;padding-top:9px;padding-bottom:9px}
-.brand{display:flex;align-items:center;gap:11px;min-width:0}
-.brand svg{color:var(--ink);flex:none}
-.brand-text{display:flex;align-items:baseline;gap:10px;min-width:0}
-.brand-name{font-size:28px;letter-spacing:-.025em;line-height:1;white-space:nowrap}
-.brand-name b{font-weight:600}.brand-name b:first-child{color:var(--brand)}.brand-name span{font-weight:400}
-.brand-sub{font-size:15px;color:var(--ink-2);font-weight:600;letter-spacing:.01em;white-space:nowrap}
-.brand-tools{display:flex;align-items:center;gap:18px;flex:none}
-.brand-tools .text-button{font-size:14.5px;padding:5px 2px}
-
-/* The state of Python: a dot and a word in a pill. */
-.runtime{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px 0 10px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);font-size:13px;font-weight:500;color:var(--ink-2);white-space:nowrap}
-.runtime i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--rule-strong)}
-.runtime[data-state=ready] i{background:var(--brand)}
-.runtime[data-state=loading],.runtime[data-state=busy]{border-color:var(--warn-rule);background:var(--warn-bg);color:var(--warn-ink)}
-.runtime[data-state=loading] i,.runtime[data-state=busy] i{background:var(--warn);animation:pulse 1s infinite}
-.runtime[data-state=failed]{border-color:var(--bad-rule);background:var(--bad-bg);color:var(--bad-ink)}
-.runtime[data-state=failed] i{background:var(--bad)}
-.runtime-short{display:none}
-@keyframes pulse{50%{opacity:.3}}
 
 /* A message with a title, for a failure of the page. */
 .alert{margin:14px 0;padding:12px 14px;border:1px solid var(--rule);border-left-width:4px;border-radius:var(--radius);background:var(--surface);font-size:14.5px;color:var(--ink)}
@@ -36,72 +10,11 @@
 .alert-row{padding-top:14px;padding-bottom:14px}
 .alert-row>.alert{margin:0}
 
-/* The selected workflow. One control: previous, the name with the list, next. */
-.wf-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 40px;padding-top:14px;padding-bottom:14px}
-.wf-main{display:grid;gap:6px;min-width:0}
-.wf-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0}
-.stepper{display:flex;align-items:stretch;flex:0 1 auto;min-width:0}
-.stepper>button{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:38px;padding:0;border:1px solid var(--control-border);background:var(--surface);color:var(--ink-2);cursor:pointer}
-.stepper>button:hover{background:var(--current);color:var(--ink)}
-.stepper>button:first-child{border-radius:var(--radius-sm) 0 0 var(--radius-sm)}
-.stepper>button:last-child{border-radius:0 var(--radius-sm) var(--radius-sm) 0}
-.stepper>button:focus-visible{position:relative;z-index:2}
-.wf-pick{position:relative;display:flex;align-items:center;min-width:0;height:38px;margin:0 -1px;padding:0 36px 0 12px;border:1px solid var(--control-border);background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%234e5967' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 12px center}
-.wf-pick:hover{background-color:var(--current)}
-.wf-pick select{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;opacity:0;cursor:pointer;font-size:15px}
-.wf-pick:has(select:focus-visible){outline:2px solid var(--focus);outline-offset:2px;z-index:1}
-.wf-name{font-family:var(--serif);font-weight:600;font-size:22px;line-height:1.2;letter-spacing:-.01em;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stepper-count{font-size:14px;color:var(--ink-2);white-space:nowrap}
-.wf-state{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0}
-.wf-state .tag{margin-left:0}
-.wf-reason{font-size:14.5px;color:var(--ink)}
-.wf-sub{margin:0;min-width:0;color:var(--ink-2);font-size:15px}
-.wf-sub .flag{font-size:13.5px}
-.wf-temps{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;max-width:100%;margin-top:2px}
-.wf-temps-label{font-size:13.5px;color:var(--ink-2)}
-
-/* The four scores: a label above each value. A note below them gives the reason for a missing score. */
-.metrics-block{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:0}
-/* The note takes the width of the scores and does not make the block wider. */
-.metrics{display:flex;margin:0}
-.metrics>div{min-width:0;margin-left:18px;padding-left:18px;border-left:1px solid var(--rule)}
-.metrics>div:first-child{margin-left:0;padding-left:0;border-left:0}
-.metrics dt{font-size:13px;color:var(--ink-2);white-space:nowrap}
-.metrics dd{margin:2px 0 0;font-size:20px;font-weight:600;line-height:1.2;letter-spacing:-.01em;white-space:nowrap}
-.metrics small{font-size:13.5px;font-weight:400;color:var(--ink-2)}
-.metrics-note{width:0;min-width:100%;margin:0;font-size:13.5px;line-height:1.4;color:var(--ink-2);text-align:right}
-.metrics-note b{font-weight:600;color:var(--ink)}
-@media (max-width:980px){.wf-head{grid-template-columns:minmax(0,1fr);gap:12px}.metrics-block{align-items:flex-start}.metrics-note{text-align:left}}
-
-/* Tabs. The row of views stays at the top of the window. A fade at an edge shows that the row scrolls. */
-.tabs-bar{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--rule);box-shadow:0 1px 3px #18212c0a}
-.tabs-inner{position:relative;max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
-.tabs{position:relative;display:flex;align-items:center;gap:2px;margin:0 -10px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
-.tabs::-webkit-scrollbar{display:none}
-.tabs button{position:relative;flex:none;margin:0;padding:13px 10px 12px;border:0;border-radius:0;background:none;cursor:pointer;white-space:nowrap;font-weight:600;font-size:15px;color:var(--ink-2)}
-.tabs button::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:transparent}
-.tabs button:hover{color:var(--ink)}
-.tabs button:hover::after{background:var(--rule-strong)}
-.tabs button.is-on{color:var(--ink)}
-.tabs button.is-on::after{background:var(--ink)}
-.tabs button:focus-visible{outline-offset:-5px;border-radius:8px}
-.tabs-divider{flex:none;width:1px;height:20px;margin:0 8px;background:var(--rule-strong)}
-.tabs-inner::before,.tabs-inner::after{content:"";position:absolute;top:0;bottom:0;z-index:1;width:44px;pointer-events:none;opacity:0;transition:opacity .15s}
-.tabs-inner::before{left:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='12'%3E%3Cpath d='M6.5 1 1.5 6l5 5' fill='none' stroke='%234e5967' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat left 6px center,linear-gradient(90deg,var(--surface) 45%,#fff0)}
-.tabs-inner::after{right:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='12'%3E%3Cpath d='M1.5 1l5 5-5 5' fill='none' stroke='%234e5967' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 6px center,linear-gradient(270deg,var(--surface) 45%,#fff0)}
-.tabs-inner[data-more-left]::before,.tabs-inner[data-more-right]::after{opacity:1}
-/* Progress of the Python load (no end known) and of a run, on the lower edge of the tab bar. */
-.tabs-progress{position:absolute;left:0;right:0;bottom:-1px;height:2px;overflow:hidden}
-.tabs-progress i{display:block;height:100%;background:var(--brand);transition:width .2s}
-.tabs-progress.is-indeterminate::before{content:"";position:absolute;top:0;bottom:0;left:-30%;width:30%;background:var(--brand);animation:slide 1.4s ease-in-out infinite}
-@keyframes slide{to{left:100%}}
-
 /* A view without content: before a run, during a run, after a failure. */
 .empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:44px 24px;background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius-lg);color:var(--ink-2);text-align:center}
 .empty p{margin:0;max-width:60ch}
 .empty-title{font-size:17px;font-weight:600;color:var(--ink)}
 .empty .empty-action{margin-top:12px}
-.empty .empty-progress{width:min(360px,100%);margin-top:10px}
 .empty-error{border-color:var(--bad-rule);background:var(--bad-bg);color:var(--bad-ink)}
 .empty-error .empty-title{color:var(--bad-ink)}
 .empty-error p+p{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -117,59 +30,12 @@
 .sheet-close{padding:6px 2px}
 .copy-row{display:flex;align-items:center;gap:12px}
 
-/* Narrow windows. */
+                     
 @media (max-width:620px){
-  .brand-row{min-height:52px;padding-top:8px;padding-bottom:8px}
-  .brand{gap:8px}
-  .brand svg{width:32px;height:32px}
-  .brand-name{font-size:22px}
-  .brand-sub{font-size:13px}
-  .brand-tools{gap:12px}
-  .runtime{height:26px;padding:0 9px 0 8px;font-size:12.5px}
-  .runtime-long{display:none}
-  .runtime-short{display:inline}
-  .wf-head{padding-top:12px;padding-bottom:12px}
-  .stepper,.wf-pick{flex:1 1 auto}
-  .wf-name{font-size:20px}
-  .wide-only{display:none}
-  .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
-  .metrics>div{display:flex;flex-direction:column;justify-content:space-between;margin-left:0;padding:0 6px 0 10px}
-  .metrics>div:first-child{padding-left:0}
-  .metrics dt{font-size:12.5px;line-height:1.25;white-space:normal}
-  .metrics dd{font-size:17px}
-  .metrics small{font-size:12.5px}
-  .tabs{margin:0 -8px}
-  .tabs button{padding:12px 8px 11px;font-size:14.5px}
-  .tabs button::after{left:8px;right:8px}
-  .tabs-divider{margin:0 4px}
   .empty{padding:32px 16px}
 }
-@media (max-width:440px){.brand-sub{display:none}}
-@media (prefers-reduced-motion:reduce){.runtime i{animation:none!important}.tabs-inner::before,.tabs-inner::after,.tabs-progress i{transition:none}.tabs-progress.is-indeterminate::before{left:0;width:100%;opacity:.5;animation:none}}
-
-/* Consensus view. One box has the scores, the caution and the two links to the Surface view. */
-.score-box{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;margin:0 0 14px}
-.content .score-box>.score{background:none;border:0;border-radius:0;padding:0;margin:0}
-.score-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-top:10px;padding-top:10px;border-top:1px solid var(--rule)}
-.caution{margin:0;padding-left:9px;border-left:3px solid #e0a100;font-size:14.5px;font-weight:600;color:var(--ink)}
-.score-actions{display:flex;flex-wrap:wrap;gap:8px}
-/* The map and the distance table are side by side. Their title rows have the same height. */
-#view-consensus .cols2 .view-controls{align-items:center}
-#view-consensus .cols2 .row-title{margin:0}
-#view-consensus .cols2>.disclosure{margin:0;border-top:0;min-width:0}
-#consensus-distance>.disclosure-head{padding:4px 0 16px}
-#consensus-distance>.disclosure-body{padding:0}
-#consensus-distance .disclosure-label{font-size:16px}
 #consensus-distance .table-wrap{max-height:348px}
-#view-consensus .cols2+.disclosure{margin-top:16px}
-.part-note{margin:0 0 8px;font-size:14.5px;color:var(--ink)}
-.view-controls>.part-note{margin:0;align-self:center}
-
-/* Ranking view. One row of controls: the metric, the number of states, the three files. */
-#view-ranking>.view>.view-controls{align-items:center}
 .control-note{font-size:14.5px;color:var(--ink)}
-.download-group{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-left:auto;font-size:14.5px;color:var(--ink)}
-#view-ranking .table-wrap+.disclosure{margin-top:16px}
 
 /* Help sheet. One heading for each view. The heading stays at the top while its entries move.
    The top value is the top padding of the sheet, so that no text shows above the heading. */

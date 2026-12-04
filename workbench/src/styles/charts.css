@@ -41,6 +41,3 @@
 #surface-readout .facts dd.flag-note{padding:0 7px;border:1px solid #e3c27a;border-radius:4px;background:#fdf6e3;color:#6b4800;font-weight:600;font-size:13.5px;line-height:1.5}
 #surface-readout .facts dd.flag-none{border-color:var(--rule-strong);background:var(--page);color:var(--ink-2)}
 #surface-readout .facts dd.flag-bad{border-color:#ecc5c8;background:#fdf3f4;color:#8c2530}
-
-/* Wilkins view: the two actions of the selection are in one row. */
-.wilkins-view .wilkins-actions{align-items:center;margin-top:6px}

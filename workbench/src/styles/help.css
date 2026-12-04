@@ -1,1 +1,46 @@
 /* Styles of the Help sheet. This file loads after base.css, data.css, results.css, shell.css and primitives.css, so a rule here wins over a rule there. */
+
+/* A heading in the sheet has the look of the title of a panel. */
+.help-title{margin:14px 0 8px;font-size:16.5px;font-weight:600;line-height:1.3}
+
+/* How to use the page: the three steps with the marks of the top bar. */
+.help-steps{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.help-steps li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start}
+.help-step-mark{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border:1.5px solid var(--control-border);border-radius:50%;background:var(--surface);font-size:13.5px;font-weight:600;line-height:1;color:var(--ink-2)}
+.help-step-text{padding-top:2px;max-width:64ch}
+.help-step-text b{font-weight:600}
+.help-tips{margin:10px 0 0;font-size:14.5px;color:var(--ink-2)}
+.sheet .help-tips{max-width:76ch}
+
+/* The way to the Thermodynamic consistency sheet: a link in the line about the tests of screening. */
+.help-tests{margin-top:6px}
+.help-tests .text-button{padding:0;font-size:inherit;text-align:left}
+
+/* The heading of the explanations with the filter. */
+.help-list-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;margin:20px 0 8px}
+.help-list-head .help-title{margin:0}
+.help-find input{width:230px;max-width:100%}
+.help-found{margin:0 0 2px}
+.help-none{margin:8px 0 0;color:var(--ink-2);font-size:14.5px}
+
+/* The groups: one part that opens for each place of the page. */
+.help-groups{border-bottom:1px solid var(--rule)}
+.help-group .disclosure{margin:0}
+.help-group .disclosure-head{padding:10px 0}
+.help-group .disclosure-head:hover{background:var(--hover)}
+.help-group .disclosure-label{flex:none;font-size:15.5px}
+.help-group .disclosure.is-open .disclosure-summary{display:none}
+.help-group .disclosure-body{padding:0 0 10px 19px}
+
+/* The entries. In the result of the filter, the name of the group follows the title. */
+.help-entries dd{max-width:68ch;overflow-wrap:anywhere}
+.help-entry-group{margin-left:8px;font-size:13px;font-weight:400;color:var(--ink-3)}
+.help-result .help-entries div:first-child{border-top:0}
+
+#help .footnote{margin-top:14px}
+
+@media (max-width:620px){
+  .help-find{flex:1 1 100%}
+  .help-find input{width:100%}
+  .help-group .disclosure-body{padding-left:0}
+}

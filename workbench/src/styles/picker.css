@@ -1,1 +1,110 @@
 /* Styles of the workflow list of step 2 (Models): views/setup/WorkflowPicker.jsx. This file loads after base.css, data.css, results.css, shell.css and primitives.css, so a rule here wins over a rule there. */
+
+/* The selection: three buttons, then the size of the selection. */
+.picker .pk-choice{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.picker .pk-status{margin:0;font-size:var(--text-base);color:var(--ink)}
+.picker .pk-status .tag{margin:0 8px 0 0}
+.picker #wf-count{font-weight:600}
+.picker .pk-choice .hint{margin-left:auto}
+
+/* The parts that open: one line between two parts, and no second box in the panel. */
+.picker .disclosure{margin:0;border-top:1px solid var(--rule);border-bottom:0}
+.picker .pk-choice+.disclosure{margin-top:14px}
+.picker .disclosure-head{padding:11px 0}
+.picker .disclosure-label{flex:none;white-space:nowrap}
+.picker .disclosure-body{padding:2px 0 14px 19px}
+.picker #workflows-body{margin:0;padding:2px 0 8px 19px;background:none;border:0;border-radius:0}
+
+/* The tools of the list: the filter, the number of shown workflows, open or close all families. */
+.picker .pk-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
+.picker .pk-filter{flex:1 1 240px;max-width:360px}
+.picker .pk-filter input{width:100%;height:36px;padding:0 10px;border:1px solid var(--control-border);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink);font-size:15px}
+.picker .pk-filter input:hover{border-color:var(--ink-2)}
+.picker #wf-shown{margin:0}
+.picker .pk-tools .hint{margin-left:auto}
+.picker .pk-none{margin:12px 0 0;font-size:14px;color:var(--ink-2)}
+
+/* One family: a row with its name, its count and the two actions. The workflows are below it when it is open. */
+.picker .pk-families{margin-top:12px;border-top:1px solid var(--rule)}
+.picker .pk-family+.pk-family{border-top:1px solid var(--rule)}
+.picker .pk-family-head{display:flex;align-items:center;gap:4px 16px}
+.picker .pk-family-title{flex:1 1 auto;min-width:0;margin:0;font-size:inherit;font-weight:inherit}
+.picker .pk-family-toggle{all:unset;box-sizing:border-box;display:flex;align-items:baseline;gap:8px;width:100%;padding:9px 0;cursor:pointer}
+.picker .pk-family-toggle:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:4px}
+.picker .pk-mark{flex:none;align-self:center;width:7px;height:7px;margin:0 3px 0 1px;border-right:2px solid var(--ink-2);border-bottom:2px solid var(--ink-2);transform:rotate(-45deg);transition:transform .12s}
+.picker .pk-family.is-open .pk-mark{transform:rotate(45deg)}
+.picker .pk-family-text{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;min-width:0}
+/* The counts start at the same place as the models of the rows. */
+.picker .pk-family-name{flex:0 0 254px;font-size:14.5px;font-weight:600;color:var(--ink)}
+.picker .pk-family-toggle:hover .pk-family-name{text-decoration:underline;text-decoration-color:var(--rule-strong);text-underline-offset:3px}
+.picker .pk-family-count{font-size:13.5px;color:var(--ink-2)}
+.picker .pk-family-actions{flex:none;display:inline-flex;gap:16px}
+.picker .pk-family-actions .text-button{padding:4px 0;font-size:13.5px}
+.picker .pk-family-body{padding:0 0 10px}
+.picker .pk-family-body[hidden]{display:none}
+
+/* One workflow in one row with four columns: the check box, the ID, the model and the fit, then one tag and the
+   link to the source. The columns have the same width in each family. */
+.picker .wf-check,.picker .pk-cols{display:grid;grid-template-columns:16px 226px minmax(0,1fr) minmax(0,1.25fr) 96px;gap:0 12px;align-items:start;padding:5px 8px 5px 19px}
+.picker .pk-cols{padding-top:0;padding-bottom:3px;font-size:var(--text-xs);color:var(--ink-3)}
+.picker .wf-check{min-width:0;border-radius:var(--radius-sm);font-size:14px;line-height:20px;cursor:pointer}
+.picker .wf-check:has(input:checked){background:none}
+.picker .wf-check:not(.is-off):hover{background:var(--hover)}
+.picker .wf-check input{width:16px;height:16px;margin:2px 0 0;accent-color:var(--ink)}
+.picker .wf-check code{display:block;min-width:0;font-size:13px;line-height:20px;white-space:normal;overflow:visible;overflow-wrap:anywhere}
+.picker .pk-desc{display:contents}
+.picker .pk-model{min-width:0;color:var(--ink)}
+.picker .pk-fit,.picker .pk-need{min-width:0;color:var(--ink-2)}
+.picker .pk-end{display:flex;align-items:baseline;justify-content:flex-end;gap:8px;min-width:0;white-space:nowrap}
+.picker .pk-end .tag{margin-left:0;line-height:16px;vertical-align:0}
+.picker .pk-end .text-button{padding:0;font-size:13px;line-height:20px}
+.picker .wf-check .model-link{flex:none;margin-left:0;padding:0 3px;color:var(--ink-3);font-size:13px;text-decoration:none}
+.picker .wf-check .model-link:hover,.picker .wf-check .model-link:focus-visible{color:var(--link);text-decoration:none}
+.picker .wf-check.is-off,.picker .wf-check input:disabled{cursor:not-allowed}
+.picker .wf-check.is-off code,.picker .wf-check.is-off .pk-model{color:var(--ink-3)}
+
+/* The area ratios, below the workflows that need them. */
+.picker #needs{margin:8px 0 0 19px;padding:10px 12px;border:0;border-radius:var(--radius);background:var(--page)}
+.picker .pk-families+#needs{margin-left:0}
+
+/* The composer. */
+.picker .composer .view-controls{margin-bottom:0}
+.picker .composer .field{min-width:0;max-width:100%}
+.picker .composer select{max-width:100%}
+.picker #composer-note{margin:10px 0 0}
+
+/* The Wilkins options: a link to the dialog and the recorded choices. */
+.picker .pk-option{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;padding:9px 0 0 19px;border-top:1px solid var(--rule)}
+.picker .pk-option .text-button{font-size:14.5px}
+.picker .pk-option-note{font-size:var(--text-sm);color:var(--ink-2)}
+.picker .pk-option-note .text-button{font-size:var(--text-sm)}
+
+/* Less width: the model and the fit share one column. */
+@media (max-width:1000px){
+  .picker .wf-check{grid-template-columns:16px 226px minmax(0,1fr) auto}
+  .picker .pk-cols{display:none}
+  .picker .pk-desc{display:block;min-width:0}
+  .picker .pk-model::after{content:" · ";color:var(--ink-3)}
+}
+/* A narrow window: the ID and the tag in the first line, the model and the fit below them. */
+@media (max-width:620px){
+  .picker .pk-choice .hint{margin-left:0}
+  /* The head of a part that opens: the label in the first line and the summary below it, as in the Conditions panel. */
+  .picker .disclosure-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 8px}
+  .picker .disclosure-mark{grid-row:1;margin:0 3px 0 1px}
+  .picker .disclosure-label,.picker .disclosure-summary{grid-column:2}
+  .picker .disclosure-summary{white-space:normal}
+  .picker .disclosure-body,.picker #workflows-body{padding-left:0}
+  .picker .pk-tools .hint{margin-left:0}
+  .picker .pk-filter{flex-basis:100%;max-width:none}
+  .picker .pk-family-head{align-items:flex-start}
+  .picker .pk-family-name{flex:0 1 auto}
+  .picker .pk-family-count{flex-basis:100%}
+  .picker .pk-mark{align-self:flex-start;margin-top:7px}
+  .picker .pk-family-actions{padding-top:7px;gap:12px}
+  .picker .wf-check{grid-template-columns:16px minmax(0,1fr) auto;gap:1px 10px;padding:6px 4px 6px 19px}
+  .picker .pk-desc{grid-column:2 / -1;font-size:13.5px}
+  .picker .pk-end{grid-column:3;grid-row:1}
+  .picker #needs{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){.picker .pk-mark{transition:none}}

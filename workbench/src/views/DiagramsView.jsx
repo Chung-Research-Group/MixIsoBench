@@ -1,7 +1,7 @@
 import LineChart from "../charts/LineChart.jsx";
 import { COLORS, COMPARE } from "../charts/scales.js";
 import { fin, halfGap, num, selectivity } from "../shared/format.js";
-import { Switch, Term } from "../shared/ui.jsx";
+import { Panel, Switch, Term } from "../shared/ui.jsx";
 
 const STYLES = COMPARE;
 const fraction = (q1, q2) => (fin(q1) && fin(q2) && q1 + q2 > 0 ? q1 / (q1 + q2) : NaN);
@@ -19,6 +19,11 @@ function spreading(f, q) {
   return out;
 }
 
+// The Diagrams view of the Explore section. It always shows the selected workflow with the lines of the consensus
+// (and, in the selectivity charts, of the calibrated consensus if the run has one). The choice of the Maps view
+// (workflow, consensus or calibrated consensus) does not change it.
+// One row of controls: the pressure and the composition of the selected grid point, the workflows to compare and
+// the band switch. Below it: four charts in two columns.
 export default function DiagramsView({ report, names, wf, pick, onPick, refs, gridLog, compare, onCompare, showBand = true, onShowBand }) {
   const r = report;
   const [pi, pj] = pick;
@@ -65,71 +70,86 @@ export default function DiagramsView({ report, names, wf, pick, onPick, refs, gr
   const rest = r.workflows.filter((k) => k !== wf && !shown.includes(k));
   const psi = r.pure.map((p) => spreading(p.curve_f, p.curve[w]));
 
+  const full = shown.length >= STYLES.length;
+  const atComposition = (j) => both.some((s) => Math.abs(s.y1 - r.y1[j]) <= halfGap(r.y1, j));
+
   // The four charts have the same parts in the same order: title, plot, legend in a box below the plot.
   return (
-    <div className="view">
-      <div className="view-controls">
-        <label className="field field-row">
-          <span>Pressure</span>
-          <select id="diagram-pressure" value={pi} onChange={(e) => onPick([parseInt(e.target.value, 10), pj])}>
-            {r.P.map((p, i) => (
-              <option key={i} value={i}>{num(p)} bar{near(both, i).length ? " (binary data points)" : ""}</option>
+    <div className="view stack explore-view" id="diagrams-view">
+      <Panel id="diagram-panel" title={`Diagrams of ${wf}`} note={cal ? "with the consensus and the calibrated consensus" : "with the consensus"}>
+        <div className="explore-controls" id="diagram-controls">
+          <label className="field field-row">
+            <span>Pressure</span>
+            <select id="diagram-pressure" value={pi} onChange={(e) => onPick([parseInt(e.target.value, 10), pj])}>
+              {r.P.map((p, i) => (
+                <option key={i} value={i}>{num(p)} bar{near(both, i).length ? " (binary data points)" : ""}</option>
+              ))}
+            </select>
+          </label>
+          <label className="field field-row">
+            <span>Composition</span>
+            <select id="diagram-composition" value={pj} onChange={(e) => onPick([pi, parseInt(e.target.value, 10)])}>
+              {r.y1.map((y, j) => (
+                <option key={j} value={j}>y1 = {num(y)}{atComposition(j) ? " (binary data points)" : ""}</option>
+              ))}
+            </select>
+          </label>
+          <div className="explore-compare" id="diagram-compared">
+            <label className="field field-row">
+              <span>Compare with</span>
+              <select id="diagram-compare" value="" disabled={full} title={full ? "Remove a workflow to add another one" : undefined} onChange={(e) => e.target.value && onCompare([...shown, e.target.value])}>
+                <option value="">Add a workflow</option>
+                {rest.map((k) => (
+                  <option key={k} value={k}>{k}</option>
+                ))}
+              </select>
+            </label>
+            {shown.map((k) => (
+              <button key={k} type="button" className="button chip" title="Remove" aria-label={`Remove ${k}`} onClick={() => onCompare(shown.filter((v) => v !== k))}>{k} ×</button>
             ))}
-          </select>
-        </label>
-        <label className="field field-row">
-          <span>Compare with</span>
-          <select id="diagram-compare" value="" disabled={shown.length >= STYLES.length} onChange={(e) => e.target.value && onCompare([...shown, e.target.value])}>
-            <option value="">Add a workflow</option>
-            {rest.map((k) => (
-              <option key={k} value={k}>{k}</option>
-            ))}
-          </select>
-        </label>
-        {onShowBand ? <Switch id="diagram-band" label="Consensus band" checked={showBand} onChange={onShowBand} /> : null}
-        {shown.map((k) => (
-          <button key={k} type="button" className="button chip" title="Remove" aria-label={`Remove ${k}`} onClick={() => onCompare(shown.filter((v) => v !== k))}>{k} ×</button>
-        ))}
-      </div>
+          </div>
+          {onShowBand ? <Switch id="diagram-band" label="Consensus band" checked={showBand} onChange={onShowBand} /> : null}
+        </div>
 
-      <div className="cols2" id="diagrams">
-        <LineChart
-          title={<><Term id="composition">Adsorbed-phase composition</Term> at {num(r.P[pi])} bar</>}
-          xlabel={`Gas mole fraction of ${names[0]}, y1`}
-          ylabel={`Adsorbed mole fraction of ${names[0]}, x1`}
-          xdomain={[0, 1]}
-          ydomain={[0, 1]}
-          legendAt="below"
-          series={[{ label: "x1 = y1", legendOrder: 1, color: COLORS.rule, width: 1.1, x: [0, 1], y: [0, 1] }, ...alongY((q1, q2) => fraction(q1, q2)), ...points(here, (s) => s.y1, (s) => fraction(s.q1_ref_mol_kg, s.q2_ref_mol_kg))]}
-        />
-        <LineChart
-          title={<><Term id="selectivity">Selectivity</Term> at {num(r.P[pi])} bar</>}
-          xlabel={`Gas mole fraction of ${names[0]}, y1`}
-          ylabel={`Selectivity, (x1/x2) / (y1/y2)`}
-          xdomain={[0, 1]}
-          ylog
-          legendAt="below"
-          series={[...selSeries("y"), ...points(here, (s) => s.y1, (s) => selectivity(s.q1_ref_mol_kg, s.q2_ref_mol_kg, s.y1))]}
-        />
-        <LineChart
-          title={<><Term id="selectivity">Selectivity</Term> at y1 = {num(r.y1[pj])}</>}
-          xlabel="Total pressure (bar)"
-          ylabel={`Selectivity, (x1/x2) / (y1/y2)`}
-          xlog={gridLog}
-          ylog
-          legendAt="below"
-          series={[...selSeries("P"), ...points(atY, (s) => s.P_bar_abs, (s) => selectivity(s.q1_ref_mol_kg, s.q2_ref_mol_kg, s.y1))]}
-        />
-        <LineChart
-          title={<><Term id="spreading">Spreading pressure</Term> of the pure gases, {wf}</>}
-          xlabel="Fugacity (bar)"
-          ylabel="Spreading pressure, ψ (mol/kg)"
-          xlog
-          ylog
-          legendAt="below"
-          series={r.pure.map((p, c) => ({ label: names[c], color: c ? COLORS.c2 : COLORS.c1, width: 2.4, x: p.curve_f, y: psi[c] }))}
-        />
-      </div>
+        <div className="cols2" id="diagrams">
+          <LineChart
+            title={<><Term id="composition">Adsorbed-phase composition</Term> at {num(r.P[pi])} bar</>}
+            xlabel={`Gas mole fraction of ${names[0]}, y1`}
+            ylabel={`Adsorbed mole fraction of ${names[0]}, x1`}
+            xdomain={[0, 1]}
+            ydomain={[0, 1]}
+            legendAt="below"
+            series={[{ label: "x1 = y1", legendOrder: 1, color: COLORS.rule, width: 1.1, x: [0, 1], y: [0, 1] }, ...alongY((q1, q2) => fraction(q1, q2)), ...points(here, (s) => s.y1, (s) => fraction(s.q1_ref_mol_kg, s.q2_ref_mol_kg))]}
+          />
+          <LineChart
+            title={<><Term id="selectivity">Selectivity</Term> at {num(r.P[pi])} bar</>}
+            xlabel={`Gas mole fraction of ${names[0]}, y1`}
+            ylabel={`Selectivity, (x1/x2) / (y1/y2)`}
+            xdomain={[0, 1]}
+            ylog
+            legendAt="below"
+            series={[...selSeries("y"), ...points(here, (s) => s.y1, (s) => selectivity(s.q1_ref_mol_kg, s.q2_ref_mol_kg, s.y1))]}
+          />
+          <LineChart
+            title={<><Term id="selectivity">Selectivity</Term> at y1 = {num(r.y1[pj])}</>}
+            xlabel="Total pressure (bar)"
+            ylabel={`Selectivity, (x1/x2) / (y1/y2)`}
+            xlog={gridLog}
+            ylog
+            legendAt="below"
+            series={[...selSeries("P"), ...points(atY, (s) => s.P_bar_abs, (s) => selectivity(s.q1_ref_mol_kg, s.q2_ref_mol_kg, s.y1))]}
+          />
+          <LineChart
+            title={<><Term id="spreading">Spreading pressure</Term> of the pure gases, {wf}</>}
+            xlabel="Fugacity (bar)"
+            ylabel="Spreading pressure, ψ (mol/kg)"
+            xlog
+            ylog
+            legendAt="below"
+            series={r.pure.map((p, c) => ({ label: names[c], color: c ? COLORS.c2 : COLORS.c1, width: 2.4, x: p.curve_f, y: psi[c] }))}
+          />
+        </div>
+      </Panel>
     </div>
   );
 }

@@ -1,135 +1,21 @@
-/* Styles of the Data view. The shared styles are in base.css. */
 
-/* A step heading and its primary controls in one row. */
-.data-view .head-row{align-items:center}
-.data-view .head-row .row-title{margin:0 6px 0 0}
-.data-view .example-field{min-width:0;max-width:100%}
-.data-view .example-field select{max-width:100%}
-
-/* A table slot in one compact box: the title, the state (a tag and the file) and, while no table is loaded,
-   the header line of the table. The file input covers the box. The remove button is above the input. */
-.data-view .slots{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
-.data-view .slot{position:relative;min-width:0;gap:3px;padding:8px 11px 9px;border-width:1px;border-color:var(--rule-strong)}
-.data-view .slot:hover{background:var(--current)}
-.data-view .slot:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
-.data-view .slot.is-example,.data-view .slot.is-uploaded{border-style:solid;border-color:color-mix(in srgb,var(--ref) 45%,var(--surface))}
-.data-view .slot.is-missing{border-color:var(--ink-3)}
-.data-view .slot.is-error{border-style:solid;border-color:var(--bad);background:color-mix(in srgb,var(--bad) 5%,var(--surface))}
-.data-view .slot input[type=file]{position:absolute;inset:0;width:100%;height:100%;max-width:none;margin:0;opacity:0;cursor:pointer}
-.data-view .slot-title{padding-right:22px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.data-view .slot-state{display:flex;align-items:baseline;gap:7px;min-width:0;font-size:13.5px}
-.data-view .slot .tag{flex:none;margin-left:0}
-.data-view .slot.is-missing .tag{border-color:var(--ink-3);color:var(--ink)}
-.data-view .slot-file{min-width:0;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.data-view .slot-pick{min-width:0;font-weight:600;color:var(--link)}
-.data-view .slot-sample{display:block;margin:1px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:var(--ink-2)}
-.data-view .slot-remove{position:absolute;z-index:1;top:4px;right:4px;width:26px;height:26px;padding:0;border:0;border-radius:6px;background:none;color:var(--ink-2);font-size:19px;line-height:1;cursor:pointer}
-.data-view .slot-remove:hover{background:var(--rule);color:var(--ink)}
 
 /* Model-specific inputs: a number and a file. */
 .data-view #model-inputs{margin-top:10px}
-.data-view .file-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:36px;font-size:14px;color:var(--ink)}
-.data-view .file-button{position:relative;display:inline-flex;align-items:center;color:var(--ink)}
-.data-view .file-button:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
-.data-view .file-name{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .data-view #model-needs{margin:0 0 4px}
-
-/* One line with the loaded data, the source of the example and the tools of the charts. */
-.data-facts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:12px 0 8px;font-size:14.5px}
-.data-facts p{margin:0}
-.data-facts #example-note{color:var(--ink-2)}
-.data-facts #example-note a{color:var(--link);text-decoration-color:var(--rule-strong);text-underline-offset:2px}
-.data-facts .chart-tools{display:flex;align-items:center;gap:12px;margin-left:auto}
 
 /* The parts that open. The last row of a part has no space below it. */
 .data-view .disclosure{margin:0;border-bottom:1px solid var(--rule)}
 .data-view .disclosure-label{flex:none;white-space:nowrap}
-.data-view .disclosure-body>.view-controls:last-child{margin-bottom:2px}
-
-/* The workflow list in one box: a filter, then one block for each family, in the order of the engine.
-   Each workflow has two lines of the same height, so that the columns stay aligned. */
-.data-view #workflows-body{margin:0 0 12px;padding:10px 12px 12px;background:var(--surface);border:1px solid var(--rule);border-radius:8px}
-.data-view .wf-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
-.data-view .wf-filter{flex:1 1 260px;max-width:440px}
-.data-view .wf-filter input{width:100%;height:36px;padding:0 10px;border:1px solid var(--rule-strong);border-radius:6px;background:var(--surface);color:var(--ink);font-size:15px}
 .data-view #wf-shown{margin:0}
-.data-view .family{margin-top:14px}
-.data-view .family-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-bottom:4px;padding-bottom:3px;border-bottom:1px solid var(--rule);font-weight:400}
-.data-view .family-title{margin:0;font-size:14.5px;font-weight:600}
-.data-view .family-count{font-size:13px;color:var(--ink-2)}
-.data-view .family-actions{display:inline-flex;gap:12px;margin-left:auto}
-.data-view .family-actions .text-button{padding:0;font-size:13px}
-.data-view .wf-grid{grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:2px 10px}
 .data-view .wf-check{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;column-gap:7px;min-width:0;padding:4px 6px;border-radius:6px;font-size:14px;line-height:1.3}
 .data-view .wf-check:hover{background:var(--page)}
 .data-view .wf-check:has(input:checked){background:var(--current)}
 .data-view .wf-check input{margin:2px 0 0;accent-color:var(--ink)}
 .data-view .wf-check input:disabled{cursor:not-allowed}
-.data-view .wf-body{display:flex;flex-direction:column;gap:1px;min-width:0}
 .data-view .wf-check code{display:block;font-size:13px;line-height:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.data-view .wf-meta{display:flex;align-items:center;gap:5px;min-width:0;height:18px;font-size:12.5px;color:var(--ink-3);white-space:nowrap}
-.data-view .wf-meta .tag{flex:none;margin-left:0;padding:0 4px;font-size:11.5px;line-height:15px}
-.data-view .wf-fit,.data-view .wf-need{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .data-view .wf-check .model-link{flex:none;margin-left:auto;padding-left:6px;color:var(--ink-3);font-size:12.5px;text-decoration:none}
 .data-view .wf-check .model-link:hover,.data-view .wf-check .model-link:focus-visible{color:var(--link);text-decoration:underline}
-.data-view .wf-check.off{cursor:not-allowed}
-.data-view .wf-check.off code{color:var(--ink-3)}
-.data-view .wf-need{color:var(--ink-2);font-style:italic}
-.data-view .wf-none{margin:12px 0 0;color:var(--ink-2);font-size:14px}
 .data-view #needs{margin:10px 0 0;padding-top:8px;border-top:1px dashed var(--rule)}
-
-/* The run: the options, the grid, then the button with the plan, the progress and the errors. */
-.data-view .run-options{align-items:flex-end}
-.data-view .temp-chips{display:flex;flex-wrap:wrap;gap:6px}
-.data-view .temp-chips button{height:34px;padding:0 11px;border:1px solid var(--rule-strong);border-radius:7px;background:var(--surface);color:var(--ink-2);font-weight:600;font-size:14px;cursor:pointer}
-.data-view .temp-chips button:hover{background:var(--current)}
-.data-view .temp-chips button.is-on{background:var(--ink);border-color:var(--ink);color:var(--surface)}
-.data-view .switch-place{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 10px}
-.data-view .switch-note{font-size:13.5px;color:var(--ink-2)}
-.data-view .run-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:14px 0 0}
-.data-view .run-status{display:flex;flex-direction:column;gap:5px;flex:1 1 240px;min-width:0}
 .data-view #run-note{margin:0;font-size:14.5px;color:var(--ink)}
-.data-view .run-progress{display:flex;align-items:center;gap:10px;max-width:520px}
-.data-view .run-progress .progress{flex:1 1 auto}
-.data-view .run-percent{min-width:4ch;font-size:13px;color:var(--ink-2);text-align:right}
 .data-view #run-error{margin-top:10px}
-
-/* The Table formats sheet. */
-.data-view #formats .format-title{display:flex;align-items:baseline;gap:8px}
-.data-view #formats .format-title .tag{margin-left:0}
-.data-view #formats .format-wrap{overflow-x:auto}
-.data-view #formats .format-columns th{position:static;padding:5px 8px}
-.data-view #formats .format-columns code{overflow-wrap:anywhere}
-
-@media (max-width:560px){
-  .data-view .example-field{flex:1 1 100%}
-  .data-view .slot-drop{display:none}
-  .data-view #workflows-body{padding:8px 8px 10px}
-  .data-view .wf-filter{flex-basis:100%;max-width:none}
-  .data-view .family-actions{margin-left:0}
-}
-
-.wilkins-view header h1 {
-  margin: 0;
-  font: 600 clamp(23px, 4vw, 30px)/1.2 var(--serif);
-}
-.wilkins-view p { margin: 6px 0; max-width: 78ch; }
-.wilkins-view fieldset {
-  min-width: 0;
-  margin: 0;
-  padding: 9px 14px 12px;
-  border: 1px solid var(--rule-strong);
-  border-radius: 8px;
-  background: var(--surface);
-}
-.wilkins-view legend { padding: 0 5px; font-weight: 600; }
-.wilkins-view .view-controls { margin-bottom: 0; }
-.wilkins-view .field, .wilkins-view select { max-width: 100%; }
-.wilkins-view fieldset p { color: var(--ink-2); }
-.wilkins-comparison { margin-top: 12px; }
-.wilkins-comparison summary { cursor: pointer; font-weight: 600; }
-.wilkins-comparison .view-controls { align-items: start; margin-top: 8px; }
-.wilkins-check { display: block; }
-.wilkins-check input { margin-right: 6px; }
-.wilkins-result { border-left: 3px solid var(--ref); }
-.wilkins-result .row-title { margin-bottom: 2px; }
