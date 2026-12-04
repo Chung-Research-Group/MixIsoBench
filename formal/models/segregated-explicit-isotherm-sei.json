@@ -35,7 +35,7 @@
       "needs_binary_calibration": false,
       "needs_site_capacity": false,
       "observable": "loadings",
-      "provenance": "Sharma et al. applied a size-dependent explicit isotherm to individual surface patches to account for heterogeneity. This fit aligns the high-affinity unary DSL terms.",
+      "provenance": "Sharma et al. applied a size-dependent explicit isotherm to individual surface patches to account for heterogeneity. This fit aligns the high-affinity pure-component DSL terms.",
       "ingredients": {
         "nonideality": "none",
         "heterogeneity": "two-site",
@@ -60,7 +60,7 @@
       "needs_binary_calibration": false,
       "needs_site_capacity": false,
       "observable": "loadings",
-      "provenance": "Sharma et al. applied a size-dependent explicit isotherm to individual surface patches to account for heterogeneity. This fit crosses the high- and low-affinity unary DSL terms.",
+      "provenance": "Sharma et al. applied a size-dependent explicit isotherm to individual surface patches to account for heterogeneity. This fit crosses the high- and low-affinity pure-component DSL terms.",
       "ingredients": {
         "nonideality": "none",
         "heterogeneity": "two-site",

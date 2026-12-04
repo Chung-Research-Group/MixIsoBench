@@ -115,7 +115,7 @@ function BinaryPart({ report, bench, forms, onGo, onOpenSurface }) {
       </Panel>
     );
   }
-  // The rank uses the mean APE of the two gases, as the Ranking section does at first.
+  // The rank uses the MAPE of the two gases, as the Ranking section does at first.
   const compared = bench.ranking.filter((x) => x.in_common_group);
   const best = compared.find((x) => x.mape_rank === 1) || (compared.length === 1 ? compared[0] : null);
   const bestRow = best ? r.table.find((t) => t.workflow === best.workflow) : null;
@@ -129,7 +129,7 @@ function BinaryPart({ report, bench, forms, onGo, onOpenSurface }) {
           <p className="overview-line" id="overview-best">
             {best ? (
               <>
-                <b>{best.workflow}</b> {best.mape_rank ? "has the smallest error" : "is the only compared workflow"}: <Term id="mape">mean APE</Term> <b>{pct(best.mape.component_mean)}</b>
+                <b>{best.workflow}</b> {best.mape_rank ? "has the smallest error" : "is the only compared workflow"}: <Term id="mape">MAPE</Term> <b>{pct(best.mape.component_mean)}</b>
                 {best.mape_rank ? `, rank ${best.mape_rank} of ${plural(compared.length, "compared workflow")}.` : "."}
                 {bestRow && !bestRow.retained ? " Screening excludes this workflow at this temperature." : ""}
               </>

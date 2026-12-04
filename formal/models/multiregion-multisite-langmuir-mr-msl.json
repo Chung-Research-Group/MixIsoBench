@@ -31,7 +31,7 @@
       "id": "MR_MSL",
       "number": 50,
       "pure_input": "Independent multisite Langmuir",
-      "fit": "Independent pure multisite fits and species-specific site inventories",
+      "fit": "Independent pure-component multisite fits and species-specific site inventories",
       "site_assignment": "Nested site inventories",
       "needs_binary_calibration": false,
       "needs_site_capacity": false,

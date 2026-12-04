@@ -36,7 +36,7 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 // A list of names as one text: "A", "A and B", "A, B and C".
 const listText = (items) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`);
 
-// Why a workflow has no score: the counts of its binary data points that the comparison cannot use.
+// Why a workflow is not ranked: the counts of its binary data points that the comparison cannot use.
 function notScored(r, rows) {
   if (!r.n_states) return "no binary data point";
   const parts = [];
@@ -101,7 +101,7 @@ export default function RankingView({ report, bench, names, wf, onWorkflow, onEx
   const nCommon = compared.length ? compared[0].n_common : 0;
   const nStates = bench.ranking.length ? bench.ranking[0].n_states : 0;
 
-  // A data point is scored if every compared workflow predicts it inside its pure-component range.
+  // A data point is in the error if every compared workflow predicts it inside its pure-component range.
   const group = new Set(compared.map((r) => r.workflow));
   const outOfCommon = new Set(all.filter((row) => group.has(row.workflow) && row.status !== "ok").map((row) => row.state_id));
   const scored = (row) => group.has(row.workflow) && row.status === "ok" && !outOfCommon.has(row.state_id);
@@ -193,7 +193,7 @@ export default function RankingView({ report, bench, names, wf, onWorkflow, onEx
                 const s = screenOf(r.workflow);
                 const why = r.in_common_group ? "" : notScored(r, all.filter((row) => row.workflow === r.workflow));
                 return (
-                  <tr key={r.workflow} className={(r.workflow === wf ? "is-current" : "") + (r.in_common_group ? "" : " is-unscored")} title={why ? `Not scored: ${why}` : undefined} onClick={() => onWorkflow(r.workflow)}>
+                  <tr key={r.workflow} className={(r.workflow === wf ? "is-current" : "") + (r.in_common_group ? "" : " is-unscored")} title={why ? `Not ranked: ${why}` : undefined} onClick={() => onWorkflow(r.workflow)}>
                     <td className="num">{r[rankKey] || "–"}</td>
                     <td>
                       <span className="wf-line">
@@ -210,7 +210,7 @@ export default function RankingView({ report, bench, names, wf, onWorkflow, onEx
                       </>
                     ) : (
                       <td colSpan={4} className="unscored">
-                        Not scored: {why}
+                        Not ranked: {why}
                       </td>
                     )}
                     <td className="num">{r.n_supported} / {r.n_states}</td>
@@ -229,10 +229,10 @@ export default function RankingView({ report, bench, names, wf, onWorkflow, onEx
       <Panel
         id="ranking-selected"
         title={<>Selected workflow: {wf}</>}
-        note={!selected ? null : selected[rankKey] ? `Rank ${selected[rankKey]} of ${compared.length}` : selected.in_common_group ? null : "Not scored"}
+        note={!selected ? null : selected[rankKey] ? `Rank ${selected[rankKey]} of ${compared.length}` : selected.in_common_group ? null : "Not ranked"}
         actions={onExplore ? <button type="button" className="button" id="ranking-explore" onClick={() => onExplore(wf)}>Explore this workflow</button> : null}
       >
-        <Disclosure id="ranking-states" label="Predicted against reference" summary={`${nScored} of ${plural(current.length, "data point")} scored`}>
+        <Disclosure id="ranking-states" label="Predicted against reference" summary={`${nScored} of ${plural(current.length, "data point")} in the error`}>
           {bench.rows_omitted ? (
             <p className="table-empty">The table of predictions is too large to show here. Download predictions.csv.</p>
           ) : (
@@ -244,8 +244,8 @@ export default function RankingView({ report, bench, names, wf, onWorkflow, onEx
                   const pts = current.filter((row) => fin(row[ref]) && fin(row[pred]));
                   const hi = Math.max(1e-12, ...pts.map((row) => Math.max(row[ref], row[pred]))) * 1.08;
                   const parts = [
-                    ["Scored", c ? COLORS.c2 : COLORS.c1, pts.filter(scored)],
-                    ["Not scored", COLORS.rule, pts.filter((row) => !scored(row))],
+                    ["In the error", c ? COLORS.c2 : COLORS.c1, pts.filter(scored)],
+                    ["Not in the error", COLORS.rule, pts.filter((row) => !scored(row))],
                   ].filter(([, , part]) => part.length);
                   return (
                     <LineChart
@@ -286,7 +286,7 @@ export default function RankingView({ report, bench, names, wf, onWorkflow, onEx
                         {[0, 1].map((c) => [
                           <th key={c + "r"} className="num">Ref. (mol/kg)</th>,
                           <th key={c + "p"} className="num">Pred. (mol/kg)</th>,
-                          <th key={c + "e"} className="num">APE (%)</th>,
+                          <th key={c + "e"} className="num" title="Absolute percentage error">Error (%)</th>,
                         ])}
                       </tr>
                     </thead>
@@ -305,7 +305,7 @@ export default function RankingView({ report, bench, names, wf, onWorkflow, onEx
                             <td className="num"><Num v={row.q2_ref_mol_kg} digits={4} /></td>
                             <td className="num"><Num v={row.q2_pred_mol_kg} digits={4} /></td>
                             <td className="num">{pctValue(row.q2_abs_pct_error)}</td>
-                            <td className="state-status">{ok ? <Tag kind="ok">scored</Tag> : group.has(row.workflow) && row.status === "ok" ? "not common" : statusText(row.status)}</td>
+                            <td className="state-status">{ok ? <Tag kind="ok">in the error</Tag> : group.has(row.workflow) && row.status === "ok" ? "not common" : statusText(row.status)}</td>
                           </tr>
                         );
                       })}

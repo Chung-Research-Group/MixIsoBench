@@ -93,4 +93,4 @@ These calculators are not workflows in the library. Each calculator has its own 
 
 ## Figures and logo
 
-The folder [assets](assets) contains the logo (`mixisobench-logo.png`, `mixisobench-logo.svg`), the model-family figure (`model-families.svg`) and the attribute figure (`model-attributes.svg`). The README and the catalogue show the two figures.
+The folder [assets](assets) contains the logo (`mixisobench-logo.png`, `mixisobench-logo.svg`), the screenshot of the workbench (`workbench-overview.png`), the model-family figure (`model-families.svg`) and the attribute figure (`model-attributes.svg`). The README shows the screenshot. The README and the catalogue show the two figures.

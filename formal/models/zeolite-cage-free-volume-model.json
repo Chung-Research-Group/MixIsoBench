@@ -29,8 +29,8 @@
     {
       "id": "Ruthven_cage",
       "number": 64,
-      "pure_input": "Pure curves, cage inventory and molecular-to-cage volume fractions",
-      "fit": "Fit unary affinities at supplied cage density and excluded volumes",
+      "pure_input": "Pure-component isotherms, cage inventory and molecular-to-cage volume fractions",
+      "fit": "Fit pure-component affinities at supplied cage density and excluded volumes",
       "site_assignment": "Packing in a shared zeolite cavity",
       "needs_binary_calibration": false,
       "needs_site_capacity": false,

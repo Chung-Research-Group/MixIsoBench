@@ -28,8 +28,8 @@
     {
       "id": "Nitta_heterogeneous",
       "number": 63,
-      "pure_input": "Two unary curves and physical site and molecular-group data",
-      "fit": "Fit unary affinities with specified site inventory and site-group energies",
+      "pure_input": "Two pure-component isotherms and physical site and molecular-group data",
+      "fit": "Fit pure-component affinities with specified site inventory and site-group energies",
       "site_assignment": "Adsorption energy by site type and molecular group",
       "needs_binary_calibration": false,
       "needs_site_capacity": false,

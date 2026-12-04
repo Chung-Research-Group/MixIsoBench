@@ -29,7 +29,7 @@
       "id": "Ustinov_cavity",
       "number": 110,
       "pure_input": "Two pure-component isotherms, cage density, common maximum occupancy and free-energy polynomial degree",
-      "fit": "Fit unary filling free energies at one temperature",
+      "fit": "Fit pure-component filling free energies at one temperature",
       "site_assignment": "Sum species assignments over successively accessible centres",
       "needs_binary_calibration": false,
       "needs_site_capacity": false,

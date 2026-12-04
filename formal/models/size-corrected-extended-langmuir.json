@@ -35,7 +35,7 @@
       "needs_binary_calibration": false,
       "needs_site_capacity": false,
       "observable": "loadings",
-      "provenance": "Van Assche et al. derived size-dependent extended Langmuir expressions for different orders of filling. This rule uses increasing saturation capacity.",
+      "provenance": "Van Assche et al. derived size-dependent extended Langmuir expressions for different orders of filling. This workflow uses increasing saturation capacity.",
       "ingredients": {
         "nonideality": "none",
         "heterogeneity": "none",
@@ -60,7 +60,7 @@
       "needs_binary_calibration": false,
       "needs_site_capacity": false,
       "observable": "loadings",
-      "provenance": "Van Assche et al. derived size-dependent extended Langmuir expressions for different orders of filling. This rule uses the reverse capacity order.",
+      "provenance": "Van Assche et al. derived size-dependent extended Langmuir expressions for different orders of filling. This workflow uses the reverse capacity order.",
       "ingredients": {
         "nonideality": "none",
         "heterogeneity": "none",
@@ -85,7 +85,7 @@
       "needs_binary_calibration": false,
       "needs_site_capacity": false,
       "observable": "loadings",
-      "provenance": "Van Assche et al. derived size-dependent extended Langmuir expressions for different orders of filling. This rule takes the arithmetic mean of the two limiting expressions.",
+      "provenance": "Van Assche et al. derived size-dependent extended Langmuir expressions for different orders of filling. This workflow takes the arithmetic mean of the two limiting expressions.",
       "ingredients": {
         "nonideality": "none",
         "heterogeneity": "none",

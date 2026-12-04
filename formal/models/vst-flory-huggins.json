@@ -29,7 +29,7 @@
     {
       "id": "VST_FH_original",
       "number": 21,
-      "pure_input": "source VST unary limits",
+      "pure_input": "pure-component limits of the source VST",
       "fit": "Free capacities",
       "site_assignment": "none",
       "needs_binary_calibration": false,
@@ -49,7 +49,7 @@
     {
       "id": "VST_FH_shared",
       "number": 22,
-      "pure_input": "source VST unary limits",
+      "pure_input": "pure-component limits of the source VST",
       "fit": "Common capacity",
       "site_assignment": "none",
       "needs_binary_calibration": false,

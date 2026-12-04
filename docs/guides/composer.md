@@ -45,7 +45,7 @@ The fitting procedures `joint` and `sequential` are those of the EDSL workflows 
 
 ### Composed workflows in the workbench
 
-Screening tests a composed workflow as it tests the workflows of the library. It does not enter the consensus unless you switch on **Composed workflows enter the consensus** in **Limits**. It then votes with the model of its mixture model: a composed IAST workflow is part of the IAST form. Thus the composed workflows do not change the consensus of a run unless you include them.
+Screening tests a composed workflow as it tests the workflows of the library. It does not enter the consensus unless you switch on **Composed workflows enter the consensus** in **Limits**. It then enters the median of the model of its mixture model: a composed IAST workflow is part of the IAST model. Thus the composed workflows do not change the consensus of a run unless you include them.
 
 The composed workflows are not in the library file (`workflows.csv`). They do not change the number of workflows and models of the library.
 

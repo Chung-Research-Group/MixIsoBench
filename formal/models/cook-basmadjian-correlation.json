@@ -29,7 +29,7 @@
     {
       "id": "Cook_Basmadjian",
       "number": 66,
-      "pure_input": "Two invertible unary loading tables on the same molar basis",
+      "pure_input": "Two invertible pure-component loading tables on the same molar basis",
       "fit": "Tabulated monolayer isotherms, linear-volume construction",
       "site_assignment": "Integrate the log pure-pressure ratio at equal loading",
       "needs_binary_calibration": false,

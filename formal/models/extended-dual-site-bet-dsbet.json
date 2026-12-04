@@ -162,13 +162,13 @@
     {
       "id": "Wilkins_selected",
       "number": 67,
-      "pure_input": "AICc-selected or user-assessed pure forms per temperature",
-      "fit": "Select the pure submodels and site pairing for each gas pair",
+      "pure_input": "AICc-selected or user-assessed pure-component isotherm models at each temperature",
+      "fit": "Select the pure-component isotherm models and the site pairing for each gas pair",
       "site_assignment": "PP or PN or EES when applicable",
       "needs_binary_calibration": false,
       "needs_site_capacity": false,
       "observable": "loadings",
-      "provenance": "Figs. S3 and S4 guide the pure form and pairing. Automatic AICc pure-component fits and optional pairing selection by component MAE on separate binary data are MixIsoBench extensions.",
+      "provenance": "Figs. S3 and S4 guide the pure-component isotherm model and the pairing. Automatic AICc pure-component fits and optional pairing selection by component MAE on separate binary data are MixIsoBench extensions.",
       "ingredients": {
         "nonideality": "none",
         "heterogeneity": "two-site",
