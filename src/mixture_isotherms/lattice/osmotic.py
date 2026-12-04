@@ -9,7 +9,7 @@ eqs 2 and 7)
     Phi / (R T) = -a_m12 g12 ln(1 - theta),    theta = a1 / a_m1 + a2 / a_m2,
 
 with the limiting adsorption of the mixture 1 / a_m12 = z1 / a_m1 + z2 / a_m2 (eq 4) and the additive osmotic
-coefficient g12 = g1 z1 + g2 z2 (eq 5, the case that the paper solves from the pure isotherms alone). z_i is the
+coefficient g12 = g1 z1 + g2 z2 (eq 5, the case that the paper solves from the pure-component isotherms alone). z_i is the
 mole fraction of gas i in the adsorbed mixture, a_i the loading (mol/kg), a_mi the limiting adsorption of pure gas i
 and g_i its osmotic coefficient.
 
@@ -114,16 +114,16 @@ def fit_pure(fugacity, loading):
             if result.success and np.isfinite(result.cost) and (best is None or result.cost < best.cost):
                 best = result
     if best is None:
-        raise ValueError("The osmotic isotherm did not fit the pure data.")
+        raise ValueError("The osmotic isotherm did not fit the pure-component data.")
     scale = capacity(best.x)[0]
     if scale > LARGEST_CAPACITY:
-        raise ValueError("The pure isotherm is too far from saturation: it does not identify the limiting adsorption.")
+        raise ValueError("The pure-component isotherm is too far from saturation: it does not identify the limiting adsorption.")
     return math.exp(best.x[0]) * f_scale, scale * q_scale, float(best.x[1])
 
 
 @dataclass(frozen=True)
 class OsmoticSolution:
-    """Rows of parameters are (K in bar, a_m in mol/kg, g). windows are the fugacity ranges of the pure data."""
+    """Rows of parameters are (K in bar, a_m in mol/kg, g). windows are the fugacity ranges of the pure-component data."""
 
     parameters: np.ndarray
     windows: np.ndarray
@@ -287,7 +287,7 @@ def train(workflow, pure, calibration=None):
     if workflow not in IDS:
         raise ValueError(f"Unknown osmotic theory workflow {workflow!r}.")
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     parameters = np.asarray([fit_pure(f, q) for f, q in pure])
     windows = []
     for f, _ in pure:

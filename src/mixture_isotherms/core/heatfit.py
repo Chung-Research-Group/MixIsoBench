@@ -1,4 +1,4 @@
-"""Heat of adsorption from pure isotherms at two temperatures or more, with the method of AIM HeatFit.
+"""Heat of adsorption from pure-component isotherms at two temperatures or more, with the method of AIM HeatFit.
 
 AIM is the adsorption software of Hassan et al., Comput. Phys. Commun. 319 (2026) 109944,
 https://github.com/Chung-Research-Group/AIM. This module has the two methods of its HeatFit
@@ -14,7 +14,7 @@ Clausius-Clapeyron method
     temperature by least squares on the loading, (3) find dH by least squares on theta,
     (4) fit the isotherm again to the data of all temperatures at the scaled fugacities.
 
-    The method does not use the form of the isotherm. A mixture model whose pure isotherms
+    The method does not use the form of the isotherm. A mixture model whose pure-component isotherms
     scale in this way gives, at T, the loadings of the model at T_ref at the scaled component
     fugacities. This is exact for the ideal adsorbed solution theory and for the explicit
     Langmuir forms. For the other workflows it is the same assumption: no other temperature
@@ -52,10 +52,10 @@ def _prepare(curve):
     for temperature in sorted(curve):
         f, q = (np.asarray(v, dtype=float) for v in curve[temperature])
         if f.ndim != 1 or f.shape != q.shape or not (np.isfinite(f).all() and np.isfinite(q).all()):
-            raise ValueError("pure data must be paired, finite, one-dimensional arrays")
+            raise ValueError("pure-component data must be paired, finite, one-dimensional arrays")
         keep = f > 0
         if len(np.unique(f[keep])) < 2 or not np.any(q[keep] > 0):
-            raise ValueError(f"insufficient positive-pressure pure data at {temperature} K")
+            raise ValueError(f"insufficient positive-pressure pure-component data at {temperature} K")
         order = np.argsort(f[keep], kind="stable")
         gas.append((float(temperature), f[keep][order], q[keep][order]))
     return gas
@@ -66,16 +66,16 @@ def reference_temperature(curves, t_ref=None):
     shared = [t for t in sorted(curves[0]) if all(any(abs(t - u) <= T_TOL_K for u in curve) for curve in curves[1:])]
     if t_ref is None:
         if not shared:
-            raise ValueError("The heat fit needs one temperature at which each gas has a pure isotherm")
+            raise ValueError("The heat fit needs one temperature at which each gas has a pure-component isotherm")
         return float(shared[0])
     for t in shared:
         if abs(t - float(t_ref)) <= T_TOL_K:
             return float(t)
-    raise ValueError(f"Each gas needs a pure isotherm at the reference temperature {t_ref} K")
+    raise ValueError(f"Each gas needs a pure-component isotherm at the reference temperature {t_ref} K")
 
 
 class _Table:
-    """A pure isotherm q(ln f) from a model that takes one state. Values come from the model when they are first needed."""
+    """A pure-component isotherm q(ln f) from a model that takes one state. Values come from the model when they are first needed."""
 
     def __init__(self, value):
         self._value, self._nodes = value, {}
@@ -129,7 +129,7 @@ def heat(temperatures, factors, t_ref, *, log=False):
     factors = np.asarray(factors, dtype=float)
     away = np.abs(t - t_ref) > T_TOL_K
     if not away.any():
-        raise ValueError("The heat fit needs pure isotherms at two temperatures or more for each gas")
+        raise ValueError("The heat fit needs pure-component isotherms at two temperatures or more for each gas")
     x = 1.0 / t - 1.0 / t_ref
     slope = float(np.sum(x[away] * np.log(factors[away])) / np.sum(x[away] ** 2))     # line through (0, 0)
     value = float(np.clip(-slope * R / 1000.0, -_LIMIT_KJ, _LIMIT_KJ))
@@ -171,20 +171,20 @@ def train(workflow, curves, fit, *, t_ref=None, calibration=None, log=False):
     """Fit a workflow at a reference temperature and the heat of each gas.
 
     ``curves`` has, for each gas, a mapping from temperature (K) to (fugacity in bar, absolute
-    loading in mol/kg). ``fit(pure, binary)`` fits the workflow to one pure isotherm for each
+    loading in mol/kg). ``fit(pure, binary)`` fits the workflow to one pure-component isotherm for each
     gas and returns the mixture model f -> (q1, q2, outside). With ``log`` the heat comes from
     ln theta and not from theta (see ``heat``).
 
     ``calibration`` maps a temperature to (component fugacities, loadings) of binary states.
     The last fit uses the states of all temperatures at the scaled fugacities. The first fit
-    only gives the pure isotherms at T_ref, which a binary calibration does not change. It
+    only gives the pure-component isotherms at T_ref, which a binary calibration does not change. It
     therefore uses the states of the temperature nearest to T_ref as they are.
     """
     if len(curves) != 2:
-        raise ValueError("two pure isotherm sets are required")
+        raise ValueError("two pure-component isotherm sets are required")
     gases = [_prepare(curve) for curve in curves]
     if any(len(gas) < 2 for gas in gases):
-        raise ValueError("The heat fit needs pure isotherms at two temperatures or more for each gas")
+        raise ValueError("The heat fit needs pure-component isotherms at two temperatures or more for each gas")
     t_ref = reference_temperature(curves, t_ref)
     calibration = calibration or {}
 
@@ -237,7 +237,7 @@ def virial(curve, n_a, n_b):
         raise ValueError("the virial equation needs one a and one b coefficient or more")
     gas = _prepare(curve)
     if len(gas) < 2:
-        raise ValueError("The virial fit needs pure isotherms at two temperatures or more")
+        raise ValueError("The virial fit needs pure-component isotherms at two temperatures or more")
     rows, target = [], []
     for t, f, q in gas:
         keep = q > 0

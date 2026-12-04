@@ -1,6 +1,6 @@
 # Grant–Manes adsorption potential for vapour mixtures
 
-This note covers the specialist calculator `mixture_isotherms.calculators.grant_manes`. It is not a workflow in the library, because it needs saturation fugacities, liquid molar volumes and a characteristic curve that two pure isotherms do not give. The Grant–Manes method predicts the individual uptakes from a single characteristic curve of the adsorbent. [Grant & Manes (1966)](https://doi.org/10.1021/i160020a010) · [Reich, Chapter IV, equations 38–47](https://repository.gatech.edu/bitstreams/98103fc8-9dea-4f09-9930-3b116dbf6221/download)
+This note covers the specialist calculator `mixture_isotherms.calculators.grant_manes`. It is not a workflow in the library, because it needs saturation fugacities, liquid molar volumes and a characteristic curve that two pure-component isotherms do not give. The Grant–Manes method predicts the individual uptakes from a single characteristic curve of the adsorbent. [Grant & Manes (1966)](https://doi.org/10.1021/i160020a010) · [Reich, Chapter IV, equations 38–47](https://repository.gatech.edu/bitstreams/98103fc8-9dea-4f09-9930-3b116dbf6221/download)
 
 ## Equations
 
@@ -22,7 +22,7 @@ Use the example JSON as the input specification. The Python API is `mixture_isot
 
 ## Checks against the source
 
-The example uses Reich's BPL carbon characteristic curve (equations 80–82, over 5–60 cal/cm³), the normal-boiling molar volumes of Table 7 and the ethane/ethylene state of Table 14 at 212.7 K, 19.9 psia and 68.2 mol% ethane. The gas fugacities, the saturation fugacities and the saturation-volume tables of the example come from CoolProp 8.1.0 HEOS:
+The example uses Reich's BPL carbon characteristic curve (equations 80–82, over 5–60 cal/cm³), the normal-boiling molar volumes of Table 7 and the ethane/ethylene data point of Table 14 at 212.7 K, 19.9 psia and 68.2 mol% ethane. The gas fugacities, the saturation fugacities and the saturation-volume tables of the example come from CoolProp 8.1.0 HEOS:
 
 - For each pure fluid, the vapour fugacity at saturated vapour and the liquid molar volume at saturated liquid.
 - For the binary gas, the component fugacities in the gas phase at the stated temperature, pressure and gas composition.
@@ -34,5 +34,5 @@ The calculated absolute ethane and ethylene uptakes are 5.2254 and 1.1445 mol/kg
 ## Limits
 
 - The solver refuses supercritical states of an active component, insufficient table coverage and reduced potentials that it cannot bracket.
-- The calculator does not infer a saturation fugacity or a high-pressure density from the two pure isotherms.
+- The calculator does not infer a saturation fugacity or a high-pressure density from the two pure-component isotherms.
 - The single example checks the calculation and shows the size of its error in one system only.

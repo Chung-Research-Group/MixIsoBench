@@ -116,7 +116,7 @@ def test_differs_from_multisite_langmuir():
     nitta = multisite(f, DENSITY, LENGTHS, HENRY)
     ours = np.array(lattice(f)[:2])
     assert np.max(np.abs(ours / nitta - 1.)) > 0.05
-    # The two forms agree in the Henry region.
+    # The two forms agree in the Henry's law region.
     small = np.array([1e-7, 2e-7])
     np.testing.assert_allclose(lattice(small)[:2], multisite(small, DENSITY, LENGTHS, HENRY), rtol=1e-5)
 

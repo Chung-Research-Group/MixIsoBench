@@ -147,7 +147,7 @@ class CompositionMargulesRAST(Margules3RAST):
 def capacity_damping(pure):
     """Capacity-derived C in kg/mol, Krishna & van Baten (2024) SI pp. S48–S50."""
     if len(pure) != 2:
-        raise ValueError("Capacity-derived damping requires two pure isotherms.")
+        raise ValueError("Capacity-derived damping requires two pure-component isotherms.")
     capacities = []
     for gas in pure:
         if getattr(gas, "family", None) == "DSL":
@@ -241,7 +241,7 @@ class VanLaarRAST(DampedWilsonRAST):
 
 
 def fit_model(workflow, pure_fits, calibration, *, site_capacity=None):
-    """Fit the fixed pure models to both component loadings at one temperature.
+    """Fit the fixed pure-component models to both component loadings at one temperature.
 
     ABC identifies only (A+B*T)/(R*T) and C at this temperature. SPD-aNRTL
     fits tau12 at saturation and fixes beta from the supplied capacity.
@@ -325,7 +325,7 @@ def fit_model(workflow, pure_fits, calibration, *, site_capacity=None):
 def train(workflow, pure, calibration=None, *, site_capacity=None):
     """Return predictor (q1, q2, outside_pure_range) after two fixed DSL fits."""
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     fits = [fit_pure("dsl", f, q) for f, q in pure]
     dsl = [PureIsotherm("DSL", fit.parameters) for fit in fits]
     model = fit_model(workflow, dsl, calibration, site_capacity=site_capacity)

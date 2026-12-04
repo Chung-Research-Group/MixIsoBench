@@ -39,25 +39,25 @@ def _pure_choice(component):
                   selected_model=None, sites=None)
     if kind == "unknown":
         if fit != "unassessed" or chosen:
-            raise ValueError(f"{name}: classify the pure isotherm before recording its fit.")
-        return dict(result, next_action="Identify the pure isotherm as type I, II or III to apply Fig. S3.")
+            raise ValueError(f"{name}: classify the pure-component isotherm before recording its fit.")
+        return dict(result, next_action="Identify the pure-component isotherm as type I, II or III to apply Fig. S3.")
     if kind not in PURE_MODELS or fit not in FIT_STAGES:
         raise ValueError(f"{name}: unrecognized isotherm_type or fit_stage.")
     singles, dual = PURE_MODELS[kind]
     if chosen and chosen not in singles:
         raise ValueError(f"{name}: the single-site options for type {kind} are {', '.join(singles)}.")
     if fit == "unassessed":
-        return dict(result, next_action=f"Fit {chosen or ' or '.join(singles)} to the pure isotherm and assess the fit.")
+        return dict(result, next_action=f"Fit {chosen or ' or '.join(singles)} to the pure-component isotherm and assess the fit.")
     if fit == "single_failed":
-        return dict(result, next_action=f"Fit {dual} to the pure isotherm and assess the fit.")
+        return dict(result, next_action=f"Fit {dual} to the pure-component isotherm and assess the fit.")
     if fit == "dual_failed":
         return dict(result, next_action=f"The {dual} fit was inadequate. Consider another model for this component.")
     if fit == "dual_ok":
-        return dict(result, selected_model=dual, sites=2, next_action=f"Use the accepted {dual} pure fit.")
+        return dict(result, selected_model=dual, sites=2, next_action=f"Use the accepted {dual} pure-component fit.")
     if len(singles) > 1 and chosen is None:
         return dict(result, next_action=f"Specify which accepted single-site fit to use: {', '.join(singles)}.")
     single = chosen or singles[0]
-    return dict(result, selected_model=single, sites=1, next_action=f"Use the accepted {single} pure fit.")
+    return dict(result, selected_model=single, sites=1, next_action=f"Use the accepted {single} pure-component fit.")
 
 
 def select_dsbet(components, *, coadsorption="unknown", evidence="none",
@@ -107,9 +107,9 @@ def select_dsbet(components, *, coadsorption="unknown", evidence="none",
         if rejected or accepted_pairing:
             raise ValueError("Pairings apply only after both fits are selected and at least one uses two sites.")
         if any(p["fit_stage"] == "dual_failed" for p in pure):
-            return dict(out, stage="outside_dsbet", next_action="A dual-site pure fit was inadequate. Consider another model.")
+            return dict(out, stage="outside_dsbet", next_action="A dual-site pure-component fit was inadequate. Consider another model.")
         if None in sites:
-            return dict(out, stage="pure_fit", next_action="Complete the indicated pure-isotherm choices in Fig. S3.")
+            return dict(out, stage="pure_fit", next_action="Complete the indicated pure-component isotherm choices in Fig. S3.")
         return dict(out, stage="no_pairing", next_action="Use the accepted single-site forms; no site pairing is needed.")
 
     mixed = sites[0] != sites[1]

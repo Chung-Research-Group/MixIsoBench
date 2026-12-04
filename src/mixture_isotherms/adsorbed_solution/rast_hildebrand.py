@@ -1,10 +1,10 @@
-"""Real adsorbed solution theory with the Hildebrand activity model and a spreading-pressure factor.
+"""Real adsorbed solution theory with the Hildebrand activity coefficient model and a spreading-pressure factor.
 
 Source: Gamba, Rota, Storti, Carra and Morbidelli, AIChE J. 35, 959 (1989), DOI 10.1002/aic.690350609.
 The code uses the "classic RAST" of the paper: eqs 1 to 5 with the activity coefficients of eqs 6 to 8.
 
 Equations for two gases. f_i is the partial fugacity (bar), f_i0 the fugacity of pure gas i at the reduced
-spreading pressure psi of the mixture (mol/kg), q_i0 = q_i(f_i0) the pure loading there (mol/kg):
+spreading pressure psi of the mixture (mol/kg), q_i0 = q_i(f_i0) the pure-component loading there (mol/kg):
 
     f_i = f_i0 gamma_i x_i                                   (eq 1)
     psi = integral of q_i d ln f from zero to f_i0           (eq 2, the same psi for both gases)
@@ -25,14 +25,14 @@ This is the default here (excess_loading="factor") and it is the form of the wor
 loadings do not obey dq_1/dln f_2 = dq_2/dln f_1 exactly. The strict derivative at constant composition also has
 the terms from q_i0(psi) in eqs 7 and 8. It is available as excess_loading="full" and it obeys the relation.
 
-Low coverage. The model is not ideal at low coverage. For psi -> 0 the pure loadings q_i0 tend to psi, so
+Low coverage. The model is not ideal at low coverage. For psi -> 0 the pure-component loadings q_i0 tend to psi, so
 (1 - exp(-C psi)) / q_i0 tends to C and ln gamma_1 tends to C A x_2**2. The mixture then has no Henry limit
 with the Henry constants of the pure gases, unless A is zero. This follows from eq 8 as printed.
 
 Conventions that the paper does not fix:
 
-* The paper uses Langmuir or Toth pure isotherms. This workflow uses the dual-site Langmuir fit of the other RAST
-  workflows of the package. The class accepts any pure isotherm object with evaluate_log.
+* The paper uses Langmuir or Toth pure-component isotherms. This workflow uses the dual-site Langmuir fit of the other RAST
+  workflows of the package. The class accepts any pure-component isotherm object with evaluate_log.
 * The fit minimises the residuals of both loadings, each divided by its root-mean-square calibration loading.
   The paper minimises the sum of squares of the loading residuals.
 * The solver starts from the ideal solution. It does not test for a second solution or for a split of the
@@ -59,7 +59,7 @@ class HildebrandRAST:
 
     def __init__(self, pure, strength, decay, excess_loading="factor", ideal=None):
         if len(pure) != 2:
-            raise ValueError("Two pure isotherms are required.")
+            raise ValueError("Two pure-component isotherms are required.")
         if not math.isfinite(strength) or not math.isfinite(decay) or decay <= 0:
             raise ValueError("The Hildebrand model requires a finite A_12 and a positive, finite C_12.")
         if excess_loading not in ("factor", "full"):
@@ -69,7 +69,7 @@ class HildebrandRAST:
         self.ideal = IASTModel(self.pure) if ideal is None else ideal
 
     def _activity(self, x, pure_loading, psi, scale=1.):
-        """ln gamma_i of eqs 6 to 8 for two gases, at the pure loadings and the spreading pressure given."""
+        """ln gamma_i of eqs 6 to 8 for two gases, at the pure-component loadings and the spreading pressure given."""
         volume = 1. / pure_loading
         fraction = x * volume / float(x @ volume)                                  # eq 7
         damping = -math.expm1(-self.decay * psi)
@@ -183,11 +183,11 @@ def train(workflow, pure, calibration=None):
     if workflow not in IDS:
         raise ValueError(f"Unknown Hildebrand RAST workflow {workflow!r}.")
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     for f, _ in pure:
         f = np.asarray(f, dtype=float)
         if len(np.unique(f[f > 0])) < 4:
-            raise ValueError("Four distinct positive fugacities are required for each pure isotherm.")
+            raise ValueError("Four distinct positive fugacities are required for each pure-component isotherm.")
     fits = [fit_pure("dsl", f, q) for f, q in pure]
     model = fit_model([PureIsotherm("DSL", fit.parameters) for fit in fits], calibration)
 

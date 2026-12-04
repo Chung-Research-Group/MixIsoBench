@@ -32,7 +32,7 @@ const viewFromHash = () => {
 const plural = (n, one, many) => (n === 1 ? one : many);
 
 // Why the header shows no Mean APE or no rank for the selected workflow. The counts come from the benchmark:
-// a data point is "extrapolated" if the prediction uses a pure fugacity outside the measured range, and "unavailable"
+// a data point is "extrapolated" if the prediction uses a pure-component fugacity outside the measured range, and "unavailable"
 // if the workflow gives no prediction there. Returns null if the header shows both values.
 function rankNote(nStates, ranked, nRanked) {
   if (!nStates) return <><b>Not ranked:</b> no Binary data table is loaded.</>;
@@ -41,7 +41,7 @@ function rankNote(nStates, ranked, nRanked) {
     const n = ranked.n_states;
     const out = ranked.n_extrapolated;
     const none = ranked.n_unavailable;
-    const outside = <Term id="outside">outside the pure range</Term>;
+    const outside = <Term id="outside">outside the pure-component range</Term>;
     let why;
     if (n && out === n) why = <>{n === 1 ? "the binary data point is" : `all ${n} binary data points are`} {outside}</>;
     else if (n && none === n) why = <>the workflow gives no prediction at {n === 1 ? "the binary data point" : `the ${n} binary data points`}</>;
@@ -123,7 +123,7 @@ function TabBar({ view, onGo, progress }) {
   );
 }
 
-// Default temperatures: all. Default pressure range: the total pressures that both pure isotherms cover
+// Default temperatures: all. Default pressure range: the total pressures that both pure-component isotherms cover
 // at each chosen temperature. A partial fugacity below the first pure-component data point is an extrapolation
 // to low loading, and the Screening view counts it.
 function gridDefaults(info, grid, wanted) {
@@ -349,7 +349,7 @@ export default function App({ config }) {
   const report = result ? result.reports[Math.min(tIndex, result.reports.length - 1)] : null;
   const across = result && result.temperatures.length > 1 ? { ...result.across, temperatures: result.temperatures, reports: result.reports, index: Math.min(tIndex, result.reports.length - 1), onIndex: setTIndex } : null;
   const canRun = runtime.ready && !!info && grid.temps.length > 0 && selected.size > 0 && !busy;
-  const runNote = !runtime.ready ? runtime.text : !info ? "Load both pure isotherms" : !info.temperatures.length ? "The pure files share no temperature" : !selected.size ? "Select a workflow" : "";
+  const runNote = !runtime.ready ? runtime.text : !info ? "Load both pure-component isotherms" : !info.temperatures.length ? "The pure-component files share no temperature" : !selected.size ? "Select a workflow" : "";
 
   const run = async () => {
     setRunError("");
@@ -462,13 +462,13 @@ export default function App({ config }) {
   ) : busy ? (
     <Empty title="Calculating" footer={<div className="progress empty-progress"><i style={{ width: `${percent}%` }} /></div>}>{progress.label}</Empty>
   ) : !runtime.ready ? (
-    <Empty title="Python is loading">{runtime.text} in this browser tab. Then load two pure isotherms on the Data view and press Run.</Empty>
+    <Empty title="Python is loading">{runtime.text} in this browser tab. Then load two pure-component isotherms on the Data view and press Run.</Empty>
   ) : runError ? (
     <Empty tone="error" title="The last run stopped" action={toData}>{runError}</Empty>
   ) : dataError ? (
     <Empty tone="error" title="The data did not load" action={toData}>{dataError}</Empty>
   ) : !info ? (
-    <Empty title="No results yet" action={toData}>Load two pure isotherms on the Data view, then press Run.</Empty>
+    <Empty title="No results yet" action={toData}>Load two pure-component isotherms on the Data view, then press Run.</Empty>
   ) : (
     <Empty title="No results yet" action={toData}>The data are loaded. Select the workflows on the Data view and press Run.</Empty>
   );
@@ -555,7 +555,7 @@ export default function App({ config }) {
             <div className="metrics-block">
               <dl className="metrics" id="wf-metrics">
                 <div>
-                  <dt><Term id="nrmse">Pure-fit NRMSE</Term></dt>
+                  <dt><Term id="nrmse">Pure-component fit NRMSE</Term></dt>
                   <dd>{pct(row.nrmse_mean)}</dd>
                 </div>
                 <div>

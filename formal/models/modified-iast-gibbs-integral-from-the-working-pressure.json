@@ -30,7 +30,7 @@
       "number": 97,
       "pure_input": "Langmuir",
       "fit": "Langmuir fits of the upper loading range; one spreading-pressure constant from binary data",
-      "site_assignment": "One difference of the pure spreading pressures",
+      "site_assignment": "One difference of the pure-component spreading pressures",
       "needs_binary_calibration": true,
       "needs_site_capacity": false,
       "observable": "loadings",
@@ -55,7 +55,7 @@
     {
       "module": "mixture_isotherms.adsorbed_solution.iast_modified_gamba",
       "file": "src/mixture_isotherms/adsorbed_solution/iast_modified_gamba.py",
-      "documentation": "IAST with the Gibbs integral started at the working pressure and one constant from binary data.\n\nSource: Gamba, Rota, Storti, Carra and Morbidelli, AIChE J. 35, 959 (1989), DOI 10.1002/aic.690350609.\nThe code uses the \"modified IAST\" of the paper: eqs 1, 3, 4, 5 with activity coefficients of one, eq 9 in the\nplace of eq 2, and the Langmuir isotherm of eq 11.\n\nEquations of the paper for two gases at the total pressure P. psi_i* is the reduced spreading pressure of pure\ngas i at the pressure P, Delta psi_2* = psi_2* - psi_1* is the constant of the pair, and Delta psi = psi - psi_1*\nis the unknown:\n\n    f_i = f_i0 x_i,   x_1 + x_2 = 1                                             (eqs 1 and 3)\n    Delta psi                = integral of q_1 d ln f from P to f_10            (eq 9, gas 1)\n    Delta psi - Delta psi_2* = integral of q_2 d ln f from P to f_20            (eq 9, gas 2)\n    1 / q_t = x_1 / q_1(f_10) + x_2 / q_2(f_20),   q_i = x_i q_t                (eqs 4 and 5)\n\nThe pure isotherms are needed only between P and f_i0, not down to zero pressure. Delta psi_2* is fitted to\nbinary data (the paper also gives the integral of eq 15 over binary data at constant P for it).\n\nForm of the code. With psi_i(f) the integral of the fitted pure isotherm from zero, eq 9 is\n\n    psi_2(f_20) = psi_1(f_10) + delta,    delta = psi_2(P) - psi_1(P) - Delta psi_2*\n\nso the model is IAST with a constant offset delta between the spreading pressures of the two fitted isotherms.\ndelta = 0 is the classic IAST. The offset is the error of the fitted isotherms in the integral below P.\n\nRange of validity. The paper defines and fits Delta psi_2* at one total pressure. For calibration and prediction\nat that pressure this module is the model of the paper. At another total pressure the constant of the paper\nchanges, because psi_i* is the integral of the true isotherm to that pressure:\n\n    d(Delta psi_2*)/d ln P = q_2(P) - q_1(P)\n\nThe paper does not print this relation. It follows from the definition of psi_i*, and it means that the offset\ndelta does not change with the pressure as long as the fitted isotherms are correct between the two pressures.\nThe module therefore keeps delta constant. This is an extension of the paper. The prediction flag is set when\nthe total fugacity of a state is outside the range of the total fugacities of the calibration states. The\nmodel has no Henry limit for delta not equal to zero, and it is not for low coverage.\n\nConventions:\n\n* Pure isotherm: Langmuir (eq 11), fitted to absolute loading residuals. The paper fits each pure isotherm only\n  from about half of the saturation load upward (Tables 1 and 2). Here the fit uses the points with a loading of\n  at least FIT_FRACTION of the largest measured loading, if four or more distinct fugacities remain, and all\n  points otherwise.\n* The fit of delta minimises the residuals of both loadings, each divided by its root-mean-square calibration\n  loading. The paper minimises the sum of squares of the loading residuals.\n* Gas 1 of the input is the reference gas (Delta psi_1* = 0). The prediction does not depend on this choice.",
+      "documentation": "IAST with the Gibbs integral started at the working pressure and one constant from binary data.\n\nSource: Gamba, Rota, Storti, Carra and Morbidelli, AIChE J. 35, 959 (1989), DOI 10.1002/aic.690350609.\nThe code uses the \"modified IAST\" of the paper: eqs 1, 3, 4, 5 with activity coefficients of one, eq 9 in the\nplace of eq 2, and the Langmuir isotherm of eq 11.\n\nEquations of the paper for two gases at the total pressure P. psi_i* is the reduced spreading pressure of pure\ngas i at the pressure P, Delta psi_2* = psi_2* - psi_1* is the constant of the pair, and Delta psi = psi - psi_1*\nis the unknown:\n\n    f_i = f_i0 x_i,   x_1 + x_2 = 1                                             (eqs 1 and 3)\n    Delta psi                = integral of q_1 d ln f from P to f_10            (eq 9, gas 1)\n    Delta psi - Delta psi_2* = integral of q_2 d ln f from P to f_20            (eq 9, gas 2)\n    1 / q_t = x_1 / q_1(f_10) + x_2 / q_2(f_20),   q_i = x_i q_t                (eqs 4 and 5)\n\nThe pure-component isotherms are needed only between P and f_i0, not down to zero pressure. Delta psi_2* is fitted to\nbinary data (the paper also gives the integral of eq 15 over binary data at constant P for it).\n\nForm of the code. With psi_i(f) the integral of the fitted pure-component isotherm from zero, eq 9 is\n\n    psi_2(f_20) = psi_1(f_10) + delta,    delta = psi_2(P) - psi_1(P) - Delta psi_2*\n\nso the model is IAST with a constant offset delta between the spreading pressures of the two fitted isotherms.\ndelta = 0 is the classic IAST. The offset is the error of the fitted isotherms in the integral below P.\n\nRange of validity. The paper defines and fits Delta psi_2* at one total pressure. For calibration and prediction\nat that pressure this module is the model of the paper. At another total pressure the constant of the paper\nchanges, because psi_i* is the integral of the true isotherm to that pressure:\n\n    d(Delta psi_2*)/d ln P = q_2(P) - q_1(P)\n\nThe paper does not print this relation. It follows from the definition of psi_i*, and it means that the offset\ndelta does not change with the pressure as long as the fitted isotherms are correct between the two pressures.\nThe module therefore keeps delta constant. This is an extension of the paper. The prediction flag is set when\nthe total fugacity of a state is outside the range of the total fugacities of the calibration states. The\nmodel has no Henry limit for delta not equal to zero, and it is not for low coverage.\n\nConventions:\n\n* Pure-component isotherm: Langmuir (eq 11), fitted to absolute loading residuals. The paper fits each pure-component isotherm only\n  from about half of the saturation load upward (Tables 1 and 2). Here the fit uses the points with a loading of\n  at least FIT_FRACTION of the largest measured loading, if four or more distinct fugacities remain, and all\n  points otherwise.\n* The fit of delta minimises the residuals of both loadings, each divided by its root-mean-square calibration\n  loading. The paper minimises the sum of squares of the loading residuals.\n* Gas 1 of the input is the reference gas (Delta psi_1* = 0). The prediction does not depend on this choice.",
       "functions": [
         {
           "name": "_Offset",
@@ -64,7 +64,7 @@
             63,
             71
           ],
-          "doc": "A pure isotherm whose spreading pressure is counted from a constant."
+          "doc": "A pure-component isotherm whose spreading pressure is counted from a constant."
         },
         {
           "name": "ModifiedIAST",
@@ -91,7 +91,7 @@
             138,
             151
           ],
-          "doc": "Fit the Langmuir isotherm (eq 11) to the upper part of one pure isotherm. See the module docstring."
+          "doc": "Fit the Langmuir isotherm (eq 11) to the upper part of one pure-component isotherm. See the module docstring."
         },
         {
           "name": "train",
@@ -313,7 +313,7 @@
             235,
             309
           ],
-          "doc": "Fit a single pure isotherm at constant T using absolute-loading residuals."
+          "doc": "Fit a single pure-component isotherm at constant T using absolute-loading residuals."
         },
         {
           "name": "_iast",

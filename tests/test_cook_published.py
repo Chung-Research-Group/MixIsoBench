@@ -27,7 +27,7 @@ def test_danner_5a_oxygen_carbon_monoxide_published_construction():
     v_co = np.linspace(0, v_scan[-1], 901)
     p_co = np.interp(v_co, v_o2, p_o2) / 10**np.interp(v_co, v_scan, log10_ratio)
 
-    # Table 4.3 gives the pure loading at 1 atm. Table 5.2 gives the
+    # Table 4.3 gives the pure-component loading at 1 atm. Table 5.2 gives the
     # limiting relative volatilities for O2/CO on 5A at -200 F.
     for limit, reported in ((110.7, 29.51), (111.8, 28.51)):
         log_alpha = (_mean_log_pressure(v_o2, p_o2, limit) -

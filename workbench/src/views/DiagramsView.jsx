@@ -45,8 +45,8 @@ export default function DiagramsView({ report, names, wf, pick, onPick, refs, gr
   const points = (list, x, y) => (list.length ? [{ label: "Reference", color: COLORS.ref, points: true, x: list.map(x), y: list.map(y) }] : []);
   const atY = both.filter((s) => Math.abs(s.y1 - r.y1[pj]) <= dy);
 
-  // Selectivity: the consensus is the vote on the selectivity of each workflow, not the selectivity of the
-  // consensus loadings. The bands are the 16th to 84th percentile of the form medians and, with binary data points,
+  // Selectivity: the consensus is the median over models of the selectivity of each workflow, not the selectivity of the
+  // consensus loadings. The bands are the 16th to 84th percentile of the model medians and, with binary data points,
   // of the calibrated weights.
   const sel = r.consensus.selectivity;
   const cal = r.calibrated ? r.calibrated.selectivity : null;

@@ -162,7 +162,7 @@ def fit_model(workflow, pure_fits, calibration, *, volume_parameters=None, surfa
 def train(workflow, pure, calibration=None, *, volume_parameters=None, surface_parameters=None):
     """Fit pure Toth (0.1 ≤ t ≤ 5) and calibrate mixing parameters at fixed T."""
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     fits = [fit_pure("toth_wide", f, q) for f, q in pure]
     pure_fits = [PureIsotherm("T", fit.parameters) for fit in fits]
     model = fit_model(workflow, pure_fits, calibration, volume_parameters=volume_parameters,

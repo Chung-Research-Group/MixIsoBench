@@ -102,9 +102,9 @@ def fit_parameters(pure, calibration, *, alpha=0.2):
 
 
 def train(pure, calibration=None, *, alpha=0.2):
-    """Fit two DSL pure isotherms and return a (q1, q2, extrapolated) predictor."""
+    """Fit two DSL pure-component isotherms and return a (q1, q2, extrapolated) predictor."""
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     pure_fits = [fit_pure("dsl", f, q) for f, q in pure]
     fits = [PureIsotherm("DSL", p.parameters) for p in pure_fits]
     model = fit_parameters(fits, calibration, alpha=alpha)

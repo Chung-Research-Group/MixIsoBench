@@ -11,7 +11,7 @@ Theta = theta_1 + theta_2 (Table 1). For two gases (eq 12):
 
 The loading is q_i = n_s theta_i / r_i, with the site capacity n_s = r_i n_i_inf the same for all gases (eq 7).
 With W = 0 this is eq 6, the multisite Langmuir equation of Nitta et al. (workflow multisite_Langmuir). The
-pure isotherm (eq 8 with one gas) is f = M theta / (1 - theta)**r exp(w theta) with w = r W_ii / kT.
+pure-component isotherm (eq 8 with one gas) is f = M theta / (1 - theta)**r exp(w theta) with w = r W_ii / kT.
 
 Parameters in this module: n_s (mol/kg) for both gases; for each gas M_i (bar), r_i and w_i = r_i W_ii / kT
 (Table 4 lists r W / k in K); and kappa = r_1 r_2 W_12 / kT of the binary pair (Table 5 lists r_1 r_2 W_12 / k).
@@ -23,7 +23,7 @@ eqs 13 and 14:
 
 Here f_i is the partial fugacity in bar (y_i P in the paper) and q is in mol/kg.
 
-Workflow MSL_W_binary: joint pure fits with a common n_s, then kappa from binary calibration states.
+Workflow MSL_W_binary: joint pure-component fits with a common n_s, then kappa from binary calibration states.
 """
 from dataclasses import dataclass
 import math
@@ -37,7 +37,7 @@ from ..core._cohort_equations import multisite
 IDS = {"MSL_W_binary"}
 # Bounds of the site number r of a fit, as for the workflow multisite_Langmuir.
 SITES = (1., 20.)
-# The pure isotherm is monotone if w > -(1 + sqrt(r))**2. A fit keeps w >= -LOOP_MARGIN (1 + sqrt(r))**2.
+# The pure-component isotherm is monotone if w > -(1 + sqrt(r))**2. A fit keeps w >= -LOOP_MARGIN (1 + sqrt(r))**2.
 LOOP_MARGIN = 0.98
 LARGEST_OMEGA = 5.
 
@@ -47,7 +47,7 @@ def _softplus(v):
 
 
 def critical_interaction(sites):
-    """Smallest w = r W / kT of a monotone pure isotherm of eq 8: -(1 + sqrt(r))**2."""
+    """Smallest w = r W / kT of a monotone pure-component isotherm of eq 8: -(1 + sqrt(r))**2."""
     return -(1. + math.sqrt(sites)) ** 2
 
 
@@ -101,7 +101,7 @@ class Interacting:
                 or not math.isfinite(self.kappa) or self.capacity <= 0 or np.any(p[:, 1] < 1.)):
             raise ValueError("The interacting multisite model needs finite n_s > 0, ln M_i, r_i >= 1 and w_i.")
         if any(w <= critical_interaction(r) for _, r, w in p):
-            raise ValueError("A pure isotherm of eq 8 must be monotone: w_i > -(1 + sqrt(r_i))**2.")
+            raise ValueError("A pure-component isotherm of eq 8 must be monotone: w_i > -(1 + sqrt(r_i))**2.")
 
     def _matrix(self):
         p = np.asarray(self.pure, dtype=float)
@@ -228,11 +228,11 @@ def fit_pure(pure):
     Conventions that the paper does not fix in this form. The paper minimizes the relative pressure residuals
     of eq 11 and imposes eq 7 by a nested minimization. Here one least squares problem holds the absolute
     loading residuals of both gases with equal weight; n_s enters linearly and is eliminated. 1 <= r <= 20 as
-    in multisite_Langmuir, and w >= -0.98 (1 + sqrt(r))**2 so that each pure isotherm is monotone.
+    in multisite_Langmuir, and w >= -0.98 (1 + sqrt(r))**2 so that each pure-component isotherm is monotone.
     Returns n_s, the rows (ln M_i, r_i, w_i) and the sum of squares.
     """
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     data = [_data(f, q) for f, q in pure]
     q_scale = max(q.max() for _, q in data)
     f_scales = [f.max() for f, _ in data]
@@ -269,7 +269,7 @@ def fit_pure(pure):
                     if trial.success and (found is None or trial.cost < found.cost):
                         found = trial
         if found is None:
-            raise ValueError("The pure fit of eq 8 did not converge.")
+            raise ValueError("The pure-component fit of eq 8 did not converge.")
         single.append(found.x)
     found = None
     joint_bounds = (bounds[0] * 2, bounds[1] * 2)
@@ -282,7 +282,7 @@ def fit_pure(pure):
         if trial.success and (found is None or trial.cost < found.cost):
             found = trial
     if found is None:
-        raise ValueError("The joint pure fit of eq 8 with a common n_s did not converge.")
+        raise ValueError("The joint pure-component fit of eq 8 with a common n_s did not converge.")
     rows = np.array([_unpack(found.x[3 * i:3 * i + 3], f_scales[i]) for i in (0, 1)])
     return capacity(found.x) * q_scale, rows, float(2. * found.cost * q_scale ** 2)
 

@@ -171,7 +171,7 @@ class Workflows(unittest.TestCase):
             self.assertLess(found[state, "DSL_free_aligned"]["q1_abs_pct_error"], 0.2)
             self.assertLess(found[state, "DSL_free_aligned"]["q2_abs_pct_error"], 0.2)
         self.assertEqual(found["s1", "DSL_free_aligned"]["detail"],
-                         "heat fit: T_ref 280 K, dH -30.00 and -18.00 kJ/mol; no pure data at this temperature")
+                         "heat fit: T_ref 280 K, dH -30.00 and -18.00 kJ/mol; no pure-component data at this temperature")
         self.assertEqual(found["s2", "DSL_free_aligned"]["detail"], "heat fit: T_ref 280 K, dH -30.00 and -18.00 kJ/mol")
 
         pressures, y1 = np.geomspace(0.05, 5.0, 5), np.linspace(0.1, 0.9, 5)
@@ -188,7 +188,7 @@ class Workflows(unittest.TestCase):
         self.assertEqual([entry["T"] for entry in table["DSL_free_aligned"]["heat"]["theta"][0]], TEMPERATURES)
         self.assertIsNone(table["DSL_free_aligned"]["energy"])
         self.assertTrue(table["DSL_free_aligned"]["retained"])
-        # A workflow without a Langmuir isotherm also has a heat and a pure-fit error at 290 K.
+        # A workflow without a Langmuir isotherm also has a heat and a pure-component fit error at 290 K.
         np.testing.assert_allclose(table["Toth_consistent"]["heat"]["delta_h"], [-30.0, -18.0], rtol=0.05)
         self.assertIsNotNone(table["Toth_consistent"]["nrmse_mean"])
         warm_table = {row["workflow"]: row for row in warm["table"]}

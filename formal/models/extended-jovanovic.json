@@ -29,12 +29,12 @@
       "id": "Jovanovic_mixture",
       "number": 88,
       "pure_input": "Jovanović",
-      "fit": "Independent Jovanović pure fits",
+      "fit": "Independent Jovanović pure-component fits",
       "site_assignment": "none",
       "needs_binary_calibration": false,
       "needs_site_capacity": false,
       "observable": "loadings",
-      "provenance": "Eq 10 of Jabłoński (1984), with the two component loadings and the pure limits of eq 1. With one capacity it is IAST of the two Jovanović isotherms.",
+      "provenance": "Eq 10 of Jabłoński (1984), with the two component loadings and the pure-component limits of eq 1. With one capacity it is IAST of the two Jovanović isotherms.",
       "ingredients": {
         "nonideality": "none",
         "heterogeneity": "none",
@@ -53,7 +53,7 @@
     {
       "module": "mixture_isotherms.langmuir.jovanovic_mixture",
       "file": "src/mixture_isotherms/langmuir/jovanovic_mixture.py",
-      "documentation": "Jovanović isotherm for gas mixtures, monolayer and multilayer.\n\nJabłoński, Monatsh. Chem. 115, 419 (1984), DOI 10.1007/BF00810002.\n\nPure gas: theta = 1 - exp(-a p) (eq 1, monolayer) and theta = [1 - exp(-a p)] exp(b p) (eq 2, multilayer).\n\nMixture, with A = sum_j a_j p_j and B = sum_j b_j p_j:\n\n    theta_i = (a_i p_i / A) [1 - exp(-A)]                 eq 10, monolayer (workflow Jovanovic_mixture)\n    theta_i = (a_i p_i / A) [1 - exp(-A)] exp(B)          eq 14, multilayer (workflow Jovanovic_multilayer)\n\nEq 14 uses the Hüttig mechanism for the higher layers, b_i for all layers above the first (eq 12) and the\ncomposition of the first layer in each layer (eq 13). The paper states that eqs 10 and 14 have the form of the\nequations of Jaroniec (Chem. zvesti 29, 512 (1975) and 30, 658 (1976)). It does not say that the equations are\nthermodynamically consistent. With one capacity for both gases eq 10 is reciprocal (it is then IAST of the two\npure isotherms) and eq 14 is reciprocal only if a_1 b_2 = a_2 b_1.",
+      "documentation": "Jovanović isotherm for gas mixtures, monolayer and multilayer.\n\nJabłoński, Monatsh. Chem. 115, 419 (1984), DOI 10.1007/BF00810002.\n\nPure gas: theta = 1 - exp(-a p) (eq 1, monolayer) and theta = [1 - exp(-a p)] exp(b p) (eq 2, multilayer).\n\nMixture, with A = sum_j a_j p_j and B = sum_j b_j p_j:\n\n    theta_i = (a_i p_i / A) [1 - exp(-A)]                 eq 10, monolayer (workflow Jovanovic_mixture)\n    theta_i = (a_i p_i / A) [1 - exp(-A)] exp(B)          eq 14, multilayer (workflow Jovanovic_multilayer)\n\nEq 14 uses the Hüttig mechanism for the higher layers, b_i for all layers above the first (eq 12) and the\ncomposition of the first layer in each layer (eq 13). The paper states that eqs 10 and 14 have the form of the\nequations of Jaroniec (Chem. zvesti 29, 512 (1975) and 30, 658 (1976)). It does not say that the equations are\nthermodynamically consistent. With one capacity for both gases eq 10 is reciprocal (it is then IAST of the two\npure-component isotherms) and eq 14 is reciprocal only if a_1 b_2 = a_2 b_1.",
       "functions": [
         {
           "name": "jovanovic_loading",
@@ -370,7 +370,7 @@
             235,
             309
           ],
-          "doc": "Fit a single pure isotherm at constant T using absolute-loading residuals."
+          "doc": "Fit a single pure-component isotherm at constant T using absolute-loading residuals."
         },
         {
           "name": "_iast",

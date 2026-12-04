@@ -172,7 +172,7 @@ def test_reciprocity_of_the_loadings(fugacity):
 
 
 def test_state_at_the_capacity_limit_has_no_solution():
-    # alpha q_1 = 2.174 is below the pure loading of gas 2 at this fugacity (2.193).
+    # alpha q_1 = 2.174 is below the pure-component loading of gas 2 at this fugacity (2.193).
     model = MasukawaKobayashi(TOTH, ALPHA)
     assert TOTH[1].loading(200.) > ALPHA * TOTH[0].parameters[0]
     with pytest.raises(ValueError, match="no solution"):

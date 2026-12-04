@@ -43,7 +43,7 @@ COVOLUME_RULES = {
     "arithmetic": lambda beta: .5 * (beta[:, None] + beta[None, :]),
 }
 IDS = set(FORMS)
-# A pure fit must stay below this fraction of the two-dimensional critical attraction.
+# A pure-component fit must stay below this fraction of the two-dimensional critical attraction.
 SUBCRITICAL = 0.98
 # A fit at this ratio of covolume capacity to the largest measured loading does not identify the covolume.
 LARGEST_CAPACITY = 100.
@@ -68,7 +68,7 @@ def _attraction(t, u, w):
 
 
 def critical_attraction(m, u=0., w=0.):
-    """Largest a / beta for which the pure isotherm has no van der Waals loop (27/4 for m = 1, U = W = 0)."""
+    """Largest a / beta for which the pure-component isotherm has no van der Waals loop (27/4 for m = 1, U = W = 0)."""
     def stiffness(t):
         z = t ** m
         _, first, second = _attraction(t, u, w)
@@ -134,10 +134,10 @@ def fit_pure(fugacity, loading, form):
             if result.success and np.isfinite(result.cost) and (best is None or result.cost < best.cost):
                 best = result
     if best is None:
-        raise ValueError("The two-dimensional equation of state did not fit the pure isotherm.")
+        raise ValueError("The two-dimensional equation of state did not fit the pure-component isotherm.")
     log_k, log_capacity, strength = best.x
     if log_capacity > math.log(LARGEST_CAPACITY) - 1e-3:
-        raise ValueError("The pure isotherm is too close to a line: it does not identify the covolume.")
+        raise ValueError("The pure-component isotherm is too close to a line: it does not identify the covolume.")
     beta = math.exp(-log_capacity) / q_scale
     return log_k + math.log(q_scale / f_scale), beta, strength * beta
 
@@ -266,7 +266,7 @@ def train(workflow, pure, calibration=None):
     if workflow not in IDS:
         raise ValueError(f"Unknown surface equation-of-state workflow {workflow!r}.")
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     form = FORMS[workflow]
     parameters = np.asarray([fit_pure(f, q, form) for f, q in pure])
     windows = []

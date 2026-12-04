@@ -1,22 +1,22 @@
 # Composed workflows and the symmetry test
 
-This guide shows how to make a workflow from a mixture model, a pure isotherm for each gas and a fitting procedure. It also gives the composed IDs and the symmetry test of composed workflows.
+This guide shows how to make a workflow from a mixture model, a pure-component isotherm for each gas and a fitting procedure. It also gives the composed IDs and the symmetry test of composed workflows.
 
 ## Composed workflows
 
-A composed workflow has three parts: a mixture model, a pure isotherm for each gas and a fitting procedure. The two gases can have different pure isotherms. For example, IAST with a dual-site Langmuir fit of CO2 and a Langmuir fit of N2 is the IAST calculation of Nguyen et al. (2022) for CALF-20.
+A composed workflow has three parts: a mixture model, a pure-component isotherm for each gas and a fitting procedure. The two gases can have different pure-component isotherms. For example, IAST with a dual-site Langmuir fit of CO2 and a Langmuir fit of N2 is the IAST calculation of Nguyen et al. (2022) for CALF-20.
 
 The ID of a composed workflow has five parts. A hyphen separates the parts:
 
 ```
-C-<mixture model>-<pure isotherm of gas 1>-<pure isotherm of gas 2>-<fitting procedure>
+C-<mixture model>-<pure-component isotherm of gas 1>-<pure-component isotherm of gas 2>-<fitting procedure>
 ```
 
 Use the ID in the workbench, in `mixisobench predict --workflow`, or in `Session.analyze` and `Session.evaluate`. A combination that is a workflow of the library becomes the ID of that workflow. For example, `C-IAST-DSL-DSL-free` becomes `IAST_DSL`.
 
-### Pure isotherms
+### Pure-component isotherms
 
-| Key | Pure isotherm | Pure-component fit |
+| Key | Pure-component isotherm | Pure-component fit |
 | --- | --- | --- |
 | `L` | Langmuir | The same fit as `IAST_L` |
 | `DSL` | Dual-site Langmuir | The same fit as `IAST_DSL` |
@@ -26,9 +26,9 @@ Use the ID in the workbench, in `mixisobench predict --workflow`, or in `Session
 
 ### Mixture models and fitting procedures
 
-| Mixture model | Pure isotherms | Fitting procedures | Workflows of the library |
+| Mixture model | Pure-component isotherms | Fitting procedures | Workflows of the library |
 | --- | --- | --- | --- |
-| `IAST` | Any two | `free` | Two equal pure isotherms: `IAST_L`, `IAST_DSL`, `IAST_S`, `IAST_T`, `IAST_tabulated` |
+| `IAST` | Any two | `free` | Two equal pure-component isotherms: `IAST_L`, `IAST_DSL`, `IAST_S`, `IAST_T`, `IAST_tabulated` |
 | `EXT` | `L` or `S` for each gas | `free`, `consistent` | `EL_free`, `EL_common`, `LRC_free`, `LRC_consistent` |
 | `EDSL_aligned`, `EDSL_crossed` | `DSL` for both | `free`, `joint` | All |
 | `EDSL_EES` | `DSL` for both | `joint`, `sequential` | All |
@@ -45,7 +45,7 @@ The fitting procedures `joint` and `sequential` are those of the EDSL workflows 
 
 ### Composed workflows in the workbench
 
-Screening tests a composed workflow as it tests the workflows of the library. It does not vote in the consensus unless you switch on **Composed workflows vote in the consensus** in **Limits**. It then votes with the model form of its mixture model: a composed IAST workflow is part of the IAST form. Thus the composed workflows do not change the consensus of a run unless you include them.
+Screening tests a composed workflow as it tests the workflows of the library. It does not enter the consensus unless you switch on **Composed workflows enter the consensus** in **Limits**. It then votes with the model of its mixture model: a composed IAST workflow is part of the IAST form. Thus the composed workflows do not change the consensus of a run unless you include them.
 
 The composed workflows are not in the library file (`workflows.csv`). They do not change the number of workflows and models of the library.
 

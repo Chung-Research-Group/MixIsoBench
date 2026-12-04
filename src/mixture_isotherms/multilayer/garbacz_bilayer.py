@@ -25,14 +25,14 @@ the two layers, from eqs 24 and 28:
 
 Only the sum C_AB of the two unlike constants enters the loadings. Each loading is p_k d(ln Xi)/d(p_k), so
 d(q1)/d(ln f2) = d(q2)/d(ln f1) for every C_AB. The sum of the two loadings is eq 37; with p_B = 0 the loading
-of A is the pure isotherm of eq 38, theta = K p (1 + 2 L p) / (1 + K p (1 + L p)) with L = 1 / p_s.
+of A is the pure-component isotherm of eq 38, theta = K p (1 + 2 L p) / (1 + K p (1 + L p)) with L = 1 / p_s.
 
 With C_AB = K_A L_B + K_B L_A (molecule k on molecule l has the constant of k on k) the total is eq 40, and the
 model is the workflow Jaroniec_associates (Jaroniec 1978, eq 29). The paper prints that assumption (eq 39) as
-K_k = K_k/l; that literal form does not give eq 40 and does not give the pure isotherm for two equal gases.
+K_k = K_k/l; that literal form does not give eq 40 and does not give the pure-component isotherm for two equal gases.
 
 Conventions of this module (the paper has no fit rule):
-* The pure fit is that of Jaroniec_associates: one monolayer capacity M for both gases and free constants K_k
+* The pure-component fit is that of Jaroniec_associates: one monolayer capacity M for both gases and free constants K_k
   and L_k = K_k/k. L_k is a fitted constant, not the vapour pressure of eq 23.
 * The unlike constant C_AB comes from binary data. It is fitted to the two loadings of the calibration states,
   each divided by its root-mean-square calibration loading. The result also reports
@@ -48,14 +48,14 @@ from ..core._cohort_fit import data_key
 from .jaroniec_associates import fit_pair
 
 IDS = frozenset({"Garbacz_bilayer"})
-# Range of ln(C_AB f_A,max f_B,max), the unlike term at the largest pure fugacities, in the calibration fit.
+# Range of ln(C_AB f_A,max f_B,max), the unlike term at the largest pure-component fugacities, in the calibration fit.
 LOG_CROSS_RANGE = (-30., 25.)
 
 
 @dataclass(frozen=True)
 class GarbaczBilayer:
     """capacity is M (mol/kg); first is (K_A, K_B), second is (L_A, L_B) = (K_A/A, K_B/B) and cross is C_AB,
-    all per bar (C_AB per bar squared). windows holds the fugacity range of each pure isotherm."""
+    all per bar (C_AB per bar squared). windows holds the fugacity range of each pure-component isotherm."""
 
     capacity: float
     first: np.ndarray
@@ -111,7 +111,7 @@ class GarbaczBilayer:
 
 
 def fit_cross(base, calibration):
-    """Fit C_AB of eq 36 to binary calibration loadings, with the pure constants of base kept fixed."""
+    """Fit C_AB of eq 36 to binary calibration loadings, with the pure-component constants of base kept fixed."""
     if calibration is None:
         raise ValueError("Supply separate binary calibration loadings.")
     f, q = (np.asarray(v, dtype=float) for v in calibration)
@@ -147,11 +147,11 @@ def fit_cross(base, calibration):
 
 def train(workflow, pure, calibration=None):
     """Fit both pure gases with one monolayer capacity (eq 38), then C_AB to the binary calibration states.
-    Return predict(fugacities) -> (q1, q2, outside); the flag reports a partial fugacity outside its pure range."""
+    Return predict(fugacities) -> (q1, q2, outside); the flag reports a partial fugacity outside its pure-component range."""
     if workflow not in IDS:
         raise ValueError(f"Unknown Garbacz workflow {workflow!r}.")
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     key = data_key(pure)
     capacity, first, second = fit_pair(key)
     windows = np.asarray([(f[0], f[-1]) for f, q in key])

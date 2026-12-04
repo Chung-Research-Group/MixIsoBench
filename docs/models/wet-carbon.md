@@ -48,7 +48,7 @@ The Python function `condensate_from_curves` implements this branch selection di
 
 ## Checks against the source
 
-The measurements of the paper cover methanol, acetone, benzene and toluene with water on two activated carbons at 30 °C. Under dry conditions the solvent recovers its pure vapour isotherm. At saturation all pores are wet and the dry-surface contribution is zero; Section 3.3 of the paper uses this limit. The regression tests check the two limits and the conservation of liquid volume.
+The measurements of the paper cover methanol, acetone, benzene and toluene with water on two activated carbons at 30 °C. Under dry conditions the solvent recovers its pure-component vapour isotherm. At saturation all pores are wet and the dry-surface contribution is zero; Section 3.3 of the paper uses this limit. The regression tests check the two limits and the conservation of liquid volume.
 
 ## Limits
 

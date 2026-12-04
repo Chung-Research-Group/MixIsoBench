@@ -62,7 +62,7 @@ def test_regression_of_the_paper_for_the_constant():
     # The fit of the package scales each loading by its root-mean-square value.
     fitted = fit_model(PAPER_LANGMUIR, (f, q))
     assert fitted.delta_psi_star(1.) == pytest.approx(PAPER_CONSTANT, rel=0.02)
-    # Eq 15 of the paper over the fictitious data gives the difference of the pure spreading pressures at P.
+    # Eq 15 of the paper over the fictitious data gives the difference of the pure-component spreading pressures at P.
     classic = IASTModel(TOTH)
 
     def integrand(y1):
@@ -75,7 +75,7 @@ def test_regression_of_the_paper_for_the_constant():
 
 
 def printed_equations(pure, constant, pressure, y1):
-    """Eqs 1, 3, 4, 5 and 9 of the paper, with numerical integrals of the pure isotherms from P to f_i0."""
+    """Eqs 1, 3, 4, 5 and 9 of the paper, with numerical integrals of the pure-component isotherms from P to f_i0."""
     f = pressure * np.array([y1, 1. - y1])
 
     def integral(gas, upper):                                                  # right side of eq 9
@@ -106,7 +106,7 @@ def test_classic_iast_is_the_case_of_zero_offset():
     f = [0.6, 1.9]
     classic = IASTModel(LANGMUIR).state(f)["n"]
     np.testing.assert_allclose(ModifiedIAST(LANGMUIR, 0.).state(f)["n"], classic, rtol=1e-12)
-    # Delta psi* taken from the fitted pure isotherms themselves gives the classic IAST at any pressure.
+    # Delta psi* taken from the fitted pure-component isotherms themselves gives the classic IAST at any pressure.
     constant = LANGMUIR[1].spreading_pressure(2.5) - LANGMUIR[0].spreading_pressure(2.5)
     model = ModifiedIAST.from_delta_psi_star(LANGMUIR, constant, 2.5)
     assert model.offset == pytest.approx(0., abs=1e-14)

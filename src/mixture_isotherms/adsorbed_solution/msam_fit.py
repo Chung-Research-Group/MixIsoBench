@@ -28,7 +28,7 @@ def fit_pure(series, wall_fraction):
     p, n = f / fscale, q / qscale
     linear = p * (p @ n) / (p @ p)
     if np.max(np.abs(linear - n)) < 1e-12:
-        raise ValueError("Pure isotherm is linear over the supplied range; MSAM capacity is undetermined.")
+        raise ValueError("Pure-component isotherm is linear over the supplied range; MSAM capacity is undetermined.")
     positive = n > 0
     h = math.log(np.median(n[positive][:3] / p[positive][:3]))
 
@@ -76,10 +76,10 @@ def fit_pure(series, wall_fraction):
                    full.cost + max(1e-24, boundary.cost * 1e-10) < boundary.cost)
     fit = full if compressible else boundary
     if fit is None:
-        raise ValueError("MSAM pure-isotherm fit did not converge.")
+        raise ValueError("MSAM pure-component isotherm fit did not converge.")
     singular = np.linalg.svd(fit.jac, compute_uv=False)
     if np.any(fit.active_mask) or singular[-1] <= singular[0] * np.sqrt(np.finfo(float).eps):
-        raise ValueError("Pure isotherm does not resolve the MSAM parameters at this wall fraction.")
+        raise ValueError("Pure-component isotherm does not resolve the MSAM parameters at this wall fraction.")
     scaled = decode(fit.x, compressible)
     return MSAMPure(scaled.henry_near*qscale/fscale, scaled.henry_far*qscale/fscale,
                     scaled.capacity*qscale, scaled.compressibility/fscale)
@@ -93,7 +93,7 @@ def train(workflow, pure, *, model_inputs):
         raise ValueError("MSAM_Jensen requires model inputs with the single parameter wall_fraction.")
     r = _wall_fraction(model_inputs["wall_fraction"])
     if len(pure) != 2:
-        raise ValueError("MSAM_Jensen requires two pure isotherms.")
+        raise ValueError("MSAM_Jensen requires two pure-component isotherms.")
     fits = [fit_pure(series, r) for series in pure]
     windows = []
     for f, _ in pure:

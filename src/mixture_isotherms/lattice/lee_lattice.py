@@ -3,7 +3,7 @@
 Source: A. K. K. Lee, Can. J. Chem. Eng. 51, 688 (1973), DOI 10.1002/cjce.5450510611.
 The code uses eqs 13, 14b, 16 to 18 and 20 to 26 of the paper.
 
-Equations of the paper. V_p is the adsorption volume, n_i(p) the pure isotherm of gas i, p_i the partial
+Equations of the paper. V_p is the adsorption volume, n_i(p) the pure-component isotherm of gas i, p_i the partial
 pressure, P the total pressure, x_i the adsorbed mole fraction:
 
     V_i(p)  = V_p / n_i(p)                                molar volume of pure adsorbed gas i      (eqs 13, 21)
@@ -26,7 +26,7 @@ and keeps it constant over the composition at fixed temperature and pressure.
 
 Properties of the equation that the paper does not state:
 
-* For a concave pure isotherm L is positive at x_1 = 0 and at x_1 = 1 for every a. A root needs a positive a
+* For a concave pure-component isotherm L is positive at x_1 = 0 and at x_1 = 1 for every a. A root needs a positive a
   that is large enough (the paper reports A_12 / (R T) from 6 to 19). In all cases examined there are then
   two roots. They are called "lower" (smaller x_1) and "upper" here. Close to a pure gas, or for a small a,
   the equation has no root.
@@ -40,7 +40,7 @@ Properties of the equation that the paper does not state:
 Conventions that the paper does not fix:
 
 * p_i is the partial fugacity and P is the sum of the two partial fugacities.
-* The paper reads the pure loadings from the measured isotherms. Here each pure isotherm is a dual-site
+* The paper reads the pure-component loadings from the measured isotherms. Here each pure-component isotherm is a dual-site
   Langmuir fit to absolute loading residuals.
 * A_12 / (R T) is fitted to the two loadings of the calibration states, each divided by its root-mean-square
   calibration loading. A calibration state without a root counts with the residual NO_ROOT_RESIDUAL for each
@@ -71,7 +71,7 @@ class LeeLattice:
 
     def __init__(self, pure, interchange, branch="lower"):
         if len(pure) != 2:
-            raise ValueError("Two pure isotherms are required.")
+            raise ValueError("Two pure-component isotherms are required.")
         if not math.isfinite(interchange) or interchange <= 0:
             raise ValueError("A_12 / (R T) must be positive and finite: the equation has no root otherwise.")
         if branch not in BRANCHES:
@@ -84,7 +84,7 @@ class LeeLattice:
         partial = np.array([gas.loading(float(p)) for gas, p in zip(self.pure, f)])
         at_total = np.array([gas.loading(total) for gas in self.pure])
         if np.any(partial <= 0) or np.any(at_total <= 0):
-            raise ValueError("The pure loadings must be positive at the partial and at the total fugacity.")
+            raise ValueError("The pure-component loadings must be positive at the partial and at the total fugacity.")
         return -np.log(partial), -np.log(at_total), np.log(f) - np.log(partial), math.log(total)
 
     @staticmethod
@@ -161,7 +161,7 @@ def fit_model(pure_fits, calibration):
     # Eq 26 at each calibration state gives the range of the search.
     estimates = np.array([interchange_from_point(pure_fits, state, target) for state, target in zip(f, q)])
     if not np.isfinite(estimates).all() or np.any(estimates <= 0):
-        raise ValueError("Eq 26 gives no positive A_12 at a calibration state: the pure isotherms are not concave.")
+        raise ValueError("Eq 26 gives no positive A_12 at a calibration state: the pure-component isotherms are not concave.")
     trials = np.linspace(math.log(.2 * estimates.min()), math.log(5. * estimates.max()), TRIALS)
 
     def cost(log_a, branch):
@@ -196,15 +196,15 @@ def fit_model(pure_fits, calibration):
 
 def train(workflow, pure, calibration=None):
     """Fit two dual-site Langmuir isotherms, A_12 / (R T) and the branch. Return predict(fugacities) ->
-    (q1, q2, outside). The flag reports a partial or total fugacity outside the range of a pure isotherm."""
+    (q1, q2, outside). The flag reports a partial or total fugacity outside the range of a pure-component isotherm."""
     if workflow not in IDS:
         raise ValueError(f"Unknown Lee workflow {workflow!r}.")
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     for f, _ in pure:
         f = np.asarray(f, dtype=float)
         if len(np.unique(f[f > 0])) < 4:
-            raise ValueError("Four distinct positive fugacities are required for each pure isotherm.")
+            raise ValueError("Four distinct positive fugacities are required for each pure-component isotherm.")
     fits = [fit_pure("dsl", f, q) for f, q in pure]
     model = fit_model([PureIsotherm("DSL", fit.parameters) for fit in fits], calibration)
 
@@ -212,7 +212,7 @@ def train(workflow, pure, calibration=None):
         state = model.state(fugacities)
         f = np.asarray(fugacities, dtype=float)
         total = float(f.sum())
-        # The model takes the pure loading of each gas at its partial fugacity and at the total fugacity.
+        # The model takes the pure-component loading of each gas at its partial fugacity and at the total fugacity.
         needed = [(p,) if total == p else (p, total) for p in f]
         outside = any(p > 0 and (v < fit.f_min * (1 - 1e-10) or v > fit.f_max * (1 + 1e-10))
                       for p, values, fit in zip(f, needed, fits) for v in values)

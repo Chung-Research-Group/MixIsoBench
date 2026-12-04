@@ -23,9 +23,9 @@ _METHODS = {
 }
 _PARAMETER_COUNTS = {"langmuir": 2, "dsl": 4, "toth": 3, "toth_wide": 3}
 
-# A dual-site fit has one site if the pure data show one site: the two coverage curves (each divided by its
+# A dual-site fit has one site if the pure-component data show one site: the two coverage curves (each divided by its
 # capacity) differ by less than this fraction over the fitted fugacities, or one term gives less than this
-# fraction of the loading at every fitted fugacity. Then the pure data do not fix how the capacity is split
+# fraction of the loading at every fitted fugacity. Then the pure-component data do not fix how the capacity is split
 # between the two sites, and the solver returns a split that depends on the numpy and scipy versions. The split
 # changes the mixture loadings of the workflows that pair the sites of the two gases. See
 # docs/models/site-models.md, "Two sites that the data do not separate".
@@ -64,7 +64,7 @@ def _name(value):
 def _method(value):
     key = _name(value)
     if key not in _METHODS:
-        raise ValueError(f"Unknown pure-isotherm method: {value!r}")
+        raise ValueError(f"Unknown pure-component isotherm method: {value!r}")
     return _METHODS[key]
 
 
@@ -167,7 +167,7 @@ class FittedPure:
 
     def _table_value(self, log_f, spreading):
         if log_f > math.log(self.f_max) + 2e-13:
-            raise ValueError("Fugacity exceeds the last tabulated pure-isotherm point.")
+            raise ValueError("Fugacity exceeds the last tabulated pure-component isotherm point.")
         f = math.exp(min(log_f, math.log(self.f_max)))
         p, q, slopes, area = self._table
         j = min(int(np.searchsorted(p, f, side="right")) - 1, len(p) - 2)
@@ -233,7 +233,7 @@ def _initial_parameters(method, logp):
 
 
 def fit_pure(method, f, q):
-    """Fit a single pure isotherm at constant T using absolute-loading residuals.
+    """Fit a single pure-component isotherm at constant T using absolute-loading residuals.
 
     f is ideal-gas fugacity in bar and q is absolute uptake in mol/kg. Parametric
     fits retain repeated observations. Tabulation accepts repeated fugacities
@@ -243,7 +243,7 @@ def fit_pure(method, f, q):
     f, q = np.asarray(f, dtype=float), np.asarray(q, dtype=float)
     if (f.ndim != 1 or f.shape != q.shape or np.any(~np.isfinite(f))
             or np.any(~np.isfinite(q)) or np.any(f < 0) or np.any(q < 0)):
-        raise ValueError("Pure data must be paired finite, nonnegative one-dimensional arrays.")
+        raise ValueError("Pure-component data must be paired finite, nonnegative one-dimensional arrays.")
     if np.any(q[f == 0] != 0):
         raise ValueError("Absolute adsorption must vanish at zero fugacity.")
     positive = f > 0
@@ -292,7 +292,7 @@ def fit_pure(method, f, q):
         if fit.success and (best is None or fit.cost < best.cost):
             best = fit
     if best is None:
-        raise RuntimeError(f"No {method} fit converged for the supplied pure isotherm.")
+        raise RuntimeError(f"No {method} fit converged for the supplied pure-component isotherm.")
     theta = best.x.copy()
     theta[0] += math.log(q_scale)
     theta[1] -= log_mid
@@ -386,9 +386,9 @@ def predict(route, fits, partial_pressures_bar):
         raise ValueError(f"Unknown mixture route: {route!r}")
     a, b = fits
     if not isinstance(a, FittedPure) or not isinstance(b, FittedPure):
-        raise ValueError("Supply two fitted pure isotherms in component order.")
+        raise ValueError("Supply two fitted pure-component isotherms in component order.")
     if route.startswith("edsl") and (a.method != "dsl" or b.method != "dsl"):
-        raise ValueError("EDSL requires two dual-site Langmuir pure fits.")
+        raise ValueError("EDSL requires two dual-site Langmuir pure-component fits.")
     fa, fb = map(_fugacity, partial_pressures_bar)
     if fa == 0 and fb == 0:
         return 0., 0., False

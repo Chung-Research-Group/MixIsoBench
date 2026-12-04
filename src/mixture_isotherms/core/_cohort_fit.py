@@ -11,12 +11,12 @@ from .models import fit_pure, one_site
 
 def data_key(pure):
     if len(pure) != 2:
-        raise ValueError("two pure isotherms at one temperature are required")
+        raise ValueError("two pure-component isotherms at one temperature are required")
     packed = []
     for pressure, loading in pure:
         f, q = np.asarray(pressure, float), np.asarray(loading, float)
         if f.ndim != 1 or f.shape != q.shape or not (np.isfinite(f).all() and np.isfinite(q).all()):
-            raise ValueError("pure data must be paired, finite, one-dimensional arrays")
+            raise ValueError("pure-component data must be paired, finite, one-dimensional arrays")
         if np.any(f < 0) or np.any(q < 0) or np.any(q[f == 0] != 0):
             raise ValueError("nonnegative absolute loadings with zero loading at zero fugacity are required")
         keep = f > 0
@@ -116,7 +116,7 @@ def free(kind, data, limit):
 @lru_cache(maxsize=128)
 def parameters(workflow, key):
     pure = [(np.asarray(f), np.asarray(q)) for f, q in key]
-    # Keep the multilayer pole above the largest observed unary fugacity.
+    # Keep the fugacity at which the multilayer loading diverges above the largest pure-component fugacity of the data.
     # This equals the paper's 0.095/bar bound for data covering 10 bar.
     limit = .95/max(f.max() for f, q in pure)
     kind = ("DSL" if workflow.startswith(("DSL_", "SEI_", "SIAST_")) else

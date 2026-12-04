@@ -8,7 +8,7 @@
     "authors": "Talu & Zwiebel",
     "year": 1986,
     "url": "https://doi.org/10.1002/aic.690320805",
-    "role": "Journal origin of the spreading-pressure-dependent activity model"
+    "role": "Journal origin of the spreading-pressure-dependent activity coefficient model"
   },
   "sources": [
     "https://doi.org/10.1002/aic.690320805",
@@ -35,7 +35,7 @@
       "needs_binary_calibration": true,
       "needs_site_capacity": false,
       "observable": "adsorbed_composition",
-      "provenance": "Talu & Zwiebel (1986), introduced the distinct SPD adsorption activity model. Yancey et al. (2022), Eqs. 31–34 and Table S7 specify the fitted single-isobar DSL application.",
+      "provenance": "Talu & Zwiebel (1986), introduced the distinct SPD adsorption activity coefficient model. Yancey et al. (2022), Eqs. 31–34 and Table S7 specify the fitted single-isobar DSL application.",
       "ingredients": {
         "nonideality": "SPD",
         "heterogeneity": "none",
@@ -72,7 +72,7 @@
     {
       "module": "mixture_isotherms.adsorbed_solution.yancey_spd",
       "file": "src/mixture_isotherms/adsorbed_solution/yancey_spd.py",
-      "documentation": "Single-isobar, binary DSL–RAST composition with Talu's SPD activity model.\n\nYancey et al., Langmuir 38 (2022), doi:10.1021/acs.langmuir.2c01491,\nEqs. 22 and 31–34 and Tables 2–3. The fitted interaction factors carry\nimplicit spreading-pressure dependence. A single set does not specify the\npressure derivatives needed for the total or component loadings (Eq. 37).",
+      "documentation": "Single-isobar, binary DSL–RAST composition with Talu's SPD activity coefficient model.\n\nYancey et al., Langmuir 38 (2022), doi:10.1021/acs.langmuir.2c01491,\nEqs. 22 and 31–34 and Tables 2–3. The fitted interaction factors carry\nimplicit spreading-pressure dependence. A single set does not specify the\npressure derivatives needed for the total or component loadings (Eq. 37).",
       "functions": [
         {
           "name": "_log_gamma",
@@ -207,7 +207,7 @@
             235,
             309
           ],
-          "doc": "Fit a single pure isotherm at constant T using absolute-loading residuals."
+          "doc": "Fit a single pure-component isotherm at constant T using absolute-loading residuals."
         },
         {
           "name": "_iast",

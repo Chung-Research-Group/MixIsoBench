@@ -41,13 +41,13 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
           </span>
         ) : null}
         <Disclosure id="screen-limits" label="Limits" summary={(screen.nrmse_limit ? `NRMSE limit on, factor ${screen.factor}, floor ${screen.floor}%` : "NRMSE limit off") + (screen.gibbs_check ? ", symmetry test on" : "") + (manual ? `, ${manual} manual ${manual > 1 ? "choices" : "choice"}` : "")}>
-          <Switch id="screen-nrmse-limit" label="Exclude by pure-fit NRMSE" checked={!!screen.nrmse_limit} onChange={(on) => onScreen({ nrmse_limit: on })} />
+          <Switch id="screen-nrmse-limit" label="Exclude by NRMSE of the pure-component fit" checked={!!screen.nrmse_limit} onChange={(on) => onScreen({ nrmse_limit: on })} />
           <NumberField label={<Term id="limit">NRMSE factor</Term>} value={screen.factor} min={0} step={0.5} onCommit={(v) => parseFloat(v) >= 0 && onScreen({ factor: parseFloat(v) })} width={84} />
           <NumberField label={<Term id="limit">NRMSE floor (%)</Term>} value={screen.floor} min={0} step={0.25} onCommit={(v) => parseFloat(v) >= 0 && onScreen({ floor: parseFloat(v) })} width={84} />
           <p className="limit-line" id="screen-limit-line">
             {fin(report.best_nrmse) ? (
               <>
-                The best pure-fit NRMSE is {pct(report.best_nrmse)}. Limit = max({report.factor} × {pct(report.best_nrmse)}, {pct(report.floor)}) = <b>{pct(report.limit)}</b>.
+                The best NRMSE of the pure-component fit is {pct(report.best_nrmse)}. Limit = max({report.factor} × {pct(report.best_nrmse)}, {pct(report.floor)}) = <b>{pct(report.limit)}</b>.
                 {report.nrmse_limit ? "" : " The limit is off: it excludes no workflow."}
               </>
             ) : (
@@ -59,7 +59,7 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
             {nAsym} of {report.table.length} workflows fail the symmetry test at one tested grid point or more.{screen.gibbs_check ? "" : " The test is off: it excludes no workflow."}{" "}
             {onGuide ? <button type="button" className="text-button" id="consistency-guide-open" aria-haspopup="dialog" onClick={onGuide}>How the tests work</button> : null}
           </p>
-          {nComposed ? <Switch id="screen-composed-votes" label={<><Term id="composed">Composed workflows</Term> vote in the consensus</>} checked={!!screen.composed_votes} onChange={(on) => onScreen({ composed_votes: on })} /> : null}
+          {nComposed ? <Switch id="screen-composed-votes" label={<><Term id="composed">Composed workflows</Term> enter the consensus</>} checked={!!screen.composed_votes} onChange={(on) => onScreen({ composed_votes: on })} /> : null}
           {manual ? <button type="button" className="text-button" id="screen-reset" onClick={onResetOverrides}>Reset manual choices</button> : null}
         </Disclosure>
         <Switch
@@ -73,7 +73,7 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
         />
       </div>
       <div className="table-wrap" ref={box}>
-        {/* With the primary columns, the model form has its own column (below the workflow ID on a narrow screen). With all columns, it is below the workflow ID. */}
+        {/* With the primary columns, the model has its own column (below the workflow ID on a narrow screen). With all columns, it is below the workflow ID. */}
         <table className={"grid-table result-table" + (all ? " all-columns" : "")} id="screen-table">
           <thead>
             <tr>
@@ -81,9 +81,9 @@ export default function ScreenView({ report, across, names, wf, onWorkflow, scre
               <SortTh id="order" sort={sort} onSort={onSort} className="col-wf" rowSpan={2} label="Workflow, in the order of the list">Workflow</SortTh>
               {all ? null : <th rowSpan={2} className="col-form">Model</th>}
               <th colSpan={2} className="group">
-                <span><Term id="nrmse">Pure-fit NRMSE</Term> (%)</span>
+                <span><Term id="nrmse">Pure-component fit NRMSE</Term> (%)</span>
               </th>
-              {all ? <th rowSpan={2} className="num"><Term id="outside">Outside pure range</Term></th> : null}
+              {all ? <th rowSpan={2} className="num"><Term id="outside">Outside pure-component range</Term></th> : null}
               {all ? <th rowSpan={2} className="num"><Term id="symmetry">Not symmetric</Term></th> : null}
               {all && across ? <th rowSpan={2} className="num"><Term id="passed">Temperatures passed</Term></th> : null}
               {all && fit === "sites" ? <th rowSpan={2}><Term id="energy">ΔU</Term> (kJ/mol)</th> : null}

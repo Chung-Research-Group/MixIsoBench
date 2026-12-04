@@ -141,7 +141,7 @@ def test_limits():
         assert model(f)[i] == pytest.approx(out[i], rel=1e-9)
     # Henry limit.
     np.testing.assert_allclose(model([2e-8, 3e-8])[:2], QS * np.array([K1A, K2A]) * [2e-8, 3e-8], rtol=1e-6)
-    # Two identical gases share the pure loading at the total fugacity (K1b = 0 is the Langmuir isotherm).
+    # Two identical gases share the pure-component loading at the total fugacity (K1b = 0 is the Langmuir isotherm).
     twin = ExplicitBinary(QS, (K2A, 0.), (K2A, 0.), 0, WINDOWS)
     np.testing.assert_allclose(twin([0.3, 0.9])[:2], np.array([0.25, 0.75]) * pure[1](1.2), rtol=1e-12)
     # Component order.
@@ -175,7 +175,7 @@ def test_rejects_bad_input():
         train("IAST_explicit_TM", [(np.array([1., 2., 3.]), np.array([.3, .5, .6]))] * 2)
     with pytest.raises(ValueError, match="do not identify"):
         train("IAST_explicit_TM", [(PRESSURES, 0.1 * PRESSURES), (PRESSURES, 0.3 * PRESSURES)])
-    with pytest.raises(ValueError, match="Two pure isotherms"):
+    with pytest.raises(ValueError, match="Two pure-component isotherms"):
         train("IAST_explicit_TM", [(PRESSURES, 0.1 * PRESSURES)])
     with pytest.raises(ValueError, match="Unknown"):
         train("IAST_explicit", [])

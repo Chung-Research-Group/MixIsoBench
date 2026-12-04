@@ -1,10 +1,10 @@
 # Binary adsorption models
 
-114 workflows for 64 models in eight families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure fits, site assignments or parameter constraints.
+114 workflows for 64 models in eight families. The source column identifies the paper for the mixture equation or named variant. IDs sharing an equation can use different pure-component fits, site assignments or parameter constraints.
 
-A family is the framework that builds the mixture equilibrium: an explicit equation for competition on sites, successive layers, pure reference states at the spreading pressure of the mixture, pure gas pressures at equal uptake, a lattice or a solution with vacancies, an explicit equation with a correction for unequal capacities, an equation of state for a mobile two-dimensional adsorbed phase, or a Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites. A variant stays in the family of its parent equation. Three physical effects occur in more than one family. The library gives them as attributes; see [Attributes across families](#attributes-across-families).
+A family is the framework that builds the mixture equilibrium: an explicit equation for competition on sites, successive layers, pure reference states at the spreading pressure of the mixture, pure gas pressures at equal loading, a lattice or a solution with vacancies, an explicit equation with a correction for unequal capacities, an equation of state for a mobile two-dimensional adsorbed phase, or a Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites. A variant stays in the family of its parent equation. Three physical effects occur in more than one family. The library gives them as attributes; see [Attributes across families](#attributes-across-families).
 
-![Eight approaches to mixture adsorption, in the order of the earliest model of the library: competition for sites (1931), successive layers (1946), adsorbed solutions (1965), pure-gas pressures at equal uptake (1965), lattice occupancy (1973), unequal molecular footprints (1981), a mobile two-dimensional fluid (1986) and local composition (2022).](assets/model-families.svg)
+![Eight approaches to mixture adsorption, in the order of the earliest model of the library: competition for sites (1931), successive layers (1946), adsorbed solutions (1965), pure-component pressures at equal loading (1965), lattice occupancy (1973), unequal molecular areas (1981), a mobile two-dimensional fluid (1986) and local composition (2022).](assets/model-families.svg)
 
 ## Langmuir-type forms
 
@@ -133,7 +133,7 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | osmotic | Lattice and exchange models | `Osmotic_BSY` |
 | regular solution | Lattice and exchange models, Adsorbed solution theories | `Lee_lattice`, `RAST_Hildebrand` |
 
-**`heterogeneity`.** An explicit description of a non-uniform surface in the mixture calculation. A pure isotherm with an exponent (Sips, Toth) or with two terms as the input of a solution theory does not count.
+**`heterogeneity`.** An explicit description of a non-uniform surface in the mixture calculation. A pure-component isotherm with an exponent (Sips, Toth) or with two terms as the input of a solution theory does not count.
 
 | Value | Families | Workflow IDs |
 | --- | --- | --- |
@@ -142,7 +142,7 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | energy distribution | Langmuir-type forms, Adsorbed solution theories, Surface equations of state | `AHEL_uniform`, `HIAS_binomial`, `Nitta_mobile`, `HEL_matched_U`, `HIAS_U_matched`, `HIAS_U_SM`, `JR_Gaussian_rho`, `Nakahara_HdB` |
 | site types | Lattice and exchange models | `Nitta_heterogeneous`, `Ustinov_cavity` |
 
-**`size_effect`.** An explicit term or input for unequal molecular sizes or saturation capacities. The Flory–Huggins and UNIQUAC activity models also have size terms; these are in `nonideality`.
+**`size_effect`.** An explicit term or input for unequal molecular sizes or saturation capacities. The Flory–Huggins and UNIQUAC activity coefficient models also have size terms; these are in `nonideality`.
 
 | Value | Families | Workflow IDs |
 | --- | --- | --- |
@@ -155,10 +155,10 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 
 ## Reading the provenance
 
-- **Gas-mixture equations and pure inputs.** Markham and Benton give the gas-mixture Langmuir form. [Langmuir (1918)](https://doi.org/10.1021/ja02242a004) describes a pure gas. IAST uses the same Myers–Prausnitz mixture rule with different inputs, including [Sips (1948)](https://doi.org/10.1063/1.1746922), [Tóth (1971)](https://cir.nii.ac.jp/crid/1573387449959730304), [Jensen–Seaton (1996)](https://doi.org/10.1021/la9509460) and [thermodynamic Langmuir (2020)](https://doi.org/10.1007/s10450-019-00185-4). The fit labelled `T_generalized` widens the allowed Tóth exponent.
+- **Gas-mixture equations and pure-component inputs.** Markham and Benton give the gas-mixture Langmuir form. [Langmuir (1918)](https://doi.org/10.1021/ja02242a004) describes a pure gas. IAST uses the same Myers–Prausnitz mixture rule with different inputs, including [Sips (1948)](https://doi.org/10.1063/1.1746922), [Tóth (1971)](https://cir.nii.ac.jp/crid/1573387449959730304), [Jensen–Seaton (1996)](https://doi.org/10.1021/la9509460) and [thermodynamic Langmuir (2020)](https://doi.org/10.1007/s10450-019-00185-4). The fit labelled `T_generalized` widens the allowed Tóth exponent.
 - **Sites and layers.** Mathias et al. give an early binary dual-site Langmuir treatment. [Ritter et al. (2011)](https://doi.org/10.1021/la104965w) compare site assignments. Aligned pairs the two stronger terms, crossed pairs a stronger term with a weaker one. Gritti and Guiochon derived the competitive single-site BET form for liquid adsorption; [Wilkins et al. (2025)](https://doi.org/10.1021/acs.iecr.5c02627) give its gas-pressure form and dual-site extension.
-- **Activity models.** The damped Wilson, modified NRTL and Talu SPD rows name the specific RAST formulations. [Yancey et al. (2022)](https://doi.org/10.1021/acs.langmuir.2c01491) used DSL inputs for these three and Jensen–Seaton inputs for IAST. SPD predicts adsorbed mole fractions on one calibrated isobar. For AST–aNRTL, [Kaur et al. (2019)](https://doi.org/10.1007/s10450-019-00127-0) give the activity model and Tun and Chen give the pure-data prediction used here.
-- **Control.** `IAST_tabulated` interpolates measured or simulated pure loadings and uses the [IAST mixture rule (1965)](https://doi.org/10.1002/aic.690110125). Select it separately. [Interpolation implementation, Simon et al. (2016)](https://doi.org/10.1016/j.cpc.2015.11.016)
+- **Activity coefficient models.** The damped Wilson, modified NRTL and Talu SPD rows name the specific RAST formulations. [Yancey et al. (2022)](https://doi.org/10.1021/acs.langmuir.2c01491) used DSL inputs for these three and Jensen–Seaton inputs for IAST. SPD predicts adsorbed mole fractions on one calibrated isobar. For AST–aNRTL, [Kaur et al. (2019)](https://doi.org/10.1007/s10450-019-00127-0) give the activity coefficient model and Tun and Chen give the pure-data prediction used here.
+- **Control.** `IAST_tabulated` interpolates measured or simulated pure-component loadings and uses the [IAST mixture rule (1965)](https://doi.org/10.1002/aic.690110125). Select it separately. [Interpolation implementation, Simon et al. (2016)](https://doi.org/10.1016/j.cpc.2015.11.016)
 
 ## Using the workflows
 
@@ -170,13 +170,13 @@ Sochard's NRTL and UNIQUAC fits use ordinary, composition-dependent activities a
 
 For generalized BET supply `--gbet-input` with the temperature-specific first-layer parameters and dew points at the evaluated gas compositions. For `RAST_DSL_SPD_aNRTL` supply the independent reference vacancy capacity using `--vacancy-capacity` (mol/kg). ABC and damped van Laar use binary calibration at the evaluation temperature. [Literature survey](literature/README.md)
 
-Supply two pure isotherms at one temperature, component fugacities in bar and absolute loadings in mol/kg. RAST and calibrated generalized Langmuir also need separate binary data. Both generalized Langmuir variants require molecular area ratios, and CAMT needs the shared site capacity. The [workflow table](../src/mixture_isotherms/data/workflows.csv) lists inputs, calibration, fitting choices and sources by ID.
+Supply two pure-component isotherms at one temperature, component fugacities in bar and absolute loadings in mol/kg. RAST and calibrated generalized Langmuir also need separate binary data. Both generalized Langmuir variants require molecular area ratios, and CAMT needs the shared site capacity. The [workflow table](../src/mixture_isotherms/data/workflows.csv) lists inputs, calibration, fitting choices and sources by ID.
 
 Use `mixisobench workflows --format grouped` to browse the families or `mixisobench predict --workflow all` to select all numbered workflows. [Examples](../examples/synthetic/README.md) · [Saved paper benchmarks](guides/paper-benchmark.md)
 
 ## Model notes
 
-For dual-site BET, [workflow 67](models/wilkins.md) fits the pure isotherms and calculates component loadings for the selected or eligible site assignments. Automatic pure-fit selection and binary calibration are available.
+For dual-site BET, [workflow 67](models/wilkins.md) fits the pure-component isotherms and calculates component loadings for the selected or eligible site assignments. Automatic pure-component fit selection and binary calibration are available.
 
 For the physical inputs to the heterogeneous Nitta and Ruthven cage models, see [heterogeneous sites and zeolite cages](models/zeolite-models.md). For the Jensen multispace and Ustinov cavity workflows, see [multispace adsorption and cavity filling](models/multispace-and-cavity.md).
 

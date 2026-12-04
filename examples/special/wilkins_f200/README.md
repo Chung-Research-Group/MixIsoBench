@@ -18,9 +18,9 @@ Component 1 is CO₂ and component 2 is H₂O.
 | `pure_H2O.csv` | 31 points calculated from the published H₂O fit | The same columns as `pure_CO2.csv` |
 | `states.csv` | Three data points. The CO₂ partial pressure is 1.02125 bar. The relative humidity is approximately 4.25%, 45.1% and 81.7%. | `material`, `state_id`, `T_K` (K), `P_bar_abs` (total pressure, bar), `y1` (gas-phase mole fraction of CO₂) |
 | `published_parameter_predictions.csv` | The two loadings calculated directly from the printed parameters, for the three pairings PP, PN and EES at each data point | `state_id`, `pairing`, `q_CO2_mol_kg`, `q_H2O_mol_kg` (mol/kg) |
-| `guide_inputs.json` | The input of the Wilkins guide: the pure-fit assessment of each gas (`name`, `isotherm_type`, `fit_stage`, `single_model`), the reported nonideal coadsorption (`coadsorption`) and its basis (`evidence`) | |
+| `guide_inputs.json` | The input of the Wilkins guide: the pure-component fit assessment of each gas (`name`, `isotherm_type`, `fit_stage`, `single_model`), the reported nonideal coadsorption (`coadsorption`) and its basis (`evidence`) | |
 | `model_inputs.json` | The same assessment in the `--model-inputs` format, for the temperature 303.15 K (`material`, `components`, `conditions` with `workflow`, `T_K` and `parameters`) | |
-| `reference.py` | Writes the two pure files, `states.csv` and `published_parameter_predictions.csv` again, with the Python standard library only | |
+| `reference.py` | Writes the two pure-component files, `states.csv` and `published_parameter_predictions.csv` again, with the Python standard library only | |
 
 ## Run
 

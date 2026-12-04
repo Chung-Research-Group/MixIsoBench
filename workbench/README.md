@@ -1,6 +1,6 @@
 # Workbench source
 
-This folder holds the source of the MixIsoBench workbench. The workbench is a browser page that fits the mixture workflows to two pure isotherms, screens the workflows, draws the loading surfaces and ranks the workflows against binary reference loadings. The **Thermodynamic consistency** sheet of the page explains the stability and symmetry tests of screening.
+This folder holds the source of the MixIsoBench workbench. The workbench is a browser page that fits the mixture workflows to two pure-component isotherms, screens the workflows, draws the loading surfaces and ranks the workflows against binary reference loadings. The **Thermodynamic consistency** sheet of the page explains the stability and symmetry tests of screening.
 
 The page is one HTML file. It runs the Python package `mixture_isotherms` in the browser with [Pyodide](https://pyodide.org), so the fits and the scores are those of `mixisobench predict`. For the use of the page, see the [workbench guide](../docs/guides/workbench.md).
 

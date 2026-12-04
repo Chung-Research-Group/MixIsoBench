@@ -27,7 +27,7 @@ The parameters and the gas order must agree with the VLE calculation. At a pure 
 
 The O₂/N₂ example on anatase is at 78.2 K. It checks the code against the published calculation. Graph readings have finite precision.
 
-The [anatase example](../../examples/special/gbet_anatase) compares O₂ and N₂ predictions against published curves and reports how the vacancy area was recovered from the pure curves. Tests separately solve the simultaneous area-balance equations and recover the classical unary BET limit for equal areas and ideal mixing.
+The [anatase example](../../examples/special/gbet_anatase) compares O₂ and N₂ predictions against published curves and reports how the vacancy area was recovered from the pure-component curves. Tests separately solve the simultaneous area-balance equations and recover the classical unary BET limit for equal areas and ideal mixing.
 
 ## Limits
 

@@ -6,7 +6,7 @@ The paper treats two solutes that adsorb from a dilute solution at a fluid inter
 Its equations use the bulk concentration c_i and the surface density Gamma_i. This module uses the same
 equations for a gas on a solid: the fugacity f_i (bar) replaces c_i and the loading q_i (mol/kg) replaces Gamma_i.
 
-Pure isotherm, the modified Langmuir isotherm of the paper (eqs 40 and 41), with theta = q / q_m and
+Pure-component isotherm, the modified Langmuir isotherm of the paper (eqs 40 and 41), with theta = q / q_m and
 t = theta / (1 - theta):
 
     K f = t exp(3 t + t**2)                 Pi / (R T) = q_m theta / (1 - theta)**2 = q_m t (1 + t)
@@ -28,7 +28,7 @@ and 42 to 47 of the paper. t_i is the pure state of gas i at the spreading press
     sum_i K_i f_i / [t_i exp(3 t_i + t_i**2)] = 1                                         (eq 47)
 
 Each term of eq 47 is the adsorbed mole fraction x_i (eq 26). The total loading is 1 / q_t = sum_i x_i / q_i0
-with q_i0 = q_mi t_i / (1 + t_i) (eq 29). The result is equal to IAST with the same pure isotherms.
+with q_i0 = q_mi t_i / (1 + t_i) (eq 29). The result is equal to IAST with the same pure-component isotherms.
 
 The paper states that the two models give almost the same loadings. They are equal if q_m1 = q_m2.
 """
@@ -129,10 +129,10 @@ def fit_pure(fugacity, loading):
             if result.success and np.isfinite(result.cost) and (best is None or result.cost < best.cost):
                 best = result
     if best is None:
-        raise ValueError("The modified Langmuir isotherm did not fit the pure isotherm.")
+        raise ValueError("The modified Langmuir isotherm did not fit the pure-component isotherm.")
     log_k, log_capacity = best.x
     if log_capacity > math.log(LARGEST_CAPACITY) - 1e-3:
-        raise ValueError("The pure isotherm is too close to a line: it does not identify the capacity.")
+        raise ValueError("The pure-component isotherm is too close to a line: it does not identify the capacity.")
     return ModifiedLangmuir(float(log_k - log_capacity - math.log(f_scale)), float(math.exp(log_capacity) * q_scale))
 
 
@@ -209,7 +209,7 @@ class ModifiedLangmuirIAS:
         elif present.any():
             i = int(np.argmax(present))
             loading[i] = self.pure[i].loading(f[i])
-        # As for the other IAST workflows: the flag reports a pure reference fugacity outside the pure data.
+        # As for the other IAST workflows: the flag reports a pure reference fugacity outside the pure-component data.
         outside = any(p and (v < lo * (1 - 1e-10) or v > hi * (1 + 1e-10))
                       for p, v, (lo, hi) in zip(present, reference_f, self.windows))
         return float(loading[0]), float(loading[1]), bool(outside)
@@ -300,13 +300,13 @@ class ScaledParticleMixture:
         if present.all():
             capacity = np.array([p.capacity for p in self.pure])
             log_activity = np.log(f) + np.array([p.log_affinity for p in self.pure])
-            # The start is the ideal adsorbed solution of the same pure isotherms. It is inside the coverage limit.
+            # The start is the ideal adsorbed solution of the same pure-component isotherms. It is inside the coverage limit.
             start = ModifiedLangmuirIAS(self.pure, self.windows).state(f)["log_loading"] - np.log(capacity)
             loading = capacity * self._solve(log_activity, start)
         elif present.any():
             i = int(np.argmax(present))
             loading[i] = self.pure[i].loading(f[i])
-        # As for the other equations of state: the flag reports a partial fugacity outside the pure data.
+        # As for the other equations of state: the flag reports a partial fugacity outside the pure-component data.
         outside = np.any(present & ((f < self.windows[:, 0]) | (f > self.windows[:, 1])))
         return float(loading[0]), float(loading[1]), bool(outside)
 
@@ -319,6 +319,6 @@ def train(workflow, pure, calibration=None):
     if workflow not in IDS:
         raise ValueError(f"Unknown Franses workflow {workflow!r}.")
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     fitted = tuple(fit_pure(f, q) for f, q in pure)
     return MODELS[workflow](fitted, _windows(pure))

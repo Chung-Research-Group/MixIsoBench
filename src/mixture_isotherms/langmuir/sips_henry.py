@@ -22,7 +22,7 @@ def _fit_component(f, q):
     log_f = np.log(scaled_f)
     henry_fit = scaled_f * (scaled_f @ scaled_q) / (scaled_f @ scaled_f)
     if np.allclose(henry_fit, scaled_q, rtol=1e-10, atol=1e-12):
-        raise ValueError("A linear pure isotherm does not identify a Sips competition parameter.")
+        raise ValueError("A linear pure-component isotherm does not identify a Sips competition parameter.")
 
     # At fixed affinity and exponent the Sips capacity and linear slope
     # enter linearly. Both may reach exactly zero for a one-term isotherm.
@@ -44,7 +44,7 @@ def _fit_component(f, q):
         raise ValueError("Sips–Henry fitting did not converge.")
     (capacity, slope), _ = linear_problem(best.x)
     if capacity == 0:
-        raise ValueError("The pure fit provides no Sips capacity to identify competition.")
+        raise ValueError("The pure-component fit provides no Sips capacity to identify competition.")
     return capacity*q_scale, np.exp(best.x[0])/f_scale, best.x[1], slope*q_scale/f_scale
 
 

@@ -18,7 +18,7 @@ TABLE_8 = [Freundlich(3.09e-3, 4.66), Freundlich(2.22e-3, 2.91)]
 def printed_equations(pure, partial):
     """Eqs 1 to 5 of Gamba et al. (1989) with activity coefficients of one, written term by term.
 
-    The spreading pressure of eq 2 is a numerical integral of the pure isotherm, and the unknown of eq 3 is
+    The spreading pressure of eq 2 is a numerical integral of the pure-component isotherm, and the unknown of eq 3 is
     the adsorbed mole fraction of gas 1. The module solves for the spreading pressure in closed form instead.
     """
     def potential(gas, pressure):                                             # eq 2

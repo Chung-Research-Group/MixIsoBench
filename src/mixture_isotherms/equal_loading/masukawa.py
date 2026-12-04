@@ -33,15 +33,15 @@ and, with w = N_1 / N*, the working form of eqs 12a and 13a:
     f_1 = w f_10(N*) exp[-(1 - w) T],    f_2 = (1 - w) f_20(alpha N*) exp[(w / alpha) T]
 
 With this Xi the loadings obey dq_1/dln f_2 = dq_2/dln f_1, the correlation is exact for eqs 5 and 6 and for
-eqs 21 and 22 of the paper with any energy functions, and the mixture needs only the two pure isotherms and
-alpha. The pure isotherms do not fix alpha. It is fitted to binary data.
+eqs 21 and 22 of the paper with any energy functions, and the mixture needs only the two pure-component isotherms and
+alpha. The pure-component isotherms do not fix alpha. It is fitted to binary data.
 
-Properties: the Henry law of the two pure gases at low coverage; the pure isotherm for one gas; x = y for two
+Properties: the Henry law of the two pure gases at low coverage; the pure-component isotherm for one gas; x = y for two
 equal gases with alpha = 1; the other order of the gases gives 1 / alpha.
 
 Conventions that the paper does not fix:
 
-* Pure isotherm: Toth with an exponent of at most one, fitted to absolute loading residuals. The mixture is
+* Pure-component isotherm: Toth with an exponent of at most one, fitted to absolute loading residuals. The mixture is
   limited to N* below the smaller of the capacities q_1 and q_2 / alpha of the two fits. If alpha is not the
   ratio q_2 / q_1, one pure gas cannot reach its own saturation in a mixture, and a state close to the
   saturation of that gas has no solution (ValueError).
@@ -76,7 +76,7 @@ class _AtLoading:
 
     def __init__(self, curve):
         if curve.family not in ("L", "T"):
-            raise ValueError("The Masukawa correlation is implemented for Langmuir and Toth pure isotherms.")
+            raise ValueError("The Masukawa correlation is implemented for Langmuir and Toth pure-component isotherms.")
         self.curve = curve
         self.capacity = float(curve.parameters[0])
         self.henry = float(curve.parameters[0] * curve.parameters[1])
@@ -84,17 +84,17 @@ class _AtLoading:
 
     def at_loading(self, loading):
         if not 0. < loading < self.capacity:
-            raise ValueError("The loading is outside the capacity of the pure isotherm.")
+            raise ValueError("The loading is outside the capacity of the pure-component isotherm.")
         log_fraction = math.log(loading / self.capacity)
         vacancy = -math.expm1(self.exponent * log_fraction)
         if vacancy <= 0.:
-            raise ValueError("The loading is outside the capacity of the pure isotherm.")
+            raise ValueError("The loading is outside the capacity of the pure-component isotherm.")
         logf = log_fraction - math.log(self.curve.parameters[1]) - math.log(vacancy) / self.exponent
         return logf, self.curve.evaluate_log(logf)[2]
 
 
 class MasukawaKobayashi:
-    """Eqs 12a and 13a of the paper with Xi from the pure isotherms. alpha is b_1 / b_2 or m_1 / m_2.
+    """Eqs 12a and 13a of the paper with Xi from the pure-component isotherms. alpha is b_1 / b_2 or m_1 / m_2.
 
     pure holds two PureIsotherm objects of family "L" or "T", or two objects with the attributes capacity
     (mol/kg) and henry (mol/kg/bar) and the method at_loading(n) -> (ln f, reduced spreading pressure).
@@ -102,7 +102,7 @@ class MasukawaKobayashi:
 
     def __init__(self, pure, alpha):
         if len(pure) != 2:
-            raise ValueError("Two pure isotherms are required.")
+            raise ValueError("Two pure-component isotherms are required.")
         if not math.isfinite(alpha) or alpha <= 0:
             raise ValueError("The size ratio alpha must be positive and finite.")
         self.pure = tuple(_AtLoading(gas) if isinstance(gas, PureIsotherm) else gas for gas in pure)
@@ -117,7 +117,7 @@ class MasukawaKobayashi:
         return logf1, logf2, (potential1 - potential2) / nstar - (1. - self.alpha)
 
     def xi(self, nstar):
-        """Xi(N*) of eqs 7 and 15, from the pure isotherms."""
+        """Xi(N*) of eqs 7 and 15, from the pure-component isotherms."""
         logf1, logf2, t = self._reference(nstar)
         return logf1 - math.log(nstar) - self.alpha * (logf2 - math.log(self.alpha * nstar)) - t
 
@@ -128,7 +128,7 @@ class MasukawaKobayashi:
             raise ValueError("Two finite, positive loadings are required.")
         nstar = q[0] + q[1] / self.alpha                                             # eq 14
         if nstar >= self.limit:
-            raise ValueError("The loadings are outside the capacity of the pure isotherms at this alpha.")
+            raise ValueError("The loadings are outside the capacity of the pure-component isotherms at this alpha.")
         logf1, logf2, t = self._reference(nstar)
         slope = t / nstar                                                            # Xi'(N*)
         return np.array([math.log(q[0] / nstar) + logf1 - q[1] / self.alpha * slope,              # eq 12a
@@ -207,7 +207,7 @@ class MasukawaKobayashi:
         if u is None:
             raise ValueError("The Masukawa correlation has no solution on the branch from the Henry limit at "
                              "this state. The pure gases at the coverage of the mixture are limited by the "
-                             "capacities q_1 and q_2 / alpha of the pure fits.")
+                             "capacities q_1 and q_2 / alpha of the pure-component fits.")
         nstar = self.limit / (1. + math.exp(-u[0]))
         w = 1. / (1. + math.exp(-u[1]))
         logf1, logf2, _ = self._reference(nstar)
@@ -269,11 +269,11 @@ def train(workflow, pure, calibration=None):
     if workflow not in IDS:
         raise ValueError(f"Unknown Masukawa workflow {workflow!r}.")
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     for f, _ in pure:
         f = np.asarray(f, dtype=float)
         if len(np.unique(f[f > 0])) < 4:
-            raise ValueError("Four distinct positive fugacities are required for each pure isotherm.")
+            raise ValueError("Four distinct positive fugacities are required for each pure-component isotherm.")
     fits = [fit_pure("toth", f, q) for f, q in pure]
     model = fit_model([PureIsotherm("T", fit.parameters) for fit in fits], calibration)
 

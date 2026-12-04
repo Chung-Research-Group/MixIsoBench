@@ -12,13 +12,13 @@ eqs 12 to 14, with the standard deviations gamma_i, the mean energies ebar_i and
              (1 - rho**2)**(1/2)],   e*_i = (e_i - ebar_i) / gamma_i                                 (14)
 
 The paper prints only the total coverage. The coverage of each gas is the same integral of its own term of the
-local Langmuir equation, b_i p_i / (1 + b_1 p_1 + b_2 p_2); the sum of the two is eq 9. The pure isotherm of gas
+local Langmuir equation, b_i p_i / (1 + b_1 p_1 + b_2 p_2); the sum of the two is eq 9. The pure-component isotherm of gas
 i is eq 9 with one gas: the Langmuir isotherm averaged over a Gaussian distribution of ln b_i with the mean
 ln bbar_i = ebar_i / kT - ln K_i and the standard deviation s_i = gamma_i / kT. Only bbar_i and s_i enter the
 equations; K_i and ebar_i do not separate. At low coverage the loadings are C_1 p_1 and C_2 p_2 with
 C_i = bbar_i exp(s_i**2 / 2) for any rho (eqs 21 to 23 for rho = 0).
 
-rho is not given by the pure isotherms. The paper fits rho = 0.95 to binary data (ethane and ethylene on Nuxit-AL)
+rho is not given by the pure-component isotherms. The paper fits rho = 0.95 to binary data (ethane and ethylene on Nuxit-AL)
 and takes rho = 0 in a second example (carbon monoxide and nitrogen on cesium iodide), where it also fits the
 monolayer capacity to binary data. rho = 1 pairs the energies by rank (the matched-energy model of Marczewski et
 al., HEL_matched_U, with Gaussian distributions); rho = 0 makes them independent.
@@ -26,8 +26,8 @@ al., HEL_matched_U, with Gaussian distributions); rho = 0 makes them independent
 Conventions of this module that the paper does not fix:
 
 * The amount adsorbed is N_m theta_i with one monolayer capacity N_m for the two gases (the paper writes
-  N = N_m theta). The pure fit is one joint least-squares fit of N_m, bbar_1, s_1, bbar_2 and s_2 to the absolute
-  loadings of both pure isotherms at one temperature. The paper takes gamma_i and ebar_i from the method of Ross
+  N = N_m theta). The pure-component fit is one joint least-squares fit of N_m, bbar_1, s_1, bbar_2 and s_2 to the absolute
+  loadings of both pure-component isotherms at one temperature. The paper takes gamma_i and ebar_i from the method of Ross
   and Olivier.
 * rho is fitted between -1 and 1 to the two loadings of the binary calibration states, each loading divided by
   the root-mean-square calibration loading of its gas. If a fitted width s_i is zero, rho has no effect; the fit
@@ -137,7 +137,7 @@ def _checked(fugacity, loading):
 
 
 def fit_pure(pure):
-    """Joint fit of N_m, ln bbar_i and s_i to the absolute loadings of the two pure isotherms."""
+    """Joint fit of N_m, ln bbar_i and s_i to the absolute loadings of the two pure-component isotherms."""
     data = [_checked(f, q) for f, q in pure]
     q_scale = max(q.max() for _, q in data)
     f_scale = [f.max() for f, _ in data]
@@ -163,10 +163,10 @@ def fit_pure(pure):
             if np.isfinite(result.cost) and (best is None or result.cost < best.cost):
                 best = result
     if best is None:
-        raise ValueError("The Gaussian Langmuir isotherm did not fit the pure isotherms.")
+        raise ValueError("The Gaussian Langmuir isotherm did not fit the pure-component isotherms.")
     v = best.x
     if v[0] > math.log(LARGEST_CAPACITY) - 1e-3:
-        raise ValueError("The pure isotherms are too close to lines: they do not identify the capacity N_m.")
+        raise ValueError("The pure-component isotherms are too close to lines: they do not identify the capacity N_m.")
     return (math.exp(v[0]) * q_scale, (v[1] - math.log(f_scale[0]), v[3] - math.log(f_scale[1])),
             (float(v[2]), float(v[4])))
 
@@ -199,11 +199,11 @@ def fit_correlation(capacity, log_affinity, width, windows, calibration):
 
 
 def train(workflow, pure, calibration=None):
-    """Fit the two pure isotherms jointly and rho to the binary calibration states (f, q), arrays (states, 2)."""
+    """Fit the two pure-component isotherms jointly and rho to the binary calibration states (f, q), arrays (states, 2)."""
     if workflow not in IDS:
         raise ValueError(f"Unknown Gaussian Langmuir workflow {workflow!r}.")
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     capacity, log_affinity, width = fit_pure(pure)
     windows = []
     for f, _ in pure:

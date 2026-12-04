@@ -16,7 +16,7 @@ Total adsorption in monolayers (eqs 18 to 20), with D = L_A1B K_A + L_B1A K_B:
 
 Pure gas (eq 21): theta_M = K p (1 + 2 L p) / (1 + K p (1 + L p)).
 
-The constant D needs mixture data in the general model. The paper gives one closure from the pure constants,
+The constant D needs mixture data in the general model. The paper gives one closure from the pure-component constants,
 the assumption of Gonzalez and Holland (eq 28): L_A1A = L_B1A and L_B1B = L_A1B. Then (eq 29):
 
     theta_M = (K_A p_A + K_B p_B) (1 + 2 L_A p_A + 2 L_B p_B) / [1 + (K_A p_A + K_B p_B) (1 + L_A p_A + L_B p_B)]
@@ -66,20 +66,20 @@ def bilayer_coverage(fugacity, first, second):
 
 
 def fit_pair(pure):
-    """Fit (N_m, K_A, L_A, K_B, L_B) to the two pure isotherms together, with absolute loading residuals.
+    """Fit (N_m, K_A, L_A, K_B, L_B) to the two pure-component isotherms together, with absolute loading residuals.
 
     Convention of this module (the paper has no fit rule): the two gases share the monolayer capacity N_m,
     because the model has one lattice of sites. N_m is the linear least-squares value at each trial (K, L).
     """
     data = [(np.asarray(f), np.asarray(q)) for f, q in pure]
     if any(len(np.unique(f)) < 4 or q.max() <= 0 for f, q in data):
-        raise ValueError("Each pure isotherm needs four distinct positive fugacities and positive uptake.")
+        raise ValueError("Each pure-component isotherm needs four distinct positive fugacities and positive uptake.")
     f_scale = max(f.max() for f, _ in data)
     q_scale = max(q.max() for _, q in data)
     scaled = [(f / f_scale, q / q_scale) for f, q in data]
     target = np.concatenate([q for _, q in scaled])
     if all(np.allclose(x * (x @ q) / (x @ x), q, rtol=1e-10, atol=1e-12) for x, q in scaled):
-        raise ValueError("Two linear pure isotherms do not identify the monolayer capacity.")
+        raise ValueError("Two linear pure-component isotherms do not identify the monolayer capacity.")
 
     def coverage(v):
         return np.concatenate([bilayer_coverage(x, math.exp(v[2 * i]), math.exp(v[2 * i + 1]))
@@ -108,10 +108,10 @@ def fit_pair(pure):
             if best is not None and best.cost < 1e-22:
                 break
     if best is None:
-        raise ValueError("The bilayer associate model did not fit the pure isotherms.")
+        raise ValueError("The bilayer associate model did not fit the pure-component isotherms.")
     monolayer = capacity(best.x)
     if not 0. < monolayer < LARGEST_CAPACITY:
-        raise ValueError("The pure isotherms are too close to lines: they do not identify the monolayer capacity.")
+        raise ValueError("The pure-component isotherms are too close to lines: they do not identify the monolayer capacity.")
     first = np.exp(best.x[[0, 2]]) / f_scale
     second = np.exp(best.x[[1, 3]]) / f_scale
     return monolayer * q_scale, first, second

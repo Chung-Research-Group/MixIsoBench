@@ -78,7 +78,7 @@ def test_monolayer_form_with_one_capacity_is_iast_and_reciprocal():
     d12 = (mixture([f[0], f[1] * up])[0] - mixture([f[0], f[1] * down])[0]) / (2 * step)
     d21 = (mixture([f[0] * up, f[1]])[1] - mixture([f[0] * down, f[1]])[1]) / (2 * step)
     assert d12 == pytest.approx(d21, rel=1e-6)
-    # Two different capacities: eq 10 is no longer IAST of the pure isotherms.
+    # Two different capacities: eq 10 is no longer IAST of the pure-component isotherms.
     free = np.array(model(MONOLAYER)(f)[:2])
     ideal = IASTModel([JovanovicPure(row[0], row[1]) for row in MONOLAYER]).state(f)["n"]
     assert np.abs(free - ideal).max() > 1e-2

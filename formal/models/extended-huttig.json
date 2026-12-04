@@ -29,7 +29,7 @@
       "id": "Huttig_mixture",
       "number": 86,
       "pure_input": "Hüttig",
-      "fit": "Independent Hüttig pure fits, first-layer composition in all layers",
+      "fit": "Independent Hüttig pure-component fits, first-layer composition in all layers",
       "site_assignment": "none",
       "needs_binary_calibration": false,
       "needs_site_capacity": false,
@@ -52,7 +52,7 @@
       "id": "Huttig_layerwise",
       "number": 87,
       "pure_input": "Hüttig",
-      "fit": "Independent Hüttig pure fits, sum of the layers",
+      "fit": "Independent Hüttig pure-component fits, sum of the layers",
       "site_assignment": "none",
       "needs_binary_calibration": false,
       "needs_site_capacity": false,
@@ -392,7 +392,7 @@
             235,
             309
           ],
-          "doc": "Fit a single pure isotherm at constant T using absolute-loading residuals."
+          "doc": "Fit a single pure-component isotherm at constant T using absolute-loading residuals."
         },
         {
           "name": "_iast",

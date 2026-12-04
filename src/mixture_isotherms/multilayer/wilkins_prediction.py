@@ -25,7 +25,7 @@ class SelectionPending(ValueError):
     """The current evidence leaves the selection open.
 
     candidates maps the remaining numerically testable pairings to predictions.
-    An incomplete pure-fit assessment leaves the mapping empty.
+    An incomplete pure-component fit assessment leaves the mapping empty.
     """
 
     def __init__(self, message, candidates=None):
@@ -114,26 +114,26 @@ def _fit_pure(kind, data, limit):
 
 
 def fit_pure_terms(model, pure):
-    """Fit one pure isotherm; rows contain Q [mol/kg], bS and bL [1/bar].
+    """Fit one pure-component isotherm; rows contain Q [mol/kg], bS and bL [1/bar].
 
     The input is a (fugacity_bar, loading_mol_kg) pair at one temperature.
     No site-capacity constraint from a second gas is imposed in this fit.
     """
     if model not in KINDS:
-        raise ValueError(f"Unknown Wilkins pure model: {model!r}")
+        raise ValueError(f"Unknown Wilkins pure-component model: {model!r}")
     key = data_key([pure, pure])[0]
     return _fit_pure(KINDS[model], key, (1-1e-9)/key[0][-1]).copy()
 
 
 def pure_loadings(terms, f):
-    """Evaluate a pure model returned by fit_pure_terms at fugacities in bar."""
+    """Evaluate a pure-component model returned by fit_pure_terms at fugacities in bar."""
     f = np.asarray(f, dtype=float)
     if np.any(f < 0) or not np.isfinite(f).all():
-        raise ValueError("Provide finite nonnegative pure fugacities in bar.")
+        raise ValueError("Provide finite nonnegative pure-component fugacities in bar.")
     result = np.zeros_like(f)
     for capacity, first, upper in terms:
         if np.any(upper * f >= 1):
-            raise ValueError("Pure BET loading reaches a multilayer pole.")
+            raise ValueError("Pure-component BET loading diverges.")
         result += capacity*first*f / ((1-upper*f)*(1+(first-upper)*f))
     return result
 
@@ -169,13 +169,13 @@ def _fixed_capacity_dual(kind, data, limit, total_capacity, independent):
         if best is not None and best.cost < 1e-22:
             break
     if best is None:
-        raise ValueError("Wilkins fixed-total-capacity pure fit did not converge.")
+        raise ValueError("Wilkins fixed-total-capacity pure-component fit did not converge.")
     return _energy_order(_terms(kind, unpack(best.x)))
 
 
 @lru_cache(maxsize=64)
 def _fitted(kinds, key):
-    # Bound each multilayer pole just outside its own measured interval.
+    # Bound the fugacity at which each multilayer term diverges just outside its own measured interval.
     limits = [(1-1e-9)/f[-1] for f, q in key]
     terms = [_fit_pure(kind, data, limit) for kind, data, limit in zip(kinds, key, limits)]
     counts = [len(term) for term in terms]
@@ -256,7 +256,7 @@ def train(workflow, pure, calibration=None, *, model_inputs=None):
     if workflow not in IDS:
         raise ValueError(f"Unknown Wilkins workflow: {workflow!r}")
     if not isinstance(model_inputs, dict) or not model_inputs:
-        raise SelectionPending("Provide the two Wilkins pure-isotherm assessments.")
+        raise SelectionPending("Provide the two Wilkins pure-component isotherm assessments.")
     decision = select_dsbet(**model_inputs)
     if decision["stage"] in {"pure_fit", "exhausted", "outside_dsbet"}:
         raise SelectionPending(decision["next_action"])

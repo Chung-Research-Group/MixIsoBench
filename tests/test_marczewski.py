@@ -103,7 +103,7 @@ def test_reciprocity_holds_with_one_capacity():
     d12, d21 = cross_slopes(np.array([[2.6, 0.8, 3.0], [2.6, 4.0, 1.2]]))
     assert d12 == pytest.approx(d21, rel=1e-6)
     assert d12 < 0
-    # With the capacities of two independent pure fits they differ by the ratio of the capacities.
+    # With the capacities of two independent pure-component fits they differ by the ratio of the capacities.
     d12, d21 = cross_slopes(PARAMETERS)
     assert d12 / d21 == pytest.approx(PARAMETERS[0, 0] / PARAMETERS[1, 0], rel=1e-6)
 

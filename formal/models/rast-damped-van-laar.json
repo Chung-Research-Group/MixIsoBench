@@ -8,7 +8,7 @@
     "authors": "Luberti et al.",
     "year": 2021,
     "url": "https://doi.org/10.1007/s10450-021-00324-w",
-    "role": "Damped van Laar activity model"
+    "role": "Damped van Laar activity coefficient model"
   },
   "sources": [
     "https://doi.org/10.1007/s10450-021-00324-w"
@@ -138,7 +138,7 @@
             243,
             322
           ],
-          "doc": "Fit the fixed pure models to both component loadings at one temperature."
+          "doc": "Fit the fixed pure-component models to both component loadings at one temperature."
         },
         {
           "name": "train",
@@ -363,7 +363,7 @@
             235,
             309
           ],
-          "doc": "Fit a single pure isotherm at constant T using absolute-loading residuals."
+          "doc": "Fit a single pure-component isotherm at constant T using absolute-loading residuals."
         },
         {
           "name": "_iast",

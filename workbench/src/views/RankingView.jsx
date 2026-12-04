@@ -10,9 +10,9 @@ const DOWNLOADS = [["predictions.csv", "predictions_csv"], ["scores.csv", "score
 
 // The status of a prediction at a binary data point, in words.
 const STATUS = {
-  ok: "inside the pure range",
-  extrapolated: "outside the pure range",
-  outside_pure_range: "outside the pure range, no prediction",
+  ok: "inside the pure-component range",
+  extrapolated: "outside the pure-component range",
+  outside_pure_range: "outside the pure-component range, no prediction",
   missing_pure_temperature: "no pure-component data at this temperature",
 };
 const statusText = (status) => STATUS[status] || String(status).replace(/_/g, " ");
@@ -26,7 +26,7 @@ const listText = (items) => (items.length < 2 ? items.join("") : `${items.slice(
 function notScored(r, rows) {
   if (!r.n_states) return "no binary data point";
   const parts = [];
-  if (r.n_extrapolated) parts.push(`${r.n_extrapolated} of ${r.n_states} data points outside the pure range`);
+  if (r.n_extrapolated) parts.push(`${r.n_extrapolated} of ${r.n_states} data points outside the pure-component range`);
   if (r.n_unavailable) {
     const kinds = [...new Set(rows.filter((row) => row.status !== "ok" && row.status !== "extrapolated").map((row) => statusText(row.status)))];
     parts.push(`${r.n_unavailable} without a prediction` + (kinds.length ? ` (${kinds.slice(0, 2).join("; ")})` : ""));
@@ -61,7 +61,7 @@ export default function RankingView({ report, bench, names, wf, onWorkflow, onSa
   const nCommon = compared.length ? compared[0].n_common : 0;
   const nStates = bench.ranking.length ? bench.ranking[0].n_states : 0;
 
-  // A data point is scored if every compared workflow predicts it inside its pure range.
+  // A data point is scored if every compared workflow predicts it inside its pure-component range.
   const group = new Set(compared.map((r) => r.workflow));
   const outOfCommon = new Set(all.filter((row) => group.has(row.workflow) && row.status !== "ok").map((row) => row.state_id));
   const scored = (row) => group.has(row.workflow) && row.status === "ok" && !outOfCommon.has(row.state_id);
@@ -82,15 +82,15 @@ export default function RankingView({ report, bench, names, wf, onWorkflow, onSa
 
   const states = nStates === 1 ? "the only binary data point" : `the ${nCommon} of ${nStates} binary data points`;
   const rule = !compared.length ? (
-    <><Term id="ranking">No score</Term>: no workflow predicts a binary data point with reference loadings inside its pure range.</>
+    <><Term id="ranking">No error metric</Term>: no workflow predicts a binary data point with reference loadings inside its pure-component range.</>
   ) : !nCommon ? (
     <>
-      <Term id="ranking">No score</Term>: no binary data point is inside the pure range of every compared workflow.
+      <Term id="ranking">No error metric</Term>: no binary data point is inside the pure-component range of every compared workflow.
       {fewer.length ? ` Fewer data points are in range for ${listText(fewer.map((r) => `${r.workflow} (${r.n_supported} of ${r.n_states})`))}. Remove one or more of them from the selection and run again.` : ""}
     </>
   ) : (
     <>
-      <Term id="ranking">Scores</Term> use only {states} that every compared workflow predicts inside its pure range.
+      <Term id="ranking">Error metrics</Term> use only {states} that every compared workflow predicts inside its pure-component range.
       {compared.length < 2 ? " A rank needs two compared workflows or more." : ""}
     </>
   );
@@ -118,7 +118,7 @@ export default function RankingView({ report, bench, names, wf, onWorkflow, onSa
               <th colSpan={4} className="group">
                 <span>{metric === "mape" ? <Term id="mape">MAPE</Term> : "MAE"} ({unit})</span>
               </th>
-              <SortTh id="inrange" sort={sort} onSort={onSort} first={-1} rowSpan={2} label="Sort by the data points inside the pure range">In pure range</SortTh>
+              <SortTh id="inrange" sort={sort} onSort={onSort} first={-1} rowSpan={2} label="Sort by the data points inside the pure-component range">In pure-component range</SortTh>
               <th rowSpan={2}><Term id="screen">Screening</Term> at {report.temperature} K</th>
             </tr>
             <tr>

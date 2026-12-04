@@ -113,7 +113,7 @@ def test_limits():
         assert surface(f)[gas] == pytest.approx(out[gas], rel=1e-9)
     # Henry limit of the mixture: q_i = density K_i f_i.
     np.testing.assert_allclose(surface([2e-9, 5e-9])[:2], DENSITY * HENRY * np.array([2e-9, 5e-9]), rtol=1e-6)
-    # Two identical gases share the pure loading at the total fugacity.
+    # Two identical gases share the pure-component loading at the total fugacity.
     twin = model(HENRY[[0, 0]], INTERACTION[[0, 0]])
     np.testing.assert_allclose(twin([0.3, 0.9])[:2], np.array([0.25, 0.75]) * surface.pure_loading(0, 1.2)[0],
                                rtol=1e-12)
@@ -188,7 +188,7 @@ def test_bad_input_is_rejected():
         surface([0.2, np.nan])
     with pytest.raises(ValueError, match="Unknown"):
         train("Ruthven", [])
-    with pytest.raises(ValueError, match="Two pure isotherms"):
+    with pytest.raises(ValueError, match="Two pure-component isotherms"):
         train("Ruthven_generalized", [(PRESSURES, PRESSURES)])
     with pytest.raises(ValueError, match="Four distinct"):
         train("Ruthven_generalized", [(np.array([1., 2., 3.]), np.array([.3, .5, .7]))] * 2)

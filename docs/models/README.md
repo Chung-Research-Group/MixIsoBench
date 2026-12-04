@@ -7,8 +7,8 @@ Each note gives the equations, the inputs and the check against the source for o
 | File | Content |
 | --- | --- |
 | [site-models.md](site-models.md) | 30 workflows: extended Langmuir, LRC, competitive Toth, BET, dual-site pairings (aligned, crossed, EES, sequential), size-corrected forms, multisite Langmuir, IAST with Sips and segregated models, and the Python interface. |
-| [wilkins.md](wilkins.md) | Workflow 67 (`Wilkins_selected`): selection of the pure forms, site pairing, loading ranges for an unresolved pairing, pairing from binary calibration, and the F-200 example. |
-| [rast-margules.md](rast-margules.md) | RAST with Margules activities. Workflows 55 and 62 (fitted spreading-pressure damping), 68 and 69 (composition-only activities) and 70 (damping from the pure saturation capacities). All five fit binary calibration data and compare both gas loadings at held-out states. |
+| [wilkins.md](wilkins.md) | Workflow 67 (`Wilkins_selected`): selection of the pure-component isotherm equations, site pairing, loading ranges for an unresolved pairing, pairing from binary calibration, and the F-200 example. |
+| [rast-margules.md](rast-margules.md) | RAST with Margules activities. Workflows 55 and 62 (fitted spreading-pressure damping), 68 and 69 (composition-only activities) and 70 (damping from the pure saturation capacities). All five fit binary calibration data and compare both gas loadings at validation data points. |
 | [sochard.md](sochard.md) | RAST with ordinary NRTL or UNIQUAC. The two Sochard workflows: inputs, binary fit, parameter bounds and numerical checks. |
 | [vemc.md](vemc.md) | Virial excess mixing coefficients. `VEMC_T`: binary calibration, the solver and the numerical validation, with one open literature check. |
 | [camt-vsm-anrtl.md](camt-vsm-anrtl.md) | Co-adsorption mean-field theory with its site capacity, and the vacancy solution model with adsorption NRTL, with the sign of the published parameter. |
@@ -20,7 +20,7 @@ Each note gives the equations, the inputs and the check against the source for o
 | [surface-eos.md](surface-eos.md) | Two-dimensional equations of state. The `EOS2D` workflows: equations, inputs, fit, checks and limits. |
 | [zeolite-models.md](zeolite-models.md) | `Nitta_heterogeneous` and `Ruthven_cage`: structural inputs in a `--model-inputs` JSON file, fit and the 5A examples. |
 | [multispace-and-cavity.md](multispace-and-cavity.md) | `MSAM_Jensen` and `Ustinov_cavity`: near-wall and outer-space adsorption with the BPL carbon example, and ordered filling in a zeolite cage with the N₂/Ar check on NaX. |
-| [literature-workflows.md](literature-workflows.md) | 21 workflows from the second literature search: source equations, pure isotherm, check of the code and conventions. Also the workflows from the papers read later, and the papers that give no new workflow. |
+| [literature-workflows.md](literature-workflows.md) | 21 workflows from the second literature search: source equations, pure-component isotherm, check of the code and conventions. Also the workflows from the papers read later, and the papers that give no new workflow. |
 
 ## Specialist calculators
 

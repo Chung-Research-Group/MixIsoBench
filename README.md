@@ -1,8 +1,8 @@
 <h1><img src="docs/assets/mixisobench-logo.png" alt="MixIsoBench" width="430"></h1>
 
-MixIsoBench predicts binary gas adsorption from the pure isotherms of the two gases. It fits a catalogue of mixture models to your pure-component data. It then calculates the loading of each gas at the temperatures, pressures and gas compositions that you specify. A workflow is a mixture model together with its pure-component fits, site assignments and fitting procedure. A model can have more than one workflow.
+MixIsoBench predicts binary gas adsorption from the pure-component isotherms of the two gases. It fits a catalogue of mixture models to your pure-component data. It then calculates the loading of each gas at the temperatures, pressures and gas compositions that you specify. A workflow is a mixture model together with its pure-component fits, site assignments and fitting procedure. A model can have more than one workflow.
 
-Screening tests each workflow for failed calculations and thermodynamic consistency. The consensus of the retained workflows and its band show how much the model forms disagree. Add independent mixture measurements or simulation results to calibrate the consensus and to see which models predict each component accurately over your operating range. MixIsoBench is for researchers and engineers who need binary loadings on an adsorbent and have few or no binary measurements.
+Screening tests each workflow for failed calculations and thermodynamic consistency. The consensus of the retained workflows and its band show how much the models disagree. Add independent mixture measurements or simulation results to calibrate the consensus and to see which models predict each component accurately over your operating range. MixIsoBench is for researchers and engineers who need binary loadings on an adsorbent and have few or no binary measurements.
 
 ## Install
 
@@ -26,7 +26,7 @@ Use the workbench in your browser, the command line tool `mixisobench` or the Py
 mixisobench app
 ```
 
-The command writes `mixisobench-workbench.html` and opens it. The page runs this package in the browser, so your data stay on your computer. Load two pure isotherms, select the workflows and select **Run**. The page screens the workflows, draws the loading surfaces and gives the consensus with its band. With binary reference loadings, it also ranks the workflows and calibrates the consensus. [Workbench guide](docs/guides/workbench.md)
+The command writes `mixisobench-workbench.html` and opens it. The page runs this package in the browser, so your data stay on your computer. Load two pure-component isotherms, select the workflows and select **Run**. The page screens the workflows, draws the loading surfaces and gives the consensus with its band. With binary reference loadings, it also ranks the workflows and calibrates the consensus. [Workbench guide](docs/guides/workbench.md)
 
 ### Command line
 
@@ -48,18 +48,18 @@ The class `Session` in `mixture_isotherms.web` is the driver of the workbench. U
 ## What MixIsoBench gives
 
 - **Library of workflows.** One CSV lists the inputs, calibration, fitting choices and sources of each workflow by ID. [Model catalogue](#model-catalogue) · [Workflow CSV](src/mixture_isotherms/data/workflows.csv)
-- **Screening.** Screening uses the pure isotherms only. The stability test removes the workflows that fail at a grid point, give no value at any grid point or have a negative eigenvalue of the symmetric part of the Jacobian matrix. The Gibbs adsorption equation requires a symmetric Jacobian matrix. The optional symmetry test also removes the workflows that do not obey this condition. [Thermodynamic consistency](docs/guides/thermodynamic-consistency.md)
-- **Consensus and band.** The consensus is the median over the model forms of the median over the retained workflows of each form. Thus each model form has one vote. The band is the 16th to 84th percentiles of the form medians. The points to measure are the grid points with the largest spread. [Views](docs/guides/workbench.md#views)
+- **Screening.** Screening uses the pure-component isotherms only. The stability test removes the workflows that fail at a grid point, give no value at any grid point or have a negative eigenvalue of the symmetric part of the Jacobian matrix. The Gibbs adsorption equation requires a symmetric Jacobian matrix. The optional symmetry test also removes the workflows that do not obey this condition. [Thermodynamic consistency](docs/guides/thermodynamic-consistency.md)
+- **Consensus and band.** The consensus is the median over the models of the median over the retained workflows of each model. Thus each model has the same weight. The band is the 16th to 84th percentiles of the model medians. The points to measure are the grid points with the largest spread. [Views](docs/guides/workbench.md#views)
 - **Calibrated consensus.** A small number of measured binary data points give a weight to each retained workflow. The calibrated consensus is the weighted geometric mean of the workflows. [Calibrated consensus](docs/guides/calibrated-consensus.md)
 - **Ranking against binary data.** The ranking compares the workflows on the binary data points that all compared workflows support. It gives the MAE and MAPE of each gas and of the total loading.
-- **Composer.** The composer makes a workflow from a mixture model, a pure isotherm for each gas and a fitting procedure. In the workbench, use **Compose a workflow**. [Composed workflows](docs/guides/composer.md)
-- **Temperature fit.** The temperature fit gives the pure-component fit a temperature term. It needs pure isotherms at two temperatures or more. A workflow with a temperature term also predicts at a temperature without pure-component data. `mixisobench heat` writes the heat of adsorption of each gas. [Temperature fit](docs/guides/workbench.md#temperature-fit)
+- **Composer.** The composer makes a workflow from a mixture model, a pure-component isotherm for each gas and a fitting procedure. In the workbench, use **Compose a workflow**. [Composed workflows](docs/guides/composer.md)
+- **Temperature fit.** The temperature fit gives the pure-component fit a temperature term. It needs pure-component isotherms at two temperatures or more. A workflow with a temperature term also predicts at a temperature without pure-component data. `mixisobench heat` writes the heat of adsorption of each gas. [Temperature fit](docs/guides/workbench.md#temperature-fit)
 
 Screening and the two consensus surfaces are in the workbench and in Python. The library, the ranking, the composed workflows and the temperature fit are also on the command line.
 
 ## Use your own data
 
-Supply two pure isotherms (`T_K`, `f_bar`, `q_mol_kg`) and a table of binary data points (`T_K`, `P_bar_abs`, `y1`, optional reference loadings). Fugacity and pressure are in bar. Loading is absolute uptake in mol/kg. [Input files and units](examples/synthetic/README.md) · [AIF input files](docs/guides/workbench.md#aif-files)
+Supply two pure-component isotherms (`T_K`, `f_bar`, `q_mol_kg`) and a table of binary data points (`T_K`, `P_bar_abs`, `y1`, optional reference loadings). Fugacity and pressure are in bar. Loading is the absolute amount adsorbed in mol/kg. [Input files and units](examples/synthetic/README.md) · [AIF input files](docs/guides/workbench.md#aif-files)
 
 | To | Do this on the command line |
 | --- | --- |
@@ -67,22 +67,22 @@ Supply two pure isotherms (`T_K`, `f_bar`, `q_mol_kg`) and a table of binary dat
 | List the catalogue | Run `mixisobench workflows --format grouped`. |
 | Calibrate the workflows that need binary data | Use `--calibration` with independent binary data points that give both component loadings. |
 | Compare models without binary data | Compare the predictions. The column `outside_pure_range` shows extrapolation. See [select a workflow without binary data](docs/guides/workbench.md#select-a-workflow-without-binary-data). |
-| Fit a temperature term or the heat of adsorption | Supply pure isotherms at two temperatures or more. Use `--temperature-fit heat` or `mixisobench heat`. |
+| Fit a temperature term or the heat of adsorption | Supply pure-component isotherms at two temperatures or more. Use `--temperature-fit heat` or `mixisobench heat`. |
 | Use a composed workflow | Give a composed ID, for example `--workflow C-IAST-DSL-L-free`. |
 
 ## Model catalogue
 
-The catalogue contains **114 workflows for 64 models in eight families**. Each workflow specifies its pure inputs, mixture model and any independent measurements it requires. [Workflows and original papers](docs/workflows.md)
+The catalogue contains **114 workflows for 64 models in eight families**. Each workflow specifies its pure-component inputs, mixture model and any independent measurements it requires. [Workflows and original papers](docs/workflows.md)
 
 <!-- model-index:start -->
-![Eight approaches to mixture adsorption, in the order of the earliest model of the library: competition for sites (1931), successive layers (1946), adsorbed solutions (1965), pure-gas pressures at equal uptake (1965), lattice occupancy (1973), unequal molecular footprints (1981), a mobile two-dimensional fluid (1986) and local composition (2022).](docs/assets/model-families.svg)
+![Eight approaches to mixture adsorption, in the order of the earliest model of the library: competition for sites (1931), successive layers (1946), adsorbed solutions (1965), pure-component pressures at equal loading (1965), lattice occupancy (1973), unequal molecular areas (1981), a mobile two-dimensional fluid (1986) and local composition (2022).](docs/assets/model-families.svg)
 
 | Family | First model | Mixture equilibrium from | Models | Workflows | Examples |
 | --- | --- | --- | ---: | ---: | --- |
 | [Langmuir-type forms](docs/workflows.md#langmuir-type-forms) | Markham & Benton (1931) | An explicit equation for competition on sites | 11 | 21 | Extended Langmuir, competitive Toth, dual-site Langmuir |
 | [Multilayer forms](docs/workflows.md#multilayer-forms) | Hill (1946) | Successive layers | 7 | 14 | Extended BET, generalized BET, extended Hüttig |
 | [Adsorbed solution theories](docs/workflows.md#adsorbed-solution-theories) | Myers & Prausnitz (1965) | Pure reference states at the spreading pressure of the mixture | 21 | 43 | IAST, explicit IAST, RAST, segregated IAST |
-| [Equal-loading correlations](docs/workflows.md#equal-loading-correlations) | Cook & Basmadjian (1965) | Pure gas pressures at equal uptake | 3 | 3 | Cook–Basmadjian, Kidnay–Myers, Masukawa–Kobayashi |
+| [Equal-loading correlations](docs/workflows.md#equal-loading-correlations) | Cook & Basmadjian (1965) | Pure gas pressures at equal loading | 3 | 3 | Cook–Basmadjian, Kidnay–Myers, Masukawa–Kobayashi |
 | [Lattice and exchange models](docs/workflows.md#lattice-and-exchange-models) | Ruthven et al. (1973) | A lattice or a solution with vacancies | 13 | 16 | Vacancy solution theory, multisite Langmuir, statistical cage models |
 | [Size-corrected explicit forms](docs/workflows.md#size-corrected-explicit-forms) | LeVan & Vermeulen (1981) | An explicit equation with a correction for unequal capacities | 4 | 7 | LeVan–Vermeulen, segregated explicit isotherm |
 | [Surface equations of state](docs/workflows.md#surface-equations-of-state) | Nakahara (1986) | An equation of state for a mobile two-dimensional adsorbed phase | 4 | 8 | Two-dimensional van der Waals, ZGR, PR; scaled-particle hard discs |
@@ -95,12 +95,12 @@ Three physical effects occur in more than one family: non-ideal mixing (37 workf
 
 ## Examples
 
-The standard examples use two pure isotherms and a table of binary data points.
+The standard examples use two pure-component isotherms and a table of binary data points.
 
 | Example | System | Use it to |
 | --- | --- | --- |
-| [Synthetic](examples/synthetic/README.md) | CO₂/CH₄, synthetic two-site Langmuir data, 300 K | Learn the input files, binary calibration and the scores |
-| [CALF-20](examples/calf20_co2_n2/README.md) | CO₂/N₂ on structured CALF-20, measured (Nguyen et al., 2022) | Test the workflows on measured pure isotherms and binary loadings |
+| [Synthetic](examples/synthetic/README.md) | CO₂/CH₄, synthetic two-site Langmuir data, 300 K | Learn the input files, binary calibration and the error metrics |
+| [CALF-20](examples/calf20_co2_n2/README.md) | CO₂/N₂ on structured CALF-20, measured (Nguyen et al., 2022) | Test the workflows on measured pure-component isotherms and binary loadings |
 
 The special cases need more inputs or a separate calculator. The [examples index](examples/README.md) lists all examples and links to the README of each folder. Each folder README gives the files and the commands.
 

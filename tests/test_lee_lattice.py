@@ -42,7 +42,7 @@ def test_state_satisfies_the_printed_equations(branch, pore_volume, rt):
     a12 = interchange * rt
     assert left == pytest.approx(right + root * a12, abs=1e-10 * rt)               # eqs 15, 16, 19, 22b
     np.testing.assert_allclose(state["n"], loading, rtol=1e-12)
-    # Eq 25: the pure loadings are taken at the total pressure.
+    # Eq 25: the pure-component loadings are taken at the total pressure.
     at_total = np.array([gas.loading(2.) for gas in DSL])
     assert (state["n"] / at_total).sum() == pytest.approx(1., abs=1e-12)
     # Eq 26 returns A_12 from the composition of the point.
@@ -125,7 +125,7 @@ def test_trained_workflow_reproduces_generated_data():
     q1, q2, outside = predict(state)
     np.testing.assert_allclose((q1, q2), truth(state), rtol=1e-4)
     assert not outside
-    # The pure isotherms are needed at the total fugacity, which is above the pure data here.
+    # The pure-component isotherms are needed at the total fugacity, which is above the pure-component data here.
     assert predict([12., 12.])[2]
     assert predict([0.5, 0.])[:2] == pytest.approx((DSL[0].loading(0.5), 0.), rel=1e-5)
     assert not predict([0.5, 0.])[2]

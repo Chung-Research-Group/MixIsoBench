@@ -12,7 +12,7 @@ def bet(f, q, b, ell):
     upper = ell * f
     first = (b - ell) * f
     if upper.sum() >= 1 or 1 + first.sum() <= 0:
-        raise ValueError("BET mixture is outside its finite domain (multilayer pole)")
+        raise ValueError("BET mixture is outside its finite domain (the multilayer loading diverges)")
     return q * (upper / (1 - upper.sum()) + first / (1 + first.sum()))
 
 

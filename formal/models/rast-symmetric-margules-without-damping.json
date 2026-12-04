@@ -138,7 +138,7 @@
             243,
             322
           ],
-          "doc": "Fit the fixed pure models to both component loadings at one temperature."
+          "doc": "Fit the fixed pure-component models to both component loadings at one temperature."
         },
         {
           "name": "train",
@@ -363,7 +363,7 @@
             235,
             309
           ],
-          "doc": "Fit a single pure isotherm at constant T using absolute-loading residuals."
+          "doc": "Fit a single pure-component isotherm at constant T using absolute-loading residuals."
         },
         {
           "name": "_iast",

@@ -45,7 +45,7 @@ _EIGEN_TOL = 1e-4
 _SYMMETRY_TOL = 1e-3
 # Least time in seconds between two progress messages of the predictions.
 _PROGRESS_S = 0.25
-# The model form of IAST, and the IAST workflow that the IAST summary shows first: the first of these that the
+# The model of IAST, and the IAST workflow that the IAST summary shows first: the first of these that the
 # analysis has, with a value at one grid point or more. Experimental papers mostly use IAST with dual-site
 # Langmuir fits.
 _IAST_FORM = "Ideal adsorbed solution theory (IAST)"
@@ -200,7 +200,7 @@ def _drain(steps):
 
 
 class Session:
-    """Two pure isotherms, optional binary data and calibration, and the fits made from them."""
+    """Two pure-component isotherms, optional binary data and calibration, and the fits made from them."""
 
     def __init__(self, pure_1, pure_2, *, states=None, calibration=None, area_ratios=None, temperature_fit=False,
                  reference_temperature=None, equal_weights=False, site_capacity=None, model_inputs=None):
@@ -211,7 +211,7 @@ class Session:
         # With one of the two, a workflow with a temperature term also predicts at a temperature without pure-component data.
         self.temperature_fit = cli.fit_mode(temperature_fit) or False
         self.equal_weights = bool(equal_weights)
-        # A table is CSV text or AIF text. A pure table can also be a list of texts, one for each temperature.
+        # A table is CSV text or AIF text. A pure-component table can also be a list of texts, one for each temperature.
         # ``converted`` keeps the CSV text of each table that was not CSV; ``notes`` says what the reader changed.
         self.converted, self.notes = {}, {}
         with tempfile.TemporaryDirectory() as folder:
@@ -271,7 +271,7 @@ class Session:
     # ------------------------------------------------------------------ inputs
 
     def temperatures(self):
-        """Temperatures (K) at which both pure isotherms are supplied."""
+        """Temperatures (K) at which both pure-component isotherms are supplied."""
         return sorted(t for t in self.curves[0] if cli.matching_temperature(self.curves[1], t) is not None)
 
     def pure_data(self, temperature):
@@ -280,7 +280,7 @@ class Session:
         for curve in self.curves:
             t = cli.matching_temperature(curve, temperature)
             if t is None:
-                raise ValueError(f"Both pure isotherms must be supplied at {temperature} K")
+                raise ValueError(f"Both pure-component isotherms must be supplied at {temperature} K")
             f, q = (np.asarray(v, dtype=float) for v in curve[t])
             keep = f > 0
             order = np.argsort(f[keep], kind="stable")
@@ -540,7 +540,7 @@ class Session:
             reference = [(np.full(len(f), float(temperature)), f, q) for f, q in data]
             ranges = [(f[0], f[-1]) for f, _ in data]
         else:
-            # A temperature without pure-component data (temperature fit). The pure-fit error then uses the pure-component data of
+            # A temperature without pure-component data (temperature fit). The pure-component fit error then uses the pure-component data of
             # all temperatures of each gas. The curves use the fugacity range that these temperatures share.
             data, reference, ranges = [], [], []
             for curve in self.curves:
@@ -576,7 +576,7 @@ class Session:
             states += [self._grid_state(at[k], f"p:{c}:{k}", v, limit) for k, v in enumerate(f)]
             states += [self._grid_state(temperature, f"c:{c}:{k}", v, limit) for k, v in enumerate(grid)]
         # The measured binary data points at this temperature. They are not grid points. The calibrated consensus
-        # compares the model forms with them.
+        # compares the models with them.
         binary = [s for s in self.states if abs(s["T_K"] - temperature) <= cli.T_TOL_K and 0 < s["y1"] < 1
                   and s["P_bar_abs"] > 0]
         states += [self._grid_state(temperature, f"m:{k}", s["P_bar_abs"], s["y1"]) for k, s in enumerate(binary)]
@@ -636,7 +636,7 @@ class Session:
 
         if not measured:
             # The reference points are at the measured temperatures, where each workflow has a fit. Only a
-            # workflow with a temperature term has a pure-fit error at this temperature.
+            # workflow with a temperature term has a pure-component fit error at this temperature.
             for w, workflow in enumerate(workflows):
                 if not self._has_term(workflow):
                     nrmse[w] = np.nan
@@ -685,8 +685,8 @@ class Session:
         n_errors = np.count_nonzero(~np.isnan(errors), axis=1)
         fit = np.divide(np.nansum(errors, axis=1), n_errors, out=np.full(len(errors), np.nan), where=n_errors > 0)
         runnable = [w for w, wf in enumerate(a["workflows"]) if np.isfinite(fit[w])]
-        # The reference is the best fitted pure equation. A workflow that takes the pure tables has no fit
-        # error, and Wilkins_selected selects its pure forms.
+        # The reference is the best fitted pure-component isotherm equation. A workflow that takes the pure-component tables has no fit
+        # error, and Wilkins_selected selects its pure-component isotherm equations.
         fixed = [w for w in runnable
                  if a["workflows"][w] != "Wilkins_selected" and a["workflows"][w] not in cli.TABULATED_PURE]
         best = float(np.min(fit[fixed or runnable])) if runnable else math.nan
@@ -703,7 +703,7 @@ class Session:
                     reasons.append(f"no valid prediction at {failed} of {n} grid points"
                                    + (f" ({a['detail'][wf]})" if wf in a["detail"] else ""))
                 elif not np.isfinite(a["q"][:, w]).all(axis=0).any():
-                    # A workflow that reproduces the pure tables gives no value where it needs the tables outside
+                    # A workflow that reproduces the pure-component tables gives no value where it needs the tables outside
                     # their range. With no value at any grid point, it adds nothing to the consensus.
                     reasons.append("no value at any grid point: the pure-component data do not cover the loadings "
                                    "that the workflow needs")
@@ -714,7 +714,7 @@ class Session:
                     reasons.append(f"Jacobian matrix not symmetric (Gibbs adsorption equation) at "
                                    f"{int(a['asymmetric'][w].sum())} of {int(a['checked'][w].sum())} tested grid points")
                 if nrmse_limit and fit[w] > limit:
-                    reasons.append(f"pure-fit NRMSE {fit[w]:.2f}% above the limit {limit:.2f}%")
+                    reasons.append(f"NRMSE of the pure-component fit {fit[w]:.2f}% above the limit {limit:.2f}%")
             retained = not reasons
             if wf in overrides:
                 retained = bool(overrides[wf])
@@ -759,13 +759,13 @@ class Session:
 
         A workflow passes the stability test of screening if its calculation fails at no grid point
         and its Jacobian matrix has no negative eigenvalue at the tested grid points. A workflow that
-        reproduces the pure tables gives no value at a grid point that needs the tables outside their range.
+        reproduces the pure-component tables gives no value at a grid point that needs the tables outside their range.
         A workflow that gives no value at any grid point is not retained. With
-        ``nrmse_limit``, a workflow also needs a mean pure-fit NRMSE of at most
+        ``nrmse_limit``, a workflow also needs a mean NRMSE of the pure-component fit of at most
         max(factor x best NRMSE, floor in percent). The best NRMSE is the smallest value among the
         workflows that fit an equation to the pure-component data: the workflows in ``cli.TABULATED_PURE``
-        reproduce the pure tables and do not set it. The limit is off by default, because on the
-        measured example a small pure-fit error did not go with a small error in the mixture.
+        reproduce the pure-component tables and do not set it. The limit is off by default, because on the
+        measured example a small pure-component fit error did not go with a small error in the mixture.
         ``overrides`` maps workflow IDs to True or False and takes precedence.
 
         Each workflow also gets the symmetry test of its Jacobian matrix: the Gibbs adsorption equation
@@ -773,16 +773,16 @@ class Session:
         differ by more than _SYMMETRY_TOL of the largest element. With ``gibbs_check``, a workflow with such a
         grid point does not pass screening. The test is off by default.
 
-        A composed workflow (core/composer.py) passes screening as the others do, but it does not vote in the
-        consensus unless ``composed_votes``. It then votes with the model form of its mixture model.
+        A composed workflow (core/composer.py) passes screening as the others do, but it does not enter the
+        consensus unless ``composed_votes``. It then counts with the model of its mixture model.
 
-        The consensus surface is the median over model forms of the median over the retained
-        workflows of each form, so that a form with many variants has one vote. Agreement between
+        The consensus surface is the median over models of the median over the retained
+        workflows of each model, so that a form with many variants has the same weight. Agreement between
         forms is not evidence of accuracy.
 
-        The consensus selectivity uses the same vote on the selectivity (q1/q2)/(y1/y2) of each
+        The consensus selectivity uses the same median over models on the selectivity (q1/q2)/(y1/y2) of each
         workflow, in the logarithm of the selectivity, and its band is the 16th to 84th percentile
-        of the form medians. It is not the selectivity of the consensus loadings, which comes from
+        of the model medians. It is not the selectivity of the consensus loadings, which comes from
         two medians that each workflow enters separately. ``at_states`` gives the consensus and its
         band at the measured binary data points of this temperature, with the measured values.
 
@@ -825,7 +825,7 @@ class Session:
                 selectivity["S"] = np.exp(np.nanmedian(s_form, axis=0))
                 selectivity["low"], selectivity["high"] = np.exp(np.nanpercentile(s_form, [16, 84], axis=0))
                 if binary:
-                    # The same votes at the measured binary data points.
+                    # The same medians at the measured binary data points.
                     qb = a["q_binary"]                                         # gas x workflow x data point
                     qb_form = np.stack([np.nanmedian(qb[:, members], axis=1) for members in forms.values()], axis=1)
                     qb_mid = np.nanmedian(qb_form, axis=1)
@@ -889,7 +889,7 @@ class Session:
         """The selectivity of each IAST workflow of the analysis with the consensus band of the selectivity.
 
         Experimental papers mostly report the IAST selectivity. This summary gives it with the band of the retained
-        model forms, so that one result shows whether the pure isotherms settle the selectivity. IAST is one of the
+        models, so that one result shows whether the pure-component isotherms settle the selectivity. IAST is one of the
         forms in the consensus. A workflow with binary calibration is not included.
 
         For each IAST workflow: the selectivity S at the grid points, and the number of grid points where S and the
@@ -1002,7 +1002,7 @@ class Session:
         For workflow w, gas i and measured data point k, r = ln(q_iw,k / q_i,k) is the misfit of the prediction to the
         measured loading q. With the relative uncertainty s_i of gas i, the weight of w is proportional to
         p_w exp(-1/2 sum_i,k (r / s_i)**2). The prior p_w is 1/n_F for the n_F retained workflows of its form F, so
-        that each form has the same prior weight (one vote per form) and the data can still select a variant within
+        that each model has the same prior weight and the data can still select a variant within
         a form. The calibrated surface is the weighted geometric mean of the predictions, and the band is the
         weighted 16th to 84th percentile. The calibrated selectivity combines the selectivity of each workflow in
         the same way, with the band found in the logarithm of the selectivity. A workflow without a value at a
@@ -1145,7 +1145,7 @@ class Session:
         }
 
     def _suggest(self, a, spread, low, high, count):
-        """Grid points where the retained forms disagree most, spread over the composition axis."""
+        """Grid points where the retained models disagree most, spread over the composition axis."""
         n_p, n_y = spread.shape
         ranked = sorted(((spread[i, j], i, j) for i in range(n_p) for j in range(n_y)
                          if np.isfinite(spread[i, j]) and 0 < a["y1"][j] < 1), reverse=True)
@@ -1335,7 +1335,7 @@ def _steps(method, args, progress):
     if method == "composer_options":
         return composer.options()
     if _session is None:
-        raise ValueError("Load both pure isotherms first")
+        raise ValueError("Load both pure-component isotherms first")
     if method == "compose":
         return _session.compose(args["rule"], args["pure_1"], args["pure_2"], args["fit"])
     if method == "benchmark":

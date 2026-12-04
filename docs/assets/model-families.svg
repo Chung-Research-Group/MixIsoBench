@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="940" height="1139" viewBox="0 0 940 1139" role="img" aria-labelledby="families-title families-description">
 <title id="families-title">How the 64 models of MixIsoBench describe a gas mixture: eight families, 1931 to 2022</title>
-<desc id="families-description">Eight model families, in the order of the first registered model of each family. The panels read from left to right and from top to bottom: Langmuir-type forms (Markham &amp; Benton (1931)), multilayer forms (Hill (1946)), adsorbed solution theories (Myers &amp; Prausnitz (1965)), equal-loading correlations (Cook &amp; Basmadjian (1965)), lattice and exchange models (Ruthven, Loughlin &amp; Holborow (1973)), size-corrected explicit forms (LeVan &amp; Vermeulen (1981)), surface equations of state (Nakahara (1986)), thermodynamic langmuir models (Hamid et al. (2022)). Gold discs are gas A and indigo discs are gas B; open circles are molecules in the gas, grey cups are surface sites and dashed circles are vacant sites. In the adsorbed solution panel, the two shaded areas under the pure isotherms, plotted against the logarithm of fugacity, are equal: the pure reference states have the same reduced spreading pressure.</desc>
+<desc id="families-description">Eight model families, in the order of the first model of each family. The panels read from left to right and from top to bottom: Langmuir-type forms (Markham &amp; Benton (1931)), multilayer forms (Hill (1946)), adsorbed solution theories (Myers &amp; Prausnitz (1965)), equal-loading correlations (Cook &amp; Basmadjian (1965)), lattice and exchange models (Ruthven, Loughlin &amp; Holborow (1973)), size-corrected explicit forms (LeVan &amp; Vermeulen (1981)), surface equations of state (Nakahara (1986)), thermodynamic langmuir models (Hamid et al. (2022)). Gold discs are gas A and indigo discs are gas B; open circles are molecules in the gas, grey cups are surface sites and dashed circles are vacant sites. In the adsorbed solution panel, the two shaded areas under the pure-component isotherms, plotted against the logarithm of fugacity, are equal: the pure reference states have the same reduced spreading pressure.</desc>
 <rect width="940" height="1139" fill="white"/>
 <text x="470.0" y="48" text-anchor="middle" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="28" font-weight="700" fill="#1F1F1F">How the models describe a gas mixture</text>
 <text x="470.0" y="80" text-anchor="middle" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="17" fill="#4A5563">64 models and 114 workflows in eight families, in the order of the first registered model</text>
@@ -40,7 +40,7 @@
 <path d="M 48.10,17.70 L 46.03,15.74 L 48.65,14.90 Z" fill="#5A6878" stroke="none" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 82.6,6.4 Q 56.00,8.0 50.60,15.70" fill="none" stroke="#5A6878" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 49.90,17.70 L 49.35,14.90 L 51.97,15.74 Z" fill="#5A6878" stroke="none" stroke-linecap="round" stroke-linejoin="round"/>
-<text id="f0_1" x="53.00" y="36.40" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">Either gas takes one shared site</text>
+<text id="f0_1" x="53.00" y="36.40" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">Competition for one set of sites</text>
 </g>
 <rect x="482.0" y="150.0" width="430.0" height="223.2" rx="10" fill="#F7F8FA" stroke="#D5DAE1" stroke-width="1"/>
 <text x="500.0" y="180.0" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="21" font-weight="700" fill="#1F1F1F">Multilayer forms</text>
@@ -105,7 +105,7 @@
 <text x="500.0" y="468.2" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">3 models, 3 workflows</text>
 <g transform="translate(516.8,479.2) scale(3.4)">
 <path d="M 26.00,1.00 L 26.00,21.50 L 74.00,21.50" fill="none" stroke="#5A6878" stroke-width="0.6" stroke-linecap="butt" stroke-linejoin="round"/>
-<text id="f3_1" x="23.50" y="5.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="end" fill="#1F1F1F">Uptake</text>
+<text id="f3_1" x="23.50" y="5.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="end" fill="#1F1F1F">Loading</text>
 <text id="f3_2" x="76.00" y="23.90" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="start" fill="#1F1F1F">Pressure</text>
 <path d="M 26.00,11.00 L 47.68,11.00" fill="none" stroke="#8A929C" stroke-width="0.5" stroke-linecap="butt" stroke-linejoin="round" stroke-dasharray="1.6,1.2"/>
 <path d="M 32.61,11.00 L 32.61,21.50" fill="none" stroke="#8A929C" stroke-width="0.5" stroke-linecap="butt" stroke-linejoin="round" stroke-dasharray="1.6,1.2"/>
@@ -118,7 +118,7 @@
 <text id="f3_4" x="72.00" y="10.90" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="start" fill="#463C8C">Pure B</text>
 <text id="f3_5" x="32.61" y="28.10" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-style="italic" text-anchor="middle" fill="#1F1F1F">p<tspan dy="1.6" font-size="5.2" font-style="normal">A</tspan></text>
 <text id="f3_6" x="47.68" y="28.10" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-style="italic" text-anchor="middle" fill="#1F1F1F">p<tspan dy="1.6" font-size="5.2" font-style="normal">B</tspan></text>
-<text id="f3_7" x="53.00" y="36.40" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">Pure pressures at equal uptake</text>
+<text id="f3_7" x="53.00" y="36.40" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">Pure-component pressures at equal loading</text>
 </g>
 <rect x="28.0" y="644.4" width="430.0" height="223.2" rx="10" fill="#F7F8FA" stroke="#D5DAE1" stroke-width="1"/>
 <text x="46.0" y="674.4" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="21" font-weight="700" fill="#1F1F1F">Lattice and exchange models</text>
@@ -168,7 +168,7 @@
 <circle cx="85.00" cy="21.30" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
 <text id="f5_1" x="29.00" y="15.30" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">1 site</text>
 <text id="f5_2" x="61.00" y="15.30" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">3 sites</text>
-<text id="f5_3" x="53.00" y="36.40" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">Unequal molecular footprints</text>
+<text id="f5_3" x="53.00" y="36.40" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">Unequal molecular areas</text>
 </g>
 <rect x="28.0" y="891.6" width="430.0" height="223.2" rx="10" fill="#F7F8FA" stroke="#D5DAE1" stroke-width="1"/>
 <text x="46.0" y="921.6" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="21" font-weight="700" fill="#1F1F1F">Surface equations of state</text>

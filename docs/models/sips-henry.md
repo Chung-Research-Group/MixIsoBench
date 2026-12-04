@@ -1,6 +1,6 @@
 # Extended Sips–Henry for dry gases
 
-This note covers the workflow `SipsHenry_dry`. It fits one Sips term and one linear term per gas at a single temperature. The Sips terms compete for sites. The linear terms keep the pure-component coefficient of each gas. Dilipkumar et al. give the dry CO₂/N₂ case as the unit-modifier limit of their CALF-20 model. They compare it with component-resolved adsorption at 40 and 60 °C (Fig. 2). [Mixture paper](https://doi.org/10.1016/j.ces.2025.121663) · [Pure-isotherm paper](https://doi.org/10.1021/acs.langmuir.5c00292)
+This note covers the workflow `SipsHenry_dry`. It fits one Sips term and one linear term per gas at a single temperature. The Sips terms compete for sites. The linear terms keep the pure-component coefficient of each gas. Dilipkumar et al. give the dry CO₂/N₂ case as the unit-modifier limit of their CALF-20 model. They compare it with component-resolved adsorption at 40 and 60 °C (Fig. 2). [Mixture paper](https://doi.org/10.1016/j.ces.2025.121663) · [Pure-component isotherm paper](https://doi.org/10.1021/acs.langmuir.5c00292)
 
 ## Equations
 

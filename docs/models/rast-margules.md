@@ -1,6 +1,6 @@
 # RAST with Margules activity coefficients
 
-This note covers five workflows. All five use the same dual-site Langmuir (DSL) pure inputs and differ only in the activity model of the adsorbed phase.
+This note covers five workflows. All five use the same dual-site Langmuir (DSL) pure-component inputs and differ only in the activity coefficient model of the adsorbed phase.
 
 | No. and ID | Composition term | Spreading-pressure term | Parameters fitted to binary loadings at one temperature |
 |---|---|---|---|
@@ -22,17 +22,17 @@ All five use the same pure reference state at the mixture spreading pressure. Th
 
 ## Inputs
 
-- Two pure isotherms. The package fits DSL to each.
+- Two pure-component isotherms. The package fits DSL to each.
 - Component-resolved binary data at the fitted temperature. The fit minimizes the error in the component loadings.
 
 In the workbench, open **Data → List → Adsorbed solution theories**. The entries become available when you load binary calibration data. In the CLI, select a workflow by number or by its stable ID.
 
 ## Checks against the source
 
-The cited papers give the activity equations and, for workflow 70, the capacity rule. The workflows use the DSL pure fits and the component-loading objective of the package. To reproduce a published isotherm you also need the pure models, parameters, fitting data and objective of the authors.
+The cited papers give the activity equations and, for workflow 70, the capacity rule. The workflows use the DSL pure-component fits and the component-loading objective of the package. To reproduce a published isotherm you also need the pure-component models, parameters, fitting data and objective of the authors.
 
-- Tondeur, Bonnot and Luo considered CO₂/CH₄ adsorption on activated carbon with gravimetric data. Jung et al. give the two composition-only activity equations explicitly for binary hydrocarbon adsorption. Their pure fits were Langmuir. [Tondeur et al. (2004)](https://doi.org/10.1023/B:ADSO.0000039871.54178.1b) · [Jung et al. (2020), Eqs. 6–7 and Table 2](https://doi.org/10.1016/j.egyr.2019.09.017)
-- Kaur and Marshall used one constant interaction energy in their symmetric composition-only model of humid CALF-20. Its dimensionless parameter at fixed temperature is $a=A/(RT)$. Their pure isotherms were modified Sips. The source is a preprint. [Kaur & Marshall, Eqs. 7–10](https://doi.org/10.26434/chemrxiv-2023-2cp2c)
+- Tondeur, Bonnot and Luo considered CO₂/CH₄ adsorption on activated carbon with gravimetric data. Jung et al. give the two composition-only activity equations explicitly for binary hydrocarbon adsorption. Their pure-component fits were Langmuir. [Tondeur et al. (2004)](https://doi.org/10.1023/B:ADSO.0000039871.54178.1b) · [Jung et al. (2020), Eqs. 6–7 and Table 2](https://doi.org/10.1016/j.egyr.2019.09.017)
+- Kaur and Marshall used one constant interaction energy in their symmetric composition-only model of humid CALF-20. Its dimensionless parameter at fixed temperature is $a=A/(RT)$. Their pure-component isotherms were modified Sips. The source is a preprint. [Kaur & Marshall, Eqs. 7–10](https://doi.org/10.26434/chemrxiv-2023-2cp2c)
 - Krishna and van Baten compared asymmetric Margules models for water/alcohol adsorption. The 2024 SI also compares damping choices. Le et al. used simulation data for ethanol/water in 185 siliceous zeolites to test the fit and the dependence on adsorption potential. [2020 study](https://doi.org/10.1021/acsomega.0c04491) · [2024 SI](https://pure.uva.nl/ws/files/187424693/1-s2.0-S0376738824002291-mmc1.pdf) · [Le et al. (2025)](https://doi.org/10.1063/5.0230109)
 
 ## Limits

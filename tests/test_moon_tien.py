@@ -94,7 +94,7 @@ def test_limits_of_the_site_matching():
                 assert model([f, 0.])[:2] == pytest.approx((Unilan(*PARAMETERS[0]).loading(f), 0.), rel=1e-12)
                 assert model([0., f])[:2] == pytest.approx((0., Unilan(*PARAMETERS[1]).loading(f)), rel=1e-12)
             assert model([0., 0.])[:2] == (0., 0.)
-        # |S| = 1: the gases occupy different sites and the mixture is the sum of the pure isotherms.
+        # |S| = 1: the gases occupy different sites and the mixture is the sum of the pure-component isotherms.
         for shift in (-1., 1.):
             for f in STATES:
                 np.testing.assert_allclose(SiteMatched(PARAMETERS, kind, shift, WINDOWS)(f)[:2],

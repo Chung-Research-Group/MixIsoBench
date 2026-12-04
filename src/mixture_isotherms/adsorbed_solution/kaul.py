@@ -1,8 +1,8 @@
-"""IAST with the pure isotherm of the vacancy solution model, the combination that Kaul tested.
+"""IAST with the pure-component isotherm of the vacancy solution model, the combination that Kaul tested.
 
 Kaul, Ind. Eng. Chem. Process Des. Dev. 23, 711 (1984), DOI 10.1021/i200027a014. The paper compares two known
 mixture models. Its "IASM" calculation uses the ideal adsorbed solution equations (eqs 5 to 8) and takes the
-spreading pressure of each gas (eq 7) from the pure isotherm of the vacancy solution model (eq 4):
+spreading pressure of each gas (eq 7) from the pure-component isotherm of the vacancy solution model (eq 4):
 
     f = [n_inf / b * theta / (1 - theta)] * [L_1v (1 - (1 - L_v1) theta) / (L_1v + (1 - L_1v) theta)]
         * exp[-L_v1 (1 - L_v1) theta / (1 - (1 - L_v1) theta) - (1 - L_1v) theta / (L_1v + (1 - L_1v) theta)]
@@ -33,11 +33,11 @@ from ..lattice import vacancy
 from ..core._solution import IASTModel
 
 IDS = {"IAST_VSM"}
-# Convention that the paper does not fix: the pure fit is the fit of vacancy.train for VST_Wilson_original
+# Convention that the paper does not fix: the pure-component fit is the fit of vacancy.train for VST_Wilson_original
 # (each gas alone, loading residuals, at least four distinct positive fugacities, Wilson parameters between
 # exp(-4) and exp(4)). The two workflows then differ only in the mixture equations, as in the comparison of
 # the paper.
-# IAST needs a pure isotherm that increases with the fugacity. The Wilson equation has no phase instability,
+# IAST needs a pure-component isotherm that increases with the fugacity. The Wilson equation has no phase instability,
 # so eq 4 increases with theta for all positive Wilson parameters (a test scans the range of the fit).
 _GRID = expit(np.linspace(-40., 40., 2001))
 
@@ -54,7 +54,7 @@ def _correction(theta, lambda_1v, lambda_v1):
 
 @dataclass(frozen=True)
 class VacancyIsotherm:
-    """Pure isotherm of eq 4: capacity n_inf (mol/kg), henry b (mol/kg/bar), Wilson parameters L_1v and L_v1."""
+    """Pure-component isotherm of eq 4: capacity n_inf (mol/kg), henry b (mol/kg/bar), Wilson parameters L_1v and L_v1."""
 
     capacity: float
     henry: float
@@ -113,15 +113,15 @@ class VacancyIsotherm:
 
 
 def fit_vacancy_pair(pure):
-    """Fit eq 4 to each pure isotherm at one temperature. Return the two isotherms and their fugacity ranges."""
+    """Fit eq 4 to each pure-component isotherm at one temperature. Return the two isotherms and their fugacity ranges."""
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     fitted = vacancy.train("VST_Wilson_original", pure)
     return [VacancyIsotherm(*(float(v) for v in row)) for row in fitted.parameters], fitted.fit_ranges_bar
 
 
 def train(workflow, pure, calibration=None):
-    """Train IAST with vacancy solution pure fits. The flag reports a pure reference fugacity outside the fit."""
+    """Train IAST with vacancy solution pure-component fits. The flag reports a pure reference fugacity outside the fit."""
     if workflow not in IDS:
         raise ValueError(f"Unknown workflow {workflow!r}.")
     gases, bounds = fit_vacancy_pair(pure)

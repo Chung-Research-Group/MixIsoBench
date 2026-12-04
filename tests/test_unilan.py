@@ -57,7 +57,7 @@ def test_mixture_is_iast_of_the_fitted_isotherms():
     np.testing.assert_allclose((q1, q2), reference["n"], rtol=1e-6)
     assert not outside
     assert predict([15., 15.])[2]
-    # Identical gases share the loading of the pure isotherm at the total fugacity.
+    # Identical gases share the loading of the pure-component isotherm at the total fugacity.
     same = train("IAST_U", [pure[0], pure[0]])
     np.testing.assert_allclose(same([0.3, 0.9])[:2], np.array([0.25, 0.75]) * gases[0].loading(1.2), rtol=1e-6)
     np.testing.assert_allclose(train("IAST_U", pure[::-1])(state[::-1])[:2][::-1], (q1, q2), rtol=1e-8)

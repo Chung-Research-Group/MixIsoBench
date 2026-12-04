@@ -101,7 +101,7 @@ def test_langmuir_limit_of_equal_capacities():
 
 
 def test_equal_products_give_an_ideal_adsorbed_solution():
-    # Part II, eqs 8 to 10: a_m1 g1 = a_m2 g2 gives Raoult's law at constant Phi, which is IAST of the pure isotherms.
+    # Part II, eqs 8 to 10: a_m1 g1 = a_m2 g2 gives Raoult's law at constant Phi, which is IAST of the pure-component isotherms.
     parameters = np.array([[0.3, 4.0, 0.75], [2.0, 2.5, 1.2]])
     osmotic = model(parameters)
     ideal = IASTModel([PureIsotherm("S", (capacity, 1. / half, 1. / g)) for half, capacity, g in parameters])
@@ -152,7 +152,7 @@ def test_activity_coefficients_at_zero_loading():
 
 
 def test_identical_gases_and_component_order():
-    # Two identical gases share the pure loading at the total fugacity.
+    # Two identical gases share the pure-component loading at the total fugacity.
     twin = model([PARAMETERS[0], PARAMETERS[0]])
     np.testing.assert_allclose(twin([0.3, 0.9])[:2], np.array([0.25, 0.75]) * pure_loading(1.2, *PARAMETERS[0]),
                                rtol=1e-10)

@@ -41,7 +41,7 @@ A mixture model that comes from one function $\psi(\ln f_1, \ln f_2)$, or from a
 
 ## 2. Condition 1: the pure-component limits
 
-If gas 2 is absent ($f_2 = 0$), then $q_2 = 0$ and $q_1$ is the pure isotherm of gas 1. The same applies for gas 1 absent.
+If gas 2 is absent ($f_2 = 0$), then $q_2 = 0$ and $q_1$ is the pure-component isotherm of gas 1. The same applies for gas 1 absent.
 
 This condition looks trivial, but some published equations do not obey it. For example, eq 5 of Chilev, Langlois and Lamari (2022) gives a nonzero loading for a gas that is absent (see the [mixture model audit](../literature/mixture-model-audit.md)).
 
@@ -69,7 +69,7 @@ With $D = 1 + b_1 f_1 + b_2 f_2$, the two cross derivatives are
 
 $$J_{12} = -\frac{q_{s,1}\, b_1 f_1 \, b_2 f_2}{D^2}, \qquad J_{21} = -\frac{q_{s,2}\, b_1 f_1 \, b_2 f_2}{D^2}$$
 
-Thus $J_{12}/J_{21} = q_{s,1}/q_{s,2}$. The matrix is symmetric only if the two gases have the same saturation capacity. A fit of each pure isotherm alone (`EL_free`) gives two different capacities, and the model then does not obey the Gibbs adsorption equation. A joint fit with one capacity (`EL_common`) obeys it.
+Thus $J_{12}/J_{21} = q_{s,1}/q_{s,2}$. The matrix is symmetric only if the two gases have the same saturation capacity. A fit of each pure-component isotherm alone (`EL_free`) gives two different capacities, and the model then does not obey the Gibbs adsorption equation. A joint fit with one capacity (`EL_common`) obeys it.
 
 The competitive Sips form, $q_i = q_{s,i} u_i/(1 + u_1 + u_2)$ with $u_i = (b_i f_i)^{n_i}$, gives $J_{12}/J_{21} = (q_{s,1}/n_1)/(q_{s,2}/n_2)$. It obeys the equation if $q_{s,1}/n_1 = q_{s,2}/n_2$ (`LRC_consistent`, and the fit `consistent` of the [composer](composer.md)).
 
@@ -99,7 +99,7 @@ A model with a negative eigenvalue at a point ($f_1$, $f_2$) describes an adsorb
 
 | Condition | Test | Where | Default |
 | --- | --- | --- | --- |
-| 1. Pure-component limits | The test suite checks that each workflow gives zero loading for an absent gas and the pure isotherm of the other gas. Screening gives the pure-fit NRMSE: it evaluates the workflow at $y_1 = 0$ and $y_1 = 1$ and compares it with the pure-component data. | Test suite; Screening view, columns **Pure-fit NRMSE** | The NRMSE limit is off |
+| 1. Pure-component limits | The test suite checks that each workflow gives zero loading for an absent gas and the pure-component isotherm of the other gas. Screening gives the NRMSE of the pure-component fit: it evaluates the workflow at $y_1 = 0$ and $y_1 = 1$ and compares it with the pure-component data. | Test suite; Screening view, columns **Pure-component fit NRMSE** | The NRMSE limit is off |
 | 2. Symmetric Jacobian matrix (symmetry test) | $D = \|J_{12} - J_{21}\| / \max_{ij}\|J_{ij}\|$ at each tested grid point. A workflow fails at a grid point if $D > 10^{-3}$. | Screening view, column **Not symmetric** and switch in **Limits**; `Session.report(gibbs_check=True)` | Reported. Excludes only when the symmetry test is on |
 | 3. Stable adsorbed phase (stability test) | The smallest eigenvalue of $(J + J^\mathsf{T})/2$ at each tested grid point. A workflow fails at a grid point if the eigenvalue is less than $-10^{-4} \max_{ij}\|J_{ij}\|$. | Screening view, reason "negative eigenvalue" | Excludes |
 
@@ -107,7 +107,7 @@ Screening calculates $J$ by central differences. It changes $\ln f_1$ and $\ln f
 
 The stability test uses only the symmetric part of $J$. Thus a workflow with a nonsymmetric $J$ can pass it. For this reason, the symmetry test is a separate test.
 
-**Stability test and symmetry test.** The stability test applies condition 3. It also excludes a workflow whose calculation fails at a grid point, and a workflow that gives no value at any grid point. A workflow that uses the pure tables directly gives no value where it needs the tables outside their range. Screening always uses the stability test. The symmetry test applies condition 2 and is optional. In the workbench, switch on **Exclude if the Jacobian matrix is not symmetric** in **Limits** on the Screening view. In Python:
+**Stability test and symmetry test.** The stability test applies condition 3. It also excludes a workflow whose calculation fails at a grid point, and a workflow that gives no value at any grid point. A workflow that uses the pure-component tables directly gives no value where it needs the tables outside their range. Screening always uses the stability test. The symmetry test applies condition 2 and is optional. In the workbench, switch on **Exclude if the Jacobian matrix is not symmetric** in **Limits** on the Screening view. In Python:
 
 ```python
 report = session.report()                      # stability test
@@ -120,8 +120,8 @@ for row in report["table"]:
 
 Screening with and without the symmetry test was applied to three CO2/N2 data sets: structured CALF-20 at 25 °C (Nguyen et al., 2022), and ZSM-5 at 25 °C and 45 °C (Hefti et al., 2015). The runs used these conditions:
 
-- **CALF-20 data.** The files of the [CALF-20 example](../../examples/calf20_co2_n2/README.md): the pure isotherms at 298.15 K and the seven binary data points of `validation.csv`. The binary data points were measured at about 22 °C at 0.97 bar. The example compares them with the 25 °C pure isotherms.
-- **ZSM-5 data.** The pure isotherms and the binary data points of the supplementary tables of Hefti et al. (2015) at 298.15 K (10 binary data points) and 318.15 K (13 binary data points). The tables give excess loadings. They were changed to absolute loadings with eqs 4, 11 and 12 of the paper, adsorbed-phase densities of 21.76 mol/L (CO2) and 28.8 mol/L (N2), and the ideal-gas density of the bulk gas. The repository does not contain these files.
+- **CALF-20 data.** The files of the [CALF-20 example](../../examples/calf20_co2_n2/README.md): the pure-component isotherms at 298.15 K and the seven binary data points of `validation.csv`. The binary data points were measured at about 22 °C at 0.97 bar. The example compares them with the 25 °C pure-component isotherms.
+- **ZSM-5 data.** The pure-component isotherms and the binary data points of the supplementary tables of Hefti et al. (2015) at 298.15 K (10 binary data points) and 318.15 K (13 binary data points). The tables give excess loadings. They were changed to absolute loadings with eqs 4, 11 and 12 of the paper, adsorbed-phase densities of 21.76 mol/L (CO2) and 28.8 mol/L (N2), and the ideal-gas density of the bulk gas. The repository does not contain these files.
 - **Workflows.** The 89 workflows of the library in the default selection: the 114 workflows except the 24 that fit binary calibration data and `gBET_VLE`, which needs dew-point data. Seven of the 89 need an input that these data sets do not give: a shared site capacity (`CAMT_AM`, `CAMT_GM`), area ratios (`Chen_gL_predictive`) or model inputs (`MSAM_Jensen`, `Nitta_heterogeneous`, `Ruthven_cage`, `Ustinov_cavity`). They give no result. The workbench does not select these seven, so its default selection has 82 workflows. The counts below are the same for both selections.
 - **Grid.** One temperature in each run. 17 total pressures, log-spaced from half the lowest to the highest pressure of the binary data points: 0.485 to 0.97 bar (CALF-20), 0.6 to 10 bar (ZSM-5, 25 °C) and 0.6025 to 10.1 bar (ZSM-5, 45 °C). 15 compositions y1 from 0.05 to 0.95. As in the workbench, the grid also contains the pressures of the binary data points if there are six or fewer, and their compositions if there are eight or fewer. Thus the CALF-20 grid also contains the seven compositions of the binary data points, and the ZSM-5 grids contain only the 17 × 15 nodes. In the workbench, select the temperature, set **P min** and **P max** in **Grid** to these values and keep the other defaults.
 
@@ -131,7 +131,7 @@ The errors are mean absolute logarithmic errors of the two loadings at the measu
 | --- | --- | --- | --- |
 | Retained workflows, stability test / with symmetry test | 76 / 59 | 71 / 55 | 71 / 54 |
 | Workflows that the stability test retains and the symmetry test removes | 17 | 16 | 17 |
-| Model forms, stability test / with symmetry test | 34 / 26 | 33 / 26 | 33 / 25 |
+| Models, stability test / with symmetry test | 34 / 26 | 33 / 26 | 33 / 25 |
 | Selectivity band $S_{84}/S_{16}$ at the binary data points, median | 9.95 / 8.13 | 1.55 / 1.35 | 1.56 / 1.26 |
 | Measured selectivities inside the band | 7 of 7 / 7 of 7 | 7 of 10 / 6 of 10 | 10 of 13 / 8 of 13 |
 | Error of the consensus | 0.314 / 0.268 | 0.089 / 0.099 | 0.063 / 0.064 |
@@ -140,9 +140,9 @@ The errors are mean absolute logarithmic errors of the two loadings at the measu
 Which workflows fail the symmetry test depends on the model and also on the fitted parameters. The lists include the workflows that the stability test removes.
 
 - **Fail on all three data sets (20 workflows):** `AHEL_uniform`, `BET_free`, `DBET_free_aligned`, `DBET_free_crossed`, `DSL_free_aligned`, `DSL_free_crossed`, `DSL_sequential_PP`, `EL_free`, `Huttig_layerwise`, `Huttig_mixture`, `ICA_DA`, `Jovanovic_mixture`, `Jovanovic_multilayer`, `KidnayMyers`, `LRC_free`, `PT_DA`, `SipsHenry_dry`, `Toth_common_exponent_free_q`, `VSM_aNRTL`, `dsEL_geometric`.
-- **Fail on some data sets (3 workflows):** `DSL_sequential_PN` fails on ZSM-5 at the two temperatures but not on CALF-20. On CALF-20 the weaker CO2 site has a very large capacity, so the N2 capacity on that site is almost equal to the CO2 capacity. `HEL_matched_U` fails on CALF-20 and on ZSM-5 at 25 °C. On ZSM-5 at 45 °C its UNILAN pure fit did not converge, so it has no Jacobian matrix there. `Wilkins_selected` fails on CALF-20. On ZSM-5 it gives no value, because the site pairing needs a choice or binary calibration.
+- **Fail on some data sets (3 workflows):** `DSL_sequential_PN` fails on ZSM-5 at the two temperatures but not on CALF-20. On CALF-20 the weaker CO2 site has a very large capacity, so the N2 capacity on that site is almost equal to the CO2 capacity. `HEL_matched_U` fails on CALF-20 and on ZSM-5 at 25 °C. On ZSM-5 at 45 °C its UNILAN pure-component fit did not converge, so it has no Jacobian matrix there. `Wilkins_selected` fails on CALF-20. On ZSM-5 it gives no value, because the site pairing needs a choice or binary calibration.
 - **Pass on all three (54 workflows):** the IAST workflows except `IAST_U`, the vacancy solution workflows (`VST_*`), `EOS2D_Eyring`, `EOS2D_PR`, `EOS2D_SRK`, `EL_common`, `LRC_consistent`, `Toth_consistent`, the workflows with shared site capacities (`DSL_common_*`, `DBET_common_*`, `BET_common`), `DSL_sequential_EES`, `SIAST_*`, `SEI_*`, `HIAS_binomial`, `MREL`, `MR_MSL`, `multisite_Langmuir`, `Jaroniec_associates`, `Ruthven_generalized`, `Osmotic_BSY`, `Nitta_mobile`, `Nakahara_HdB`, `Franses_*`, `LV2`, `aNRTL_tL_predictive`, and `dsEL_P1`, `dsEL_P2` and `dsEL_arithmetic`.
-- **No Jacobian matrix on one data set or more (12 workflows):** The seven workflows that need an input that was not given have no Jacobian matrix on any data set. `Cook_Basmadjian` uses the pure tables directly. It has no Jacobian matrix on any data set: on ZSM-5 at 25 °C it could not invert the pure isotherm, and on the other two data sets it gave no value at any grid point, so the stability test removes it. `EOS2D_ZGR` and `EOS2D_vdW` have no pure fit on ZSM-5 at 25 °C, and `EOS2D_ZGR` also has none at 45 °C. The UNILAN pure fit of `HIAS_U_matched` and `IAST_U` did not converge on ZSM-5 at 45 °C. Where these four workflows have a Jacobian matrix, they pass the symmetry test.
+- **No Jacobian matrix on one data set or more (12 workflows):** The seven workflows that need an input that was not given have no Jacobian matrix on any data set. `Cook_Basmadjian` uses the pure-component tables directly. It has no Jacobian matrix on any data set: on ZSM-5 at 25 °C it could not invert the pure-component isotherm, and on the other two data sets it gave no value at any grid point, so the stability test removes it. `EOS2D_ZGR` and `EOS2D_vdW` have no pure-component fit on ZSM-5 at 25 °C, and `EOS2D_ZGR` also has none at 45 °C. The UNILAN pure-component fit of `HIAS_U_matched` and `IAST_U` did not converge on ZSM-5 at 45 °C. Where these four workflows have a Jacobian matrix, they pass the symmetry test.
 
 ## 7. Consistency and accuracy
 
@@ -155,11 +155,11 @@ On CALF-20 the symmetry test moved the consensus closer to the measured loadings
 
 ## 8. Limits of the tests
 
-- The tests use the grid points of the run. A workflow can fail between the grid points or outside the grid. Thus the counts of section 6 change with the grid. With the default pressure range of the workbench, which is the range of the pure isotherms, two counts on ZSM-5 change. At 25 °C (0.1 to 10 bar), `KidnayMyers` has no negative eigenvalue at the tested grid points, so the stability test retains 72 workflows. At 45 °C (0.246 to 9.9 bar), `Cook_Basmadjian` gives values at part of the grid, so the stability test retains 72 workflows. It fails the symmetry test at 16 tested grid points, so the symmetry test retains 54 workflows, as on the benchmark grid.
+- The tests use the grid points of the run. A workflow can fail between the grid points or outside the grid. Thus the counts of section 6 change with the grid. With the default pressure range of the workbench, which is the range of the pure-component isotherms, two counts on ZSM-5 change. At 25 °C (0.1 to 10 bar), `KidnayMyers` has no negative eigenvalue at the tested grid points, so the stability test retains 72 workflows. At 45 °C (0.246 to 9.9 bar), `Cook_Basmadjian` gives values at part of the grid, so the stability test retains 72 workflows. It fails the symmetry test at 16 tested grid points, so the symmetry test retains 54 workflows, as on the benchmark grid.
 - The central differences have a numerical error. A model whose capacities are almost equal can pass the symmetry test although it is not exactly symmetric.
 - The tests are for binary mixtures at one temperature. They do not test the temperature dependence, for example the consistency of the isosteric heats of the two gases.
 - A workflow that fails at the tested grid points gets no Jacobian matrix there. Screening then excludes it as a failure, not as an asymmetry.
-- A workflow that gives no value at the tested grid points also gets no Jacobian matrix, but screening does not exclude it. An example is `Cook_Basmadjian` on CALF-20: it uses the pure tables directly and gives no value outside their range.
+- A workflow that gives no value at the tested grid points also gets no Jacobian matrix, but screening does not exclude it. An example is `Cook_Basmadjian` on CALF-20: it uses the pure-component tables directly and gives no value outside their range.
 
 ## References
 

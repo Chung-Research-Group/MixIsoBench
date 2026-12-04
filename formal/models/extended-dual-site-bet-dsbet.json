@@ -168,7 +168,7 @@
       "needs_binary_calibration": false,
       "needs_site_capacity": false,
       "observable": "loadings",
-      "provenance": "Figs. S3 and S4 guide the pure form and pairing. Automatic AICc pure fits and optional pairing selection by component MAE on separate binary data are MixIsoBench extensions.",
+      "provenance": "Figs. S3 and S4 guide the pure form and pairing. Automatic AICc pure-component fits and optional pairing selection by component MAE on separate binary data are MixIsoBench extensions.",
       "ingredients": {
         "nonideality": "none",
         "heterogeneity": "two-site",
@@ -482,7 +482,7 @@
             235,
             309
           ],
-          "doc": "Fit a single pure isotherm at constant T using absolute-loading residuals."
+          "doc": "Fit a single pure-component isotherm at constant T using absolute-loading residuals."
         },
         {
           "name": "_iast",
@@ -564,7 +564,7 @@
             116,
             125
           ],
-          "doc": "Fit one pure isotherm; rows contain Q [mol/kg], bS and bL [1/bar]."
+          "doc": "Fit one pure-component isotherm; rows contain Q [mol/kg], bS and bL [1/bar]."
         },
         {
           "name": "pure_loadings",
@@ -573,7 +573,7 @@
             128,
             138
           ],
-          "doc": "Evaluate a pure model returned by fit_pure_terms at fugacities in bar."
+          "doc": "Evaluate a pure-component model returned by fit_pure_terms at fugacities in bar."
         },
         {
           "name": "_fixed_capacity_dual",

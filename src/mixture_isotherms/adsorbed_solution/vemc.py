@@ -31,7 +31,7 @@ class VEMC:
         self.pure = tuple(pure)
         self.coefficients = np.asarray(coefficients, dtype=float)
         if len(pure) != 2 or any(c.family != "T" for c in pure):
-            raise ValueError("VEMC_T requires two pure Toth isotherms.")
+            raise ValueError("VEMC_T requires two pure-component Toth isotherms.")
         if self.coefficients.shape != (3,) or not np.isfinite(self.coefficients).all():
             raise ValueError("Supply three finite excess virial coefficients (b12, c112, c122).")
         self.ideal = IASTModel(self.pure)
@@ -44,7 +44,7 @@ class VEMC:
         occupied = q / [p.parameters[0] for p in self.pure]
         lo, hi = occupied[0], 1.0 - occupied[1]
         if occupied.sum() >= 1 or np.nextafter(lo, hi) >= hi:
-            raise ValueError("Binary loading is outside the capacity domain of the fixed pure fits.")
+            raise ValueError("Binary loading is outside the capacity domain of the fixed pure-component fits.")
 
         # v_i = n_i / n_i^0, with v1 + v2 = 1 at equal spreading pressure.
         # The spreading-pressure difference has opposite limiting signs.
@@ -133,7 +133,7 @@ def fit_model(pure_fits, calibration):
 def train(workflow, pure, calibration=None):
     """Fit at one temperature and return (q1, q2, outside_pure_range)."""
     if workflow not in IDS or len(pure) != 2:
-        raise ValueError("VEMC_T requires two pure isotherms.")
+        raise ValueError("VEMC_T requires two pure-component isotherms.")
     fits = [fit_pure("toth", f, q) for f, q in pure]
     model = fit_model([PureIsotherm("T", fit.parameters) for fit in fits], calibration)
 

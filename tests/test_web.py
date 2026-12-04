@@ -16,7 +16,7 @@ from mixture_isotherms.workbench import examples
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "synthetic"
 WORKFLOWS = ["EL_free", "DSL_free_aligned", "DSL_free_crossed", "IAST_L", "IAST_DSL", "SIAST_DSL_aligned"]
-# One workflow of each model form that runs on the bundled synthetic example with its calibration. A form is left
+# One workflow of each model that runs on the bundled synthetic example with its calibration. A form is left
 # out if its fastest workflow takes more than about 1 s on one state: RAST with fitted activity coefficients
 # other than the one-constant Margules form, Masukawa, Lee lattice, the generalized statistical model, VST with
 # Wilson coefficients, the two-dimensional equations of state and the modified IAST. All the entries take about
@@ -34,7 +34,7 @@ def read(name):
 
 
 def pure_tables(temperatures):
-    """Synthetic pure isotherms of two gases at several temperatures: two Langmuir sites, van 't Hoff affinities."""
+    """Synthetic pure-component isotherms of two gases at several temperatures: two Langmuir sites, van 't Hoff affinities."""
     sites = {"CO2": ((1.0, 6.0, 30e3), (0.7, 0.14, 20e3)), "CH4": ((1.0, 1.15, 18e3), (0.7, 0.055, 12e3))}
     fugacity = np.geomspace(1e-3, 10.0, 18)
     texts = []
@@ -173,7 +173,7 @@ class WorkbenchDriver(unittest.TestCase):
         self.assertFalse(table["IAST_L"]["retained"])
         retained = [wf for wf, row in table.items() if row["retained"]]
         self.assertEqual(retained, ["DSL_free_aligned", "DSL_free_crossed", "IAST_DSL", "SIAST_DSL_aligned"])
-        # One vote per model form: EDSL (two workflows), IAST and SIAST.
+        # One vote per model: EDSL (two workflows), IAST and SIAST.
         self.assertEqual({form: len(members) for form, members in report["forms"].items()},
                          {"Extended dual-site Langmuir (EDSL)": 2, "Ideal adsorbed solution theory (IAST)": 1,
                           "Segregated IAST (SIAST)": 1})
@@ -190,7 +190,7 @@ class WorkbenchDriver(unittest.TestCase):
         self.assertGreaterEqual(len({s["y1"] for s in suggestions}), 3)       # spread over composition
 
     def test_pure_fit_limit_is_off_by_default(self):
-        # The pure-fit NRMSE is reported, but it excludes a workflow only with nrmse_limit.
+        # The NRMSE of the pure-component fit is reported, but it excludes a workflow only with nrmse_limit.
         report = self.session.report()
         self.assertFalse(report["nrmse_limit"])
         table = {row["workflow"]: row for row in report["table"]}
@@ -245,7 +245,7 @@ class WorkbenchDriver(unittest.TestCase):
 
     def test_consensus_selectivity(self):
         # The vote of the loadings, applied to log S of each workflow: the median over the workflows of a form,
-        # then the median over the forms. The band is the 16th to 84th percentile of the form medians.
+        # then the median over the forms. The band is the 16th to 84th percentile of the model medians.
         r = self.report
         sel = {key: np.array(r["consensus"]["selectivity"][key], dtype=float) for key in ("S", "low", "high")}
         y = np.array(r["y1"])
@@ -341,8 +341,8 @@ class WorkbenchDriver(unittest.TestCase):
         self.assertIsNone(session.report()["iast"]["default"])
 
     def test_tabulated_pure_inputs_do_not_set_the_pure_fit_limit(self):
-        # Cook_Basmadjian and the tabulated control reproduce the pure tables: their pure-fit NRMSE is zero.
-        # The limit comes from the best workflow that fits an equation to the pure data.
+        # Cook_Basmadjian and the tabulated control reproduce the pure-component tables: their NRMSE of the pure-component fit is zero.
+        # The limit comes from the best workflow that fits an equation to the pure-component data.
         session = Session(read("pure_1.csv"), read("pure_2.csv"))
         fitted, tabulated = ["EL_free", "IAST_L"], ["Cook_Basmadjian", "IAST_tabulated"]
         session.analyze(fitted + tabulated, 300.0, self.pressures, self.y1)
@@ -404,7 +404,7 @@ class WorkbenchDriver(unittest.TestCase):
                 self.assertEqual(row["selectivity"], "")
             self.assertEqual((row["selectivity_low"], row["selectivity_high"]), ("", ""))
             self.assertEqual(row["q1_low_mol_kg"], "")
-        # The consensus rows have the band of each loading: the 16th and 84th percentile of the form medians.
+        # The consensus rows have the band of each loading: the 16th and 84th percentile of the model medians.
         cons = list(csv.DictReader(io.StringIO(self.session.surface_csv(nrmse_limit=True))))
         low, high = np.array(self.report["consensus"]["low"], dtype=float), np.array(self.report["consensus"]["high"], dtype=float)
         self.assertAlmostEqual(float(cons[0]["q2_low_mol_kg"]), low[1][0][0])

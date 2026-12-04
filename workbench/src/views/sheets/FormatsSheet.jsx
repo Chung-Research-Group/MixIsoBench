@@ -5,7 +5,7 @@ import { Tag } from "../../shared/ui.jsx";
 export const TABLES = [
   {
     key: "pure",
-    title: "Pure isotherm 1 and 2",
+    title: "Pure-component isotherm 1 and 2",
     required: true,
     use: "One table for each gas. A table can have more than one temperature.",
     columns: [
@@ -23,7 +23,7 @@ export const TABLES = [
     title: "Binary data",
     use: "The binary data points for the predictions. If the table has measured loadings, the page ranks the workflows.",
     columns: [
-      ["T_K", "K", "Temperature. The two pure tables must have this temperature."],
+      ["T_K", "K", "Temperature. The two pure-component tables must have this temperature."],
       ["P_bar_abs", "bar", "Total pressure of the two gases"],
       ["y1", "", "Gas mole fraction of component 1"],
       ["q1_ref_mol_kg, q2_ref_mol_kg", "mol/kg", "Optional measured loadings of the two gases"],
@@ -104,7 +104,7 @@ export default function FormatsSheet({ onSave, onClose }) {
         <section className="format" aria-labelledby="format-aif">
           <h3 className="row-title format-title" id="format-aif">AIF files</h3>
           <p>
-            The page also reads Adsorption Information Files (AIF, data names of version 1.0.0). For a pure isotherm, select one AIF file for each temperature. The page uses the adsorption branch and changes the units to bar and mol/kg. It reads Pa, kPa, MPa, bar, mbar, atm, torr and psi, and mol/kg, mmol/g, cm3(STP)/g, mg/g and g/g. A mixture AIF with two components can be the Binary data table.
+            The page also reads Adsorption Information Files (AIF, data names of version 1.0.0). For a pure-component isotherm, select one AIF file for each temperature. The page uses the adsorption branch and changes the units to bar and mol/kg. It reads Pa, kPa, MPa, bar, mbar, atm, torr and psi, and mol/kg, mmol/g, cm3(STP)/g, mg/g and g/g. A mixture AIF with two components can be the Binary data table.
           </p>
         </section>
       </div>

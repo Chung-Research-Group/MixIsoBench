@@ -4,7 +4,7 @@ Moon and Tien, Chem. Eng. Sci. 43, 2967 (1988), DOI 10.1016/0009-2509(88)80050-2
 
 Each gas i has on a site of adsorption energy e the local Langmuir isotherm q = m_i c P / (1 + c P) (eq 4) with
 c = c_0 exp(e / R T) (eq 5). The energies of gas i are uniform on [(e_m)_i, (e_M)_i] (eqs 6 and 12). Then the
-pure isotherm is the UNILAN equation (eq 8)
+pure-component isotherm is the UNILAN equation (eq 8)
 
     Q = (m / 2 s) ln[(1 + c* exp(s) P) / (1 + c* exp(-s) P)],   s = sqrt(3) sigma / R T (eq 9a)
 
@@ -19,7 +19,7 @@ Site matching (eq 18) relates the energy coordinates of the two gases on one sit
     complementary (CSM):  L_1 = 1 - L_2 + S',   |S'| <= 1
 
 with 0 <= L_i <= 1 (eq 20). Sites of gas 1 whose partner coordinate falls outside [0, 1] hold gas 1 alone, and
-the same for gas 2 (Fig. 11 and the text on p. 2978). |S| = 1 gives two independent pure isotherms. RSM with
+the same for gas 2 (Fig. 11 and the text on p. 2978). |S| = 1 gives two independent pure-component isotherms. RSM with
 S = 0 is the matching L_1 = L_2 of Myers (1985), method (2) of Tables 4 to 6 of the paper. The paper chooses
 the type and the value of S or S' with binary data: it minimizes the sum of the mean absolute deviation of the
 adsorbed mole fraction (eq 22) and the mean relative deviation of the total loading (eq 23).
@@ -28,8 +28,8 @@ Here P_i is the partial fugacity in bar and the loading is in mol/kg. The parame
 unilan.Unilan: capacity m_i, centre 1 / c*_i (bar) and width s_i.
 
 Workflows:
-- HIAS_U_matched: UNILAN pure fits and RSM with S = 0. It needs the pure isotherms only.
-- HIAS_U_SM: UNILAN pure fits; type and S from binary calibration data (eqs 22 and 23).
+- HIAS_U_matched: UNILAN pure-component fits and RSM with S = 0. It needs the pure-component isotherms only.
+- HIAS_U_SM: UNILAN pure-component fits; type and S from binary calibration data (eqs 22 and 23).
 
 With m_1 = m_2 the local IAST is the local extended Langmuir equation, and HIAS_U_matched is HEL_matched_U.
 """
@@ -226,7 +226,7 @@ def train(workflow, pure, calibration=None):
     if workflow not in IDS:
         raise ValueError(f"Unknown Moon and Tien workflow {workflow!r}.")
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     fits = [fit_unilan(f, q) for f, q in pure]
     parameters = np.asarray([(u.capacity, u.centre, u.width) for u in fits])
     windows = []

@@ -40,7 +40,7 @@ from scipy.optimize import least_squares
 from scipy.special import gammaln, logsumexp
 
 IDS = {"Ruthven_generalized"}
-# Conventions that the paper does not fix for a calculation from pure isotherms only.
+# Conventions that the paper does not fix for a calculation from pure-component isotherms only.
 # 1. Largest occupancy m of a subsystem. The paper takes a subsystem that gives 3 or 4 terms and at most about
 #    four molecules. Its Table I has three terms (K and two coefficients), which is m = 3.
 MAX_OCCUPANCY = 3
@@ -51,7 +51,7 @@ LARGEST_OCCUPANCY = 6
 #    LARGEST_CAPACITY times the largest measured loading.
 LARGEST_CAPACITY = 100.
 DENSITY_GRID = 33
-# 3. Pure fit. The paper first takes K from the Henry region and then fits the coefficients R_s. This module
+# 3. Pure-component fit. The paper first takes K from the Henry's law region and then fits the coefficients R_s. This module
 #    fits ln K and ln R_s of both gases, and the density, in one least-squares calculation. The loading
 #    residuals of each gas are divided by the norm of its loadings (the rule of the joint fits of the package).
 #    With a supplied density this is a fit of each gas to absolute loading residuals.
@@ -85,7 +85,7 @@ class RuthvenWong:
     log_henry: ln K of each gas, K in molecules per subsystem per bar.
     log_interaction: rows of ln R_s for s = 1..m of each gas. The first column is zero (R_1 = 1). A value of
     -infinity is R_s = 0: this gas cannot have s molecules in one subsystem.
-    windows: smallest and largest positive fugacity (bar) of the pure data of each gas.
+    windows: smallest and largest positive fugacity (bar) of the pure-component data of each gas.
     """
 
     density: float
@@ -105,7 +105,7 @@ class RuthvenWong:
                 or np.any(log_r == np.inf) or np.any(log_r[:, 0] != 0.)):
             raise ValueError("ln R requires one row for each gas, with R_1 = 1 and no value of +infinity.")
         if windows.shape != (2, 2) or np.isnan(windows).any():
-            raise ValueError("Each gas requires the range of its pure fugacities.")
+            raise ValueError("Each gas requires the range of its pure-component fugacities.")
         m = log_r.shape[1]
         counts = np.array([(i, s - i) for s in range(m + 1) for i in range(s + 1)])
         total = counts.sum(axis=1)
@@ -227,7 +227,7 @@ def _fit_gas(log_x, q, density, starts):
         if np.isfinite(trial.cost) and (best is None or trial.cost < best.cost):
             best = trial
     if best is None:
-        raise ValueError("The statistical model did not fit the pure isotherm.")
+        raise ValueError("The statistical model did not fit the pure-component isotherm.")
     return best
 
 
@@ -238,7 +238,7 @@ def fit_pure_pair(pure, max_occupancy=MAX_OCCUPANCY, density=None):
         raise ValueError(f"max_occupancy must be an integer from 1 to {LARGEST_OCCUPANCY}.")
     m = int(max_occupancy)
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     data = _pure_data(pure, max(4, m + 1))
     f_scale = [f.max() for f, _ in data]
     log_x = [np.log(f / scale) for (f, _), scale in zip(data, f_scale)]
@@ -300,9 +300,9 @@ def fit_pure_pair(pure, max_occupancy=MAX_OCCUPANCY, density=None):
             if np.isfinite(trial.cost) and (best is None or trial.cost < best.cost):
                 best = trial
         if best is None:
-            raise ValueError("The statistical model did not fit the pure isotherms.")
+            raise ValueError("The statistical model did not fit the pure-component isotherms.")
         if best.x[0] > upper - 1e-3:
-            raise ValueError("The pure isotherms are too close to lines: they do not identify the subsystem density.")
+            raise ValueError("The pure-component isotherms are too close to lines: they do not identify the subsystem density.")
         density = math.exp(best.x[0])
         coefficients = [best.x[1:1 + m], best.x[1 + m:]]
 
@@ -317,7 +317,7 @@ def fit_pure_pair(pure, max_occupancy=MAX_OCCUPANCY, density=None):
 
 
 def train(workflow, pure, calibration=None, *, model_inputs=None):
-    """Fit both pure isotherms at one temperature and return the mixture model.
+    """Fit both pure-component isotherms at one temperature and return the mixture model.
 
     model_inputs is optional. It may give "max_occupancy" (an integer, default 3) and
     "subsystem_density_mol_kg" (for a zeolite: mol of cages per kg, as in the paper). Binary data are not used.

@@ -68,7 +68,7 @@ def test_closure_of_eq_40_is_the_jaroniec_associates_workflow():
     associates = AssociateBilayer(CAPACITY, FIRST, SECOND, WINDOWS)
     np.testing.assert_allclose(closed(f)[:2], associates(f)[:2], rtol=1e-13)
     assert closed.omega == pytest.approx(1., rel=1e-13)
-    # Eq 39 as printed, K_k/l = K_k, gives C_AB = 2 K_A K_B. For two equal gases it does not give the pure isotherm.
+    # Eq 39 as printed, K_k/l = K_k, gives C_AB = 2 K_A K_B. For two equal gases it does not give the pure-component isotherm.
     k, l = 1.3, 0.5
     literal = GarbaczBilayer(1., np.array([k, k]), np.array([l, l]), 2. * k * k, WINDOWS)
     closure = GarbaczBilayer(1., np.array([k, k]), np.array([l, l]), 2. * k * l, WINDOWS)

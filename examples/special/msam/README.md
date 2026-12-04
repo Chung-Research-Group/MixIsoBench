@@ -17,7 +17,7 @@ The CSVs give independent readings of the published **solid model curves** at 5 
 | `mixture-curve-readback.csv` | Ethane/methane selectivity, `(q_ethane/q_methane)/(y_ethane/y_methane)`, 12 readings (Figures 5 and 6) | `material`, `T_K` (K), `P_bar_abs` (bar), `y_ethane`, `published_curve_S_ethane_methane`, `figure` |
 | `check.py` | Compares the model with the 24 readings | |
 
-The plotted axes are linear. Values were read at the centres of the solid lines at each pressure. A conservative graphical reading tolerance is 0.05 mol/kg for the pure loading and 0.06 for the selectivity. These tolerances describe the reading of the figures. Experimental uncertainties are a separate quantity.
+The plotted axes are linear. Values were read at the centres of the solid lines at each pressure. A conservative graphical reading tolerance is 0.05 mol/kg for the pure-component loading and 0.06 for the selectivity. These tolerances describe the reading of the figures. Experimental uncertainties are a separate quantity.
 
 ## Run
 
@@ -27,13 +27,13 @@ After you install MixIsoBench, run from the repository root:
 python examples/special/msam/check.py
 ```
 
-The script prints the largest difference for the pure loadings and for the selectivities. It stops with an error if a difference is larger than the reading tolerance.
+The script prints the largest difference for the pure-component loadings and for the selectivities. It stops with an error if a difference is larger than the reading tolerance.
 
 ## Notes
 
-**Your own data.** For a new dataset, `MSAM_Jensen` fits the two pure isotherms independently at each temperature. Supply the wall-volume fraction of the adsorbent with the workflow input `wall_fraction`. The original work used binary measurements to find this fraction for BPL carbon. If you use binary data to find it for another adsorbent, keep independent mixture data for the evaluation. This example uses the published temperature law directly.
+**Your own data.** For a new dataset, `MSAM_Jensen` fits the two pure-component isotherms independently at each temperature. Supply the wall-volume fraction of the adsorbent with the workflow input `wall_fraction`. The original work used binary measurements to find this fraction for BPL carbon. If you use binary data to find it for another adsorbent, keep independent mixture data for the evaluation. This example uses the published temperature law directly.
 
-**Henry coefficient signs.** The printed captions give negative pre-exponential factors and positive energies. Substitution into equations 17 and 18 gives negative Henry coefficients. With the prefactor magnitudes positive and the energies treated as adsorption-energy magnitudes, `K(T) = |K0| exp(|epsilon| / (R_gas T))`, the 12 pure loadings agree with the curves to within 0.04 mol/kg. This reconstruction follows the curves. No author correction was established.
+**Henry coefficient signs.** The printed captions give negative pre-exponential factors and positive energies. Substitution into equations 17 and 18 gives negative Henry coefficients. With the prefactor magnitudes positive and the energies treated as adsorption-energy magnitudes, `K(T) = |K0| exp(|epsilon| / (R_gas T))`, the 12 pure-component loadings agree with the curves to within 0.04 mol/kg. This reconstruction follows the curves. No author correction was established.
 
 **Pressure integration.** Equation 14 accumulates the reduced spreading pressure of space II while the occupancy of space I changes. Along an isotherm at fixed gas composition, the pure reference pressure of component *i* is `u_i = y_i P / x_i`, where `x_i` is its mole fraction in space II. Differentiation of equation 14 gives `dΠ = q_i⁰ d ln u_i`. Together with equation 7 this gives
 

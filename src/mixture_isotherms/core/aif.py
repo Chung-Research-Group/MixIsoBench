@@ -217,7 +217,7 @@ def _column(loops, *names):
 
 
 def isotherms(text):
-    """Pure isotherms of an AIF text, one for each data block that has an adsorption loop.
+    """Pure-component isotherms of an AIF text, one for each data block that has an adsorption loop.
 
     Each isotherm is a dict with material, component, T_K, f_bar, q_mol_kg and notes.
     """
@@ -275,7 +275,7 @@ def _show(value):
 
 
 def pure_table(texts):
-    """One pure-isotherm table from one text or more. Each text is an AIF or a MixIsoBench CSV table.
+    """One pure-component isotherm table from one text or more. Each text is an AIF or a MixIsoBench CSV table.
 
     Returns (CSV text, notes). Several AIF files, one for each temperature, make one table.
     """
@@ -294,11 +294,11 @@ def pure_table(texts):
             missing = {"T_K", "f_bar", "q_mol_kg"} - set(reader.fieldnames or [])
             if missing:
                 raise ValueError(f"file {position}: missing columns {', '.join(sorted(missing))}. "
-                                 "The file is not an AIF and not a pure-isotherm table")
+                                 "The file is not an AIF and not a pure-component isotherm table")
             rows += [{name: (row.get(name) or "").strip() for name in PURE_FIELDS} for row in reader]
     for name in ("component", "material"):
         if len({row[name] for row in rows if row[name]}) > 1:
-            raise ValueError(f"The files of one pure isotherm have more than one {name}: "
+            raise ValueError(f"The files of one pure-component isotherm have more than one {name}: "
                              + ", ".join(sorted({row[name] for row in rows if row[name]})))
     if not rows:
         raise ValueError("The files have no isotherm points")
@@ -308,7 +308,7 @@ def pure_table(texts):
 def states_table(text, order=None):
     """A binary states table from a mixture AIF with two components. Returns (CSV text, notes).
 
-    ``order`` is (component 1, component 2) of the pure tables. If the AIF has the components in
+    ``order`` is (component 1, component 2) of the pure-component tables. If the AIF has the components in
     the opposite order, the table exchanges them.
     """
     rows, notes = [], []
@@ -360,7 +360,7 @@ def states_table(text, order=None):
         if q_factor != 1.0:
             notes.append(f"loading from {q_unit} to mol/kg")
         if swap:
-            notes.append("components exchanged to the order of the pure tables")
+            notes.append("components exchanged to the order of the pure-component tables")
         kind = (items.get("_exptl_isotherm_type") or "").strip().lower()
         if kind in ("excess", "net"):
             notes.append(f"the file gives {kind} loadings, MixIsoBench needs absolute loadings")

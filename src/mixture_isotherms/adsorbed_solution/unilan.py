@@ -1,7 +1,7 @@
-"""IAST with the UNILAN pure isotherm (Honig and Reyerson, DOI 10.1021/j150493a027).
+"""IAST with the UNILAN pure-component isotherm (Honig and Reyerson, DOI 10.1021/j150493a027).
 
 UNILAN is the Langmuir isotherm averaged over a uniform distribution of ln(affinity) with half-width s.
-Richter, Schütz and Myers used it as one of three pure isotherms in IAST, DOI 10.1016/0009-2509(89)80003-X.
+Richter, Schütz and Myers used it as one of three pure-component isotherms in IAST, DOI 10.1016/0009-2509(89)80003-X.
 """
 from dataclasses import dataclass
 import math
@@ -80,7 +80,7 @@ class Unilan:
 
 
 def fit_unilan(fugacity, loading):
-    """Fit one pure isotherm to absolute loading residuals at one temperature."""
+    """Fit one pure-component isotherm to absolute loading residuals at one temperature."""
     f, q = np.asarray(fugacity, dtype=float), np.asarray(loading, dtype=float)
     if (f.ndim != 1 or f.shape != q.shape or not np.isfinite(f).all() or not np.isfinite(q).all()
             or np.any(f < 0) or np.any(q < 0) or np.any(q[f == 0] != 0)):
@@ -108,17 +108,17 @@ def fit_unilan(fugacity, loading):
             if result.success and np.isfinite(result.cost) and (best is None or result.cost < best.cost):
                 best = result
     if best is None:
-        raise ValueError("UNILAN pure fit did not converge.")
+        raise ValueError("UNILAN pure-component fit did not converge.")
     log_m, log_c, s = best.x
     return Unilan(math.exp(log_m) * q_scale, math.exp(log_c) * f_scale, float(s))
 
 
 def train(workflow, pure, calibration=None):
-    """Train IAST with UNILAN pure fits. The flag reports a pure reference fugacity outside the fitted range."""
+    """Train IAST with UNILAN pure-component fits. The flag reports a pure reference fugacity outside the fitted range."""
     if workflow not in IDS:
         raise ValueError(f"Unknown UNILAN workflow {workflow!r}.")
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     model = IASTModel([fit_unilan(f, q) for f, q in pure])
     bounds = []
     for f, _ in pure:

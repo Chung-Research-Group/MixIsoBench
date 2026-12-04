@@ -13,7 +13,7 @@ Eq 14 uses the Hüttig mechanism for the higher layers, b_i for all layers above
 composition of the first layer in each layer (eq 13). The paper states that eqs 10 and 14 have the form of the
 equations of Jaroniec (Chem. zvesti 29, 512 (1975) and 30, 658 (1976)). It does not say that the equations are
 thermodynamically consistent. With one capacity for both gases eq 10 is reciprocal (it is then IAST of the two
-pure isotherms) and eq 14 is reciprocal only if a_1 b_2 = a_2 b_1.
+pure-component isotherms) and eq 14 is reciprocal only if a_1 b_2 = a_2 b_1.
 """
 from dataclasses import dataclass
 
@@ -22,12 +22,12 @@ from scipy.optimize import least_squares
 
 from ..core._cohort_fit import data_key
 
-# Workflow: True if the pure fit has the multilayer constant b of eq 2.
+# Workflow: True if the pure-component fit has the multilayer constant b of eq 2.
 FORMS = {"Jovanovic_mixture": False, "Jovanovic_multilayer": True}
 IDS = frozenset(FORMS)
 # The fit is rejected if a * (largest fugacity) is below this value: the isotherm is then a line.
 SMALLEST_REACH = 1e-4
-# Largest b * (largest fugacity) of a pure fit.
+# Largest b * (largest fugacity) of a pure-component fit.
 LARGEST_GROWTH = 30.
 
 
@@ -50,7 +50,7 @@ def fit_jovanovic(fugacity, loading, multilayer):
     x, target = f / f_scale, q / q_scale
     line = x * (x @ target) / (x @ x)
     if np.allclose(line, target, rtol=1e-10, atol=1e-12):
-        raise ValueError("A linear pure isotherm does not identify the Jovanović monolayer capacity.")
+        raise ValueError("A linear pure-component isotherm does not identify the Jovanović monolayer capacity.")
 
     def shape(v):
         growth = v[1] if multilayer else 0.
@@ -76,7 +76,7 @@ def fit_jovanovic(fugacity, loading, multilayer):
         raise ValueError("Jovanović fitting did not converge.")
     reach = float(np.exp(best.x[0]))
     if reach < SMALLEST_REACH or capacity(best.x) <= 0:
-        raise ValueError("The pure isotherm does not identify the Jovanović monolayer capacity.")
+        raise ValueError("The pure-component isotherm does not identify the Jovanović monolayer capacity.")
     growth = float(best.x[1]) if multilayer else 0.
     return capacity(best.x) * q_scale, reach / f_scale, growth / f_scale
 
@@ -107,7 +107,7 @@ class JovanovicMixture:
 
     def __call__(self, partial_f_bar):
         f = np.asarray(partial_f_bar, dtype=float)
-        # Convention: each gas keeps the monolayer capacity of its own pure fit, q_i = q_m,i theta_i.
+        # Convention: each gas keeps the monolayer capacity of its own pure-component fit, q_i = q_m,i theta_i.
         loading = np.asarray(self.parameters, dtype=float)[:, 0] * self.coverage(f)
         if not np.isfinite(loading).all():
             raise ValueError("Jovanović loading exceeds its finite numerical range.")
