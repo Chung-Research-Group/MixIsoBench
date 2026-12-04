@@ -168,7 +168,7 @@
       "needs_binary_calibration": false,
       "needs_site_capacity": false,
       "observable": "loadings",
-      "provenance": "Figs. S3 and S4 guide the pure form and pairing. Automatic AICc pure-component fits and optional pairing selection by component MAE on separate binary data are MixIsoBench extensions.",
+      "provenance": "Figs. S3 and S4 guide the pure-component isotherm model and the pairing. Automatic AICc pure-component fits and optional pairing selection by component MAE on separate binary data are MixIsoBench extensions.",
       "ingredients": {
         "nonideality": "none",
         "heterogeneity": "two-site",

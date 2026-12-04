@@ -30,7 +30,7 @@
       "id": "MSAM_Jensen",
       "number": 111,
       "pure_input": "Two pure-component isotherms and an independent near-wall fraction for the adsorbent",
-      "fit": "Fit the pure-component curves for a supplied near-wall fraction",
+      "fit": "Fit the pure-component isotherms for a supplied near-wall fraction",
       "site_assignment": "The availability of the outer space depends on occupation of the near-wall space",
       "needs_binary_calibration": false,
       "needs_site_capacity": false,

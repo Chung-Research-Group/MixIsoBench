@@ -30,7 +30,7 @@
       "id": "Chen_gL_predictive",
       "number": 43,
       "pure_input": "published gL pure-component limit",
-      "fit": "Pure prediction",
+      "fit": "From pure-component data only",
       "site_assignment": "none",
       "needs_binary_calibration": false,
       "needs_site_capacity": false,
