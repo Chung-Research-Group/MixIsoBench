@@ -1,0 +1,5 @@
+/* Styles of the Explore section: the bar with the selected workflow, the Maps view and the Diagrams view. This file loads after base.css, data.css, results.css, shell.css and primitives.css, so a rule here wins over a rule there. */
+
+/* The bar of the Explore section: the switch between Maps and Diagrams, then the selected workflow with its scores. */
+.explore-bar{display:grid;gap:10px;margin:0 0 16px;padding:14px 16px;background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius-lg)}
+.explore-bar .wf-head{padding:0}

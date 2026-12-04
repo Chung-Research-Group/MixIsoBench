@@ -1,11 +1,24 @@
 import { Component } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
+// The first five files hold the styles from before the three-step layout. The files after them hold the styles of
+// the new layout, one file for each area of the page. A later file wins over an earlier file.
 import "./styles/base.css";
 import "./styles/data.css";
 import "./styles/results.css";
 import "./styles/shell.css";
 import "./styles/charts.css";
+import "./styles/primitives.css";
+import "./styles/frame.css";
+import "./styles/start.css";
+import "./styles/step-data.css";
+import "./styles/picker.css";
+import "./styles/run.css";
+import "./styles/overview.css";
+import "./styles/consensus.css";
+import "./styles/tables.css";
+import "./styles/explore.css";
+import "./styles/help.css";
 
 // Show a message instead of an empty page if something fails.
 class Boundary extends Component {

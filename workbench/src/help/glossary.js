@@ -1,9 +1,19 @@
 import data from "./glossary-data.js";
 import results from "./glossary-results.js";
 import shell from "./glossary-shell.js";
+import consensus from "./terms-consensus.js";
+import data2 from "./terms-data.js";
+import explore from "./terms-explore.js";
+import frame from "./terms-frame.js";
+import overview from "./terms-overview.js";
+import picker from "./terms-picker.js";
+import run from "./terms-run.js";
+import start from "./terms-start.js";
+import tables from "./terms-tables.js";
 
 // The explanations of the page. A Term shows one entry in a bubble. The Help sheet lists all entries.
-// The entries of one area are in glossary-data.js, glossary-results.js and glossary-shell.js.
+// The entries of one area are in glossary-data.js, glossary-results.js and glossary-shell.js, and in the terms-*.js
+// files of the three-step layout. A later file wins over an earlier file for the same key.
 const BASE = {
   units: ["Units", "Fugacity and pressure in bar, absolute loading in mol/kg, temperature in K. Ideal gas: f1 = y1 P, f2 = (1 − y1) P."],
   workflow: ["Workflow", "A mixture model with its pure-component fits, its fitting procedure and, where needed, a binary calibration. Point at a workflow ID in the list to see its model and fit."],
@@ -43,4 +53,4 @@ const BASE = {
   order: ["Component order", "The EES and generalized Langmuir workflows treat components 1 and 2 differently."],
 };
 
-export const GLOSSARY = { ...BASE, ...data, ...results, ...shell };
+export const GLOSSARY = { ...BASE, ...data, ...results, ...shell, ...frame, ...start, ...data2, ...picker, ...run, ...overview, ...consensus, ...tables, ...explore };

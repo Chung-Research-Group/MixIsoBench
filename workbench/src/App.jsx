@@ -1,127 +1,27 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { VIEW_LABELS, isResultView, sectionOf, stepOf, viewFromHash, viewOf } from "./nav.js";
 import { createEngine } from "./python/engine.js";
-import { pct, screenReason, shortForm } from "./shared/format.js";
 import { offerDesktopInstall, saveText } from "./shared/host.js";
-import Mark from "./shared/Mark.jsx";
-import { Empty, ModelLink, Segmented, Sheet, Tag, Term } from "./shared/ui.jsx";
+import { Sheet } from "./shared/ui.jsx";
+import ResultsGate from "./shell/ResultsGate.jsx";
+import ResultsNav from "./shell/ResultsNav.jsx";
+import TopBar from "./shell/TopBar.jsx";
 import ConsensusView from "./views/ConsensusView.jsx";
 import DataView from "./views/DataView.jsx";
 import DiagramsView from "./views/DiagramsView.jsx";
+import ExploreBar from "./views/ExploreBar.jsx";
+import OverviewView from "./views/OverviewView.jsx";
 import RankingView from "./views/RankingView.jsx";
 import ScreenView from "./views/ScreenView.jsx";
+import SetupView from "./views/SetupView.jsx";
+import StartView from "./views/StartView.jsx";
 import SurfaceView from "./views/SurfaceView.jsx";
 import ConsistencySheet from "./views/sheets/ConsistencySheet.jsx";
 import HelpSheet from "./views/sheets/HelpSheet.jsx";
 import WilkinsSheet, { initialWilkinsInputs } from "./views/sheets/WilkinsSheet.jsx";
 
-const VIEWS = [
-  ["data", "Data"],
-  ["screen", "Screening"],
-  ["surface", "Surface"],
-  ["diagrams", "Diagrams"],
-  ["consensus", "Consensus"],
-  ["ranking", "Ranking"],
-];
-// The tab bar puts a divider after the last view of the inputs. The Wilkins DSBET options open in a dialog.
-const LAST_INPUT_VIEW = "data";
-const viewFromHash = () => {
-  const id = typeof window !== "undefined" ? window.location.hash.slice(1) : "";
-  return VIEWS.some(([v]) => v === id) ? id : "data";
-};
-
-const plural = (n, one, many) => (n === 1 ? one : many);
-
-// Why the header shows no Mean APE or no rank for the selected workflow. The counts come from the benchmark:
-// a data point is "extrapolated" if the prediction uses a pure-component fugacity outside the measured range, and "unavailable"
-// if the workflow gives no prediction there. Returns null if the header shows both values.
-function rankNote(nStates, ranked, nRanked) {
-  if (!nStates) return <><b>Not ranked:</b> no Binary data table is loaded.</>;
-  if (!ranked) return null;
-  if (!ranked.in_common_group) {
-    const n = ranked.n_states;
-    const out = ranked.n_extrapolated;
-    const none = ranked.n_unavailable;
-    const outside = <Term id="outside">outside the pure-component range</Term>;
-    let why;
-    if (n && out === n) why = <>{n === 1 ? "the binary data point is" : `all ${n} binary data points are`} {outside}</>;
-    else if (n && none === n) why = <>the workflow gives no prediction at {n === 1 ? "the binary data point" : `the ${n} binary data points`}</>;
-    else if (out && none) why = <>of {n} binary data points, {out} {plural(out, "is", "are")} {outside} and {none} {plural(none, "has", "have")} no prediction</>;
-    else if (out) why = <>{out} of {n} binary data points {plural(out, "is", "are")} {outside}</>;
-    else if (none) why = <>{none} of {n} binary data points {plural(none, "has", "have")} no prediction</>;
-    else why = "no binary data point with reference loadings has a prediction";
-    return <><b>Not ranked:</b> {why}.</>;
-  }
-  if (!ranked.mape_rank && nRanked < 2) return <><b>Not ranked:</b> a rank needs two or more scored workflows.</>;
-  return null;
-}
-
-const Chevron = ({ back }) => (
-  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-    <path d={back ? "M10 3 5 8l5 5" : "M6 3l5 5-5 5"} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-
-// The state of the Python runtime in the header. Narrow windows show the short text.
-function RuntimeStatus({ runtime, busy }) {
-  const state = runtime.failed ? "failed" : busy ? "busy" : runtime.ready ? "ready" : "loading";
-  const long = { failed: "Python did not load", busy: "Calculating", ready: "Python ready", loading: runtime.text }[state];
-  const short = { failed: "Python failed", busy: "Calculating", ready: "Ready", loading: "Loading" }[state];
-  return (
-    <span className="runtime" id="runtime" role="status" data-state={state} data-mode={runtime.mode || ""}>
-      <i aria-hidden="true" />
-      <span className="runtime-long">{long}</span>
-      <span className="runtime-short">{short}</span>
-    </span>
-  );
-}
-
-// The views in one row. In a narrow window the row scrolls: a fade at an edge shows that more views are there,
-// and the row moves to show the open view.
-function TabBar({ view, onGo, progress }) {
-  const row = useRef(null);
-  const [more, setMore] = useState({ left: false, right: false });
-  const measure = useCallback(() => {
-    const el = row.current;
-    if (!el) return;
-    const left = el.scrollLeft > 1;
-    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
-    setMore((m) => (m.left === left && m.right === right ? m : { left, right }));
-  }, []);
-  useEffect(() => {
-    const el = row.current;
-    measure();
-    el.addEventListener("scroll", measure, { passive: true });
-    window.addEventListener("resize", measure);
-    return () => {
-      el.removeEventListener("scroll", measure);
-      window.removeEventListener("resize", measure);
-    };
-  }, [measure]);
-  useEffect(() => {
-    const el = row.current;
-    const on = el && el.querySelector("button.is-on");
-    if (!on) return;
-    const room = 32;
-    if (on.offsetLeft - room < el.scrollLeft) el.scrollLeft = Math.max(0, on.offsetLeft - room);
-    else if (on.offsetLeft + on.offsetWidth + room > el.scrollLeft + el.clientWidth) el.scrollLeft = on.offsetLeft + on.offsetWidth + room - el.clientWidth;
-    measure();
-  }, [view, measure]);
-  return (
-    <nav className="tabs-bar" aria-label="Views">
-      <div className="tabs-inner" data-more-left={more.left || undefined} data-more-right={more.right || undefined}>
-        <div className="tabs" id="tabs" ref={row}>
-          {VIEWS.map(([id, label]) => (
-            <Fragment key={id}>
-              <button type="button" data-view={id} className={view === id ? "is-on" : ""} aria-current={view === id ? "page" : undefined} onClick={() => onGo(id)}>{label}</button>
-              {id === LAST_INPUT_VIEW ? <span className="tabs-divider" aria-hidden="true" /> : null}
-            </Fragment>
-          ))}
-        </div>
-      </div>
-      {progress}
-    </nav>
-  );
-}
+// This file has the state of the page and puts the parts on the page. The views are in views/, the top bar and the
+// navigation of the results are in shell/, and nav.js lists the views.
 
 // Default temperatures: all. Default pressure range: the total pressures that both pure-component isotherms cover
 // at each chosen temperature. A partial fugacity below the first pure-component data point is an extrapolation
@@ -201,6 +101,9 @@ export default function App({ config }) {
   const [composerOptions, setComposerOptions] = useState(null);
   const [overrides, setOverrides] = useState({});
   const [view, setView] = useState(viewFromHash);
+  // The results view that step 3 opens, and the view that the Explore section opens.
+  const [resultsView, setResultsView] = useState("overview");
+  const [exploreView, setExploreView] = useState("surface");
   const [progress, setProgress] = useState(null);
   const [runError, setRunError] = useState("");
   const [about, setAbout] = useState(false);
@@ -230,16 +133,20 @@ export default function App({ config }) {
     return () => window.removeEventListener("hashchange", onHash);
   }, [config]);
 
-  // The browser tab names the open view.
+  // The browser tab names the open view. The page keeps the last results view and the last view of the Explore section.
   useEffect(() => {
-    const label = (VIEWS.find(([id]) => id === view) || VIEWS[0])[1];
-    document.title = `${label}: MixIsoBench workbench`;
+    document.title = view === "start" ? "MixIsoBench workbench" : `${VIEW_LABELS[view]}: MixIsoBench workbench`;
+    if (isResultView(view)) setResultsView(view);
+    if (sectionOf(view) === "explore") setExploreView(view);
   }, [view]);
 
-  const go = useCallback((id) => {
+  // Open a view. The names of nav.js are valid: "start", "data", "models", "overview", "consensus", "screen",
+  // "ranking", "surface" and "diagrams", and the short names "results" and "explore".
+  const go = useCallback((name) => {
+    const id = viewOf(name) || "start";
     setView(id);
     try {
-      if (window.location.hash !== "#" + id) window.history.replaceState(null, "", "#" + id);
+      if (window.location.hash !== "#" + id) window.history.pushState(null, "", "#" + id);
     } catch (err) {
       /* no history in this frame */
     }
@@ -380,7 +287,7 @@ export default function App({ config }) {
       setGridLog(grid.log);
       setPick([Math.floor(P.length / 2), Math.floor(y.length / 2)]);
       setWf((previous) => (previous && order.includes(previous) ? previous : next.across.representative || next.reports[0].representative || order[0]));
-      go("screen");
+      go("overview");
     } catch (err) {
       if (err.message === "Stopped") {
         // A stopped run leaves no analysis in Python, so the old results go too.
@@ -437,16 +344,12 @@ export default function App({ config }) {
     }));
     setSelected((previous) => new Set([...previous, "Wilkins_selected"]));
     setWilkinsOpen(false);
-    go("data");
+    go("models");
   };
   const row = report && wf ? report.table.find((t) => t.workflow === wf) : null;
   const entry = session && wf ? session.catalog.find((c) => c.workflow === wf) : null;
   const ranked = bench && wf ? bench.ranking.find((r) => r.workflow === wf) : null;
   const nRanked = bench ? bench.ranking.filter((r) => r.in_common_group).length : 0;
-  const stepWorkflow = (d) => {
-    const list = report.workflows;
-    setWf(list[(list.indexOf(wf) + d + list.length) % list.length]);
-  };
   const refs = useMemo(() => {
     if (!bench || !report) return [];
     const seen = new Map();
@@ -455,145 +358,97 @@ export default function App({ config }) {
   }, [bench, report]);
   const screenArgs = { ...screen, overrides };
   const percent = progress ? Math.round(100 * progress.fraction) : 0;
-  const toData = { label: "Open the Data view", onClick: () => go("data") };
-  // The results views before a run: what the page waits for, and the next step.
-  const needRun = runtime.failed ? (
-    <Empty tone="error" title="Python did not load">The workbench needs Python for each calculation. The message above the tabs tells you what to do.</Empty>
-  ) : busy ? (
-    <Empty title="Calculating" footer={<div className="progress empty-progress"><i style={{ width: `${percent}%` }} /></div>}>{progress.label}</Empty>
-  ) : !runtime.ready ? (
-    <Empty title="Python is loading">{runtime.text} in this browser tab. Then load two pure-component isotherms on the Data view and press Run.</Empty>
-  ) : runError ? (
-    <Empty tone="error" title="The last run stopped" action={toData}>{runError}</Empty>
-  ) : dataError ? (
-    <Empty tone="error" title="The data did not load" action={toData}>{dataError}</Empty>
-  ) : !info ? (
-    <Empty title="No results yet" action={toData}>Load two pure-component isotherms on the Data view, then press Run.</Empty>
-  ) : (
-    <Empty title="No results yet" action={toData}>The data are loaded. Select the workflows on the Data view and press Run.</Empty>
+  const hasResults = !!report;
+  const done = { data: !!info, models: hasResults, results: false };
+  // The view that a section of the results opens.
+  const sectionTarget = (section) => (section === "explore" ? exploreView : section);
+  const onOpenSurface = (target) => {
+    if (target === "consensus" || target === "calibrated") setSource(target);
+    else {
+      setWf(target);
+      setSource("workflow");
+    }
+    go("surface");
+  };
+  const onDownloadStates = () => download("binary_states_to_measure.csv", "suggestions_csv", { suggestions: report.suggestions, temperature: report.temperature });
+  // The main files of the results, for the Overview view. Each view also has its own downloads.
+  const downloads = report ? [
+    { id: "download-all", label: "Loadings of all workflows", file: "CSV", onClick: () => download(`all_workflows_${report.temperature}K.csv`, "surfaces_csv", { temperature: report.temperature, screening: screenArgs }) },
+    { id: "download-consensus", label: "Consensus loadings", file: "CSV", onClick: () => download(`surface_consensus_${report.temperature}K.csv`, "surface_csv", { workflow: null, calibrated: false, temperature: report.temperature, screening: screenArgs }) },
+    { id: "download-parameters", label: "Fit parameters", file: "JSON", onClick: () => download("fit_parameters.json", "parameters_json", {}) },
+    { id: "download-points", label: "Points to measure", file: "CSV", onClick: onDownloadStates },
+  ] : [];
+  const exploreBar = (
+    <ExploreBar view={view} onGo={go} report={report} wf={wf} onWorkflow={setWf} source={source} onSource={setSource} row={row} entry={entry} ranked={ranked} nRanked={nRanked} nStates={info ? info.n_states : 0} />
   );
-  const note = row ? rankNote(info ? info.n_states : 0, ranked, nRanked) : null;
-  const position = report && wf ? report.workflows.indexOf(wf) + 1 : 0;
-  const barProgress = runtime.failed ? null : !runtime.ready ? (
-    <div className="tabs-progress is-indeterminate" role="progressbar" aria-label="Loading Python" />
-  ) : busy ? (
-    <div className="tabs-progress" role="progressbar" aria-label="Calculating" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
-      <i style={{ width: `${percent}%` }} />
-    </div>
-  ) : null;
+
+  // For scripts that test the page: add ?test to the address. The page then has window.__workbench.
+  useEffect(() => {
+    if (typeof window === "undefined" || !new URLSearchParams(window.location.search).has("test")) return undefined;
+    window.__workbench = {
+      go,
+      select: (workflows) => setSelected(new Set(workflows)),
+      grid: (patch) => onGrid(patch),
+      example: (id) => onExample(id),
+      run: () => run(),
+      state: () => ({ view, ready: !!runtime.ready, busy, hasData: !!info, hasResults, selected: [...selected], temperatures: grid.temps, runError, dataError }),
+      data: () => ({ session, result, bench }),
+    };
+    return () => {
+      delete window.__workbench;
+    };
+  });
 
   return (
     <>
-      <header className="top">
-        <div className="brand-bar">
-          <div className="top-inner brand-row">
-            <span className="brand">
-              <Mark size={40} />
-              <span className="brand-text">
-                <span className="brand-name">
-                  <b>Mix</b>
-                  <b>Iso</b>
-                  <span>Bench</span>
-                </span>
-                <span className="brand-sub">workbench</span>
-              </span>
-            </span>
-            <span className="brand-tools">
-              <RuntimeStatus runtime={runtime} busy={busy} />
-              {install ? <button type="button" className="text-button" onClick={install}>Install as app</button> : null}
-              <button type="button" className="text-button" id="help-open" aria-haspopup="dialog" onClick={() => setAbout(true)}>Help</button>
-            </span>
+      <TopBar view={view} onGo={go} done={done} resultsView={resultsView} runtime={runtime} busy={busy} percent={percent} install={install} onHelp={() => setAbout(true)} />
+      {runtime.failed ? (
+        <div className="content alert-row">
+          <div className="alert alert-error" role="alert" id="runtime-error">
+            <p className="alert-title">Python did not load</p>
+            <p>{runtime.detail}</p>
+            <p>
+              Download this file and open it in a web browser (Chrome, Edge, Firefox or Safari) with internet access. The page loads Python from <code>{config.pyodide}</code>.
+            </p>
           </div>
         </div>
-        {runtime.failed ? (
-          <div className="top-inner alert-row">
-            <div className="alert alert-error" role="alert" id="runtime-error">
-              <p className="alert-title">Python did not load</p>
-              <p>{runtime.detail}</p>
-              <p>
-                Download this file and open it in a web browser (Chrome, Edge, Firefox or Safari) with internet access. The page loads Python from <code>{config.pyodide}</code>.
-              </p>
-            </div>
-          </div>
-        ) : null}
-        {row ? (
-          <div className="top-inner wf-head" id="wf-head">
-            <div className="wf-main">
-              {/* The selection. The name is the workflow list: the select lies on the name. */}
-              <div className="wf-row">
-                <div className="stepper">
-                  <button type="button" aria-label="Previous workflow" title="Previous workflow" onClick={() => stepWorkflow(-1)}><Chevron back /></button>
-                  <div className="wf-pick">
-                    <h1 className="wf-name" id="wf-name">{wf}</h1>
-                    <select id="workflow" aria-label="Workflow" value={wf} onChange={(e) => setWf(e.target.value)}>
-                      {report.table.map((t) => (
-                        <option key={t.workflow} value={t.workflow}>{t.workflow + (t.retained ? "" : " (excluded)")}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <button type="button" aria-label="Next workflow" title="Next workflow" onClick={() => stepWorkflow(1)}><Chevron /></button>
-                </div>
-                <span className="stepper-count">{position} of {report.workflows.length}<span className="wide-only"> workflows</span></span>
-                <span className="wf-state">
-                  <Tag kind={row.retained ? "ok" : "out"}><Term id="screen">{row.retained ? "retained" : "excluded"}</Term></Tag>
-                  {screenReason(row) ? <span className="wf-reason" id="wf-reason">{screenReason(row)}</span> : null}
-                </span>
-              </div>
-              {/* The model of the workflow. */}
-              <p className="wf-sub">
-                {entry ? <><ModelLink origin={entry.origin}>{shortForm(entry.form)}</ModelLink>{`: ${entry.fit}`}</> : ""}
-                {entry && entry.binary ? <Tag>binary-calibrated</Tag> : null}
-              </p>
-              {across ? (
-                <div className="wf-temps" id="temperature">
-                  <span className="wf-temps-label" aria-hidden="true">Temperature</span>
-                  <Segmented label="Temperature" small value={across.index} onChange={setTIndex} options={across.temperatures.map((t, i) => ({ value: i, label: `${t} K${across.reports[i].measured ? "" : " (fit)"}` }))} />
-                </div>
-              ) : null}
-            </div>
-            {/* The four scores of the workflow, and why a score is missing. */}
-            <div className="metrics-block">
-              <dl className="metrics" id="wf-metrics">
-                <div>
-                  <dt><Term id="nrmse">Pure-component fit NRMSE</Term></dt>
-                  <dd>{pct(row.nrmse_mean)}</dd>
-                </div>
-                <div>
-                  <dt><Term id="distance">Distance to consensus</Term></dt>
-                  <dd>{pct(row.distance)}</dd>
-                </div>
-                <div>
-                  <dt><Term id="mape">Mean APE</Term></dt>
-                  <dd>{ranked && ranked.in_common_group ? pct(ranked.mape.component_mean) : "–"}</dd>
-                </div>
-                <div>
-                  <dt><Term id="ranking">Rank</Term></dt>
-                  <dd>
-                    {ranked && ranked.mape_rank ? ranked.mape_rank : "–"}
-                    {ranked && ranked.mape_rank ? <small> of {nRanked}</small> : null}
-                  </dd>
-                </div>
-              </dl>
-              {note ? <p className="metrics-note" id="rank-note">{note}</p> : null}
-            </div>
-          </div>
-        ) : null}
-      </header>
-      <TabBar view={view} onGo={go} progress={barProgress} />
-      <main className="content" id={"view-" + view}>
-        {view === "data" ? (
-          <DataView tfit={tfit} onTfit={setTfit} tref={tref} onTref={setTref} files={files} names={names} onFile={onFile} onSave={save} examples={config.examples} example={example} onExample={onExample} onClear={onClear} areas={areas} onAreas={setAreas} session={session} dataError={dataError} selected={selected} onSelect={setSelected} grid={grid} onGrid={onGrid} onRun={run} onStop={stopRun} canRun={canRun} runNote={runNote} progress={progress} runError={runError} onWilkins={() => editWilkins(chosenWilkinsT)} onClearWilkins={appliedWilkins ? () => { setSession(null); resetWilkins(); } : null} composerOptions={composerOptions} onCompose={runtime.ready && session ? compose : null} onGuide={() => setGuide(true)} />
-
+      ) : null}
+      {isResultView(view) && report ? <ResultsNav view={view} onGo={go} target={sectionTarget} across={across} hasBinary={!!bench} /> : null}
+      <main className="content" id={"view-" + view} data-step={stepOf(view) || "start"}>
+        {view === "start" ? (
+          <StartView config={config} examples={config.examples} example={example} session={session} info={info} hasResults={hasResults} runtime={runtime} onExample={(id) => { onExample(id); go("data"); }} onGo={go} onClear={onClear} onHelp={() => setAbout(true)} onGuide={() => setGuide(true)} />
+        ) : view === "data" ? (
+          <DataView files={files} names={names} onFile={onFile} onSave={save} examples={config.examples} example={example} onExample={onExample} onClear={onClear} session={session} dataError={dataError} runtime={runtime} onGo={go} />
+        ) : view === "models" ? (
+          <SetupView
+            session={session}
+            dataError={dataError}
+            onGo={go}
+            picker={{ selected, onSelect: setSelected, tfit, areas, onAreas: setAreas, onWilkins: () => editWilkins(chosenWilkinsT), onClearWilkins: appliedWilkins ? () => { setSession(null); resetWilkins(); } : null, composerOptions, onCompose: runtime.ready && session ? compose : null }}
+            settings={{ files, names, onFile, tfit, onTfit: setTfit, tref, onTref: setTref, grid, onGrid }}
+            run={{ selected, grid, tfit, onRun: run, onStop: stopRun, canRun, runNote, progress, runError, hasResults, onGo: go }}
+          />
         ) : !report ? (
-          needRun
+          <ResultsGate runtime={runtime} busy={busy} progress={progress} percent={percent} runError={runError} dataError={dataError} info={info} onGo={go} />
+        ) : view === "overview" ? (
+          <OverviewView report={report} across={across} bench={bench} session={session} info={info} names={names2} wf={wf} onWorkflow={setWf} onGo={go} onOpenSurface={onOpenSurface} onDownloadStates={onDownloadStates} downloads={downloads} gridLog={gridLog} pick={pick} onPick={setPick} showBand={showBand} onShowBand={setShowBand} refs={refs} screen={screen} />
         ) : view === "screen" ? (
-          <ScreenView report={report} across={across} names={names2} wf={wf} onWorkflow={setWf} onDownloadParameters={() => download("fit_parameters.json", "parameters_json", {})} onGuide={() => setGuide(true)} screen={screen} onScreen={(patch) => rescreen({ ...screen, ...patch }, overrides)} overrides={overrides} onOverride={(id, on) => rescreen(screen, { ...overrides, [id]: on })} onResetOverrides={() => rescreen(screen, {})} />
+          <ScreenView report={report} across={across} names={names2} wf={wf} onWorkflow={setWf} onExplore={onOpenSurface} onGo={go} onDownloadParameters={() => download("fit_parameters.json", "parameters_json", {})} onGuide={() => setGuide(true)} screen={screen} onScreen={(patch) => rescreen({ ...screen, ...patch }, overrides)} overrides={overrides} onOverride={(id, on) => rescreen(screen, { ...overrides, [id]: on })} onResetOverrides={() => rescreen(screen, {})} />
         ) : view === "surface" ? (
-          <SurfaceView report={report} across={across} names={names2} wf={wf} source={source} onSource={setSource} pick={pick} onPick={setPick} refs={refs} gridLog={gridLog} showBand={showBand} onShowBand={setShowBand} onDownloadAll={(every) => download(`all_workflows_${every ? "all_temperatures" : report.temperature + "K"}.csv`, "surfaces_csv", { temperature: every ? null : report.temperature, screening: screenArgs })} onDownload={(every) => download(`surface_${source === "workflow" ? wf : source}_${every ? "all_temperatures" : report.temperature + "K"}.csv`, "surface_csv", { workflow: source === "workflow" ? wf : null, calibrated: source === "calibrated", temperature: every ? null : report.temperature, screening: screenArgs })} />
+          <>
+            {exploreBar}
+            <SurfaceView onGo={go} report={report} across={across} names={names2} wf={wf} source={source} onSource={setSource} pick={pick} onPick={setPick} refs={refs} gridLog={gridLog} showBand={showBand} onShowBand={setShowBand} onDownloadAll={(every) => download(`all_workflows_${every ? "all_temperatures" : report.temperature + "K"}.csv`, "surfaces_csv", { temperature: every ? null : report.temperature, screening: screenArgs })} onDownload={(every) => download(`surface_${source === "workflow" ? wf : source}_${every ? "all_temperatures" : report.temperature + "K"}.csv`, "surface_csv", { workflow: source === "workflow" ? wf : null, calibrated: source === "calibrated", temperature: every ? null : report.temperature, screening: screenArgs })} />
+          </>
         ) : view === "diagrams" ? (
-          <DiagramsView report={report} names={names2} wf={wf} pick={pick} onPick={setPick} refs={refs} gridLog={gridLog} compare={compare} onCompare={setCompare} showBand={showBand} onShowBand={setShowBand} />
+          <>
+            {exploreBar}
+            <DiagramsView onGo={go} report={report} names={names2} wf={wf} pick={pick} onPick={setPick} refs={refs} gridLog={gridLog} compare={compare} onCompare={setCompare} showBand={showBand} onShowBand={setShowBand} />
+          </>
         ) : view === "consensus" ? (
           <ConsensusView
+            onGo={go}
+            bench={bench}
+            info={info}
             report={report}
             across={across}
             onSave={save}
@@ -603,15 +458,8 @@ export default function App({ config }) {
             gridLog={gridLog}
             screen={screen}
             onScreen={(patch) => rescreen({ ...screen, ...patch }, overrides)}
-            onOpenSurface={(target) => {
-              if (target === "consensus" || target === "calibrated") setSource(target);
-              else {
-                setWf(target);
-                setSource("workflow");
-              }
-              go("surface");
-            }}
-            onDownloadStates={() => download("binary_states_to_measure.csv", "suggestions_csv", { suggestions: report.suggestions, temperature: report.temperature })}
+            onOpenSurface={onOpenSurface}
+            onDownloadStates={onDownloadStates}
             showBand={showBand}
             onShowBand={setShowBand}
             onDownloadIast={(name) => download(`iast_band_${name}_${report.temperature}K.csv`, "iast_band_csv", { workflow: name, temperature: report.temperature, screening: screenArgs })}
@@ -622,7 +470,7 @@ export default function App({ config }) {
             }}
           />
         ) : (
-          <RankingView report={report} bench={bench} names={names2} wf={wf} onWorkflow={setWf} onSave={save} />
+          <RankingView report={report} bench={bench} names={names2} wf={wf} onWorkflow={setWf} onExplore={onOpenSurface} onGo={go} onSave={save} />
         )}
       </main>
       {wilkinsOpen ? (

@@ -1,0 +1,3 @@
+/* Styles of the start view. This file loads after base.css, data.css, results.css, shell.css and primitives.css, so a rule here wins over a rule there. */
+
+.start-examples{display:grid;gap:8px;margin:0;padding:0;list-style:none}

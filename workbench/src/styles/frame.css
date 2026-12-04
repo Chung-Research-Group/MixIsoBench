@@ -1,0 +1,67 @@
+/* Styles of the frame: the top bar with the logo and the three steps, the navigation of the results, and a results view before a run. This file loads after base.css, data.css, results.css, shell.css and primitives.css, so a rule here wins over a rule there. */
+
+/* The top bar: the logo on the left, the three steps in the middle, the state of Python and Help on the right. */
+.topbar{position:relative;background:var(--surface);border-bottom:1px solid var(--rule)}
+.topbar-inner{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px 24px;max-width:var(--max);min-height:60px;margin:0 auto;padding:8px var(--pad)}
+.topbar .brand{display:flex;align-items:center;gap:10px;min-width:0;border-radius:var(--radius);color:var(--ink);text-decoration:none;cursor:pointer}
+.topbar .brand:hover .brand-name{opacity:.82}
+.topbar .brand-name{font-size:25px}
+.topbar .brand-sub{font-size:14px}
+.topbar-tools{display:flex;align-items:center;gap:16px;justify-self:end}
+.topbar-tools .text-button{font-size:14.5px;padding:5px 2px}
+
+/* The steps: a number in a circle and a label, joined by a line. */
+.steps{justify-self:center;min-width:0}
+.steps ol{display:flex;align-items:center;gap:0;margin:0;padding:0;list-style:none}
+.steps li{display:flex;align-items:center}
+.steps li+li::before{content:"";width:36px;height:2px;margin:0 6px;border-radius:2px;background:var(--rule-strong)}
+.steps li.is-done+li::before{background:var(--brand)}
+.steps button{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px 0 6px;border:0;border-radius:999px;background:none;color:var(--ink-2);font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap}
+.steps button:hover{background:var(--current);color:var(--ink)}
+.step-number{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1.5px solid var(--control-border);border-radius:50%;background:var(--surface);font-size:14px;font-weight:600;color:var(--ink-2)}
+.steps li.is-done .step-number{border-color:var(--brand);background:var(--ok-bg);color:var(--ok-ink)}
+.steps li.is-on button{color:var(--ink)}
+.steps li.is-on .step-number{border-color:var(--ink);background:var(--ink);color:#fff}
+
+/* Progress of the Python load (no end known) and of a run, on the lower edge of the top bar. */
+.top-progress{position:absolute;left:0;right:0;bottom:-1px;height:2px;overflow:hidden}
+.top-progress i{display:block;height:100%;background:var(--brand);transition:width .2s}
+.top-progress.is-indeterminate::before{content:"";position:absolute;top:0;bottom:0;left:-30%;width:30%;background:var(--brand);animation:slide 1.4s ease-in-out infinite}
+
+/* The message for a failure of Python, below the top bar. */
+.content.alert-row{padding-top:14px;padding-bottom:0}
+
+/* The sections of the results. The row stays at the top of the window. */
+.results-nav{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--rule);box-shadow:0 1px 3px #18212c0a}
+.results-nav-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px;max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
+.results-sections{display:flex;align-items:center;gap:2px;margin:0 -10px;overflow-x:auto;scrollbar-width:none}
+.results-sections::-webkit-scrollbar{display:none}
+.results-sections button{position:relative;flex:none;padding:12px 10px 11px;border:0;background:none;color:var(--ink-2);font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap}
+.results-sections button::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:transparent}
+.results-sections button:hover{color:var(--ink)}
+.results-sections button:hover::after{background:var(--rule-strong)}
+.results-sections button.is-on{color:var(--ink)}
+.results-sections button.is-on::after{background:var(--ink)}
+.results-sections button.is-quiet:not(.is-on){color:var(--ink-3);font-weight:500}
+.results-sections button:focus-visible{outline-offset:-5px;border-radius:8px}
+.results-temps{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 0}
+.results-temps-label{font-size:13.5px;color:var(--ink-2)}
+
+@media (max-width:860px){
+  .topbar-inner{grid-template-columns:auto auto;row-gap:4px}
+  .steps{grid-column:1 / -1;grid-row:2;justify-self:stretch}
+  .steps ol{justify-content:space-between}
+  .steps li+li::before{flex:1 1 12px;width:auto;min-width:12px}
+  .steps li:not(:first-child){flex:1 1 auto}
+}
+@media (max-width:620px){
+  .topbar .brand svg{width:30px;height:30px}
+  .topbar .brand-name{font-size:21px}
+  .topbar .brand-sub{display:none}
+  .topbar-tools{gap:10px}
+  .steps button{height:36px;padding:0 8px 0 4px;font-size:14.5px}
+  .step-number{width:25px;height:25px;font-size:13px}
+  .results-sections{margin:0 -8px}
+  .results-sections button{padding:11px 8px 10px;font-size:14.5px}
+}
+@media (prefers-reduced-motion:reduce){.top-progress i{transition:none}.top-progress.is-indeterminate::before{left:0;width:100%;opacity:.5;animation:none}}
