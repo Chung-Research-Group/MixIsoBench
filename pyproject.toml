@@ -9,7 +9,6 @@ description = "Predict binary gas adsorption from two pure-component isotherms, 
 readme = "README.md"
 authors = [
     {name = "Yongchul G. Chung"},
-    {name = "Tyler R. Josephson"},
 ]
 license = "MIT"
 license-files = ["LICENSE"]
