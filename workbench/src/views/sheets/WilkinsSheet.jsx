@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Chem } from "../../charts/MathText.jsx";
+import { Callout, Disclosure } from "../../shared/ui.jsx";
 
 const FIGURES = "https://ndownloader.figshare.com/files/60275904";
 const TYPES = [["unknown", "Unclassified"], ["I", "Type I"], ["II", "Type II"], ["III", "Type III"]];
@@ -41,6 +42,9 @@ function Field({ label, value, options, onChange, disabled = false }) {
   );
 }
 
+// The content of the dialog "Wilkins DSBET: fit and pairing options": the assessment of the two pure-component
+// isotherms, the evidence for the site pairing and the selection that follows from them (Wilkins et al., SI Figs. S3 and S4).
+// Python makes the selection (``evaluate``). This file only shows the inputs and the answer.
 export default function WilkinsSheet({ inputs, onChange, names, evaluate, runtime, onSave, info, temperature, onTemperature, onApply, onData }) {
   const [answer, setAnswer] = useState(null);
   const [error, setError] = useState("");
@@ -76,24 +80,25 @@ export default function WilkinsSheet({ inputs, onChange, names, evaluate, runtim
     accepted_pairing: inputs.accepted_pairing === key ? null : inputs.accepted_pairing,
   });
 
+  const rejected = inputs.rejected_pairings;
+  const comparisonSummary = [rejected.length ? `Rejected: ${rejected.join(", ")}` : "", inputs.accepted_pairing ? `Accepted: ${inputs.accepted_pairing}` : ""].filter(Boolean).join("; ") || "Optional";
+
   return (
-    <div className="view stack wilkins-view">
-      <header>
-        <p>Run <code>Wilkins_selected</code> from Data to compare pure-component fits by AICc. Record an assessment here to use a specific pure-component fit or site pairing at one temperature. <a href={FIGURES + "#page=20"} target="_blank" rel="noreferrer">Wilkins et al., SI Figs. S3–S4</a></p>
-      </header>
-      <section aria-labelledby="wilkins-pure-title">
-        <h2 id="wilkins-pure-title" className="row-title">Pure-component isotherms</h2>
-        {info?.temperatures.length > 0 && <div className="view-controls">
+    <div className="wilkins">
+      <p className="wilkins-lead">Run the workflow <code>Wilkins_selected</code> to compare pure-component fits by AICc. Record an assessment here to use a specific pure-component fit or site pairing at one temperature. <a href={FIGURES + "#page=20"} target="_blank" rel="noreferrer">Wilkins et al., SI Figs. S3–S4</a></p>
+      <section className="wilkins-part" aria-labelledby="wilkins-pure-title">
+        <h3 id="wilkins-pure-title" className="wilkins-title">Pure-component isotherms</h3>
+        {info?.temperatures.length > 0 && <div className="wilkins-fields">
           <Field label="Pure-component fit temperature (K)" value={temperature} onChange={onTemperature}
             options={info.temperatures.map((t) => [String(t), String(t)])} />
         </div>}
-        <div className="cols2">
+        <div className="wilkins-gases">
           {request.components.map((component, i) => {
             const { isotherm_type: type, fit_stage: stage } = component;
             return (
-              <fieldset key={i}>
+              <fieldset key={i} className="wilkins-gas">
                 <legend><Chem text={component.name} /></legend>
-                <div className="view-controls">
+                <div className="wilkins-fields">
                   <Field label="Isotherm shape" value={type} options={TYPES}
                     onChange={(next) => changeComponent(i, { ...blankComponent(), isotherm_type: next })} />
                   <Field label="Pure-component fit" value={stage} options={FITS} disabled={type === "unknown"}
@@ -104,15 +109,15 @@ export default function WilkinsSheet({ inputs, onChange, names, evaluate, runtim
                       onChange={(next) => changeComponent(i, { isotherm_type: type, fit_stage: stage, ...(next ? { single_model: next } : {}) })} />
                   ) : null}
                 </div>
-                {result ? <p>{result.components[i].next_action}</p> : null}
+                {result ? <p className="wilkins-next">{result.components[i].next_action}</p> : null}
               </fieldset>
             );
           })}
         </div>
       </section>
-      <section aria-labelledby="wilkins-pairing-title">
-        <h2 id="wilkins-pairing-title" className="row-title">Site pairing</h2>
-        <div className="view-controls">
+      <section className="wilkins-part" aria-labelledby="wilkins-pairing-title">
+        <h3 id="wilkins-pairing-title" className="wilkins-title">Site pairing</h3>
+        <div className="wilkins-fields">
           <Field label="Evidence for coadsorption" value={inputs.evidence}
             options={[["none", "No prior information"], ["expected", "Physical expectation"], ["observed", "Binary measurements"]]}
             onChange={(evidence) => changeBasis({ evidence, coadsorption: evidence === "none" ? "unknown" : inputs.coadsorption })} />
@@ -121,13 +126,12 @@ export default function WilkinsSheet({ inputs, onChange, names, evaluate, runtim
             onChange={(coadsorption) => changeBasis({ coadsorption })} />
         </div>
         {eligible.length > 0 && inputs.evidence !== "none" ? (
-          <details className="wilkins-comparison">
-            <summary>Record a comparison of pairings</summary>
-            <div className="view-controls">
-              <div>
-                <div className="field">Rejected after comparison</div>
+          <Disclosure id="wilkins-comparison" label="Record a comparison of pairings" summary={comparisonSummary}>
+            <div className="wilkins-fields wilkins-compare">
+              <div className="wilkins-options" role="group" aria-labelledby="wilkins-rejected-label">
+                <span className="wilkins-options-label" id="wilkins-rejected-label">Rejected after comparison</span>
                 {eligible.map((id) => (
-                  <label key={id} className="wilkins-check">
+                  <label key={id} className="wilkins-option">
                     <input type="checkbox" checked={inputs.rejected_pairings.includes(id)}
                       onChange={(e) => changeRejection(id, e.target.checked)} />{PAIRINGS[id]}
                   </label>
@@ -137,14 +141,14 @@ export default function WilkinsSheet({ inputs, onChange, names, evaluate, runtim
                 options={[["", "Undecided"], ...eligible.filter((id) => !inputs.rejected_pairings.includes(id)).map((id) => [id, PAIRINGS[id]])]}
                 onChange={(id) => onChange({ ...inputs, accepted_pairing: id || null })} />
             </div>
-          </details>
+          </Disclosure>
         ) : null}
       </section>
-      <section className="score-box wilkins-result" aria-labelledby="wilkins-result-title" aria-live="polite">
-        <h2 className="row-title" id="wilkins-result-title">Selection</h2>
-        {error ? <p className="error">{error}</p> : !runtime.ready ? <p>{runtime.text}</p> : !result ? <p>Updating selection…</p> : (
+      <section className="wilkins-selection" aria-labelledby="wilkins-result-title" aria-live="polite">
+        <h3 className="wilkins-title" id="wilkins-result-title">Selection</h3>
+        {error ? <Callout tone="bad">{error}</Callout> : !runtime.ready ? <p>{runtime.text}</p> : !result ? <p>Updating selection…</p> : (
           <>
-            <p>{result.next_action}</p>
+            <p className="wilkins-answer">{result.next_action}</p>
             {result.eligible_pairings.length ? <p>Applicable pairings: {result.eligible_pairings.map((p) => PAIRINGS[p]).join(", ")}.</p> : null}
             {result.used_binary_data ? <p>Keep the data points used for this decision separate from the binary data points used for scoring.</p> : null}
             {hasCalibration && result.stage === "pairing" && <p>The calibration loadings at {temperature} K can select among the eligible pairings.</p>}
@@ -152,10 +156,10 @@ export default function WilkinsSheet({ inputs, onChange, names, evaluate, runtim
               {!info.labels.material ? <p>The pure-component tables need a material name to attach a temperature-specific selection.</p> : null}
               {!hasCalibration && result.stage === "pairing" && !result.first_pairing && !result.accepted_pairing && result.remaining_pairings.length > 1 && <p>The prediction will report the range of the eligible pairings. Separate binary calibration can select one pairing.</p>}
             </> : null}
-            <div className="view-controls wilkins-actions">
-              {info ? <button type="button" id="apply-wilkins" className="button" disabled={!canApply}
+            <div className="wilkins-actions">
+              {info ? <button type="button" id="apply-wilkins" className="button primary" disabled={!canApply}
                 onClick={() => onApply(request)}>Use in mixture predictions{temperature ? ` at ${temperature} K` : ""}</button>
-                : <button type="button" className="button" onClick={onData}>Load pure-component isotherms</button>}
+                : <button type="button" className="button primary" onClick={onData}>Load pure-component isotherms</button>}
               <button type="button" className="text-button"
                 onClick={() => onSave("wilkins_selection.json", JSON.stringify({ inputs: request, decision: result }, null, 2))}>
                 Download decision record

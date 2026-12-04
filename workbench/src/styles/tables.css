@@ -1,0 +1,87 @@
+/* Styles of the Screening and Ranking views and the Thermodynamic consistency sheet. This file loads after base.css, data.css, results.css, shell.css and primitives.css, so a rule here wins over a rule there. */
+
+/* The two views have the same parts: the heading with the downloads, a panel with the table of all workflows,
+   and a panel for the selected workflow (the selected row of the table). */
+
+/* The link at the end of the sentence of the heading has the size of the sentence. */
+.tables-view .page-lead .text-button{padding:0;font-size:inherit}
+
+/* The downloads of a view: one quiet group at the end of the heading. */
+.tables-downloads{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;font-size:14.5px;color:var(--ink-2)}
+.tables-downloads .text-button{font-size:14.5px}
+
+/* The heading row of a panel: the title and the note on the left, the controls on the right. */
+.tables-view .panel-head{align-items:center}
+.tables-view .panel-note{flex:1 1 220px;min-width:0}
+.tables-view .panel-actions{gap:8px 16px}
+.tables-view .panel-actions .switch{font-weight:500}
+/* The number of retained workflows is the title of its panel. The old rule gave it its own size. */
+#screen-count{font:inherit}
+
+/* On a wide window the workflow ID and its tag stay on one line, and the model below the ID also. A long reason
+   in the Result column then wraps, not the ID. */
+@media (min-width:1040px){
+  #screen-table .wf-line{flex-wrap:nowrap}
+  #screen-table .wf-form-inline{white-space:nowrap}
+}
+
+/* The table fills its panel. With all columns a row has two lines, so the box of the table is higher.
+   The part below the table has the padding of the panel. */
+#screen-panel .table-wrap{max-height:560px}
+.tables-foot{padding:0 18px;border-top:1px solid var(--rule)}
+.tables-foot>.disclosure{margin:0;border-top:0}
+
+/* Limits: closed at first. Open, each option is one block: the switch, its fields and one line with the result.
+   The first three rules put the part back into the flow, because the old rules made it a part of a row of controls. */
+#screen-limits{display:block}
+#screen-limits>.disclosure-head{width:100%;min-height:0;padding:11px 0;align-items:baseline;contain:inline-size}
+#screen-limits>.disclosure-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));align-items:start;gap:14px 36px;padding:2px 0 16px}
+.limit-item{min-width:0}
+.limit-item .switch{align-items:flex-start;min-height:0;padding:4px 0}
+.limit-item .switch-track{margin-top:1px}
+/* The fields and the line start below the label of the switch (the track is 34 px wide and the gap is 8 px). */
+.limit-fields{display:flex;flex-wrap:wrap;gap:8px 12px;margin:6px 0 0 42px}
+.limit-note{margin:6px 0 0 42px;max-width:64ch;font-size:var(--text-sm);color:var(--ink-2)}
+.limit-note b{font-weight:600;color:var(--ink)}
+.limit-reset{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.limit-reset .limit-note{margin:0}
+
+/* The panel of the selected workflow. */
+.tables-subhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 10px}
+.tables-subtitle{margin:0;font-size:15px;font-weight:600}
+/* A part that opens is the only content of its panel, so it needs no rule above it and no space around it. */
+.tables-view .panel-body>.disclosure{margin:0;border-top:0}
+.tables-view .panel-body>.disclosure>.disclosure-head{padding:2px 0}
+.tables-view .panel-body>.disclosure>.disclosure-body{padding:14px 0 0}
+/* A chart in a panel has no second box. The table of the data points keeps its box, because it scrolls. */
+.tables-view .panel .chart-block{border:0;padding:0}
+.tables-view .panel .state-wrap{margin-top:14px;border:1px solid var(--rule);border-radius:var(--radius)}
+
+/* The Ranking view without binary data: the second line of the message. */
+.tables-empty-more{font-size:14px}
+.tables-empty-more .text-button{padding:0;font-size:inherit}
+
+@media (max-width:620px){
+  .tables-view .panel-flush>.panel-head{padding:12px 12px 10px}
+  .tables-foot{padding:0 12px}
+  .tables-view .panel-note{flex-basis:100%}
+  .limit-fields,.limit-note{margin-left:0}
+  /* The heading over the two NRMSE columns is short, so that the tag of the Result column is in the window. */
+  .tables-wide{display:none}
+}
+
+/* The Thermodynamic consistency dialog: the first paragraph, then parts with a heading as in a panel.
+   An equation is in a grey box and scrolls in the box on a narrow window. */
+.consistency .guide-lead{margin:0 0 2px;font-size:var(--text-md);color:var(--ink-2)}
+.consistency .guide-part{margin-top:16px;padding-top:14px;border-top:1px solid var(--rule)}
+.consistency .guide-part h3{margin:0 0 6px;font-size:16.5px;font-weight:600;line-height:1.3}
+.consistency .guide-part p{margin:0 0 8px}
+.consistency .guide-part>:last-child{margin-bottom:0}
+.consistency .guide-part .guide-eq{max-width:none;margin:10px 0 12px;padding:10px 12px;border-radius:var(--radius);background:var(--page);overflow-x:auto;white-space:nowrap}
+.consistency .guide-tests{display:grid;gap:8px;margin:0 0 12px}
+.consistency .guide-test{padding:10px 12px;border:1px solid var(--rule);border-radius:var(--radius)}
+.consistency .guide-test dt{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-weight:600}
+.consistency .guide-test dt .tag{margin-left:0}
+.consistency .guide-test dd{margin:3px 0 0;max-width:64ch;color:var(--ink-2)}
+.consistency .guide-test dd b{font-weight:600;color:var(--ink)}
+.consistency .footnote{max-width:none;margin-top:16px;padding-top:12px;border-top:1px solid var(--rule)}

@@ -178,3 +178,76 @@ export function ModelLink({ origin, children, label }) {
     </a>
   );
 }
+
+// The heading of a view: the step (for example "Step 1 of 3"), the title, one sentence and the actions of the view.
+export function PageHead({ step, title, lead, actions, children }) {
+  return (
+    <header className="page-head">
+      <div className="page-head-text">
+        {step ? <p className="page-step">{step}</p> : null}
+        <h1 className="page-title">{title}</h1>
+        {lead ? <p className="page-lead">{lead}</p> : null}
+        {children}
+      </div>
+      {actions ? <div className="page-actions">{actions}</div> : null}
+    </header>
+  );
+}
+
+// A part of a view in a box. ``title`` is the heading, ``note`` is a short text next to it and ``actions`` are the
+// controls at the end of the heading row. ``flush`` removes the padding of the body, for a table or a list.
+export function Panel({ id, title, note, actions, flush, className, children }) {
+  const titleId = id && title ? id + "-title" : undefined;
+  return (
+    <section className={"panel" + (flush ? " panel-flush" : "") + (className ? " " + className : "")} id={id} aria-labelledby={titleId}>
+      {title || actions ? (
+        <div className="panel-head">
+          {title ? <h2 className="panel-title" id={titleId}>{title}</h2> : null}
+          {note ? <span className="panel-note">{note}</span> : null}
+          {actions ? <div className="panel-actions">{actions}</div> : null}
+        </div>
+      ) : null}
+      <div className="panel-body">{children}</div>
+    </section>
+  );
+}
+
+// A row of key numbers. Each Stat has a label, a value and one optional line of context.
+export function Stats({ id, children }) {
+  return <dl className="stats" id={id}>{children}</dl>;
+}
+
+export function Stat({ label, value, sub, tone }) {
+  return (
+    <div className={"stat" + (tone ? " stat-" + tone : "")}>
+      <dt>{label}</dt>
+      <dd className="stat-value">{value}</dd>
+      {sub ? <dd className="stat-sub">{sub}</dd> : null}
+    </div>
+  );
+}
+
+// A message in the flow of a view. ``tone``: "info", "ok", "warn" or "bad". ``action`` is { label, onClick } for one button.
+export function Callout({ id, tone = "info", title, action, children }) {
+  return (
+    <div className={"callout callout-" + tone} id={id} role={tone === "bad" ? "alert" : undefined}>
+      <div className="callout-text">
+        {title ? <p className="callout-title">{title}</p> : null}
+        {children ? <div className="callout-body">{children}</div> : null}
+      </div>
+      {action ? <button type="button" className="button" onClick={action.onClick}>{action.label}</button> : null}
+    </div>
+  );
+}
+
+// The end of a step: the way back on the left and the next step on the right.
+// ``back`` and ``next`` are { label, onClick, disabled, title, id }. ``children`` go between them (a status text).
+export function StepFooter({ back, next, children }) {
+  return (
+    <nav className="step-footer" aria-label="Steps of this page">
+      {back ? <button type="button" className="button step-back" id={back.id} onClick={back.onClick}>{back.label}</button> : <span />}
+      <div className="step-footer-note">{children}</div>
+      {next ? <button type="button" className="button primary step-next" id={next.id} disabled={next.disabled} title={next.title} onClick={next.onClick}>{next.label}</button> : null}
+    </nav>
+  );
+}

@@ -1,0 +1,85 @@
+/* Styles of the Consensus view and its IAST part. This file loads after base.css, data.css, results.css, shell.css and primitives.css, so a rule here wins over a rule there. */
+
+/* The caution of the view: one quiet line below the heading, with an amber rule. */
+.consensus-caution{margin:10px 0 0;padding-left:10px;border-left:3px solid var(--warn);max-width:72ch;font-size:14.5px;color:var(--ink-2)}
+
+/* The view sets the space between its parts, so a message has no margin of its own. */
+#consensus-none{margin:0}
+#calibrated-none .callout-body>p{max-width:none}
+
+/* Key numbers: the link to the maps of the representative workflow, and two values in one number. */
+.consensus-view .stat-sub .text-button{margin-left:10px;padding:0;font-size:inherit}
+.consensus-values{display:inline-flex;flex-wrap:wrap;gap:0 14px}
+
+/* The spread map and the distance table are side by side on a wide screen. */
+.consensus-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+#consensus-distance .table-wrap{max-height:420px}
+
+/* The parts that open are a list: less space between two of them than between two other parts of the view. */
+.consensus-fold+.consensus-fold,.consensus-fold+.callout,.callout+.consensus-fold{margin-top:-8px}
+
+/* A sentence in a part, and the text in place of a table without rows. */
+.consensus-line{margin:10px 0 0;max-width:92ch;font-size:14.5px;color:var(--ink-2)}
+.consensus-empty{margin:0;padding:16px 18px;font-size:14.5px;color:var(--ink-2)}
+
+/* A part that is closed at first: a panel that opens. The head has the title and, while the part is closed,
+   the present values of the part. */
+.consensus-fold .disclosure{margin:0;border-top:0}
+.consensus-fold .disclosure-head{gap:4px 12px;padding:14px 18px}
+.consensus-fold .disclosure-head:hover{background:var(--hover)}
+.consensus-fold .disclosure-head:hover .disclosure-label{text-decoration:none}
+.consensus-fold .disclosure-head:focus-visible{outline-offset:-3px;border-radius:var(--radius-lg)}
+.consensus-fold .disclosure-label{font-size:16.5px;line-height:1.3;white-space:nowrap}
+.consensus-fold .disclosure-summary{font-size:14.5px}
+.consensus-fold .disclosure.is-open>.disclosure-head{border-bottom:1px solid var(--rule)}
+.consensus-fold .disclosure.is-open .disclosure-summary{display:none}
+.consensus-fold .disclosure-body{padding:16px 18px}
+.consensus-fold .disclosure-body>:first-child{margin-top:0}
+
+/* Key numbers in a part: no box in the box, a rule between the numbers. */
+.consensus-fold .stats,#iast-score{gap:0;margin:0 0 16px}
+.consensus-fold .stat{padding:0 16px;border:0;border-left:1px solid var(--rule);border-radius:0;background:none}
+.consensus-fold .stat:first-child{padding-left:0;border-left:0}
+
+/* A row of controls in a part. The downloads and the links are at the end of the row. */
+.consensus-bar{align-items:center;margin:0 0 12px}
+.consensus-bar.consensus-fields{align-items:flex-end}
+.consensus-bar>.consensus-line{flex:1 1 320px;margin:0}
+.consensus-actions{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-left:auto}
+.consensus-actions .term{font-size:14px}
+
+/* A message and a chart in a part. */
+.consensus-fold .callout{margin:0 0 12px}
+.consensus-fold .callout:last-child{margin-bottom:0}
+.consensus-fold .chart-block{border:0;padding:0}
+
+/* A table in a part fills the width of the panel. The first and the last column have the padding of the panel. */
+.consensus-fold .consensus-table{margin:0 -18px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.consensus-fold .consensus-line+.consensus-table{margin-top:12px}
+.consensus-fold .consensus-table:last-child{margin-bottom:-16px;border-bottom:0}
+.consensus-view .panel .grid-table tr>:first-child{padding-left:18px}
+.consensus-view .panel .grid-table tr>:last-child{padding-right:18px}
+/* The table of weights: the model has its own column on a wide screen. */
+.consensus-model-inline{display:none}
+
+@media (max-width:820px){
+  .consensus-pair{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:620px){
+  .consensus-view>.stats>.stat:last-child:nth-child(odd){grid-column:1 / -1}
+  .consensus-fold .disclosure-head{flex-wrap:wrap;padding:12px}
+  .consensus-fold .disclosure-label{white-space:normal}
+  .consensus-fold .disclosure-summary{flex:1 1 100%;padding-left:23px;white-space:normal}
+  .consensus-fold .disclosure-body{padding:12px}
+  .consensus-fold .stats,#iast-score{row-gap:12px}
+  .consensus-fold .stat{padding:0 10px}
+  .consensus-fold .stat:nth-child(odd){padding-left:0;border-left:0}
+  .consensus-fold .stat:last-child:nth-child(odd){grid-column:1 / -1}
+  .consensus-model{display:none}
+  .consensus-model-inline{display:block}
+  .consensus-fold .consensus-table{margin-left:-12px;margin-right:-12px}
+  .consensus-fold .consensus-table:last-child{margin-bottom:-12px}
+  .consensus-view .panel .grid-table tr>:first-child{padding-left:12px}
+  .consensus-view .panel .grid-table tr>:last-child{padding-right:12px}
+  .consensus-actions{margin-left:0}
+}

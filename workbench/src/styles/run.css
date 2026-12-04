@@ -1,0 +1,120 @@
+/* Styles of the conditions and the Run button of step 2 (Models): views/setup/RunSettings.jsx, RunBar.jsx and the Wilkins sheet. This file loads after base.css, data.css, results.css, shell.css and primitives.css, so a rule here wins over a rule there. */
+
+/* ---- Conditions (RunSettings.jsx): one panel. The temperatures and the temperature fit are open.
+   The grid and the extra inputs are parts that open. ---- */
+.run-settings .run-basics{display:grid;gap:14px;margin:0 0 14px}
+
+/* The temperatures of the run: one button for each temperature, with a check mark when the run uses it. */
+.run-chips{display:flex;flex-wrap:wrap;gap:6px}
+.run-chip{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px 0 9px;border:1px solid var(--rule-strong);border-radius:7px;background:var(--surface);color:var(--ink-2);font-weight:600;font-size:14px;cursor:pointer}
+.run-chip:hover{border-color:var(--ink-2);color:var(--ink)}
+.run-chip.is-on{border-color:var(--ink);background:var(--current);color:var(--ink)}
+.run-chip-mark{position:relative;flex:none;box-sizing:border-box;width:15px;height:15px;border:1.5px solid var(--control-border);border-radius:4px;background:var(--surface)}
+.run-chip.is-on .run-chip-mark{border-color:var(--ink);background:var(--ink)}
+.run-chip.is-on .run-chip-mark::after{content:"";position:absolute;left:3.5px;top:.5px;width:4px;height:8px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(45deg)}
+
+/* The temperature fit: the switch with its state in one line. The options of a fit that is on are in a grey box below it. */
+.run-fit-row{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}
+.run-fit-note{font-size:13.5px;color:var(--ink-2)}
+.run-fit-options{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 18px;margin-top:6px;padding:12px 14px;border-radius:var(--radius);background:var(--page)}
+.run-settings .run-wide input{width:190px;max-width:100%}
+
+/* The parts that open: a line above each part, and no line at the lower edge of the panel. */
+.run-settings .disclosure{margin:0;border-top:1px solid var(--rule);border-bottom:0}
+.run-settings .disclosure-head{padding:11px 0}
+.run-settings .disclosure-body{padding:2px 0 14px}
+.run-settings .panel-body>.disclosure:last-child:not(.is-open){margin-bottom:-8px}
+.run-settings .panel-body>.disclosure:last-child>.disclosure-body{padding-bottom:0}
+.run-settings #model-inputs{margin-top:0}
+.run-settings #data-error{margin-top:4px}
+
+/* The fields of a part: two groups side by side, each with a title. */
+.run-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px}
+.run-group{min-width:0;margin:0;padding:0;border:0}
+.run-group legend{margin:0 0 6px;padding:0;font-size:13.5px;font-weight:600;color:var(--ink)}
+.run-fields{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px}
+.run-about{margin:12px 0 0;font-size:13.5px;color:var(--ink-2)}
+.run-settings #model-needs{max-width:92ch;margin:10px 0 0;font-size:13.5px;color:var(--ink-2)}
+
+/* The file of the model parameters: a button, then the name of the file and the button that removes it. */
+.run-file{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:36px;font-size:14px;color:var(--ink)}
+.run-file-button{position:relative;display:inline-flex;align-items:center;height:36px;color:var(--ink)}
+.run-file-button:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+.run-file-name{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---- The Run bar (RunBar.jsx): the last part of step 2. While the workflow list (#workflows) is open, the page is
+   long. The bar then stays at the lower edge of the window, and the page colour above and below the bar hides the
+   content that moves behind it. With the list closed, the bar has its usual place and covers nothing. ---- */
+.run-bar{position:relative;display:grid;gap:8px}
+.setup-view:has(#workflows.is-open) .run-bar{position:sticky;bottom:12px;z-index:4;background:var(--page)}
+.setup-view:has(#workflows.is-open) .run-bar::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:14px;background:linear-gradient(to bottom,transparent,var(--page));pointer-events:none}
+.setup-view:has(#workflows.is-open) .run-bar::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px;background:var(--page);pointer-events:none}
+.run-bar-card{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding:12px 14px 12px 18px;border:1px solid var(--rule-strong);border-radius:var(--radius-lg);background:var(--surface);box-shadow:0 2px 10px #18212c14}
+.run-bar-text{display:grid;gap:6px;flex:1 1 150px;min-width:0}
+.run-bar #run-note{margin:0;font-size:15px;color:var(--ink);overflow-wrap:anywhere}
+.run-bar #run-note.is-blocked{color:var(--ink-2)}
+.run-bar-progress{display:flex;align-items:center;gap:10px;max-width:560px}
+.run-bar-progress .progress{flex:1 1 auto;max-width:none}
+.run-bar-percent{min-width:4ch;font-size:13.5px;color:var(--ink-2);text-align:right}
+.run-bar-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-left:auto}
+.run-bar .button{height:40px;padding:0 16px;font-size:15px}
+.run-bar .button.primary{min-width:104px;padding:0 24px}
+/* A long error does not make the bar higher than a small part of the window. */
+.run-bar #run-error{max-height:9.5em;margin:0;overflow:auto;white-space:pre-wrap}
+/* The keyboard focus of a control does not go below the bar. */
+html:has(.setup-view #workflows.is-open){scroll-padding-bottom:124px}
+
+/* ---- The Wilkins dialog (views/sheets/WilkinsSheet.jsx): three parts, each with a small heading. ---- */
+.wilkins{display:grid;gap:18px;min-width:0}
+.wilkins p{margin:0;max-width:72ch}
+.wilkins .wilkins-lead{color:var(--ink-2)}
+.wilkins-part{display:grid;gap:10px;min-width:0;padding-top:16px;border-top:1px solid var(--rule)}
+.wilkins-title{margin:0;font-family:var(--sans);font-size:16.5px;font-weight:600;line-height:1.3}
+.wilkins-fields{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px}
+.wilkins .field,.wilkins select{max-width:100%}
+.wilkins-gases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wilkins-gas{min-width:0;margin:0;padding:8px 14px 12px;border:1px solid var(--rule);border-radius:var(--radius)}
+.wilkins-gas legend{padding:0 6px;font-weight:600}
+.wilkins .wilkins-next{margin-top:8px;font-size:14px;color:var(--ink-2)}
+.wilkins .disclosure{margin:2px 0 0}
+.wilkins .disclosure-body{padding:2px 0 4px}
+.wilkins-compare{align-items:flex-start}
+.wilkins-options{display:grid;gap:4px;font-size:14.5px}
+.wilkins-options-label{font-size:13px;color:var(--ink-2)}
+.wilkins-option{display:flex;align-items:center;gap:7px;cursor:pointer}
+.wilkins-option input{margin:0;accent-color:var(--ink)}
+/* The selection: the answer of the decision charts and the two actions, in a grey box. */
+.wilkins-selection{display:grid;gap:6px;padding:14px 16px;border-radius:var(--radius);background:var(--page)}
+.wilkins-selection p{font-size:14px;color:var(--ink-2)}
+.wilkins-selection .wilkins-answer{font-size:15px;font-weight:600;color:var(--ink)}
+.wilkins-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:8px}
+.wilkins-actions .button{height:38px;font-size:14.5px}
+
+/* Below this width, the four fields of a group do not fit in one line next to the other group. */
+@media (max-width:1100px){
+  .run-groups{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:760px){
+  .wilkins-gases{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:620px){
+  /* The head of a part that opens: the label in the first line and the present values below it. */
+  .run-settings .disclosure-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 8px}
+  .run-settings .disclosure-mark{grid-row:1;margin:0 3px 0 1px}
+  .run-settings .disclosure-label,.run-settings .disclosure-summary{grid-column:2}
+  .run-settings .disclosure-summary{white-space:normal}
+  .run-fit-options{padding:10px 12px}
+  .setup-view:has(#workflows.is-open) .run-bar{bottom:8px}
+  .setup-view:has(#workflows.is-open) .run-bar::after{height:8px}
+  .run-bar-card{padding:10px 12px}
+  .run-bar #run-note{font-size:14.5px}
+  /* During a run, the progress has the full width and the buttons are below it. */
+  .run-bar.is-running .run-bar-text{flex-basis:100%}
+  .wilkins-selection{padding:12px}
+}
+/* A low window has no room for a bar that stays in view. */
+@media (max-height:520px){
+  .setup-view:has(#workflows.is-open) .run-bar{position:relative;bottom:auto}
+  .setup-view:has(#workflows.is-open) .run-bar::before,.setup-view:has(#workflows.is-open) .run-bar::after{display:none}
+  html:has(.setup-view #workflows.is-open){scroll-padding-bottom:0}
+}

@@ -1,11 +1,20 @@
 import { useState } from "react";
 import HeatMap from "../charts/HeatMap.jsx";
-import IastBand from "./IastBand.jsx";
+import IastBand, { iastChoice } from "./IastBand.jsx";
 import { STOPS } from "../charts/scales.js";
 import { Chem } from "../charts/MathText.jsx";
 import { fin, num, pct, screenReason } from "../shared/format.js";
 import { Num, RowPick, pctValue, useKeepInView } from "../shared/table.jsx";
-import { Disclosure, NumberField, Segmented, Tag, Term } from "../shared/ui.jsx";
+import { Callout, Disclosure, NumberField, PageHead, Panel, Segmented, Stat, Stats, Tag, Term } from "../shared/ui.jsx";
+
+// The Consensus view: the detail behind the Overview. The first part is open: how much the retained models agree
+// (key numbers, the spread map, the distance of each workflow to the consensus). The other parts are closed at
+// first. Each closed part shows its present values in one line and opens with one click:
+//   consensus-iast        the IAST selectivity against the band of the retained models
+//   consensus-calibrated  the weights from the binary data points (only with binary data at this temperature)
+//   consensus-at-states   the selectivity at the binary data points (only with binary data at this temperature)
+//   consensus-measure     the points to measure
+//   consensus-across      the temperatures of the run (only for two temperatures or more)
 
 // The smallest and the largest value of a list, as one text.
 const range = (values, show) => {
@@ -17,6 +26,15 @@ const range = (values, show) => {
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
+// A part of the view that is closed at first: a panel with its title and, while it is closed, its present values.
+function Fold({ id, label, summary, children }) {
+  return (
+    <Panel flush className="consensus-fold">
+      <Disclosure id={id} label={label} summary={summary}>{children}</Disclosure>
+    </Panel>
+  );
+}
+
 // The tag of a workflow in a table of the Consensus view: retained or excluded, with the reason in the bubble.
 function ScreenTag({ row }) {
   const why = screenReason(row);
@@ -27,7 +45,7 @@ function ScreenTag({ row }) {
   );
 }
 
-// The weights from the measured binary data points: the summary, the uncertainty of each gas and the table of weights.
+// The weights from the measured binary data points: the key numbers, the uncertainty of each gas and the table of weights.
 function Calibrated({ cal, names, wf, onWorkflow, screen, onScreen, onOpenSurface }) {
   const shown = cal.workflows.filter((row) => row.weight >= 0.001);
   const rest = cal.workflows.length - shown.length;
@@ -42,42 +60,36 @@ function Calibrated({ cal, names, wf, onWorkflow, screen, onScreen, onOpenSurfac
   const loo = cal.leave_one_out;
   return (
     <>
-      <dl className="score calibrated-score" id="calibrated-score">
-        <div>
-          <dt>Binary data points</dt>
-          <dd>{cal.states.length}</dd>
-          <dd className="score-sub">at this temperature</dd>
-        </div>
-        <div>
-          <dt><Term id="weight">Effective workflows</Term></dt>
-          <dd>{num(cal.n_effective, 3)}</dd>
-          <dd className="score-sub">1 / sum of squared weights</dd>
-        </div>
-        <div>
-          <dt><Term id="loo">Error at a held-out data point</Term></dt>
-          <dd className="score-pair">{loo.some(fin) ? loo.map((v, c) => <span key={c}><Chem text={names[c]} /> {fin(v) ? pct(v, 1) : "–"}</span>) : "–"}</dd>
-          <dd className="score-sub">{cal.states.length > 1 ? "mean absolute percentage error" : "needs two binary data points"}</dd>
-        </div>
-        <div>
-          <dt>Closest workflow</dt>
-          <dd className="score-name">{cal.representative || "None"}</dd>
-          <dd className="score-sub">{cal.representative ? `distance ${pct(cal.representative_distance)}` : "no workflow covers 95% of the grid"}</dd>
-        </div>
-      </dl>
-      <div className="view-controls calibrated-bar">
+      <Stats id="calibrated-score">
+        <Stat label={<Term id="weight">Effective workflows</Term>} value={num(cal.n_effective, 3)} sub="1 / sum of squared weights" />
+        <Stat
+          label={<Term id="loo">Error at a held-out data point</Term>}
+          value={loo.some(fin) ? <span className="consensus-values">{loo.map((v, c) => <span key={c}><Chem text={names[c]} /> {fin(v) ? pct(v, 1) : "–"}</span>)}</span> : "–"}
+          sub={cal.states.length > 1 ? "mean absolute percentage error" : "needs two binary data points"}
+        />
+        <Stat
+          label="Closest workflow"
+          value={cal.representative || "None"}
+          sub={cal.representative ? `distance ${pct(cal.representative_distance)} to the calibrated consensus` : "no workflow covers 95% of the grid"}
+        />
+      </Stats>
+      <div className="view-controls consensus-bar consensus-fields">
         <NumberField label={<>Uncertainty of <Chem text={names[0]} /> (%)</>} value={unc[0]} min={0} step={1} onCommit={(v) => setUnc(0, v)} width={72} />
         <NumberField label={<>Uncertainty of <Chem text={names[1]} /> (%)</>} value={unc[1]} min={0} step={1} onCommit={(v) => setUnc(1, v)} width={72} />
-        <button type="button" className="button" id="calibrated-surface" onClick={() => onOpenSurface("calibrated")}>Calibrated surface</button>
+        <span className="consensus-actions">
+          <Term id="uncertainty">Use of the uncertainty</Term>
+          <button type="button" className="button" id="calibrated-surface" onClick={() => onOpenSurface("calibrated")}>Maps of the calibrated consensus</button>
+        </span>
       </div>
-      <p className="part-note" id="calibrated-note">
-        Give the relative uncertainty of the measured loadings. A smaller value gives the weight to fewer workflows. The weights use only these binary data points, so check the calibrated surface at the pressures and compositions that you will use.
+      <p className="consensus-line" id="calibrated-note">
+        The <Term id="calibrated">calibrated consensus</Term> uses only the {plural(cal.states.length, "binary data point")} at this temperature. Check it at the pressures and compositions that you will use.
       </p>
-      <div className="table-wrap">
+      <div className="table-wrap consensus-table">
         <table className="grid-table result-table" id="weight-table">
           <thead>
             <tr>
               <th>Workflow</th>
-              <th>Model</th>
+              <th className="consensus-model">Model</th>
               <th className="num"><Term id="weight">Weight</Term> (%)</th>
               <th className="num"><Chem text={names[0]} /> error (%)</th>
               <th className="num"><Chem text={names[1]} /> error (%)</th>
@@ -86,8 +98,12 @@ function Calibrated({ cal, names, wf, onWorkflow, screen, onScreen, onOpenSurfac
           <tbody>
             {shown.map((row) => (
               <tr key={row.workflow} className={row.workflow === wf ? "is-current" : ""} onClick={() => onWorkflow(row.workflow)}>
-                <td><span className="wf-line"><RowPick id={row.workflow} /></span></td>
-                <td>{row.form}</td>
+                <td>
+                  <span className="wf-line"><RowPick id={row.workflow} /></span>
+                  {/* On a narrow screen the model is below the workflow ID, and the Model column is hidden. */}
+                  <span className="wf-family consensus-model-inline">{row.form}</span>
+                </td>
+                <td className="consensus-model">{row.form}</td>
                 <td className="num">{pctValue(100 * row.weight, 1)}</td>
                 <td className="num">{pctValue(row.error[0], 1)}</td>
                 <td className="num">{pctValue(row.error[1], 1)}</td>
@@ -96,13 +112,24 @@ function Calibrated({ cal, names, wf, onWorkflow, screen, onScreen, onOpenSurfac
           </tbody>
         </table>
       </div>
-      {rest ? <p className="table-empty">{plural(rest, "other retained workflow")} {rest === 1 ? "has" : "have"} a weight below 0.1%.</p> : null}
+      {rest ? <p className="consensus-line" id="weight-rest">{plural(rest, "other retained workflow")} {rest === 1 ? "has" : "have"} a weight below 0.1%.</p> : null}
     </>
   );
 }
 
-// The consensus selectivity and its band at the measured binary data points, with the measured selectivity. With
-// calibration, the last column is the selectivity at the data point from the weights of the other data points.
+// The binary data points of a report with the consensus selectivity: the calibrated selectivity of each data point
+// from the weights of the other data points, the data points with a measured selectivity and the number of these
+// inside the consensus band.
+function atStatesOf(r) {
+  const states = r.consensus.at_states || [];
+  const cal = r.calibrated;
+  const held = {};
+  if (cal) cal.states.forEach((s, k) => (held[s.state_id] = cal.held_out_selectivity[k]));
+  const measured = states.filter((s) => fin(s.S_ref));
+  const inside = measured.filter((s) => s.S_ref >= s.S_range[0] && s.S_ref <= s.S_range[1]).length;
+  return { states, held, measured, inside };
+}
+
 // The table of the binary data points as CSV text: measured and consensus values, the bands and the held-out
 // calibrated selectivity.
 function atStatesCsv(r, held) {
@@ -115,24 +142,26 @@ function atStatesCsv(r, held) {
   return [fields, ...rows].map((row) => row.map(quote).join(",")).join("\n") + "\n";
 }
 
-function AtStates({ r, onSave }) {
-  const states = r.consensus.at_states || [];
+// The consensus selectivity and its band at the measured binary data points, with the measured selectivity. With
+// calibration, the last column is the selectivity at the data point from the weights of the other data points.
+function AtStates({ r, at, onSave }) {
   const cal = r.calibrated;
-  const held = {};
-  if (cal) cal.states.forEach((s, k) => (held[s.state_id] = cal.held_out_selectivity[k]));
-  const measured = states.filter((s) => fin(s.S_ref));
-  const inside = measured.filter((s) => s.S_ref >= s.S_range[0] && s.S_ref <= s.S_range[1]).length;
+  const { states, held, measured, inside } = at;
   return (
     <>
-      <div className="view-controls measure-bar">
-        <p className="part-note" id="at-states-note">
+      <div className="view-controls consensus-bar">
+        <p className="consensus-line" id="at-states-note">
           {measured.length
             ? `The measured selectivity is inside the consensus band at ${inside} of ${measured.length} binary data points.`
             : "No binary data point has measured loadings of both gases."}
         </p>
-        {onSave ? <button type="button" className="button" id="at-states-csv" onClick={() => onSave(`selectivity_at_binary_states_${r.temperature}K.csv`, atStatesCsv(r, held))}>Download table</button> : null}
+        {onSave ? (
+          <span className="consensus-actions">
+            <button type="button" className="button" id="at-states-csv" onClick={() => onSave(`selectivity_at_binary_states_${r.temperature}K.csv`, atStatesCsv(r, held))}>Download table</button>
+          </span>
+        ) : null}
       </div>
-      <div className="table-wrap">
+      <div className="table-wrap consensus-table">
         <table className="grid-table result-table" id="at-states-table">
           <thead>
             <tr>
@@ -162,8 +191,26 @@ function AtStates({ r, onSave }) {
   );
 }
 
-export default function ConsensusView({ report, across, names, wf, onWorkflow, gridLog, onOpenSurface, onDownloadStates, onDownloadIast, onIastDiagrams, showBand, onShowBand, screen, onScreen, onSave }) {
+// The line in place of the two parts that need binary data: what binary data add, and the way to get them.
+function NoBinary({ r, info, across, onGo }) {
+  // Another temperature of the run that has binary data points.
+  const other = across ? across.reports.findIndex((t) => t.calibrated || (t.consensus.at_states || []).length) : -1;
+  const action = other >= 0 ? { label: `Show ${across.temperatures[other]} K`, onClick: () => across.onIndex(other) } : onGo ? { label: "Add binary data", onClick: () => onGo("data") } : undefined;
+  return (
+    <Callout id="calibrated-none" tone="info" action={action}>
+      <p>
+        {info && info.n_states ? `No binary data point at ${r.temperature} K.` : "No binary data."}{" "}
+        <Term id="addbinary">With binary data</Term>{info && info.n_states ? " at this temperature" : ""}, the page gives each retained workflow a weight and compares the consensus band with the measured selectivity.
+      </p>
+    </Callout>
+  );
+}
+
+export default function ConsensusView({ report, across, info, names, wf, onWorkflow, onGo, gridLog, onOpenSurface, onDownloadStates, onDownloadIast, onIastDiagrams, showBand, onShowBand, screen, onScreen, onSave }) {
   const [which, setWhich] = useState("spread");
+  // The IAST workflow and the pressure of the IAST part. They stay when the part closes.
+  const [iastName, setIastName] = useState(null);
+  const [iastPressure, setIastPressure] = useState(null);
   const box = useKeepInView(wf);
   const r = report;
   const sum = r.spread_summary;
@@ -175,70 +222,55 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
   const flat = z.flat().filter(fin);
   const spread1 = (v) => pct(v, 1);
   const states = r.suggestions;
+  const cal = r.calibrated;
+  const at = atStatesOf(r);
+  const iast = iastChoice(r, iastName);
+  const iastSummary = !iast.entry
+    ? "No IAST workflow in this run"
+    : iast.entry.n > 0
+      ? `${iast.name}: ${iast.entry.inside} of ${iast.entry.n} grid points inside the band`
+      : `${iast.name}, no consensus band`;
   return (
-    <div className="view">
-      <div className="score-box" id="consensus-score">
-        <dl className="score">
-          <div>
-            <dt><Term id="representative">Representative</Term></dt>
-            <dd className="score-name">{rep ? rep.workflow : "None"}</dd>
-            <dd className="score-sub">{rep ? `distance ${pct(rep.distance)}` : forms ? "no retained workflow covers 95% of the grid" : "no retained workflow"}</dd>
-          </div>
-          <div>
-            <dt>Retained workflows</dt>
-            <dd>
-              {nRetained} <small>of {r.table.length}</small>
-            </dd>
-            <dd className="score-sub">
-              <Term id="consensus">{plural(forms, "model")}</Term> in the consensus
-            </dd>
-          </div>
-          <div>
-            <dt><Term id="spread">Median spread</Term></dt>
-            <dd>{sum ? pct(sum.median, 1) : "–"}</dd>
-            <dd className="score-sub">{sum ? `largest ${pct(sum.max, 1)}` : "no spread"}</dd>
-          </div>
-          <div>
-            <dt>Spread below 5%</dt>
-            <dd>{sum ? pct(100 * sum.fraction_below_5, 0) : "–"}</dd>
-            <dd className="score-sub">of the grid points</dd>
-          </div>
-        </dl>
-        <div className="score-foot">
-          <p className="caution">
-            <Term id="consensus">Agreement between models is not evidence of accuracy.</Term>
-            {forms && forms < 3 ? ` Only ${plural(forms, "model")} contributed.` : ""}
-            {r.workflows.includes("Wilkins_selected") ? " The Wilkins selection uses the same family of site equations and adds no weight to the consensus." : ""}
-          </p>
-          <span className="score-actions">
-            <button type="button" className="button" onClick={() => onOpenSurface("consensus")} disabled={!forms}>Consensus surface</button>
-            {rep ? <button type="button" className="button" onClick={() => onOpenSurface(rep.workflow)}>{rep.workflow} surface</button> : null}
-            {r.calibrated ? <button type="button" className="button" onClick={() => onOpenSurface("calibrated")}>Calibrated surface</button> : null}
-          </span>
-        </div>
-      </div>
+    <div className="view stack consensus-view">
+      <PageHead
+        title="Consensus"
+        lead="How much the retained models agree, and where they differ."
+        actions={<button type="button" className="button" id="consensus-surface" onClick={() => onOpenSurface("consensus")} disabled={!forms}>Maps of the consensus</button>}
+      >
+        <p className="consensus-caution" id="consensus-caution">
+          <Term id="consensus">Agreement between models</Term> is not evidence of accuracy.
+          {forms && forms < 3 ? ` Only ${plural(forms, "model")} contributed.` : ""}
+          {r.workflows.includes("Wilkins_selected") ? " The Wilkins selection uses the same family of site equations and adds no weight to the consensus." : ""}
+        </p>
+      </PageHead>
 
       {forms ? null : (
-        <p className="notice" id="consensus-none">
-          No workflow is retained, so there is no consensus. Change the limits or the check boxes on the Screening view.
-        </p>
+        <Callout id="consensus-none" tone="warn" title="No workflow is retained, so there is no consensus." action={onGo ? { label: "Open Screening", onClick: () => onGo("screen") } : undefined}>
+          <p>Change the limits or the check boxes on the Screening view.</p>
+        </Callout>
       )}
 
-      <Disclosure
-        id="consensus-iast"
-        label="IAST with the band"
-        summary="The IAST selectivity and the 16–84% band of the retained models"
-        defaultOpen
-      >
-        <IastBand report={r} names={names} onDownload={onDownloadIast} onDiagrams={onIastDiagrams} showBand={showBand} onShowBand={onShowBand} />
-      </Disclosure>
+      <Stats id="consensus-score">
+        <Stat label="Retained workflows" value={`${nRetained} of ${r.table.length}`} sub={<><Term id="consensus">{plural(forms, "model")}</Term> in the consensus</>} />
+        <Stat label={<Term id="spread">Median spread</Term>} value={sum ? pct(sum.median, 1) : "–"} sub={sum ? `largest ${pct(sum.max, 1)}` : "no spread"} />
+        <Stat
+          label={<Term id="representative">Representative</Term>}
+          value={rep ? rep.workflow : "None"}
+          sub={rep ? (
+            <>
+              distance {pct(rep.distance)}
+              <button type="button" className="text-button" id="representative-surface" onClick={() => onOpenSurface(rep.workflow)}>Maps of this workflow</button>
+            </>
+          ) : forms ? "no retained workflow covers 95% of the grid" : "no retained workflow"}
+        />
+      </Stats>
 
-      <div className="cols2">
-        <div>
-          <div className="view-controls">
-            <h2 className="row-title"><Term id="spread">Spread between forms</Term></h2>
-            <Segmented small label="Gas" value={which} onChange={setWhich} options={[{ value: "spread", label: "Both" }, { value: "spread_1", label: <Chem text={names[0]} /> }, { value: "spread_2", label: <Chem text={names[1]} /> }]} />
-          </div>
+      <div className="consensus-pair">
+        <Panel
+          id="consensus-spread"
+          title={<Term id="spread">Spread between models</Term>}
+          actions={<Segmented small label="Gas" value={which} onChange={setWhich} options={[{ value: "spread", label: "Both" }, { value: "spread_1", label: <Chem text={names[0]} /> }, { value: "spread_2", label: <Chem text={names[1]} /> }]} />}
+        >
           <HeatMap
             x={r.P}
             y={r.y1}
@@ -252,8 +284,14 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
             marks={states.map((s) => ({ x: s.P, y: s.y1 }))}
             keys={states.length ? [{ kind: "ring", label: "Point to measure" }] : undefined}
           />
-        </div>
-        <Disclosure id="consensus-distance" label="Distance to consensus" summary={`${plural(ranked.length, "workflow")}${ranked.length ? ", " + range(ranked.map((t) => t.distance), pct) : ""}`} defaultOpen>
+          {sum ? <p className="consensus-line" id="spread-note">The spread is below 5% at {pct(100 * sum.fraction_below_5, 0)} of the grid points.</p> : null}
+        </Panel>
+        <Panel
+          id="consensus-distance"
+          flush
+          title="Distance to the consensus"
+          actions={r.table.some((t) => t.workflow === wf) ? <button type="button" className="text-button" id="distance-surface" onClick={() => onOpenSurface(wf)}>Maps of {wf}</button> : null}
+        >
           {ranked.length ? (
             <div className="table-wrap" ref={box}>
               <table className="grid-table result-table" id="distance-table">
@@ -283,96 +321,56 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
               </table>
             </div>
           ) : (
-            <p className="table-empty">No workflow has a distance. The distance needs a consensus surface.</p>
+            <p className="consensus-empty">No workflow has a distance. The distance needs a consensus surface.</p>
           )}
-        </Disclosure>
+        </Panel>
       </div>
 
-      <Disclosure
-        id="consensus-calibrated"
-        label="Calibrated with binary data"
-        summary={r.calibrated ? `${plural(r.calibrated.states.length, "data point")}, ${num(r.calibrated.n_effective, 2)} effective workflows` : "No binary data point at this temperature"}
-        defaultOpen={!!r.calibrated}
-      >
-        {r.calibrated ? (
-          <Calibrated cal={r.calibrated} names={names} wf={wf} onWorkflow={onWorkflow} screen={screen} onScreen={onScreen} onOpenSurface={onOpenSurface} />
-        ) : (
-          <p className="part-note" id="calibrated-none">
-            Load measured binary loadings at this temperature as Binary data on the Data view and run again. The page then gives each retained workflow a weight from its error at these data points. One or two data points at the conditions of interest can be sufficient: use Points to measure to choose them.
-          </p>
-        )}
-      </Disclosure>
+      <Fold id="consensus-iast" label="IAST with the band" summary={iastSummary}>
+        <IastBand
+          report={r}
+          names={names}
+          chosen={iastName}
+          onChosen={setIastName}
+          pressure={iastPressure}
+          onPressure={setIastPressure}
+          onDownload={onDownloadIast}
+          onDiagrams={onIastDiagrams}
+          showBand={showBand}
+          onShowBand={onShowBand}
+          onGo={onGo}
+        />
+      </Fold>
 
-      {r.consensus.at_states && r.consensus.at_states.length ? (
-        <Disclosure
+      {cal ? (
+        <Fold id="consensus-calibrated" label="Calibrated with binary data" summary={`${plural(cal.states.length, "data point")}, ${num(cal.n_effective, 3)} effective workflows`}>
+          <Calibrated cal={cal} names={names} wf={wf} onWorkflow={onWorkflow} screen={screen} onScreen={onScreen} onOpenSurface={onOpenSurface} />
+        </Fold>
+      ) : null}
+
+      {at.states.length ? (
+        <Fold
           id="consensus-at-states"
           label="Selectivity at the binary data points"
-          summary={`${plural(r.consensus.at_states.length, "data point")}, (x1/x2) / (y1/y2)`}
-          defaultOpen
+          summary={at.measured.length ? `Measured selectivity inside the consensus band at ${at.inside} of ${at.measured.length} data points` : `${plural(at.states.length, "data point")}, no measured selectivity`}
         >
-          <AtStates r={r} onSave={onSave} />
-        </Disclosure>
+          <AtStates r={r} at={at} onSave={onSave} />
+        </Fold>
       ) : null}
 
-      {across ? (
-        <Disclosure id="consensus-across" label="Across temperatures" summary={`${across.temperatures.length} temperatures, median spread ${range(across.reports.map((t) => (t.spread_summary ? t.spread_summary.median : null)), spread1) || "–"}`}>
-          <p className="part-note" id="across-note">
-            {across.n_everywhere} of {across.workflows.length} workflows <Term id="passed">pass screening at every temperature</Term>.
-            {across.representative ? (
-              <>
-                {" "}Closest to the consensus on average:{" "}
-                <button type="button" className="text-button" onClick={() => onWorkflow(across.representative)}>{across.representative}</button>
-              </>
-            ) : null}
-          </p>
-          <div className="table-wrap">
-            <table className="grid-table result-table" id="across-table">
-              <thead>
-                <tr>
-                  <th className="num">T (K)</th>
-                  <th className="num">Retained</th>
-                  <th>Representative</th>
-                  <th className="num">Median spread (%)</th>
-                  <th className="num">Largest spread (%)</th>
-                  <th className="num">{wf} distance (%)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {across.reports.map((rep_, i) => {
-                  const mine = rep_.table.find((t) => t.workflow === wf);
-                  return (
-                    <tr key={rep_.temperature} className={i === across.index ? "is-current" : ""} onClick={() => across.onIndex(i)}>
-                      <td className="num">
-                        <button type="button" className="wf-button">{rep_.temperature}</button>
-                      </td>
-                      <td className="num">{rep_.table.filter((t) => t.retained).length} / {rep_.table.length}</td>
-                      <td><span className="wf-label">{rep_.representative || "–"}</span></td>
-                      <td className="num">{rep_.spread_summary ? pctValue(rep_.spread_summary.median, 1) : "–"}</td>
-                      <td className="num">{rep_.spread_summary ? pctValue(rep_.spread_summary.max, 1) : "–"}</td>
-                      <td className="num">
-                        {mine && !mine.retained ? <span className="flag">excluded</span> : null}
-                        {mine ? pctValue(mine.distance) : "–"}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </Disclosure>
-      ) : null}
+      {cal || at.states.length || !forms ? null : <NoBinary r={r} info={info} across={across} onGo={onGo} />}
 
-      <Disclosure id="consensus-measure" label="Points to measure" summary={states.length ? `${plural(states.length, "point")}, spread ${range(states.map((s) => s.spread), spread1)}` : "No point"}>
+      <Fold id="consensus-measure" label="Points to measure" summary={states.length ? `${plural(states.length, "point")}, spread ${range(states.map((s) => s.spread), spread1)}` : "No point"}>
         {states.length ? (
           <>
-            <div className="view-controls measure-bar">
-              <p className="part-note">The rings on the spread map show these grid points. The forms disagree most there.</p>
-              <span className="measure-actions">
+            <div className="view-controls consensus-bar">
+              <p className="consensus-line">The rings on the spread map show these grid points. The retained models differ most there.</p>
+              <span className="consensus-actions">
                 <Term id="measure">Use of the table</Term>
-                <button type="button" className="button" onClick={onDownloadStates}>Download table</button>
+                <button type="button" className="button" id="suggestions-csv" onClick={onDownloadStates}>Download table</button>
               </span>
             </div>
-            <div className="table-wrap">
+            <div className="table-wrap consensus-table">
               <table className="grid-table result-table" id="suggestions">
                 <thead>
                   <tr>
@@ -410,9 +408,57 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
             </div>
           </>
         ) : (
-          <p className="table-empty">No point. The list needs one retained workflow or more.</p>
+          <p className="consensus-line">No point. The list needs one retained workflow or more.</p>
         )}
-      </Disclosure>
+      </Fold>
+
+      {across ? (
+        <Fold id="consensus-across" label="Across temperatures" summary={`${across.temperatures.length} temperatures, median spread ${range(across.reports.map((t) => (t.spread_summary ? t.spread_summary.median : null)), spread1) || "–"}`}>
+          <p className="consensus-line" id="across-note">
+            {across.n_everywhere} of {across.workflows.length} workflows <Term id="passed">pass screening at every temperature</Term>.
+            {across.representative ? (
+              <>
+                {" "}Closest to the consensus on average:{" "}
+                <button type="button" className="text-button" onClick={() => onWorkflow(across.representative)}>{across.representative}</button>
+              </>
+            ) : null}
+          </p>
+          <div className="table-wrap consensus-table">
+            <table className="grid-table result-table" id="across-table">
+              <thead>
+                <tr>
+                  <th className="num">T (K)</th>
+                  <th className="num">Retained</th>
+                  <th>Representative</th>
+                  <th className="num">Median spread (%)</th>
+                  <th className="num">Largest spread (%)</th>
+                  <th className="num">{wf} distance (%)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {across.reports.map((rep_, i) => {
+                  const mine = rep_.table.find((t) => t.workflow === wf);
+                  return (
+                    <tr key={rep_.temperature} className={i === across.index ? "is-current" : ""} onClick={() => across.onIndex(i)}>
+                      <td className="num">
+                        <button type="button" className="wf-button">{rep_.temperature}</button>
+                      </td>
+                      <td className="num">{rep_.table.filter((t) => t.retained).length} / {rep_.table.length}</td>
+                      <td><span className="wf-label">{rep_.representative || "–"}</span></td>
+                      <td className="num">{rep_.spread_summary ? pctValue(rep_.spread_summary.median, 1) : "–"}</td>
+                      <td className="num">{rep_.spread_summary ? pctValue(rep_.spread_summary.max, 1) : "–"}</td>
+                      <td className="num">
+                        {mine && !mine.retained ? <span className="flag">excluded</span> : null}
+                        {mine ? pctValue(mine.distance) : "–"}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Fold>
+      ) : null}
     </div>
   );
 }

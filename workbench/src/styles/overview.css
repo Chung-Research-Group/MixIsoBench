@@ -1,0 +1,79 @@
+/* Styles of the Overview view. This file loads after base.css, data.css, results.css, shell.css and primitives.css, so a rule here wins over a rule there. */
+
+/* The first row: the selectivity chart on the left, the key numbers and the binary data on the right.
+   The two columns have the same height. */
+.overview-main{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.overview-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.overview-side>.panel{flex:1 1 auto}
+/* Without a consensus there is no chart: the key numbers are in one row. */
+.overview-main.is-single{grid-template-columns:minmax(0,1fr)}
+.overview-main.is-single>.overview-side>.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+/* The chart panel: the title on the left, the choice of the pressure on the right, one line below the chart. */
+.overview-chart>.panel-head{align-items:center;margin-bottom:6px}
+.overview-field{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--ink)}
+.overview-field select{max-width:100%}
+.overview-band{margin:10px 0 0;max-width:78ch;font-size:14.5px;line-height:1.5}
+.overview-band .text-button{padding:0;font-size:inherit}
+/* The caution of the method, in a calm form: a thin amber rule before the sentence. */
+.overview-caution{margin:6px 0 0;padding-left:9px;border-left:3px solid var(--warn);font-size:14.5px;line-height:1.5;color:var(--ink-2)}
+
+/* The key numbers: two in a row beside the chart. The name of a workflow is smaller than a number. */
+.overview-side>.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.overview-name{display:inline-block;font-size:var(--text-lg);line-height:1.53}
+
+/* A line of text in a panel, and the two facts about the binary data with a rule between them. */
+.overview-line{margin:0 0 2px;font-size:14.5px;line-height:1.5}
+.overview-facts{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.overview-facts>li{min-width:0}
+.overview-facts>li+li{padding-top:10px;border-top:1px solid var(--rule)}
+
+/* The next steps: three columns in one panel, with a rule between two columns. The button is at the foot of its column. */
+.overview-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.overview-step{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:0 20px;border-left:1px solid var(--rule)}
+.overview-step:first-child{padding-left:0;border-left:0}
+.overview-step:last-child{padding-right:0}
+.overview-step h3{margin:0;font-size:15px;font-weight:600;line-height:1.35}
+.overview-step p{margin:0;font-size:14.5px;line-height:1.5;color:var(--ink-2)}
+.overview-step sub{font-size:.72em;line-height:0}
+.overview-step-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:auto;padding-top:8px}
+
+/* The main files in one small panel: the title, then one button for each file, with the file type after the name. */
+.overview-downloads{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}
+.overview-downloads>.panel-head{margin:0}
+.overview-downloads>.panel-body{min-width:0}
+.overview-files{display:flex;flex-wrap:wrap;gap:8px 10px}
+.overview-file{margin-left:7px;font-size:12px;font-weight:500;letter-spacing:.02em;color:var(--ink-3)}
+
+/* Below 1100 px the next steps are below each other, with a rule between two steps: the text on the left,
+   the button on the right. */
+@media (max-width:1100px){
+  .overview-steps{grid-template-columns:minmax(0,1fr)}
+  .overview-step,.overview-step:first-child,.overview-step:last-child{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 24px;align-items:center;padding:12px 0 0;border-left:0;border-top:1px solid var(--rule)}
+  .overview-step:first-child{padding-top:0;border-top:0}
+  .overview-step+.overview-step{margin-top:12px}
+  .overview-step h3,.overview-step p{grid-column:1}
+  .overview-step-actions{grid-column:2;grid-row:1 / span 2;margin:0;padding:0;justify-content:flex-end}
+}
+/* One column below 980 px: the chart, then the four key numbers in a row, then the binary data. */
+@media (max-width:980px){
+  .overview-main{grid-template-columns:minmax(0,1fr);gap:16px}
+  .overview-side>.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+/* The two facts about the binary data beside each other where the view has one column and enough width. */
+@media (min-width:761px) and (max-width:980px){
+  .overview-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+  .overview-facts>li+li{padding:0 0 0 20px;border-top:0;border-left:1px solid var(--rule)}
+  .overview-facts>li:first-child:not(:last-child){padding-right:20px}
+  .overview-facts>li:only-child{grid-column:1 / -1}
+}
+/* Two key numbers in a row below 760 px. */
+@media (max-width:760px){
+  .overview-side>.stats,.overview-main.is-single>.overview-side>.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* A narrow window: the button of a next step is below its text, and the name of a file can use two lines. */
+@media (max-width:620px){
+  .overview-step,.overview-step:first-child,.overview-step:last-child{display:flex;align-items:flex-start;gap:4px}
+  .overview-step-actions{justify-content:flex-start;padding-top:6px}
+  .overview-files .button{height:auto;min-height:34px;padding-top:5px;padding-bottom:5px;text-align:left}
+}

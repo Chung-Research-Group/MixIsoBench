@@ -1,0 +1,87 @@
+/* Styles of the start view. This file loads after base.css, data.css, results.css, shell.css and primitives.css, so a rule here wins over a rule there. */
+
+/* The heading of the first screen is larger than the heading of a step. */
+.start-view>.page-head .page-title{font-size:32px}
+.start-view>.page-head .page-lead{max-width:880px;font-size:17px}
+
+/* The loaded data: what is loaded and the state of the run on the left, the way on on the right. */
+.start-continue{padding:14px 16px}
+.start-continue .callout-title{font-size:17px;line-height:1.3}
+.start-continue-meta{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin-top:3px}
+.start-facts{display:flex;flex-wrap:wrap;align-items:center;margin:0;padding:0;list-style:none;font-size:14.5px;color:var(--ink-2)}
+.start-facts li:not(:last-child)::after{content:"·";margin:0 8px;color:var(--ink-3)}
+.start-facts .tag{margin-left:0}
+.start-continue .text-button{font-weight:500}
+
+/* The large button of the view: the way on with the loaded data, or the way to your own data. */
+.start-cta{height:40px;padding:0 20px;font-size:15px}
+
+/* The examples: one row for each example. The row is a button. */
+.start-examples{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.start-example{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:1px 12px;width:100%;padding:10px 14px;border:1px solid var(--rule-strong);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow-sm);text-align:left;cursor:pointer}
+.start-example:hover{background:var(--hover);border-color:#aab3be}
+.start-example:active{background:var(--current)}
+.start-example-title{grid-column:1;font-size:15.5px;font-weight:600;line-height:1.3}
+.start-example-facts{grid-column:1;font-size:13.5px;color:var(--ink-2)}
+.start-example-facts>span{display:inline-block;white-space:pre}
+.start-example .tag{grid-column:2;grid-row:1 / span 2;margin-left:0}
+.start-example-arrow{grid-column:3;grid-row:1 / span 2;width:8px;height:8px;margin:0 3px 0 2px;border-top:2px solid var(--ink-3);border-right:2px solid var(--ink-3);transform:rotate(45deg)}
+.start-example:hover .start-example-arrow{border-color:var(--ink)}
+.start-example.is-loaded{border-color:var(--ok-rule)}
+.start-source{margin:10px 0 0;font-size:13px;color:var(--ink-3)}
+.start-source a{color:var(--ink-2);text-decoration-color:var(--rule-strong);text-underline-offset:2px}
+.start-source a:hover{color:var(--link);text-decoration-color:currentColor}
+
+/* Your own data: the tables that the page needs, and the button to step 1 at the lower edge of the panel. */
+.start-own{display:flex;flex-direction:column}
+.start-own>.panel-body{flex:1;display:flex;flex-direction:column}
+.start-needs{margin:0 0 10px;padding:0;list-style:none}
+.start-needs li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule)}
+.start-needs li:first-child{padding-top:1px}
+.start-needs .tag{flex:none;margin-left:0}
+.start-format{margin:0 0 16px;font-size:14px;color:var(--ink-2)}
+.start-own-go{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:auto}
+.start-private{font-size:13.5px;color:var(--ink-2)}
+
+/* The three steps: a number in a circle and a label, joined by a line, as in the top bar. Below them a pictogram and a few words. */
+.start-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;margin:0;padding:0;list-style:none}
+.start-step{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"head head" "pic text";align-content:start;align-items:center;gap:10px 14px;min-width:0}
+.start-step-head{grid-area:head;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
+.start-step-number{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1.5px solid var(--control-border);border-radius:50%;background:var(--surface);font-size:14px;color:var(--ink-2)}
+.start-step:not(:last-child) .start-step-head::after{content:"";flex:1;height:2px;margin:0 -22px 0 6px;border-radius:2px;background:var(--rule-strong)}
+.start-step-text{grid-area:text;margin:0;font-size:14.5px;color:var(--ink-2)}
+
+/* The pictograms: line drawings in the colours of the two gases and of the consensus. */
+.start-pic{grid-area:pic;display:block;width:128px;height:auto}
+.start-pic .axis{fill:none;stroke:var(--ink-3);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.start-pic .line{fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.start-pic .ring{fill:var(--surface);stroke-width:1.7}
+.start-pic .ring-small{stroke-width:1.5}
+.start-pic .gas-1{stroke:var(--c1)}
+.start-pic .gas-2{stroke:var(--c2)}
+.start-pic .band{fill:var(--ink);opacity:.16}
+.start-pic .consensus{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* The quiet end of the view: the version, Help, the guide and the source code. */
+.start-foot{display:flex;flex-wrap:wrap;align-items:center;gap:2px 20px;padding-top:14px;border-top:1px solid var(--rule);font-size:13.5px;color:var(--ink-3)}
+.start-foot .text-button,.start-foot a{font-size:13.5px;font-weight:500}
+.start-foot a{border-radius:4px;text-decoration:none}
+.start-foot a:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* A window of medium width: the pictogram is above the words of its step. */
+@media (max-width:1040px){
+  .start-step{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "pic" "text";align-items:start}
+}
+/* A narrow window: the steps are one below the other, and the pictogram is next to the words again. */
+@media (max-width:760px){
+  .start-steps{grid-template-columns:minmax(0,1fr);gap:16px}
+  .start-step{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"head head" "pic text";align-items:center}
+  .start-step:not(:last-child) .start-step-head::after{display:none}
+  .start-pic{width:104px}
+}
+@media (max-width:620px){
+  .start-view>.page-head .page-title{font-size:25px}
+  .start-view>.page-head .page-lead{font-size:var(--text-md)}
+  .start-continue>.start-cta{width:100%}
+  .start-own-go>.start-cta{width:100%}
+}

@@ -1,0 +1,7 @@
+// Explanations for the Explore section (Maps and Diagrams): key: [title, text]. A Term shows an entry in a bubble: <Term id="key">word</Term>.
+// An entry here replaces the entry with the same key in glossary.js.
+export default {
+  shown: ["What the Explore section shows", "Workflow: the loadings of the selected workflow. Use the arrows or the list to select a different workflow. Consensus: the median over the models of the retained workflows. Calibrated consensus: the consensus with weights from the binary data points; it needs binary data points at this temperature. The Maps view shows the one that you select, and its downloads contain it. The Diagrams view always shows the selected workflow, with the lines of the consensus."],
+  maps: ["Maps", "Loading of each gas against total pressure and composition. Click a map to move the selected grid point. The line below the maps gives the loadings at this grid point. The cross-sections, the selectivity charts and the charts against temperature go through it. Move the pointer over a map to read a different grid point. The key below the maps explains the marks."],
+  sections: ["Cross-sections", "The loading of each gas along two lines through the selected grid point: against total pressure at the selected composition, and against composition at the selected pressure. Thick line: the workflow or the calibrated consensus that the maps show. Dashed line: the consensus. Grey lines: the other retained workflows. Rings: binary data points near this composition or pressure."],
+};

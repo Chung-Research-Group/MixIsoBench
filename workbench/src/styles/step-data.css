@@ -1,0 +1,104 @@
+/* Styles of step 1 (Data). This file loads after base.css, data.css, results.css, shell.css and primitives.css, so a rule here wins over a rule there. */
+
+/* The Tables panel. The pure-component isotherms have the main place at the left. The optional tables are at the
+   right. The example loader is below the pure-component isotherms. On a narrow window the three parts are in one column. */
+.tables-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-areas:"main optional" "example optional";grid-template-rows:1fr auto;gap:16px 28px}
+.tables-main{grid-area:main;display:flex;flex-direction:column}
+.tables-main .tables-slots{flex:1 1 auto}
+.tables-optional{grid-area:optional}
+.tables-group{min-width:0}
+.tables-group-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:0 0 8px}
+.tables-group-title{margin:0;font-size:var(--text-base);font-weight:600}
+.tables-group-note{font-size:var(--text-sm);color:var(--ink-2)}
+.tables-slots{display:grid;gap:10px}
+.tables-main .tables-slots{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tables-optional .tables-slots{gap:8px}
+
+/* A table slot in one box. The file input covers the box. The remove button and the terms are above the input. */
+.tslot{position:relative;display:flex;flex-direction:column;gap:3px;min-width:0;border:1.5px dashed var(--control-border);border-radius:var(--radius);background:var(--surface);cursor:pointer;transition:background .12s,border-color .12s}
+.tslot-main{padding:13px 16px 14px}
+.tslot-quiet{padding:9px 12px 10px;border-width:1px;border-color:var(--rule-strong)}
+.tslot:hover{background:var(--hover)}
+.tslot.is-over{border-style:solid;border-color:var(--focus);background:var(--current)}
+.tslot:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+.tslot.is-waiting{border-style:solid;border-color:var(--rule-strong)}
+.tslot.is-loaded{border-style:solid;border-color:var(--ok-rule)}
+.tslot.is-error{border-style:solid;border-color:var(--bad);background:var(--bad-bg)}
+.tslot input[type=file]{position:absolute;inset:0;width:100%;height:100%;max-width:none;margin:0;opacity:0;cursor:pointer}
+.tslot-head{display:flex;flex-direction:column;gap:3px;min-width:0}
+.tslot-quiet .tslot-head{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:1px 10px}
+.tslot.is-loaded .tslot-title,.tslot.is-waiting .tslot-title,.tslot.is-error .tslot-title{padding-right:26px}
+.tslot-quiet.is-loaded .tslot-title,.tslot-quiet.is-waiting .tslot-title,.tslot-quiet.is-error .tslot-title{padding-right:0}
+.tslot-quiet.is-loaded .tslot-head,.tslot-quiet.is-waiting .tslot-head,.tslot-quiet.is-error .tslot-head{padding-right:26px}
+.tslot-title{font-size:var(--text-md);font-weight:600;overflow-wrap:anywhere}
+.tslot-quiet .tslot-title{font-size:var(--text-base)}
+.tslot-quiet .tslot-pick{margin-left:auto}
+.tslot-quiet .tslot-replace{display:none}
+.tslot-use{font-size:var(--text-sm);line-height:1.4;color:var(--ink-2)}
+.tslot .term{position:relative;z-index:1}
+.tslot-pick{font-weight:600;color:var(--link)}
+.tslot-quiet .tslot-pick{font-size:14px}
+.tslot-hint{font-size:13px;line-height:1.4;color:var(--ink-2)}
+.tslot-hint code{color:var(--ink);overflow-wrap:anywhere}
+.tslot-state{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0;font-size:14px}
+.tslot .tag{flex:none;margin-left:0}
+.tslot-file{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
+.tslot-replace{margin-left:4px;font-size:13px;font-weight:600;color:var(--link)}
+.tslot-error{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-top:3px;font-size:14px;line-height:1.4;color:var(--bad-ink)}
+.tslot-error>span{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.tslot-formats{position:relative;z-index:1;padding:0;font-size:13px}
+.tslot-remove{position:absolute;z-index:1;top:5px;right:5px;width:28px;height:28px;padding:0;border:0;border-radius:var(--radius-sm);background:none;color:var(--ink-2);font-size:20px;line-height:1;cursor:pointer}
+.tslot-remove:hover{background:var(--rule);color:var(--ink)}
+
+/* The example loader: one quiet row. */
+.example-row{grid-area:example;align-self:end;display:flex;align-items:center;gap:8px 10px;min-width:0}
+.example-label{flex:none;font-size:var(--text-sm);color:var(--ink-2)}
+.example-row .button{flex:none}
+.example-pick{flex:0 1 330px;min-width:0;max-width:100%}
+.example-pick select{width:100%;max-width:100%;height:34px;font-size:14px;text-overflow:ellipsis}
+
+/* An error of no one table, below the boxes. */
+.step-data .panel-body>.callout{margin-top:14px}
+.data-error-text{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* The loaded data: a row of facts, the source of the example, the notes of the AIF reader and the charts. */
+.loaded-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 30px;margin:0 0 14px}
+.loaded-facts{display:flex;flex-wrap:wrap;gap:8px 30px;margin:0}
+.loaded-facts div{min-width:0}
+.loaded-facts dt{font-size:var(--text-xs);color:var(--ink-2)}
+.loaded-facts dd{margin:0;font-size:var(--text-base);font-weight:600;overflow-wrap:anywhere}
+.loaded-source{margin:0;font-size:var(--text-sm);color:var(--ink-2)}
+.loaded-source a{text-decoration-color:var(--rule-strong);text-underline-offset:2px}
+#read-notes.read-notes{display:grid;gap:4px;margin:0 0 12px;padding:8px 12px;list-style:none;border-left:3px solid var(--link);background:var(--hover);border-radius:var(--radius-sm);font-size:var(--text-sm);color:var(--ink-2)}
+.read-notes .text-button{padding:0;font-size:var(--text-sm)}
+.loaded-caption{margin:8px 0 0;font-size:var(--text-sm);color:var(--ink-2)}
+
+/* The Table formats dialog: one part for each table. */
+.sheet .format-intro,.sheet .format-use{max-width:80ch}
+.format-intro{margin:0 0 4px;color:var(--ink-2)}
+.format-part{padding:14px 0 2px;border-top:1px solid var(--rule);margin-top:12px}
+.format-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.format-name{margin:0;font-size:var(--text-md);font-weight:600}
+.format-head .tag{margin-left:0}
+.format-template{margin-left:auto}
+.format-use{margin:6px 0 10px}
+.format-table{max-height:none}
+.format-table .grid-table th{position:static;padding:6px 10px}
+.format-table .grid-table td{padding:6px 10px;vertical-align:top}
+.format-table .grid-table td:nth-child(2){white-space:nowrap;color:var(--ink-2)}
+.format-table .grid-table tbody tr:hover td{background:none}
+.format-table code{overflow-wrap:anywhere}
+.format-sample{margin:10px 0 0;padding:8px 10px;background:var(--page);border:1px solid var(--rule);border-radius:var(--radius-sm);font-family:var(--mono);font-size:12.5px;line-height:1.4;overflow-x:auto}
+
+@media (max-width:980px){
+  .tables-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "optional" "example";grid-template-rows:none}
+  .tables-optional .tables-slots{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .tables-main .tables-slots,.tables-optional .tables-slots{grid-template-columns:minmax(0,1fr)}
+  .tslot-main{padding:11px 12px 12px}
+  .example-row{flex-wrap:wrap}
+  .example-pick{flex:1 1 100%}
+  .format-template{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){.tslot{transition:none}}

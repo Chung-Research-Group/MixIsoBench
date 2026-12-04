@@ -4,14 +4,20 @@ import LineChart from "../charts/LineChart.jsx";
 import { COLORS, STOPS } from "../charts/scales.js";
 import { Chem } from "../charts/MathText.jsx";
 import { fin, halfGap, num, pct, selectivity } from "../shared/format.js";
-import { Disclosure, Segmented, Switch, Term } from "../shared/ui.jsx";
+import { Disclosure, Panel, Segmented, Switch, Term } from "../shared/ui.jsx";
 
 // Text of the status codes of a grid point. Code 1: a prediction from a pure-component fugacity outside the measured range.
 const STATUS = ["", "Outside pure-component range", "No prediction", "No prediction", "Selection pending"];
 // The legend has the same order in each chart: the selected workflow, the consensus, the other workflows, the reference data.
 const ORDER = { workflow: 0, consensus: 1, others: 2, reference: 3 };
 
-export default function SurfaceView({ report, across, names, wf, source, onSource, pick, onPick, refs, gridLog, showBand = true, onShowBand, onDownload, onDownloadAll }) {
+// The Maps view of the Explore section. The head of the section (ExploreBar) has the choice of what the view shows:
+// a workflow, the consensus or the calibrated consensus (``source``). The parts of the view, in this order:
+//   1. the two loading maps, the key of their marks, the readout of the selected grid point and the downloads;
+//   2. the cross-sections of the loadings through the selected grid point;
+//   3. the selectivity through the selected grid point, with the band switch (closed at first);
+//   4. for a run at several temperatures, the loadings against temperature (closed at first).
+export default function SurfaceView({ report, across, names, wf, source, pick, onPick, refs, gridLog, showBand = true, onShowBand, onDownload, onDownloadAll }) {
   const [hover, setHover] = useState(null);
   const [bound, setBound] = useState("min");
   const r = report;
@@ -128,97 +134,107 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
     return <LineChart key={"T" + c} title={names[c]} xlabel="Temperature (K)" ylabel="Loading (mol/kg)" legendAt="tr" series={series} />;
   };
 
-  return (
-    <div className="view">
-      <div className="view-controls surface-bar">
-        <Segmented label="Source" value={shown} onChange={onSource} options={[{ value: "workflow", label: wf }, { value: "consensus", label: "Consensus" }, ...(r.calibrated ? [{ value: "calibrated", label: "Calibrated" }] : [])]} />
-        <Term id="maps">How to read the maps</Term>
-        <span className="download-group" role="group" aria-label="Download">
-          <span aria-hidden="true">Download</span>
-          <button type="button" className="text-button" id="surface-csv" onClick={() => onDownload(false)}>CSV</button>
-          {across ? <button type="button" className="text-button" id="surface-csv-all" onClick={() => onDownload(true)}>CSV, all temperatures</button> : null}
-          {onDownloadAll ? <button type="button" className="text-button" id="surface-csv-workflows" title="One table with every analyzed workflow at every grid point" onClick={() => onDownloadAll(false)}>All workflows</button> : null}
-          {onDownloadAll && across ? <button type="button" className="text-button" id="surface-csv-workflows-all" onClick={() => onDownloadAll(true)}>All workflows, all temperatures</button> : null}
-        </span>
-      </div>
-      {ranges && <div className="view-controls">
-        <Segmented label="Site-pairing range" value={bound} onChange={setBound} options={[{ value: "min", label: "Pairing minimum" }, { value: "max", label: "Pairing maximum" }]} />
-        <span className="control-note">Each map shows one component’s range across eligible pairings.</span>
-      </div>}
-      <div className="cols2" id="surface-maps">
-        {[0, 1].map((c) => (
-          <HeatMap
-            key={c}
-            title={`${names[c]} ${ranges ? (bound === "min" ? "minimum " : "maximum ") : ""}loading`}
-            x={r.P}
-            y={r.y1}
-            z={q[c]}
-            xlog={gridLog}
-            xlabel="Total pressure (bar)"
-            ylabel={yLabel}
-            stops={c ? STOPS.c2 : STOPS.c1}
-            zlabel="mol/kg"
-            blank={blankAt(c)}
-            hatch={negative ? (i, j) => negative[i][j] : null}
-            pick={pick}
-            onPick={onPick}
-            onHover={setHover}
-            marks={inGrid.map((s) => ({ x: s.P_bar_abs, y: s.y1 }))}
-          />
-        ))}
-      </div>
-      <MapKey keys={mapKeys} className="surface-key" />
-      <div className="readout" id="surface-readout">
-        <span className="readout-head">
-          {label} at {num(r.P[hi])} bar, y1 = {num(r.y1[hj])}
-        </span>
-        <dl className="facts">
-          {[0, 1].map((c) => <div key={c}><dt><Chem text={names[c]} /></dt><dd>{ranges
-            ? `${num(ranges[`wilkins_q${c + 1}_min_mol_kg`][hi][hj], 4)} to ${num(ranges[`wilkins_q${c + 1}_max_mol_kg`][hi][hj], 4)}`
-            : num(q[c][hi][hj], 4)} mol/kg</dd></div>)}
-          <div><dt><Term id="spread">Spread between forms</Term></dt><dd>{pct(r.consensus.spread[hi][hj], 1)}</dd></div>
-          {ranges ? <div><dt>Site pairing</dt><dd>Undecided</dd></div> : status && STATUS[status[hi][hj]] ? (
-            <div className="state-flag"><dt>Status</dt><dd className={status[hi][hj] === 1 ? "flag-note" : "flag-note flag-none"}>
-              {status[hi][hj] === 1 ? <Term id="outside">{STATUS[1]}</Term> : STATUS[status[hi][hj]]}
-            </dd></div>
-          ) : null}
-          {negative && negative[hi][hj] ? <div className="state-flag"><dt>Flag</dt><dd className="flag-note flag-bad">Negative eigenvalue</dd></div> : null}
-        </dl>
-        {pairingValues && <dl className="facts" aria-label="Predictions by site pairing">
-          {Object.entries(JSON.parse(pairingValues)).map(([pair, values]) => <div key={pair}>
-            <dt>{pair}</dt><dd>{values ? `${num(values[0], 4)}, ${num(values[1], 4)} mol/kg` : "Outside model range"}</dd>
-          </div>)}
-        </dl>}
-      </div>
+  // The downloads name what the file contains: the surface that the maps show, or all workflows.
+  const fileOf = calibrated ? "the calibrated consensus" : consensus ? "the consensus" : wf;
+  const here = `${num(r.y1[pj])} and ${num(r.P[pi])} bar`;
 
-      <h2 className="row-title section-bar" id="section-title">
-        Cross-sections at y1 = {num(r.y1[pj])} and {num(r.P[pi])} bar
-      </h2>
-      <div className="cols2">
-        {section(0, "P")}
-        {section(1, "P")}
-        {section(0, "y")}
-        {section(1, "y")}
-      </div>
-      <div className="view-controls section-bar">
-        <h2 className="row-title" id="selectivity-title">
-          <Term id="selectivity">Selectivity</Term> at y1 = {num(r.y1[pj])} and {num(r.P[pi])} bar
-        </h2>
-        {onShowBand ? <Switch id="surface-band" label="Consensus band" checked={showBand} onChange={onShowBand} /> : null}
-      </div>
-      <div className="cols2" id="selectivity-sections">
-        {selSection("P")}
-        {selSection("y")}
-      </div>
-      {across ? (
-        <Disclosure id="surface-temperature" label="Against temperature" summary={`${T.length} temperatures, ${Math.min(...T)} to ${Math.max(...T)} K`}>
-          <h2 className="row-title" id="temperature-title">
-            <Term id="against">Loading at {num(r.P[pi])} bar, y1 = {num(r.y1[pj])}</Term>
-          </h2>
-          <div className="cols2" id="temperature-charts">
-            {[0, 1].map((c) => against(c))}
+  return (
+    <div className="view stack explore-view" id="surface-view">
+      <Panel id="surface-panel" title="Loading maps" actions={<Term id="maps">How to read the maps</Term>}>
+        {ranges && <div className="view-controls">
+          <Segmented label="Site-pairing range" value={bound} onChange={setBound} options={[{ value: "min", label: "Pairing minimum" }, { value: "max", label: "Pairing maximum" }]} />
+          <span className="control-note">Each map shows one component’s range across eligible pairings.</span>
+        </div>}
+        <div className="cols2" id="surface-maps">
+          {[0, 1].map((c) => (
+            <HeatMap
+              key={c}
+              title={`${names[c]} ${ranges ? (bound === "min" ? "minimum " : "maximum ") : ""}loading`}
+              x={r.P}
+              y={r.y1}
+              z={q[c]}
+              xlog={gridLog}
+              xlabel="Total pressure (bar)"
+              ylabel={yLabel}
+              stops={c ? STOPS.c2 : STOPS.c1}
+              zlabel="mol/kg"
+              blank={blankAt(c)}
+              hatch={negative ? (i, j) => negative[i][j] : null}
+              pick={pick}
+              onPick={onPick}
+              onHover={setHover}
+              marks={inGrid.map((s) => ({ x: s.P_bar_abs, y: s.y1 }))}
+            />
+          ))}
+        </div>
+        <MapKey keys={mapKeys} className="surface-key" />
+        {/* The loadings at the selected grid point, or at the grid point below the pointer. */}
+        <div className="readout" id="surface-readout">
+          <span className="readout-head">
+            {label} at {num(r.P[hi])} bar, y1 = {num(r.y1[hj])}
+          </span>
+          <dl className="facts">
+            {[0, 1].map((c) => <div key={c}><dt><Chem text={names[c]} /></dt><dd>{ranges
+              ? `${num(ranges[`wilkins_q${c + 1}_min_mol_kg`][hi][hj], 4)} to ${num(ranges[`wilkins_q${c + 1}_max_mol_kg`][hi][hj], 4)}`
+              : num(q[c][hi][hj], 4)} mol/kg</dd></div>)}
+            <div><dt><Term id="spread">Spread between models</Term></dt><dd>{pct(r.consensus.spread[hi][hj], 1)}</dd></div>
+            {ranges ? <div><dt>Site pairing</dt><dd>Undecided</dd></div> : status && STATUS[status[hi][hj]] ? (
+              <div className="state-flag"><dt>Status</dt><dd className={status[hi][hj] === 1 ? "flag-note" : "flag-note flag-none"}>
+                {status[hi][hj] === 1 ? <Term id="outside">{STATUS[1]}</Term> : STATUS[status[hi][hj]]}
+              </dd></div>
+            ) : null}
+            {negative && negative[hi][hj] ? <div className="state-flag"><dt>Flag</dt><dd className="flag-note flag-bad">Negative eigenvalue</dd></div> : null}
+          </dl>
+          {pairingValues && <dl className="facts" aria-label="Predictions by site pairing">
+            {Object.entries(JSON.parse(pairingValues)).map(([pair, values]) => <div key={pair}>
+              <dt>{pair}</dt><dd>{values ? `${num(values[0], 4)}, ${num(values[1], 4)} mol/kg` : "Outside model range"}</dd>
+            </div>)}
+          </dl>}
+        </div>
+        {/* The files: the surface that the maps show and the table of all workflows, at this temperature or at all temperatures. */}
+        <div className="explore-downloads" id="surface-downloads" role="group" aria-label="Download">
+          <span className="explore-downloads-label">{across ? `Download CSV, ${r.temperature} K` : "Download CSV"}</span>
+          <button type="button" className="text-button" id="surface-csv" title={`The loadings of ${fileOf} at each grid point`} onClick={() => onDownload(false)}>{label}</button>
+          {onDownloadAll ? <button type="button" className="text-button" id="surface-csv-workflows" title="One table with every analyzed workflow at every grid point" onClick={() => onDownloadAll(false)}>All workflows</button> : null}
+          {across ? <span className="explore-downloads-label explore-downloads-next">All temperatures</span> : null}
+          {across ? <button type="button" className="text-button" id="surface-csv-all" aria-label={`${label}, all temperatures`} title={`The loadings of ${fileOf} at each grid point, all temperatures`} onClick={() => onDownload(true)}>{label}</button> : null}
+          {onDownloadAll && across ? <button type="button" className="text-button" id="surface-csv-workflows-all" aria-label="All workflows, all temperatures" title="One table with every analyzed workflow at every grid point, all temperatures" onClick={() => onDownloadAll(true)}>All workflows</button> : null}
+        </div>
+      </Panel>
+
+      <Panel id="surface-sections" title={<span id="section-title"><Term id="sections">Cross-sections</Term> at y1 = {here}</span>} note="Loading of each gas against pressure and against composition">
+        <div className="cols2" id="section-charts">
+          {section(0, "P")}
+          {section(1, "P")}
+          {section(0, "y")}
+          {section(1, "y")}
+        </div>
+      </Panel>
+
+      <Panel className="explore-fold">
+        <Disclosure id="surface-selectivity" label={<span id="selectivity-title">Selectivity at y1 = {here}</span>} summary="Against pressure and against composition">
+          <div className="view-controls explore-fold-bar">
+            {onShowBand ? <Switch id="surface-band" label="Consensus band" checked={showBand} onChange={onShowBand} /> : null}
+            <Term id="selectivity">How to read the selectivity</Term>
+          </div>
+          <div className="cols2" id="selectivity-sections">
+            {selSection("P")}
+            {selSection("y")}
           </div>
         </Disclosure>
+      </Panel>
+
+      {across ? (
+        <Panel className="explore-fold">
+          <Disclosure id="surface-temperature" label="Loadings against temperature" summary={`${T.length} temperatures, ${Math.min(...T)} to ${Math.max(...T)} K`}>
+            <h3 className="row-title" id="temperature-title">
+              <Term id="against">Loading at {num(r.P[pi])} bar, y1 = {num(r.y1[pj])}</Term>
+            </h3>
+            <div className="cols2" id="temperature-charts">
+              {[0, 1].map((c) => against(c))}
+            </div>
+          </Disclosure>
+        </Panel>
       ) : null}
     </div>
   );

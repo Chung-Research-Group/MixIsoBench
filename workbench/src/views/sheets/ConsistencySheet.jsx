@@ -1,4 +1,4 @@
-import { Sheet } from "../../shared/ui.jsx";
+import { Sheet, Tag } from "../../shared/ui.jsx";
 
 // An explanation of the three thermodynamic consistency conditions and of the tests of screening.
 // The full text is docs/guides/thermodynamic-consistency.md in the repository.
@@ -10,20 +10,43 @@ const lnf = (n) => <>ln&nbsp;{f(n)}</>;
 const J = (ij) => <><I>J</I><sub>{ij}</sub></>;
 const psi = <I>ψ</I>;
 
+// A display equation.
 function Eq({ children }) {
   return <p className="guide-eq math">{children}</p>;
 }
 
+// A part of the explanation with its heading.
+function Part({ title, children }) {
+  return (
+    <section className="guide-part">
+      <h3>{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+// One test of screening: its name, whether it is on at first, and what it does.
+function Test({ name, state, children }) {
+  return (
+    <div className="guide-test">
+      <dt>
+        {name}
+        <Tag>{state}</Tag>
+      </dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}
+
 export default function ConsistencySheet({ repository, onClose }) {
   return (
-    <Sheet id="consistency-guide" title="Thermodynamic consistency" onClose={onClose}>
-      <div className="guide">
-        <p className="help-intro">
+    <Sheet id="consistency-guide" title="Thermodynamic consistency of the models" onClose={onClose}>
+      <div className="guide consistency">
+        <p className="guide-lead">
           A mixture model gives two loadings, {q(1)}({f(1)}, {f(2)}) and {q(2)}({f(1)}, {f(2)}). Thermodynamics sets conditions that every equilibrium model must obey. The conditions need no mixture data, so screening can test them with the pure-component isotherms only.
         </p>
 
-        <section className="help-group">
-          <h3>The spreading pressure</h3>
+        <Part title="The spreading pressure">
           <p>
             The adsorbed molecules form a phase on the surface. In this phase the spreading pressure has the function that the pressure has in a gas. MixIsoBench uses the reduced spreading pressure {psi} (mol/kg). For one gas, {psi} is the area under the isotherm plotted against ln&nbsp;<I>f</I>:
           </p>
@@ -33,17 +56,15 @@ export default function ConsistencySheet({ repository, onClose }) {
           <p>
             Thus each loading is a derivative of one function, {q(1)} = ∂{psi}/∂{lnf(1)} and {q(2)} = ∂{psi}/∂{lnf(2)}. A model that comes from one function {psi}, or from a grand potential or a partition function, obeys the three conditions below. A model that gives {q(1)} and {q(2)} as two separate equations does not always obey them.
           </p>
-        </section>
+        </Part>
 
-        <section className="help-group">
-          <h3>1. Pure-component limits</h3>
+        <Part title="1. Pure-component limits">
           <p>
             If gas 2 is absent, {q(2)} = 0 and {q(1)} is the pure-component isotherm of gas 1. The test suite checks this for each workflow. The Screening view gives the NRMSE of the pure-component fit: the workflow at <I>y</I><sub>1</sub> = 0 and 1 against the pure-component data.
           </p>
-        </section>
+        </Part>
 
-        <section className="help-group">
-          <h3>2. A symmetric Jacobian matrix</h3>
+        <Part title="2. A symmetric Jacobian matrix">
           <p>The Jacobian matrix tells how the loadings change when the fugacities change:</p>
           <Eq>{J("ij")} = ∂<I>q</I><sub><I>i</I></sub>/∂&thinsp;ln&nbsp;<I>f</I><sub><I>j</I></sub></Eq>
           <p>
@@ -55,44 +76,36 @@ export default function ConsistencySheet({ repository, onClose }) {
           <p>
             If {J(12)} ≠ {J(21)}, no function {psi} gives the two loadings, and the spreading pressure of a mixture depends on the path to the state. For the extended Langmuir model with <I>b</I><sub>1</sub> = <I>b</I><sub>2</sub> = 1&nbsp;bar⁻¹, <I>q</I><sub>s,1</sub> = 2 and <I>q</I><sub>s,2</sub> = 1&nbsp;mol/kg, the integral of d{psi} to {f(1)} = {f(2)} = 1&nbsp;bar gives 1.792&nbsp;mol/kg if {f(1)} increases first and 1.504&nbsp;mol/kg if {f(2)} increases first.
           </p>
-        </section>
+        </Part>
 
-        <section className="help-group">
-          <h3>3. A stable adsorbed phase</h3>
+        <Part title="3. A stable adsorbed phase">
           <p>
             In a stable phase, {psi} is a convex function of {lnf(1)} and {lnf(2)}, so <I>J</I> has no negative eigenvalue. Then a loading does not decrease when the fugacity of its own gas increases, and {J(11)}{J(22)} ≥ {J(12)}{J(21)}. A negative eigenvalue describes an adsorbed phase that can split into two phases.
           </p>
-        </section>
+        </Part>
 
-        <section className="help-group">
-          <h3>The tests of screening</h3>
-          <dl className="defs">
-            <div>
-              <dt>Stability test (always on)</dt>
-              <dd>The calculation fails at a grid point, the workflow gives no value at any grid point, or the smallest eigenvalue of (<I>J</I> + <I>J</I><sup>T</sup>)/2 is less than −10⁻⁴ of the largest |{J("ij")}| at a tested grid point. The workflow is excluded.</dd>
-            </div>
-            <div>
-              <dt>Symmetry test (off by default)</dt>
-              <dd>
-                <I>D</I> = |{J(12)} − {J(21)}| / max |{J("ij")}| is more than 10⁻³ at a tested grid point. The <b>Not symmetric</b> column (All columns) counts these grid points. With <b>Exclude if the Jacobian matrix is not symmetric</b> in Limits, the workflow is excluded. The stability test uses only the symmetric part of <I>J</I>, so it does not find this.
-              </dd>
-            </div>
-            <div>
-              <dt>Pure-component fit NRMSE (off by default)</dt>
-              <dd>The limit in Limits excludes a workflow whose pure-component limit is far from the pure-component data.</dd>
-            </div>
+        <Part title="The tests of screening">
+          <dl className="guide-tests">
+            <Test name="Stability test" state="always on">
+              The calculation fails at a grid point, the workflow gives no value at any grid point, or the smallest eigenvalue of (<I>J</I> + <I>J</I><sup>T</sup>)/2 is less than −10⁻⁴ of the largest |{J("ij")}| at a tested grid point. The workflow is excluded.
+            </Test>
+            <Test name="Symmetry test" state="off by default">
+              <I>D</I> = |{J(12)} − {J(21)}| / max |{J("ij")}| is more than 10⁻³ at a tested grid point. On the Screening view, the column <b>Not symmetric</b> (with <b>All columns</b> on) counts these grid points. With <b>Exclude a workflow that fails the symmetry test</b> in <b>Limits</b> on the Screening view, the workflow is excluded. The stability test uses only the symmetric part of <I>J</I>, so it does not find this.
+            </Test>
+            <Test name="NRMSE limit of the pure-component fit" state="off by default">
+              With <b>Exclude a workflow above the NRMSE limit</b> in <b>Limits</b> on the Screening view, a workflow whose pure-component limit is far from the pure-component data is excluded.
+            </Test>
           </dl>
           <p>
             The page calculates <I>J</I> by central differences, with a step of ±0.001 in ln&nbsp;<I>f</I>, at every second grid point. On the CALF-20 example the symmetric workflows give <I>D</I> &lt; 10⁻⁷ and the others <I>D</I> &gt; 10⁻². A workflow can still fail between the grid points or outside the grid.
           </p>
-        </section>
+        </Part>
 
-        <section className="help-group">
-          <h3>Consistency is not accuracy</h3>
+        <Part title="Consistency is not accuracy">
           <p>
             IAST obeys all three conditions and can still be far from measured loadings: on CALF-20 it gave N<sub>2</sub> loadings too low by a factor of approximately 2. Some workflows that fail the symmetry test are close to the measured loadings. Use the symmetry test when a later calculation needs the spreading pressure or the free energy of the adsorbed phase. Compare the results with and without the symmetry test to see how much the inconsistent workflows change your result.
           </p>
-        </section>
+        </Part>
 
         <p className="footnote">
           Background, derivations and the results on three data sets:{" "}
