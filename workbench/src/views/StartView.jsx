@@ -234,6 +234,7 @@ export default function StartView({ config, examples, example, info, hasResults,
       </Panel>
       <footer className="start-foot">
         <span>MixIsoBench {config.version}</span>
+        {config.developer ? <span id="start-developer">Developed by {config.developer}</span> : null}
         <button type="button" className="text-button" id="start-help" aria-haspopup="dialog" onClick={onHelp}>Help</button>
         <button type="button" className="text-button" id="start-consistency" aria-haspopup="dialog" onClick={onGuide}>How the screening tests work</button>
         {config.repository ? <a id="start-repository" href={config.repository} target="_blank" rel="noopener noreferrer">Source code</a> : null}

@@ -26,6 +26,7 @@ class WorkbenchPage(unittest.TestCase):
         self.assertNotIn("__MIXISOBENCH", page)
         config = config_of(page)
         self.assertEqual(config["version"], __version__)
+        self.assertEqual(config["developer"], "Yongchul G. Chung")
         self.assertEqual(config["pyodide"], PYODIDE_URL)
         # Every .py file of the package, also in the subpackages, keyed by its path below src.
         modules = {path.relative_to(PACKAGE.parent).as_posix() for path in PACKAGE.rglob("*.py")}

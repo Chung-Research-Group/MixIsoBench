@@ -13,6 +13,7 @@ from . import __version__
 
 PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v0.29.5/full/"
 REPOSITORY = "https://github.com/Chung-Research-Group/MixIsoBench"
+DEVELOPER = "Yongchul G. Chung"
 _PLACEHOLDER = "__MIXISOBENCH_CONFIG__"
 
 
@@ -59,7 +60,8 @@ def build_workbench(pyodide_url=None):
     if template.count(_PLACEHOLDER) != 1:
         raise ValueError("The workbench template must contain the configuration placeholder once")
     config = {
-        "version": __version__, "pyodide": url, "repository": REPOSITORY, "package": package_sources(),
+        "version": __version__, "pyodide": url, "repository": REPOSITORY, "developer": DEVELOPER,
+        "package": package_sources(),
         "examples": examples(),
     }
     # Keep the JSON inert inside a script element.
