@@ -18,7 +18,7 @@
 <circle cx="79.00" cy="14.00" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
 <circle cx="93.00" cy="14.00" r="3.0" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
 <text id="txt_pic0_3" x="86.00" y="25.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">A–B</text>
-<text id="txt_pic0_4" x="53.00" y="36.40" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">Unlike pairs differ from like pairs</text></g>
+<text id="txt_pic0_4" x="53.00" y="36.40" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">Unlike-pair interactions differ</text></g>
 <rect x="144.27" y="18.00" width="136.27" height="66.00" rx="3.0" fill="#F7F8FA" stroke="#D5DAE1" stroke-width="0.5"/>
 <text id="txt_4" x="150.27" y="28.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="bold" text-anchor="start" fill="#1F1F1F" xml:space="preserve">Surface heterogeneity</text>
 <text id="txt_5" x="150.27" y="36.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#3E4C5E" xml:space="preserve">16 of 64 models</text>
@@ -57,7 +57,7 @@
 <circle cx="77.00" cy="21.30" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
 <text id="txt_pic2_1" x="29.00" y="10.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">1 site</text>
 <text id="txt_pic2_2" x="53.00" y="10.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">3 sites</text>
-<text id="txt_pic2_3" x="53.00" y="36.40" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">Unequal footprints or capacities</text></g>
+<text id="txt_pic2_3" x="53.00" y="36.40" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">Unequal molecular areas or capacities</text></g>
 <text id="txt_8" x="0.00" y="106.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="bold" text-anchor="start" fill="#1F1F1F" xml:space="preserve">(b) Models with each effect, by family</text>
 <path d="M 0.00,109.50 L 256.00,109.50" fill="none" stroke="#1F1F1F" stroke-width="0.6" stroke-linecap="butt" stroke-linejoin="round"/>
 <text id="txt_9" x="142.00" y="120.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="middle" fill="#1F1F1F" xml:space="preserve">Non-ideal</text>

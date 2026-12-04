@@ -29,7 +29,7 @@
       "id": "EOS2D_vdW",
       "number": 72,
       "pure_input": "Two-dimensional van der Waals (Hill–de Boer)",
-      "fit": "Two-dimensional van der Waals pure fits (m = 1, U = W = 0)",
+      "fit": "Two-dimensional van der Waals pure-component fits (m = 1, U = W = 0)",
       "site_assignment": "One-fluid mixing with arithmetic attraction and geometric covolume (eqs 6 to 9)",
       "needs_binary_calibration": false,
       "needs_site_capacity": false,
@@ -49,7 +49,7 @@
       "id": "EOS2D_ZGR",
       "number": 73,
       "pure_input": "Two-dimensional EOS-S (ZGR) equation of state",
-      "fit": "EOS-S pure fits (m = 1/3, U = W = 0)",
+      "fit": "EOS-S pure-component fits (m = 1/3, U = W = 0)",
       "site_assignment": "One-fluid mixing with arithmetic attraction and geometric covolume (eqs 6 to 9)",
       "needs_binary_calibration": false,
       "needs_site_capacity": false,
@@ -69,7 +69,7 @@
       "id": "EOS2D_Eyring",
       "number": 74,
       "pure_input": "Two-dimensional Eyring equation of state",
-      "fit": "Two-dimensional Eyring pure fits (m = 1/2, U = W = 0)",
+      "fit": "Two-dimensional Eyring pure-component fits (m = 1/2, U = W = 0)",
       "site_assignment": "One-fluid mixing with arithmetic attraction and geometric covolume (eqs 6 to 9)",
       "needs_binary_calibration": false,
       "needs_site_capacity": false,
@@ -89,7 +89,7 @@
       "id": "EOS2D_SRK",
       "number": 75,
       "pure_input": "Two-dimensional Soave–Redlich–Kwong equation of state",
-      "fit": "Two-dimensional Soave–Redlich–Kwong pure fits (m = 1, U = 1, W = 0)",
+      "fit": "Two-dimensional Soave–Redlich–Kwong pure-component fits (m = 1, U = 1, W = 0)",
       "site_assignment": "One-fluid mixing with arithmetic attraction and geometric covolume (eqs 6 to 9)",
       "needs_binary_calibration": false,
       "needs_site_capacity": false,
@@ -109,7 +109,7 @@
       "id": "EOS2D_PR",
       "number": 76,
       "pure_input": "Two-dimensional Peng–Robinson equation of state",
-      "fit": "Two-dimensional Peng–Robinson pure fits (m = 1, U = 2, W = -1)",
+      "fit": "Two-dimensional Peng–Robinson pure-component fits (m = 1, U = 2, W = -1)",
       "site_assignment": "One-fluid mixing with arithmetic attraction and geometric covolume (eqs 6 to 9)",
       "needs_binary_calibration": false,
       "needs_site_capacity": false,
@@ -148,7 +148,7 @@
             70,
             77
           ],
-          "doc": "Largest a / beta for which the pure isotherm has no van der Waals loop (27/4 for m = 1, U = W = 0)."
+          "doc": "Largest a / beta for which the pure-component isotherm has no van der Waals loop (27/4 for m = 1, U = W = 0)."
         },
         {
           "name": "_pure_log_fugacity",

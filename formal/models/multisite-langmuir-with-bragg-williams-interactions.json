@@ -52,7 +52,7 @@
     {
       "module": "mixture_isotherms.lattice.martinez_basmadjian",
       "file": "src/mixture_isotherms/lattice/martinez_basmadjian.py",
-      "documentation": "Multisite Langmuir mixture with Bragg-Williams interactions; the unlike interaction from binary data.\n\nMartinez and Basmadjian, Chem. Eng. Sci. 51, 1043 (1996), DOI 10.1016/0009-2509(95)00350-9, eqs 7, 8 and 12\nto 14, the reduced (Flory) form of Table 3 with m_i = s_i = 1.\n\nEach molecule of gas i occupies r_i sites; theta_i = r_i N_i / M is the fraction of sites that gas i covers,\nTheta = theta_1 + theta_2 (Table 1). For two gases (eq 12):\n\n    f_1 = M_1 theta_1 / (1 - Theta)**r_1 exp(r_1 W_11 theta_1 / kT + r_1 W_12 theta_2 / kT)\n    f_2 = M_2 theta_2 / (1 - Theta)**r_2 exp(r_2 W_22 theta_2 / kT + r_2 W_12 theta_1 / kT)\n\nThe loading is q_i = n_s theta_i / r_i, with the site capacity n_s = r_i n_i_inf the same for all gases (eq 7).\nWith W = 0 this is eq 6, the multisite Langmuir equation of Nitta et al. (workflow multisite_Langmuir). The\npure isotherm (eq 8 with one gas) is f = M theta / (1 - theta)**r exp(w theta) with w = r W_ii / kT.\n\nParameters in this module: n_s (mol/kg) for both gases; for each gas M_i (bar), r_i and w_i = r_i W_ii / kT\n(Table 4 lists r W / k in K); and kappa = r_1 r_2 W_12 / kT of the binary pair (Table 5 lists r_1 r_2 W_12 / k).\nThen r_1 W_12 theta_2 / kT = kappa theta_2 / r_2. kappa comes from binary data by the linear least squares of\neqs 13 and 14:\n\n    Y = ln[f_1 f_2 (1 - Theta)**(r_1 + r_2) / (M_1 M_2 theta_1 theta_2)] - w_1 theta_1 - w_2 theta_2\n    X = theta_1 / r_1 + theta_2 / r_2,   Y = kappa X\n\nHere f_i is the partial fugacity in bar (y_i P in the paper) and q is in mol/kg.\n\nWorkflow MSL_W_binary: joint pure fits with a common n_s, then kappa from binary calibration states.",
+      "documentation": "Multisite Langmuir mixture with Bragg-Williams interactions; the unlike interaction from binary data.\n\nMartinez and Basmadjian, Chem. Eng. Sci. 51, 1043 (1996), DOI 10.1016/0009-2509(95)00350-9, eqs 7, 8 and 12\nto 14, the reduced (Flory) form of Table 3 with m_i = s_i = 1.\n\nEach molecule of gas i occupies r_i sites; theta_i = r_i N_i / M is the fraction of sites that gas i covers,\nTheta = theta_1 + theta_2 (Table 1). For two gases (eq 12):\n\n    f_1 = M_1 theta_1 / (1 - Theta)**r_1 exp(r_1 W_11 theta_1 / kT + r_1 W_12 theta_2 / kT)\n    f_2 = M_2 theta_2 / (1 - Theta)**r_2 exp(r_2 W_22 theta_2 / kT + r_2 W_12 theta_1 / kT)\n\nThe loading is q_i = n_s theta_i / r_i, with the site capacity n_s = r_i n_i_inf the same for all gases (eq 7).\nWith W = 0 this is eq 6, the multisite Langmuir equation of Nitta et al. (workflow multisite_Langmuir). The\npure-component isotherm (eq 8 with one gas) is f = M theta / (1 - theta)**r exp(w theta) with w = r W_ii / kT.\n\nParameters in this module: n_s (mol/kg) for both gases; for each gas M_i (bar), r_i and w_i = r_i W_ii / kT\n(Table 4 lists r W / k in K); and kappa = r_1 r_2 W_12 / kT of the binary pair (Table 5 lists r_1 r_2 W_12 / k).\nThen r_1 W_12 theta_2 / kT = kappa theta_2 / r_2. kappa comes from binary data by the linear least squares of\neqs 13 and 14:\n\n    Y = ln[f_1 f_2 (1 - Theta)**(r_1 + r_2) / (M_1 M_2 theta_1 theta_2)] - w_1 theta_1 - w_2 theta_2\n    X = theta_1 / r_1 + theta_2 / r_2,   Y = kappa X\n\nHere f_i is the partial fugacity in bar (y_i P in the paper) and q is in mol/kg.\n\nWorkflow MSL_W_binary: joint pure-component fits with a common n_s, then kappa from binary calibration states.",
       "functions": [
         {
           "name": "_softplus",
@@ -70,7 +70,7 @@
             49,
             51
           ],
-          "doc": "Smallest w = r W / kT of a monotone pure isotherm of eq 8: -(1 + sqrt(r))**2."
+          "doc": "Smallest w = r W / kT of a monotone pure-component isotherm of eq 8: -(1 + sqrt(r))**2."
         },
         {
           "name": "pure_log_fugacity",
@@ -328,7 +328,7 @@
             235,
             309
           ],
-          "doc": "Fit a single pure isotherm at constant T using absolute-loading residuals."
+          "doc": "Fit a single pure-component isotherm at constant T using absolute-loading residuals."
         },
         {
           "name": "_iast",

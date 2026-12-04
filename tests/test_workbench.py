@@ -74,7 +74,7 @@ class WorkbenchPage(unittest.TestCase):
         self.assertEqual(ranking["IAST_DSL"]["n_extrapolated"], 7)
 
     def test_measured_example_at_its_temperature(self):
-        # The binary states at 22 C have no pure isotherm. Only a fit with a temperature term predicts them.
+        # The binary states at 22 C have no pure-component isotherm. Only a fit with a temperature term predicts them.
         from mixture_isotherms.web import Session
         entry = examples()[1]
         self.assertEqual(entry["temperature_fit"], "heat")

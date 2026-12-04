@@ -122,7 +122,7 @@
     {
       "module": "mixture_isotherms.lattice.vacancy",
       "file": "src/mixture_isotherms/lattice/vacancy.py",
-      "documentation": "Binary vacancy solution theory at one temperature.\n\nWilson activities follow Suwanayuen & Danner (doi:10.1002/aic.690260113).\nFlory–Huggins activities follow Cochran et al. (doi:10.1002/aic.690310214).\nThe original closure averages pure capacities using vacancy-free adsorbed\nmole fractions. The shared variant (doi:10.1007/s10450-026-00678-z) jointly\nfits a common capacity to the two pure isotherms. No gas–gas interaction\nparameter is fitted. The unequal-capacity closure does not in general recover\nthe pure Henry coefficients along every dilute binary composition.",
+      "documentation": "Binary vacancy solution theory at one temperature.\n\nWilson activities follow Suwanayuen & Danner (doi:10.1002/aic.690260113).\nFlory–Huggins activities follow Cochran et al. (doi:10.1002/aic.690310214).\nThe original closure averages pure capacities using vacancy-free adsorbed\nmole fractions. The shared variant (doi:10.1007/s10450-026-00678-z) jointly\nfits a common capacity to the two pure-component isotherms. No gas–gas interaction\nparameter is fitted. The unequal-capacity closure does not in general recover\nthe pure Henry coefficients along every dilute binary composition.",
       "functions": [
         {
           "name": "_pure_correction",
@@ -167,7 +167,7 @@
             185,
             252
           ],
-          "doc": "Fit both pure isotherms at one T. Every gas receives equal RMS weight."
+          "doc": "Fit both pure-component isotherms at one T. Every gas receives equal RMS weight."
         }
       ],
       "source_equation_mentions": [],

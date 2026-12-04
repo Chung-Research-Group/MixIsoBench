@@ -7,7 +7,7 @@ from mixture_isotherms.adsorbed_solution.msam import MSAMModel, MSAMPure, MSAMTe
 
 # CH4 and C2H6 on BPL carbon. The 1997 figure captions print negative
 # prefactors and positive energies. Positive prefactors and negative signed
-# adsorption energies in Eqs. 17–18 reproduce the pure curves in Figs. 3–4.
+# adsorption energies in Eqs. 17–18 reproduce the pure-component curves in Figs. 3–4.
 CH4 = MSAMTemperatureLaw(.00282103, -14578, .01276325, -1830.7, 53.63455, -.110767, .0429604)
 C2H6 = MSAMTemperatureLaw(.00007960, -32871, .00069753, -22609, 14.7145, -.027962, .0094424)
 TEMPERATURES = [308.15, 333.15, 373.15]

@@ -80,7 +80,7 @@ def mr_msl(fugacities, capacities, affinities, footprints):
 
 
 def fit_multisite_pure(f, q):
-    """Independent pure fit of (molecular capacity, K, number of sites occupied)."""
+    """Independent pure-component fit of (molecular capacity, K, number of sites occupied)."""
     f, q = np.asarray(f, dtype=float), np.asarray(q, dtype=float)
     if (f.ndim != 1 or f.shape != q.shape or not np.isfinite(f).all() or
             not np.isfinite(q).all() or (f < 0).any() or (q < 0).any() or (q[f == 0] != 0).any()):
@@ -88,7 +88,7 @@ def fit_multisite_pure(f, q):
     keep = f > 0
     f, q = f[keep], q[keep]
     if len(np.unique(f)) < 3 or not (q > 0).any():
-        raise ValueError("A multisite pure fit requires three distinct positive fugacities and uptake.")
+        raise ValueError("A multisite pure-component fit requires three distinct positive fugacities and uptake.")
     cap_start, affinity_start = fit_pure("langmuir", f, q).parameters
     norm = np.linalg.norm(q)
     lo, hi = np.log([1.e-12, 1.e-12, 1.]), np.log([1.e6, 1.e10, 20.])
@@ -118,7 +118,7 @@ def fit_multisite_pure(f, q):
         if best is not None and best.cost < 1e-24:
             break
     if best is None:
-        raise ValueError("Independent multisite Langmuir pure fit did not converge.")
+        raise ValueError("Independent multisite Langmuir pure-component fit did not converge.")
     return np.exp(best.x)
 
 
@@ -141,7 +141,7 @@ class MultiregionMSL:
 
 
 def train(workflow, pure):
-    """Fit two independent pure isotherms and return their binary predictor."""
+    """Fit two independent pure-component isotherms and return their binary predictor."""
     if workflow not in {"MREL", "MR_MSL"}:
         raise ValueError(f"Unknown multiregion workflow: {workflow!r}")
     key = data_key(pure)

@@ -8,18 +8,18 @@ This note covers the workflow `VEMC_T`. It corrects the IAST component fugacitie
 
 ## Inputs
 
-Supply two pure isotherms and separate binary calibration data at one temperature. The standard benchmark Toth fits keep $0.1 \le t \le 1$. The three coefficients minimize the unweighted sum of squared log-fugacity residuals of the two gases at the supplied binary loadings. This fit uses the two measured component loadings and fugacities.
+Supply two pure-component isotherms and separate binary calibration data at one temperature. The standard benchmark Toth fits keep $0.1 \le t \le 1$. The three coefficients minimize the unweighted sum of squared log-fugacity residuals of the two gases at the supplied binary loadings. This fit uses the two measured component loadings and fugacities.
 
 Other calibrations exist. Wang and LeVan fitted only the CO₂ pressure in their water-preloading experiment. Mitchell and LeVan later calibrated the virial corrections on trace binary adsorption and kept the rest of the composition range for the test. [Mitchell and LeVan (2014)](https://doi.org/10.1021/ie500765r)
 
 ## Checks against the source
 
-The tests cover an analytical competitive Langmuir case, the recovery of known coefficients, an independent Toth quadrature at published 13X conditions, the pure limits and the numerical derivatives of loading and spreading pressure.
+The tests cover an analytical competitive Langmuir case, the recovery of known coefficients, an independent Toth quadrature at published 13X conditions, the pure-component limits and the numerical derivatives of loading and spreading pressure.
 
 One literature check is open. With the 43 transcribed 13X measurements and the printed coefficients of Wang and LeVan, the code gives normalized errors of 16.44 for IAST and 7.23 for VEMC. Table 4 gives 16.6 and 3.4. A new fit of the three coefficients to the same 43 CO₂ pressures gives a minimum of 3.63 with the published objective. The test suite records this literature comparison as a strict expected failure. Agreement with the published 13X aggregate is not confirmed.
 
 ## Limits
 
 - The forward solver looks for locally stable solutions from three starts. If it finds multiple stable solutions, it selects the one with the highest calculated spreading pressure. It can miss other branches.
-- The output reports an unresolved state as a failed prediction.
-- The pure-range flag compares each virtual IAST standard-state fugacity with the positive fugacity range of its pure fit.
+- The output reports an unresolved data point as a failed prediction.
+- The pure-range flag compares each virtual IAST standard-state fugacity with the positive fugacity range of its pure-component fit.

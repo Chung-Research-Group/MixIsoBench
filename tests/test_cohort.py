@@ -74,7 +74,7 @@ class CohortTests(unittest.TestCase):
                     np.testing.assert_allclose(cap[0],cap[1,::-1] if name.endswith("crossed") else cap[1])
 
     def test_domain_and_nonphysical_states(self):
-        with self.assertRaisesRegex(ValueError,"pole"):
+        with self.assertRaisesRegex(ValueError,"diverge"):
             evaluate("BET_common",np.array([[2.,2.,.5],[2.,1.,.3]]),np.array([2.,1.]),self.windows)
         lv = TrainedModel("LV2",np.array([[.01,1.],[5.,1.]]),self.windows)
         with self.assertRaisesRegex(ValueError,"negative"):

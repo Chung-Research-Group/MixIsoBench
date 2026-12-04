@@ -23,7 +23,7 @@ def reciprocity(model, f, step=1e-5):
 
 
 def inverse(gas, loading):
-    """P0(n) from the pure isotherm by a bracketed root, without the closed form of the module."""
+    """P0(n) from the pure-component isotherm by a bracketed root, without the closed form of the module."""
     return math.exp(brentq(lambda u: gas.loading(math.exp(u)) - loading, -40., 40., xtol=1e-14, rtol=1e-14))
 
 
@@ -38,7 +38,7 @@ def test_solution_satisfies_the_printed_equations_3_to_9():
         reference = [inverse(gas, total) for gas in gases]                       # eqs 5 to 7
         assert f[0] == pytest.approx(reference[0] * x1, rel=1e-9)                # eq 3
         assert f[1] == pytest.approx(reference[1] * (1. - x1), rel=1e-9)         # eq 4
-        # Step 1 of the procedure: n_t lies between the pure loadings at the total pressure.
+        # Step 1 of the procedure: n_t lies between the pure-component loadings at the total pressure.
         low, high = sorted(gas.loading(f.sum()) for gas in gases)
         assert low <= total <= high
         for gas, pressure in zip(gases, reference):
@@ -98,7 +98,7 @@ def test_limits():
     # Henry limit.
     henry = np.array([gas.parameters[0] * gas.parameters[1] + gas.parameters[2] * gas.parameters[3] for gas in gases])
     np.testing.assert_allclose(model([2e-8, 3e-8])[:2], henry * [2e-8, 3e-8], rtol=1e-6)
-    # Two identical gases share the pure loading at the total fugacity.
+    # Two identical gases share the pure-component loading at the total fugacity.
     twin = EqualLoading((FIRST, FIRST), WINDOWS)
     np.testing.assert_allclose(twin([0.3, 0.9])[:2], np.array([0.25, 0.75]) * FIRST.loading(1.2), rtol=1e-12)
     # Component order.
@@ -129,7 +129,7 @@ def test_training_recovers_parameters():
 def test_rejects_bad_input():
     with pytest.raises(ValueError, match="Four distinct"):
         train("KidnayMyers", [(np.array([1., 2., 3.]), np.array([.3, .5, .6]))] * 2)
-    with pytest.raises(ValueError, match="Two pure isotherms"):
+    with pytest.raises(ValueError, match="Two pure-component isotherms"):
         train("KidnayMyers", [(PRESSURES, FIRST.loading(PRESSURES))])
     with pytest.raises(ValueError, match="Unknown"):
         train("Kidnay", [])

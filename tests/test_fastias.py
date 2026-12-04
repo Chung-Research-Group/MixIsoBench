@@ -208,7 +208,7 @@ def test_pure_limit_henry_limit_identical_gases_and_order():
     # Henry limit: each gas has the loading of its own Henry constant (eq 29).
     np.testing.assert_allclose(fastias_state(GASES, [1e-9, 2e-9])["n"],
                                (first.henry * 1e-9, second.henry * 2e-9), rtol=1e-7)
-    # Identical gases share the loading of the pure isotherm at the total fugacity.
+    # Identical gases share the loading of the pure-component isotherm at the total fugacity.
     np.testing.assert_allclose(fastias_state([first, first], [0.3, 0.9])["n"],
                                np.array([0.25, 0.75]) * first.loading(1.2), rtol=1e-10)
     np.testing.assert_allclose(fastias_state(GASES[::-1], [1.9, 0.6])["n"][::-1],

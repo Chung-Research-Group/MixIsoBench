@@ -1,12 +1,12 @@
 # CAMT and VSM–aNRTL
 
-This note covers three workflows: `CAMT_GM` and `CAMT_AM` (co-adsorption mean-field theory) and `VSM_aNRTL` (vacancy solution model with adsorption NRTL activities). They calculate the component loadings from pure isotherms. Their additional inputs and their definitions of coverage are different.
+This note covers three workflows: `CAMT_GM` and `CAMT_AM` (co-adsorption mean-field theory) and `VSM_aNRTL` (vacancy solution model with adsorption NRTL activities). They calculate the component loadings from pure-component isotherms. Their additional inputs and their definitions of coverage are different.
 
 ## Equations
 
 ### Co-adsorption mean-field theory
 
-Kundu, Sillar and Sauer represent the solid by a lattice of shared sites. At fixed temperature, the site capacity in mol/kg sets the two fractional coverages. Equation 24 fits an affinity and a lateral attraction for each gas. For unlike molecules, `CAMT_GM` uses the geometric mean of the two lateral attractions (Eq. 26). `CAMT_AM` uses the unscaled arithmetic mean (Eq. 25). Only this estimate of the unlike lateral interaction is different: the two workflows use identical pure fits. [Kundu et al., 2020](https://doi.org/10.1039/C9SC03008E)
+Kundu, Sillar and Sauer represent the solid by a lattice of shared sites. At fixed temperature, the site capacity in mol/kg sets the two fractional coverages. Equation 24 fits an affinity and a lateral attraction for each gas. For unlike molecules, `CAMT_GM` uses the geometric mean of the two lateral attractions (Eq. 26). `CAMT_AM` uses the unscaled arithmetic mean (Eq. 25). Only this estimate of the unlike lateral interaction is different: the two workflows use identical pure-component fits. [Kundu et al., 2020](https://doi.org/10.1039/C9SC03008E)
 
 The optional `anisotropy` factor of `CAMT_GM` represents independently obtained information on adjacent molecules in the adsorbed mixture (Eqs. 28–30). The default is 1.
 
@@ -20,7 +20,7 @@ Santos et al. treat vacancies as a third species and calculate their activity co
 
 ### Co-adsorption mean-field theory
 
-Supply two unary datasets to `camt.train(pure, site_capacity=...)`. In the workbench, enter the shared site capacity in mol/kg under **Model-specific inputs**. In the CLI, use `--site-capacity`. The supplied capacity must use the same adsorbent mass basis as the pure loadings. It can come from a measured site count for a material where a molecule occupies one site. Both gas fugacities are in bar and the output loadings are in mol/kg.
+Supply two unary datasets to `camt.train(pure, site_capacity=...)`. In the workbench, enter the shared site capacity in mol/kg under **Model-specific inputs**. In the CLI, use `--site-capacity`. The supplied capacity must use the same adsorbent mass basis as the pure-component loadings. It can come from a measured site count for a material where a molecule occupies one site. Both gas fugacities are in bar and the output loadings are in mol/kg.
 
 ### Vacancy solution model with adsorption NRTL activities
 
@@ -52,6 +52,6 @@ For comparison, the printed sign gives 0.5330, 0.6983, 0.8046 and 0.8967 at 303 
 
 - The AFG and GIS benchmark has no independently verified site capacity for the CAMT lattice.
 - The CAMT solver accepts attractive lateral terms in the single-phase regime. It rejects fits that would need a choice of the stable branch among competing free-energy minima. The geometric mean needs nonnegative lateral parameters, and `CAMT_AM` accepts no anisotropy factor other than 1.
-- `CAMT_GM` and `CAMT_AM` are one model form and have one vote in the consensus.
+- `CAMT_GM` and `CAMT_AM` are one model and have one enter the consensus.
 - The VSM–aNRTL extrapolation flags compare each partial fugacity with the input domain of that gas.
 - An equilibrium root does not establish global phase stability.

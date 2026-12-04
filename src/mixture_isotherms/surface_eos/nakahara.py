@@ -45,14 +45,14 @@ Figure 4 (`paper_patch_counts`, `matched_patches`).
 Conventions of this module that the paper does not fix:
 
 * The paper reads gamma, Kbar and q_s from a graphical superposition on model isotherms, with c from the gas
-  constants alpha and beta (Table 1). Here the pure fit has four numbers for each gas, q_s, Kbar, gamma and c,
+  constants alpha and beta (Table 1). Here the pure-component fit has four numbers for each gas, q_s, Kbar, gamma and c,
   fitted to absolute loading residuals at one temperature. c is kept below 0.98 of the critical value 27/4 of
   eq 2, so that each patch isotherm has one branch.
 * The mixture needs beta_1 / beta_2. The paper takes alpha and beta from the gas. Here beta_1 / beta_2 is
   q_s,2 / q_s,1: the two gases cover one surface area. Then the loadings are reciprocal.
 * The weights of the patches are the values of eq 4 at the 50 midpoints, normalized to one, and the pairs are
   made from the cumulative weights. This is the limit of the 1000 patches without the rounding of the counts.
-  The same weights serve the pure fit and the mixture.
+  The same weights serve the pure-component fit and the mixture.
 * Fugacity in bar replaces pressure; K is in bar and the loadings are in mol/kg.
 * The mixture on each pair of patches is the low-density branch of eq 6: Newton's method follows it from the
   dilute state, with both fugacities multiplied by one factor. A state where a patch loses local stability on
@@ -249,7 +249,7 @@ def _follow(target, attraction, area_ratio):
 
 @dataclass(frozen=True)
 class GaussianHillDeBoer:
-    """Pure isotherm of eqs 1 to 5 and 9: capacity q_s (mol/kg), Kbar (bar), gamma ((kcal/mol)**-2) and c."""
+    """Pure-component isotherm of eqs 1 to 5 and 9: capacity q_s (mol/kg), Kbar (bar), gamma ((kcal/mol)**-2) and c."""
 
     capacity: float
     kbar: float
@@ -327,10 +327,10 @@ def fit_pure(fugacity, loading):
                 if np.isfinite(result.cost) and (best is None or result.cost < best.cost):
                     best = result
     if best is None:
-        raise ValueError("The Gaussian Hill-de Boer isotherm did not fit the pure isotherm.")
+        raise ValueError("The Gaussian Hill-de Boer isotherm did not fit the pure-component isotherm.")
     log_capacity, log_k, log_gamma, c = best.x
     if log_capacity > math.log(LARGEST_CAPACITY) - 1e-3:
-        raise ValueError("The pure isotherm is too close to a line: it does not identify the capacity q_s.")
+        raise ValueError("The pure-component isotherm is too close to a line: it does not identify the capacity q_s.")
     return GaussianHillDeBoer(float(math.exp(log_capacity) * q_scale), float(math.exp(log_k) * f_scale),
                               float(math.exp(log_gamma)), float(c))
 
@@ -340,7 +340,7 @@ class RankMatchedHillDeBoer:
     """Binary mixture of eqs 6 to 9 on the patches of two Gaussian Hill-de Boer gases matched by rank.
 
     area_ratio is beta_1 / beta_2; None takes q_s,2 / q_s,1 (one surface area). windows holds the fugacity range
-    (bar) of each pure isotherm.
+    (bar) of each pure-component isotherm.
     """
 
     gases: tuple
@@ -390,7 +390,7 @@ def train(workflow, pure, calibration=None):
     if workflow not in IDS:
         raise ValueError(f"Unknown Hill-de Boer patch workflow {workflow!r}.")
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     gases = tuple(fit_pure(f, q) for f, q in pure)
     windows = []
     for f, _ in pure:

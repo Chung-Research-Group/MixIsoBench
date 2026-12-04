@@ -1,4 +1,4 @@
-"""IAST with the Freundlich pure isotherm, solved in the spreading pressure.
+"""IAST with the Freundlich pure-component isotherm, solved in the spreading pressure.
 
 Source: Gamba, Rota, Storti, Carra and Morbidelli, AIChE J. 35, 959 (1989), DOI 10.1002/aic.690350609.
 The code uses eqs 1 to 5 with an ideal adsorbed phase (activity coefficients equal to one) and the Freundlich
@@ -6,7 +6,7 @@ isotherm of eq 14. This is the case "classic IAST, Freundlich" of Tables 7 and 8
 that this case gives a large error for H2S and CO2 on H-mordenite, because the Freundlich isotherm has no Henry
 limit. The modified IAST and RAST of the same paper need parameters from binary data. They are not in this module.
 
-Pure isotherm (eq 14), with f the fugacity in bar and q the loading in mol/kg:
+Pure-component isotherm (eq 14), with f the fugacity in bar and q the loading in mol/kg:
 
     q = A f**(1 / beta)
 
@@ -70,7 +70,7 @@ class Freundlich:
 
 
 def fit_freundlich(fugacity, loading):
-    """Fit one pure isotherm to absolute loading residuals at one temperature.
+    """Fit one pure-component isotherm to absolute loading residuals at one temperature.
 
     The paper does not give a fit rule. It tabulates A and beta of each gas (Table 8). The fit keeps the
     exponent 1 / beta in EXPONENT_RANGE, so that the fitted isotherm is concave or linear (beta >= 1).
@@ -104,7 +104,7 @@ def fit_freundlich(fugacity, loading):
         if result.success and np.isfinite(result.cost) and (best is None or result.cost < best.cost):
             best = result
     if best is None:
-        raise ValueError("The Freundlich pure fit did not converge.")
+        raise ValueError("The Freundlich pure-component fit did not converge.")
     log_a, exponent = best.x
     exponent = float(min(max(exponent, EXPONENT_RANGE[0]), EXPONENT_RANGE[1]))
     return Freundlich(float(math.exp(log_a) * q_scale / f_scale ** exponent), 1. / exponent)
@@ -171,7 +171,7 @@ def train(workflow, pure, calibration=None):
     if workflow not in IDS:
         raise ValueError(f"Unknown Freundlich IAST workflow {workflow!r}.")
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     isotherms = [fit_freundlich(f, q) for f, q in pure]
     bounds = []
     for f, _ in pure:

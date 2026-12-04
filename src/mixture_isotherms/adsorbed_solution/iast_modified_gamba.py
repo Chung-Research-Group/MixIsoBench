@@ -13,10 +13,10 @@ is the unknown:
     Delta psi - Delta psi_2* = integral of q_2 d ln f from P to f_20            (eq 9, gas 2)
     1 / q_t = x_1 / q_1(f_10) + x_2 / q_2(f_20),   q_i = x_i q_t                (eqs 4 and 5)
 
-The pure isotherms are needed only between P and f_i0, not down to zero pressure. Delta psi_2* is fitted to
+The pure-component isotherms are needed only between P and f_i0, not down to zero pressure. Delta psi_2* is fitted to
 binary data (the paper also gives the integral of eq 15 over binary data at constant P for it).
 
-Form of the code. With psi_i(f) the integral of the fitted pure isotherm from zero, eq 9 is
+Form of the code. With psi_i(f) the integral of the fitted pure-component isotherm from zero, eq 9 is
 
     psi_2(f_20) = psi_1(f_10) + delta,    delta = psi_2(P) - psi_1(P) - Delta psi_2*
 
@@ -37,7 +37,7 @@ model has no Henry limit for delta not equal to zero, and it is not for low cove
 
 Conventions:
 
-* Pure isotherm: Langmuir (eq 11), fitted to absolute loading residuals. The paper fits each pure isotherm only
+* Pure-component isotherm: Langmuir (eq 11), fitted to absolute loading residuals. The paper fits each pure-component isotherm only
   from about half of the saturation load upward (Tables 1 and 2). Here the fit uses the points with a loading of
   at least FIT_FRACTION of the largest measured loading, if four or more distinct fugacities remain, and all
   points otherwise.
@@ -54,14 +54,14 @@ from .activity import _best_fit
 from ..core.models import fit_pure
 
 IDS = {"IAST_modified_Gamba"}
-# Lower limit of the pure loadings used in the Langmuir fit, as a fraction of the largest measured loading.
+# Lower limit of the pure-component loadings used in the Langmuir fit, as a fraction of the largest measured loading.
 FIT_FRACTION = 0.5
 # Relative tolerance for "the same total fugacity as a calibration state".
 PRESSURE_TOLERANCE = 1e-6
 
 
 class _Offset:
-    """A pure isotherm whose spreading pressure is counted from a constant."""
+    """A pure-component isotherm whose spreading pressure is counted from a constant."""
 
     def __init__(self, pure, offset):
         self.pure, self.offset = pure, offset
@@ -76,7 +76,7 @@ class ModifiedIAST:
 
     def __init__(self, pure, offset):
         if len(pure) != 2:
-            raise ValueError("Two pure isotherms are required.")
+            raise ValueError("Two pure-component isotherms are required.")
         if not math.isfinite(offset):
             raise ValueError("The offset of the spreading pressures must be finite (mol/kg).")
         self.pure, self.offset = tuple(pure), float(offset)
@@ -136,7 +136,7 @@ def fit_model(pure_fits, calibration):
 
 
 def fit_langmuir_upper_range(fugacity, loading):
-    """Fit the Langmuir isotherm (eq 11) to the upper part of one pure isotherm. See the module docstring."""
+    """Fit the Langmuir isotherm (eq 11) to the upper part of one pure-component isotherm. See the module docstring."""
     f, q = np.asarray(fugacity, dtype=float), np.asarray(loading, dtype=float)
     if (f.ndim != 1 or f.shape != q.shape or not np.isfinite(f).all() or not np.isfinite(q).all()
             or np.any(f < 0) or np.any(q < 0) or np.any(q[f == 0] != 0)):
@@ -160,7 +160,7 @@ def train(workflow, pure, calibration=None):
     if workflow not in IDS:
         raise ValueError(f"Unknown modified IAST workflow {workflow!r}.")
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     fits = [fit_langmuir_upper_range(f, q) for f, q in pure]
     model = fit_model([PureIsotherm("L", fit.parameters) for fit in fits], calibration)
     total = np.asarray(calibration[0], dtype=float).sum(axis=1)

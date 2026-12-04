@@ -9,7 +9,7 @@ This example checks the binary gBET calculation (workflow `gBET_VLE`) at a gas-p
 | Monolayer affinities, gas–vacancy parameters, N₂ capacity (0.128 mol/kg), O₂ and N₂ areas (0.175 and 0.1627 nm²) | [Hamid & Chen, Table S9](https://doi.org/10.1021/acs.langmuir.4c02579.s001) |
 | Gas–gas interaction parameter (1.77) and mixed-gas dew-pressure correction (1.17) | [Hamid & Chen, original gBET study](https://doi.org/10.1021/acs.iecr.4c00666), [authors’ worked example, paragraphs 0078–0083](https://patents.google.com/patent/WO2026010844A1/en) |
 | Physical dew pressure (about 0.410 bar), incipient liquid O₂ fraction (about 0.830) | [Hamid & Chen, Fig. 12, 78.20 K curves](https://doi.org/10.1021/acs.langmuir.4c02579) |
-| Reference vacancy area (about 0.160 nm²) | Inferred from the six points on the two **pure fitted curves** in Fig. 11a. Table S9 does not specify this area. |
+| Reference vacancy area (about 0.160 nm²) | Inferred from the six points on the two **fitted pure-component curves** in Fig. 11a. Table S9 does not specify this area. |
 | `author_curves.csv` (solid gBET curves, Fig. 11d) and `experimental_symbols.csv` (two open experimental markers) | Graphical readings of [Hamid & Chen](https://doi.org/10.1021/acs.langmuir.4c02579) |
 
 See also the [original SI algorithm](https://doi.org/10.1021/acs.iecr.4c00666.s001) and the [gBET calculation](../../../docs/models/gbet.md).
@@ -20,8 +20,8 @@ Component 1 is O₂ and component 2 is N₂.
 
 | File | Contents | Columns and units |
 | --- | --- | --- |
-| `pure_1.csv` | O₂: four points on the pure fitted curve | `material`, `component`, `T_K` (K), `f_bar` (bar), `q_mol_kg` (mol/kg) |
-| `pure_2.csv` | N₂: four points on the pure fitted curve | The same columns as `pure_1.csv` |
+| `pure_1.csv` | O₂: four points on the fitted pure-component curve | `material`, `component`, `T_K` (K), `f_bar` (bar), `q_mol_kg` (mol/kg) |
+| `pure_2.csv` | N₂: four points on the fitted pure-component curve | The same columns as `pure_1.csv` |
 | `states.csv` | Three binary data points at 0.10, 0.20 and 0.30 bar | `material`, `state_id`, `T_K` (K), `P_bar_abs` (total pressure, bar), `y1` (gas-phase mole fraction of O₂) |
 | `parameters.json` | The gBET input for `--gbet-input` | Vacancy capacity `capacity_phi_mol_kg` (mol/kg), `area_ratios`, monolayer affinities `affinity_bar_inv` (bar⁻¹), gas–vacancy parameters `tau_phi`, gas–gas parameter `tau12`; for each gas composition `y1`, the dew pressure `dew_pressure_bar` (bar), the incipient liquid mole fractions `liquid_mole_fractions` and the dew-pressure correction `eta` |
 | `author_curves.csv` | Approximate readings of the authors' solid gBET curves at the three data points | `state_id`, `approx_q1_mol_kg`, `approx_q2_mol_kg` (mol/kg) |

@@ -1,4 +1,4 @@
-"""Single-isobar, binary DSL–RAST composition with Talu's SPD activity model.
+"""Single-isobar, binary DSL–RAST composition with Talu's SPD activity coefficient model.
 
 Yancey et al., Langmuir 38 (2022), doi:10.1021/acs.langmuir.2c01491,
 Eqs. 22 and 31–34 and Tables 2–3. The fitted interaction factors carry
@@ -66,7 +66,7 @@ class SingleIsobarSPD:
     def __post_init__(self):
         if len(self.fits) != 2 or any(not isinstance(p, FittedPure) or p.method != "dsl"
                                       for p in self.fits):
-            raise ValueError("Single-isobar SPD requires two DSL pure fits.")
+            raise ValueError("Single-isobar SPD requires two DSL pure-component fits.")
         if not math.isfinite(self.pressure_bar) or self.pressure_bar <= 0:
             raise ValueError("A positive finite calibration pressure in bar is required.")
         pars = tuple(float(p) for p in self.parameters)
@@ -117,7 +117,7 @@ def train(pure, calibration, *, log_parameter_limit=5.):
     """Fit the SPD composition relation at one isobar from paired binary q.
 
     Supply either two unary data sets (f, q) or two existing DSL FittedPure
-    objects to preserve an independently established pure-isotherm fit.
+    objects to preserve an independently established pure-component isotherm fit.
     The binary observations supply x_i = q_i/sum(q); total uptake carries no
     regression weight. Unlike the original Table 2 fit to derived activities,
     this uses the equal-spreading-pressure residual at measured compositions.
@@ -149,7 +149,7 @@ def train(pure, calibration, *, log_parameter_limit=5.):
         raise ValueError("Supply two pure-component isotherms.")
     if any(isinstance(p, FittedPure) for p in pure):
         if not all(isinstance(p, FittedPure) and p.method == "dsl" for p in pure):
-            raise ValueError("Supply either two DSL fits or two raw pure isotherms.")
+            raise ValueError("Supply either two DSL fits or two raw pure-component isotherms.")
         fits = pure
     else:
         fits = tuple(fit_pure("dsl", *data) for data in pure)

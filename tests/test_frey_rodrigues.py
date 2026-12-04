@@ -18,7 +18,7 @@ TABLE_LANGMUIR = np.array([[4., 1.], [3., 1.]])
 class Clamped:
     """The isotherm of eq 9 with a steep continuation above its limit fugacity.
 
-    The bracket search of the numerical solver also calls the pure isotherm above the limit.
+    The bracket search of the numerical solver also calls the pure-component isotherm above the limit.
     """
 
     def __init__(self, gas):
@@ -123,7 +123,7 @@ def test_limits(langmuir):
     # Henry limit.
     henry = np.array([gas.henry for gas in gases])
     np.testing.assert_allclose(model([2e-8, 3e-8])[:2], henry * [2e-8, 3e-8], rtol=1e-6)
-    # Two identical gases share the pure loading at the total fugacity.
+    # Two identical gases share the pure-component loading at the total fugacity.
     twin = ExplicitIAS((gases[0], gases[0]), WINDOWS, None if langmuir is None else langmuir[[0, 0]])
     np.testing.assert_allclose(twin([0.3, 0.9])[:2], np.array([0.25, 0.75]) * pure_loading(0, 1.2), rtol=1e-12)
     # Component order.
@@ -140,7 +140,7 @@ def test_state_above_the_limit_of_the_pade_form_is_rejected():
         model([9.5, 0.])
     # Gas 2 has the smaller limit of the spreading pressure, sqrt(a / c).
     assert GASES[1].limit_potential < GASES[0].evaluate_log(math.log(6.))[2]
-    with pytest.raises(ValueError, match="pure isotherm of gas 2"):
+    with pytest.raises(ValueError, match="pure-component isotherm of gas 2"):
         model([6., 0.01])
     with pytest.raises(ValueError, match="nonnegative"):
         model([0.2, -0.1])
@@ -183,5 +183,5 @@ def test_rejects_bad_input():
         PadeIsotherm(1., -1.95, 1.)
     with pytest.raises(ValueError, match="Unknown"):
         train("IAST_explicit", [])
-    with pytest.raises(ValueError, match="Two pure isotherms"):
+    with pytest.raises(ValueError, match="Two pure-component isotherms"):
         train("IAST_explicit_FR", [(PRESSURES, GASES[0].loading(PRESSURES))])

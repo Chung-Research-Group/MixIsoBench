@@ -24,11 +24,11 @@ u_i = K_i f_i D r**s_i, and the sum of D r and the two u_i is D. Thus
 For one gas, q = M_sites (1 - r) / [r + s (1 - r)] with r + K f r**s = 1. The Henry constant is M_sites K, the
 saturation loading is M_sites / s, and the reduced spreading pressure (integral of q d ln f) is -M_sites ln r.
 
-The mixture is IAST with these pure isotherms (not stated in the paper). At the r of the mixture, gas i alone has
+The mixture is IAST with these pure-component isotherms (not stated in the paper). At the r of the mixture, gas i alone has
 the fugacity F_i = (1 - r) / (K_i r**s_i), the same spreading pressure -M_sites ln r, and x_i = f_i / F_i; the
 first equation above is sum x_i = 1, and q_i above is x_i / sum_j (x_j / q_j(F_j)). The identity needs the same
 site density M_sites for the two gases (one lattice). The tests compare with the general IAST solver. For
-s_1 = s_2 = 1 the model is the extended Langmuir equation with one capacity M_sites. For s > 1 the pure isotherm
+s_1 = s_2 = 1 the model is the extended Langmuir equation with one capacity M_sites. For s > 1 the pure-component isotherm
 differs from the multisite Langmuir isotherm of Nitta (workflow multisite_Langmuir,
 K f = (theta / s) / (1 - theta)**s) by the factor D**(s - 1) of eq 14.
 
@@ -47,7 +47,7 @@ Conventions of this module that the paper does not fix:
 * The partial fugacity f_i in bar replaces X_i P of eqs 11 and 12. K_i is in 1/bar. Eq 13 (the translational
   standard chemical potential) and the adsorption energy eps_i are not separated: only K_i enters the isotherms.
 * The extrapolation flag is the flag of the IAST workflows: a reference fugacity F_i of a gas that is present is
-  outside the range of the pure data of that gas.
+  outside the range of the pure-component data of that gas.
 """
 from dataclasses import dataclass
 import math
@@ -99,7 +99,7 @@ def _number(value, label):
 
 @dataclass(frozen=True)
 class RodIsotherm:
-    """Pure isotherm of rods of length s on a one-dimensional lattice: eq 14 with one gas.
+    """Pure-component isotherm of rods of length s on a one-dimensional lattice: eq 14 with one gas.
 
     site_density M (mol of sites per kg), henry K (1/bar), length s >= 1.
     """
@@ -140,7 +140,7 @@ class KmerLattice:
 
     site_density: mol of lattice sites per kg. henry: K_i in 1/bar (the loading at low fugacity is
     site_density * K_i * f_i). lengths: sites per molecule, at least one. windows: smallest and largest positive
-    fugacity (bar) of the pure data of each gas.
+    fugacity (bar) of the pure-component data of each gas.
     """
 
     site_density: float
@@ -158,7 +158,7 @@ class KmerLattice:
         if lengths.shape != (2,) or not np.isfinite(lengths).all() or np.any(lengths < 1.):
             raise ValueError("Two finite lengths of at least one site are required.")
         if windows.shape != (2, 2) or np.isnan(windows).any():
-            raise ValueError("Each gas requires the range of its pure fugacities.")
+            raise ValueError("Each gas requires the range of its pure-component fugacities.")
         object.__setattr__(self, "site_density", float(self.site_density))
         object.__setattr__(self, "henry", henry)
         object.__setattr__(self, "lengths", lengths)
@@ -218,7 +218,7 @@ def _pure(f, site_density, henry, length):
 
 def _pure_data(pure):
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     data = []
     for fugacity, loading in pure:
         f, q = np.asarray(fugacity, dtype=float), np.asarray(loading, dtype=float)
@@ -308,15 +308,15 @@ def fit_pure_pair(pure, lengths=None, site_density=None):
         if np.isfinite(trial.cost) and (best is None or trial.cost < best.cost):
             best = trial
     if best is None:
-        raise ValueError("The lattice model did not fit the pure isotherms.")
+        raise ValueError("The lattice model did not fit the pure-component isotherms.")
     if fixed_density is None and best.x[0] > density_bounds[1] - 1e-3:
-        raise ValueError("The pure isotherms are too close to lines: they do not identify the site density.")
+        raise ValueError("The pure-component isotherms are too close to lines: they do not identify the site density.")
     density, henry, size = unpack(best.x)
     return KmerLattice(density, henry, np.array(size, dtype=float), windows)
 
 
 def train(workflow, pure, calibration=None, *, model_inputs=None):
-    """Fit both pure isotherms at one temperature and return the mixture model.
+    """Fit both pure-component isotherms at one temperature and return the mixture model.
 
     model_inputs is optional. It may give "lengths" (two numbers of sites per molecule, for example the integers
     of the bead model of the paper) and "site_density_mol_kg". Binary data (calibration) are not used.

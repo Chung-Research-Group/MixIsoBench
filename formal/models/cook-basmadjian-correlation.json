@@ -51,7 +51,7 @@
     {
       "module": "mixture_isotherms.equal_loading.cook_basmadjian",
       "file": "src/mixture_isotherms/equal_loading/cook_basmadjian.py",
-      "documentation": "Cook–Basmadjian binary monolayer correlation, using Danner's linear-volume construction.\n\nFugacities in bar (ideal gas), loadings in mol/kg, proportional to cc(STP)/g for both\nspecies. Danner (1966), section 5.4.6, Eqs. 5.31–5.36. Pure isotherms are monotone\npiecewise-linear tables. No continuation beyond the last measured loading or pressure.",
+      "documentation": "Cook–Basmadjian binary monolayer correlation, using Danner's linear-volume construction.\n\nFugacities in bar (ideal gas), loadings in mol/kg, proportional to cc(STP)/g for both\nspecies. Danner (1966), section 5.4.6, Eqs. 5.31–5.36. Pure-component isotherms are monotone\npiecewise-linear tables. No continuation beyond the last measured loading or pressure.",
       "functions": [
         {
           "name": "_mean_log_pressure",

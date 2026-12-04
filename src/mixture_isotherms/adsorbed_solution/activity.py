@@ -34,7 +34,7 @@ def _best_fit(residual, starts, bounds, *, steps=180):
         if solutions and solutions[-1].cost < 1e-23:
             break
     if not solutions:
-        raise ValueError("Calibration or pure-isotherm regression failed at all starting points.")
+        raise ValueError("Calibration or pure-component isotherm regression failed at all starting points.")
     return min(solutions, key=lambda result: result.cost).x
 
 
@@ -100,7 +100,7 @@ def _calibrate(factory, calibration, *, wilson):
 def train(workflow, pure, calibration=None, *, area_ratios=None):
     """Fit a workflow and return a function of two component fugacities (bar).
 
-    For generalized Langmuir, supply footprint ratios A1/Av and A2/Av.
+    For generalized Langmuir, supply molecular area ratios A1/Av and A2/Av.
     Component 1 sets the common surface area. Supplying ratios of one assumes
     equal molecular areas. No molecular areas are inferred from gas labels.
     """
@@ -108,14 +108,14 @@ def train(workflow, pure, calibration=None, *, area_ratios=None):
         raise ValueError(f"Unknown activity workflow {workflow}")
     data = tuple((tuple(f), tuple(q)) for f, q in pure)
     if len(data) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     positive_ranges = []
     for f, q in data:
         fa, qa = np.asarray(f), np.asarray(q)
         if (fa.ndim != 1 or qa.shape != fa.shape or not np.isfinite(fa).all()
                 or not np.isfinite(qa).all() or (fa < 0).any() or (qa < 0).any()
                 or not (fa > 0).any()):
-            raise ValueError("Invalid pure fugacity or loading.")
+            raise ValueError("Invalid pure-component fugacity or loading.")
         positive_ranges.append((fa[fa > 0].min(), fa.max()))
     if workflow in RAST:
         method, family = RAST[workflow]

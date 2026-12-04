@@ -4,7 +4,7 @@ Wilson activities follow Suwanayuen & Danner (doi:10.1002/aic.690260113).
 Flory–Huggins activities follow Cochran et al. (doi:10.1002/aic.690310214).
 The original closure averages pure capacities using vacancy-free adsorbed
 mole fractions. The shared variant (doi:10.1007/s10450-026-00678-z) jointly
-fits a common capacity to the two pure isotherms. No gas–gas interaction
+fits a common capacity to the two pure-component isotherms. No gas–gas interaction
 parameter is fitted. The unequal-capacity closure does not in general recover
 the pure Henry coefficients along every dilute binary composition.
 """
@@ -172,7 +172,7 @@ def _training_data(series, nparams):
     p, q = (np.asarray(v, dtype=float) for v in series)
     if (p.ndim != 1 or q.shape != p.shape or not np.isfinite(p).all() or
             not np.isfinite(q).all() or np.any(p < 0) or np.any(q < 0)):
-        raise ValueError("Pure data require paired finite nonnegative fugacities and loadings")
+        raise ValueError("Pure-component data require paired finite nonnegative fugacities and loadings")
     if np.any((p == 0) & (q != 0)):
         raise ValueError("Nonzero absolute loading at zero fugacity")
     idx = np.argsort(p[p > 0], kind="stable")
@@ -183,7 +183,7 @@ def _training_data(series, nparams):
 
 
 def train(workflow, pure, calibration=None):
-    """Fit both pure isotherms at one T. Every gas receives equal RMS weight.
+    """Fit both pure-component isotherms at one T. Every gas receives equal RMS weight.
 
     Ten deterministic starts span low and high capacity and activity
     parameters. Binary calibration data never enter these four routes.
@@ -193,7 +193,7 @@ def train(workflow, pure, calibration=None):
     if calibration is not None:
         raise ValueError("Vacancy fits use unary observations only")
     if len(pure) != 2:
-        raise ValueError("Exactly two pure isotherms are required")
+        raise ValueError("Exactly two pure-component isotherms are required")
     family = workflow.split("_")[1]
     npar = 4 if family == "Wilson" else 3
     data = [_training_data(s, npar) for s in pure]
@@ -247,6 +247,6 @@ def train(workflow, pure, calibration=None):
         if best is not None and best.cost < 1e-23:
             break
     if best is None:
-        raise ValueError("Vacancy pure-isotherm parameter optimization did not converge")
+        raise ValueError("Vacancy pure-component isotherm parameter optimization did not converge")
     return VacancyPrediction(workflow, tuple(map(tuple, unpack(best.x))),
                              tuple((p[0], p[-1]) for p, q in data))

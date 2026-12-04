@@ -150,7 +150,7 @@ def test_independent_coadsorption_workflow():
     assert not outside and predict([25., 1.])[2]
     assert predict([0.7, 0.])[:2] == pytest.approx((GASES[0].loading(0.7), 0.), rel=1e-5)
     np.testing.assert_allclose(train("ICA_DA", pure[::-1])(state[::-1])[:2][::-1], (q1, q2), rtol=1e-8)
-    # Two identical gases at equal fugacity: each fills theta / (1 + theta), not the pure isotherm at 2 f.
+    # Two identical gases at equal fugacity: each fills theta / (1 + theta), not the pure-component isotherm at 2 f.
     same = train("ICA_DA", [pure[0], pure[0]])
     filled = GASES[0].loading(0.5) / 4.0
     np.testing.assert_allclose(same([0.5, 0.5])[:2], [4.0 * filled / (1 + filled)] * 2, rtol=1e-5)

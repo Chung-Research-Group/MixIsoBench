@@ -16,7 +16,7 @@ EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "synthetic"
 
 
 def pure_aif(gas, temperature, pressures_kpa, loadings, *, units="mmol/g", extra=""):
-    """A pure-isotherm AIF with the data names of version 1.0.0."""
+    """A pure-component isotherm AIF with the data names of version 1.0.0."""
     rows = "\n".join(f"        {n} {p!r} 101.325 {q!r}" for n, (p, q) in enumerate(zip(pressures_kpa, loadings), 1))
     return f"""# test file
 data_{gas.replace(' ', '_')}_{temperature}
@@ -142,7 +142,7 @@ _adsorp_amount_component_2
         swapped, notes = aif.states_table(text, ("CO2", "N2"))
         self.assertEqual([(r["component_1"], r["y1"], r["q1_ref_mol_kg"], r["q2_ref_mol_kg"]) for r in table(swapped)],
                          [("CO2", "0.15", "1.1", "0.2"), ("CO2", "0.5", "2", "0.1")])
-        self.assertIn("components exchanged to the order of the pure tables", notes)
+        self.assertIn("components exchanged to the order of the pure-component tables", notes)
         with self.assertRaisesRegex(ValueError, "add to 1"):
             aif.states_table(text.replace("0.85 0.15", "0.85 0.10"))
         with self.assertRaisesRegex(ValueError, "more than two components"):

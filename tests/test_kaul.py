@@ -94,7 +94,7 @@ def test_mixture_is_iast_of_the_fitted_isotherms():
     assert predict([0.8, 1e-13])[0] == pytest.approx(GASES[0].loading(0.8), rel=1e-6)
     # Henry limit of the mixture.
     np.testing.assert_allclose(predict([2e-9, 5e-9])[:2], [4.0 * 2e-9, 0.9 * 5e-9], rtol=1e-4)
-    # Identical gases share the loading of the pure isotherm at the total fugacity.
+    # Identical gases share the loading of the pure-component isotherm at the total fugacity.
     same = train("IAST_VSM", [pure[0], pure[0]])
     np.testing.assert_allclose(same([0.3, 0.9])[:2], np.array([0.25, 0.75]) * GASES[0].loading(1.2), rtol=1e-6)
     np.testing.assert_allclose(train("IAST_VSM", pure[::-1])(state[::-1])[:2][::-1], (q1, q2), rtol=1e-6)
@@ -150,7 +150,7 @@ def test_rejects_bad_input():
         GASES[0].loading(-1.)
     with pytest.raises(ValueError, match="Unknown"):
         train("IAST_X", [])
-    with pytest.raises(ValueError, match="Two pure isotherms"):
+    with pytest.raises(ValueError, match="Two pure-component isotherms"):
         train("IAST_VSM", [(PRESSURES, PRESSURES)])
     with pytest.raises(ValueError, match="4 distinct"):
         train("IAST_VSM", [(np.array([1., 2., 3.]), np.array([.3, .5, .6]))] * 2)

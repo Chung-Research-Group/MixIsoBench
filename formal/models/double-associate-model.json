@@ -53,7 +53,7 @@
     {
       "module": "mixture_isotherms.multilayer.jaroniec_associates",
       "file": "src/mixture_isotherms/multilayer/jaroniec_associates.py",
-      "documentation": "Bilayer mixture adsorption from single and double associates normal to a homogeneous surface.\n\nJaroniec, Colloid Polym. Sci. 256, 1089 (1978), DOI 10.1007/BF01638300, eqs 3 and 12 to 21, 28 and 29.\n\nReactions (eqs 12 and 13): A + S = A1 (K_A), B + S = B1 (K_B), A1 + A = A1A (L_A1A), B1 + B = B1B (L_B1B),\nA1 + B = A1B (L_A1B) and B1 + A = B1A (L_B1A). Mass action (eqs 3 and 14), with theta the covered fraction of\nthe sites:\n\n    theta_A1 = K_A p_A (1 - theta)            theta_A1A = L_A1A theta_A1 p_A      theta_A1B = L_A1B theta_A1 p_B\n    theta_B1 = K_B p_B (1 - theta)            theta_B1B = L_B1B theta_B1 p_B      theta_B1A = L_B1A theta_B1 p_A\n\nTotal adsorption in monolayers (eqs 18 to 20), with D = L_A1B K_A + L_B1A K_B:\n\n    theta_M = [K_A p_A + K_B p_B + 2 (L_A1A K_A p_A**2 + L_B1B K_B p_B**2 + D p_A p_B)]\n              / [1 + K_A p_A + K_B p_B + L_A1A K_A p_A**2 + L_B1B K_B p_B**2 + D p_A p_B]\n\nPure gas (eq 21): theta_M = K p (1 + 2 L p) / (1 + K p (1 + L p)).\n\nThe constant D needs mixture data in the general model. The paper gives one closure from the pure constants,\nthe assumption of Gonzalez and Holland (eq 28): L_A1A = L_B1A and L_B1B = L_A1B. Then (eq 29):\n\n    theta_M = (K_A p_A + K_B p_B) (1 + 2 L_A p_A + 2 L_B p_B) / [1 + (K_A p_A + K_B p_B) (1 + L_A p_A + L_B p_B)]\n\nThis module uses eq 29. The paper prints only the total coverage. The loading of each gas here is the count of\nits molecules in the associates of eqs 3 and 14 (A1A holds two molecules of A; A1B and B1A hold one of each):\n\n    n_A / N_m = theta_A1 + 2 theta_A1A + theta_A1B + theta_B1A\n\nThe same loadings are p_i d(ln Xi)/d(p_i) of the site partition function Xi (the denominator of eq 20), so the\nmodel obeys d(q1)/d(ln f2) = d(q2)/d(ln f1).",
+      "documentation": "Bilayer mixture adsorption from single and double associates normal to a homogeneous surface.\n\nJaroniec, Colloid Polym. Sci. 256, 1089 (1978), DOI 10.1007/BF01638300, eqs 3 and 12 to 21, 28 and 29.\n\nReactions (eqs 12 and 13): A + S = A1 (K_A), B + S = B1 (K_B), A1 + A = A1A (L_A1A), B1 + B = B1B (L_B1B),\nA1 + B = A1B (L_A1B) and B1 + A = B1A (L_B1A). Mass action (eqs 3 and 14), with theta the covered fraction of\nthe sites:\n\n    theta_A1 = K_A p_A (1 - theta)            theta_A1A = L_A1A theta_A1 p_A      theta_A1B = L_A1B theta_A1 p_B\n    theta_B1 = K_B p_B (1 - theta)            theta_B1B = L_B1B theta_B1 p_B      theta_B1A = L_B1A theta_B1 p_A\n\nTotal adsorption in monolayers (eqs 18 to 20), with D = L_A1B K_A + L_B1A K_B:\n\n    theta_M = [K_A p_A + K_B p_B + 2 (L_A1A K_A p_A**2 + L_B1B K_B p_B**2 + D p_A p_B)]\n              / [1 + K_A p_A + K_B p_B + L_A1A K_A p_A**2 + L_B1B K_B p_B**2 + D p_A p_B]\n\nPure gas (eq 21): theta_M = K p (1 + 2 L p) / (1 + K p (1 + L p)).\n\nThe constant D needs mixture data in the general model. The paper gives one closure from the pure-component constants,\nthe assumption of Gonzalez and Holland (eq 28): L_A1A = L_B1A and L_B1B = L_A1B. Then (eq 29):\n\n    theta_M = (K_A p_A + K_B p_B) (1 + 2 L_A p_A + 2 L_B p_B) / [1 + (K_A p_A + K_B p_B) (1 + L_A p_A + L_B p_B)]\n\nThis module uses eq 29. The paper prints only the total coverage. The loading of each gas here is the count of\nits molecules in the associates of eqs 3 and 14 (A1A holds two molecules of A; A1B and B1A hold one of each):\n\n    n_A / N_m = theta_A1 + 2 theta_A1A + theta_A1B + theta_B1A\n\nThe same loadings are p_i d(ln Xi)/d(p_i) of the site partition function Xi (the denominator of eq 20), so the\nmodel obeys d(q1)/d(ln f2) = d(q2)/d(ln f1).",
       "functions": [
         {
           "name": "associate_coverages",
@@ -80,7 +80,7 @@
             68,
             117
           ],
-          "doc": "Fit (N_m, K_A, L_A, K_B, L_B) to the two pure isotherms together, with absolute loading residuals."
+          "doc": "Fit (N_m, K_A, L_A, K_B, L_B) to the two pure-component isotherms together, with absolute loading residuals."
         },
         {
           "name": "AssociateBilayer",
@@ -380,7 +380,7 @@
             235,
             309
           ],
-          "doc": "Fit a single pure isotherm at constant T using absolute-loading residuals."
+          "doc": "Fit a single pure-component isotherm at constant T using absolute-loading residuals."
         },
         {
           "name": "_iast",

@@ -30,7 +30,7 @@
       "id": "HEL_matched_U",
       "number": 91,
       "pure_input": "UNILAN",
-      "fit": "Independent UNILAN pure fits",
+      "fit": "Independent UNILAN pure-component fits",
       "site_assignment": "Energies of the two gases matched site by site",
       "needs_binary_calibration": false,
       "needs_site_capacity": false,
@@ -53,7 +53,7 @@
     {
       "module": "mixture_isotherms.langmuir.marczewski",
       "file": "src/mixture_isotherms/langmuir/marczewski.py",
-      "documentation": "Heterogeneous extended Langmuir with the adsorption energies of the gases matched site by site.\n\nMarczewski, Deryło-Marczewska and Jaroniec, Monatsh. Chem. 120, 225 (1989), DOI 10.1007/BF00809278,\neqs 5 to 12.\n\nThe paper assumes that the energies of all gases rise together from site to site (eq 5), so that a site is the\nsame fraction F of the way up the integral energy distribution of each pure gas (eq 6). The integral over the\nenergies of all gases is then one integral over F (eq 8). With the Langmuir equation on each site (eqs 9 to 12):\n\n    theta_i = integral from 0 to 1 of  Kbar_i p_i exp[z_i(F)] / (1 + sum_j Kbar_j p_j exp[z_j(F)])  dF\n\nz_i(F) = E_i(F) - Ebar_i is the reduced energy of gas i at the fraction F, measured from its mean, and Kbar_i\nis the Langmuir constant at the mean energy. Both come from the pure isotherm of gas i (eq 11 with one gas).\n\nConvention of this module: the paper leaves the energy distribution open. Each pure gas has the UNILAN\nisotherm here, a uniform distribution of half-width s_i, so that z_i(F) = s_i (2 F - 1) and Kbar_i = 1 / c_i\n(see adsorbed_solution/unilan.py). The pure fits are independent. With equal widths the integral is the\nanalytic equation of the workflow AHEL_uniform; with different widths it has no closed form and is done by\nGauss-Legendre quadrature.",
+      "documentation": "Heterogeneous extended Langmuir with the adsorption energies of the gases matched site by site.\n\nMarczewski, Deryło-Marczewska and Jaroniec, Monatsh. Chem. 120, 225 (1989), DOI 10.1007/BF00809278,\neqs 5 to 12.\n\nThe paper assumes that the energies of all gases rise together from site to site (eq 5), so that a site is the\nsame fraction F of the way up the integral energy distribution of each pure gas (eq 6). The integral over the\nenergies of all gases is then one integral over F (eq 8). With the Langmuir equation on each site (eqs 9 to 12):\n\n    theta_i = integral from 0 to 1 of  Kbar_i p_i exp[z_i(F)] / (1 + sum_j Kbar_j p_j exp[z_j(F)])  dF\n\nz_i(F) = E_i(F) - Ebar_i is the reduced energy of gas i at the fraction F, measured from its mean, and Kbar_i\nis the Langmuir constant at the mean energy. Both come from the pure-component isotherm of gas i (eq 11 with one gas).\n\nConvention of this module: the paper leaves the energy distribution open. Each pure gas has the UNILAN\nisotherm here, a uniform distribution of half-width s_i, so that z_i(F) = s_i (2 F - 1) and Kbar_i = 1 / c_i\n(see adsorbed_solution/unilan.py). The pure-component fits are independent. With equal widths the integral is the\nanalytic equation of the workflow AHEL_uniform; with different widths it has no closed form and is done by\nGauss-Legendre quadrature.",
       "functions": [
         {
           "name": "matched_coverage",
@@ -110,7 +110,7 @@
     {
       "module": "mixture_isotherms.adsorbed_solution.unilan",
       "file": "src/mixture_isotherms/adsorbed_solution/unilan.py",
-      "documentation": "IAST with the UNILAN pure isotherm (Honig and Reyerson, DOI 10.1021/j150493a027).\n\nUNILAN is the Langmuir isotherm averaged over a uniform distribution of ln(affinity) with half-width s.\nRichter, Schütz and Myers used it as one of three pure isotherms in IAST, DOI 10.1016/0009-2509(89)80003-X.",
+      "documentation": "IAST with the UNILAN pure-component isotherm (Honig and Reyerson, DOI 10.1021/j150493a027).\n\nUNILAN is the Langmuir isotherm averaged over a uniform distribution of ln(affinity) with half-width s.\nRichter, Schütz and Myers used it as one of three pure-component isotherms in IAST, DOI 10.1016/0009-2509(89)80003-X.",
       "functions": [
         {
           "name": "_softplus",
@@ -146,7 +146,7 @@
             82,
             113
           ],
-          "doc": "Fit one pure isotherm to absolute loading residuals at one temperature."
+          "doc": "Fit one pure-component isotherm to absolute loading residuals at one temperature."
         },
         {
           "name": "train",
@@ -155,7 +155,7 @@
             116,
             134
           ],
-          "doc": "Train IAST with UNILAN pure fits. The flag reports a pure reference fugacity outside the fitted range."
+          "doc": "Train IAST with UNILAN pure-component fits. The flag reports a pure reference fugacity outside the fitted range."
         }
       ],
       "source_equation_mentions": [],

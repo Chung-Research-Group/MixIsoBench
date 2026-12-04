@@ -1,12 +1,12 @@
-"""Potential theory approach to binary adsorption with Dubinin-Astakhov pure isotherms and fitted limit pressures.
+"""Potential theory approach to binary adsorption with Dubinin-Astakhov pure-component isotherms and fitted limit pressures.
 
 Rudzinski, Nieszporek, Moon and Rhee, Chem. Eng. Sci. 50, 2641 (1995), DOI 10.1016/0009-2509(95)00100-J.
 
-Pure isotherm, eq 110 (the Dubinin-Astakhov equation, eq 88, with the factor 1/n of eq 94 put into M):
+Pure-component isotherm, eq 110 (the Dubinin-Astakhov equation, eq 88, with the factor 1/n of eq 94 put into M):
 
     ln N = ln M - (kT / E)**r [ln(p' / p)]**r
 
-The paper fits M, kT/E, r and the limit pressure p' to each pure isotherm (Table 3). p' is a fitted number and
+The paper fits M, kT/E, r and the limit pressure p' to each pure-component isotherm (Table 3). p' is a fitted number and
 not the saturation pressure.
 
 Mixture, eq 111 (the potential theory condition with p' in place of the saturation pressure p_s of eq 100),
@@ -25,20 +25,20 @@ and 21 give one equation in x:
     (p_1 / p'_1) exp[x E_1 / kT] + (p_2 / p'_2) exp[x E_2 / kT] = 1,
 
 and N_i(p0_i) = M_i exp(-x**r_i). The paper derives eq 111 from equal spreading pressures (eqs 47, 96 to 99 and
-120 to 124). The derivation holds if the pure curves coalesce: with r_1 = r_2 and M_1 E_1 = M_2 E_2 the model
+120 to 124). The derivation holds if the pure-component curves coalesce: with r_1 = r_2 and M_1 E_1 = M_2 E_2 the model
 gives the loadings of the ideal adsorbed solution. For other fitted constants it is a different mixture rule and
 the loadings are in general not reciprocal (d N_1 / d ln p_2 differs from d N_2 / d ln p_1).
 
 Conventions of this module that the paper does not fix:
 
-* The pure fit minimizes absolute loading residuals, the rule of the package. The paper minimizes the squared
+* The pure-component fit minimizes absolute loading residuals, the rule of the package. The paper minimizes the squared
   difference of ln N (eq 112).
-* p' is kept at or above the largest fugacity of the pure data. For p >= p' (x <= 0) the pure loading is M,
+* p' is kept at or above the largest fugacity of the pure-component data. For p >= p' (x <= 0) the pure-component loading is M,
   the limit of eq 110. This value enters eq 22 when p0_i > p'_i.
 * Fugacity in bar replaces pressure; the loadings are in mol/kg.
 
 The paper also gives eq 100 (p' equal to the saturation pressure) and eq 125 with beta_12 and c_12 found by a
-coalescence of the two pure curves. Eq 100 needs saturation pressures; eq 125 has no objective function in the
+coalescence of the two pure-component curves. Eq 100 needs saturation pressures; eq 125 has no objective function in the
 paper. Neither is a workflow here; `coalescence_constants` gives beta_12 and c_12 of eq 111 for comparison with
 Table 4.
 """
@@ -49,10 +49,10 @@ import numpy as np
 from scipy.optimize import brentq, least_squares
 
 IDS = {"PT_DA"}
-# Bounds of the pure fit. The exponent r of the Dubinin-Astakhov equation, and kT/E.
+# Bounds of the pure-component fit. The exponent r of the Dubinin-Astakhov equation, and kT/E.
 SMALLEST_EXPONENT, LARGEST_EXPONENT = 0.3, 8.
 SMALLEST_SLOPE, LARGEST_SLOPE = 1e-3, 20.
-# Largest ln(p' / largest pure fugacity) and largest M / largest pure loading of a fit.
+# Largest ln(p' / largest pure-component fugacity) and largest M / largest pure-component loading of a fit.
 LARGEST_LOG_LIMIT = 40.
 LARGEST_CAPACITY = 1e3
 
@@ -129,7 +129,7 @@ def fit_dubinin_astakhov(fugacity, loading):
         if np.isfinite(result.cost) and (best is None or result.cost < best.cost):
             best = result
     if best is None:
-        raise ValueError("The Dubinin-Astakhov equation did not fit the pure isotherm.")
+        raise ValueError("The Dubinin-Astakhov equation did not fit the pure-component isotherm.")
     log_m, log_limit, log_slope, r = best.x
     return DubininAstakhov(math.exp(log_m) * q_scale, math.exp(log_limit) * f_scale, math.exp(log_slope), float(r))
 
@@ -190,12 +190,12 @@ class PotentialTheory:
 def train(workflow, pure, calibration=None):
     """Fit eq 110 to each pure gas at one temperature and return the mixture of eqs 111 and 21 to 23.
 
-    The flag reports a pure reference fugacity p0_i = p_i / X_i outside the range of the pure data of gas i.
+    The flag reports a pure reference fugacity p0_i = p_i / X_i outside the range of the pure-component data of gas i.
     """
     if workflow not in IDS:
         raise ValueError(f"Unknown potential theory workflow {workflow!r}.")
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     gases = tuple(fit_dubinin_astakhov(f, q) for f, q in pure)
     windows = []
     for f, _ in pure:

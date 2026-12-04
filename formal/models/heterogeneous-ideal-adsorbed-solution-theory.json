@@ -29,7 +29,7 @@
       "id": "HIAS_U_matched",
       "number": 99,
       "pure_input": "UNILAN",
-      "fit": "UNILAN pure fits, sites matched in the same energy order",
+      "fit": "UNILAN pure-component fits, sites matched in the same energy order",
       "site_assignment": "Regular matching (same energy order), no shift",
       "needs_binary_calibration": false,
       "needs_site_capacity": false,
@@ -51,7 +51,7 @@
       "id": "HIAS_U_SM",
       "number": 100,
       "pure_input": "UNILAN",
-      "fit": "UNILAN pure fits; matching order and energy shift from binary data",
+      "fit": "UNILAN pure-component fits; matching order and energy shift from binary data",
       "site_assignment": "Regular or complementary matching and an energy shift S from binary data",
       "needs_binary_calibration": true,
       "needs_site_capacity": false,
@@ -74,7 +74,7 @@
     {
       "module": "mixture_isotherms.adsorbed_solution.moon_tien",
       "file": "src/mixture_isotherms/adsorbed_solution/moon_tien.py",
-      "documentation": "Local IAST on a heterogeneous surface with regular or complementary site matching.\n\nMoon and Tien, Chem. Eng. Sci. 43, 2967 (1988), DOI 10.1016/0009-2509(88)80050-2, eqs 1 to 18, 20 to 23.\n\nEach gas i has on a site of adsorption energy e the local Langmuir isotherm q = m_i c P / (1 + c P) (eq 4) with\nc = c_0 exp(e / R T) (eq 5). The energies of gas i are uniform on [(e_m)_i, (e_M)_i] (eqs 6 and 12). Then the\npure isotherm is the UNILAN equation (eq 8)\n\n    Q = (m / 2 s) ln[(1 + c* exp(s) P) / (1 + c* exp(-s) P)],   s = sqrt(3) sigma / R T (eq 9a)\n\nand in the coordinate L_i = Lambda_i(e_i) of the cumulative distribution (eq 13) the local constant is\nc_i(L) = c*_i exp[s_i (2 L - 1)]. On a site that both gases can occupy the local mixture follows IAST with the\nlocal Langmuir isotherms (eqs 14 to 16): sum_i c_i P_i / [exp(pi / m_i) - 1] = 1. The loading of gas i is the\nintegral of the local loading over its own distribution (eq 11).\n\nSite matching (eq 18) relates the energy coordinates of the two gases on one site:\n\n    regular (RSM):        L_1 = L_2 + S,        |S| <= 1\n    complementary (CSM):  L_1 = 1 - L_2 + S',   |S'| <= 1\n\nwith 0 <= L_i <= 1 (eq 20). Sites of gas 1 whose partner coordinate falls outside [0, 1] hold gas 1 alone, and\nthe same for gas 2 (Fig. 11 and the text on p. 2978). |S| = 1 gives two independent pure isotherms. RSM with\nS = 0 is the matching L_1 = L_2 of Myers (1985), method (2) of Tables 4 to 6 of the paper. The paper chooses\nthe type and the value of S or S' with binary data: it minimizes the sum of the mean absolute deviation of the\nadsorbed mole fraction (eq 22) and the mean relative deviation of the total loading (eq 23).\n\nHere P_i is the partial fugacity in bar and the loading is in mol/kg. The parameters of gas i are those of\nunilan.Unilan: capacity m_i, centre 1 / c*_i (bar) and width s_i.\n\nWorkflows:\n- HIAS_U_matched: UNILAN pure fits and RSM with S = 0. It needs the pure isotherms only.\n- HIAS_U_SM: UNILAN pure fits; type and S from binary calibration data (eqs 22 and 23).\n\nWith m_1 = m_2 the local IAST is the local extended Langmuir equation, and HIAS_U_matched is HEL_matched_U.",
+      "documentation": "Local IAST on a heterogeneous surface with regular or complementary site matching.\n\nMoon and Tien, Chem. Eng. Sci. 43, 2967 (1988), DOI 10.1016/0009-2509(88)80050-2, eqs 1 to 18, 20 to 23.\n\nEach gas i has on a site of adsorption energy e the local Langmuir isotherm q = m_i c P / (1 + c P) (eq 4) with\nc = c_0 exp(e / R T) (eq 5). The energies of gas i are uniform on [(e_m)_i, (e_M)_i] (eqs 6 and 12). Then the\npure-component isotherm is the UNILAN equation (eq 8)\n\n    Q = (m / 2 s) ln[(1 + c* exp(s) P) / (1 + c* exp(-s) P)],   s = sqrt(3) sigma / R T (eq 9a)\n\nand in the coordinate L_i = Lambda_i(e_i) of the cumulative distribution (eq 13) the local constant is\nc_i(L) = c*_i exp[s_i (2 L - 1)]. On a site that both gases can occupy the local mixture follows IAST with the\nlocal Langmuir isotherms (eqs 14 to 16): sum_i c_i P_i / [exp(pi / m_i) - 1] = 1. The loading of gas i is the\nintegral of the local loading over its own distribution (eq 11).\n\nSite matching (eq 18) relates the energy coordinates of the two gases on one site:\n\n    regular (RSM):        L_1 = L_2 + S,        |S| <= 1\n    complementary (CSM):  L_1 = 1 - L_2 + S',   |S'| <= 1\n\nwith 0 <= L_i <= 1 (eq 20). Sites of gas 1 whose partner coordinate falls outside [0, 1] hold gas 1 alone, and\nthe same for gas 2 (Fig. 11 and the text on p. 2978). |S| = 1 gives two independent pure-component isotherms. RSM with\nS = 0 is the matching L_1 = L_2 of Myers (1985), method (2) of Tables 4 to 6 of the paper. The paper chooses\nthe type and the value of S or S' with binary data: it minimizes the sum of the mean absolute deviation of the\nadsorbed mole fraction (eq 22) and the mean relative deviation of the total loading (eq 23).\n\nHere P_i is the partial fugacity in bar and the loading is in mol/kg. The parameters of gas i are those of\nunilan.Unilan: capacity m_i, centre 1 / c*_i (bar) and width s_i.\n\nWorkflows:\n- HIAS_U_matched: UNILAN pure-component fits and RSM with S = 0. It needs the pure-component isotherms only.\n- HIAS_U_SM: UNILAN pure-component fits; type and S from binary calibration data (eqs 22 and 23).\n\nWith m_1 = m_2 the local IAST is the local extended Langmuir equation, and HIAS_U_matched is HEL_matched_U.",
       "functions": [
         {
           "name": "_panels",
@@ -157,7 +157,7 @@
     {
       "module": "mixture_isotherms.adsorbed_solution.unilan",
       "file": "src/mixture_isotherms/adsorbed_solution/unilan.py",
-      "documentation": "IAST with the UNILAN pure isotherm (Honig and Reyerson, DOI 10.1021/j150493a027).\n\nUNILAN is the Langmuir isotherm averaged over a uniform distribution of ln(affinity) with half-width s.\nRichter, Schütz and Myers used it as one of three pure isotherms in IAST, DOI 10.1016/0009-2509(89)80003-X.",
+      "documentation": "IAST with the UNILAN pure-component isotherm (Honig and Reyerson, DOI 10.1021/j150493a027).\n\nUNILAN is the Langmuir isotherm averaged over a uniform distribution of ln(affinity) with half-width s.\nRichter, Schütz and Myers used it as one of three pure-component isotherms in IAST, DOI 10.1016/0009-2509(89)80003-X.",
       "functions": [
         {
           "name": "_softplus",
@@ -193,7 +193,7 @@
             82,
             113
           ],
-          "doc": "Fit one pure isotherm to absolute loading residuals at one temperature."
+          "doc": "Fit one pure-component isotherm to absolute loading residuals at one temperature."
         },
         {
           "name": "train",
@@ -202,7 +202,7 @@
             116,
             134
           ],
-          "doc": "Train IAST with UNILAN pure fits. The flag reports a pure reference fugacity outside the fitted range."
+          "doc": "Train IAST with UNILAN pure-component fits. The flag reports a pure reference fugacity outside the fitted range."
         }
       ],
       "source_equation_mentions": [],

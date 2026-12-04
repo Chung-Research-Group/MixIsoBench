@@ -93,7 +93,7 @@ def test_published_13x_co2_water_normalized_errors():
 
 
 def test_independent_quadrature_for_reported_13x_parameters():
-    # Independently solve the two inverse IAST constraints in pure fugacity
+    # Independently solve the two inverse IAST constraints in pure-component fugacity
     # coordinates, integrating the original Toth curves by quadrature.
     from scipy.integrate import quad
     from scipy.optimize import least_squares

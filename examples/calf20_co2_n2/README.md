@@ -1,6 +1,6 @@
 # CALF-20: CO₂ and N₂, measured data
 
-These tables contain measured adsorption data of CO₂ and N₂ on structured CALF-20: pure isotherms at 25 to 100 °C and seven binary data points from column breakthrough.
+These tables contain measured adsorption data of CO₂ and N₂ on structured CALF-20: pure-component isotherms at 25 to 100 °C and seven binary data points from column breakthrough.
 
 ## Source
 
@@ -24,7 +24,7 @@ Component 1 is CO₂ and component 2 is N₂. The adsorbent is structured CALF-2
 
 | Table | Columns and units |
 | --- | --- |
-| Pure isotherms | `material`, `component`, `T_K` (K), `f_bar` (fugacity, bar), `q_mol_kg` (absolute loading, mol/kg) |
+| Pure-component isotherms | `material`, `component`, `T_K` (K), `f_bar` (fugacity, bar), `q_mol_kg` (absolute loading, mol/kg) |
 | Binary data | `material`, `component_1`, `component_2`, `state_id`, `T_K` (K), `P_bar_abs` (absolute total pressure, bar), `y1` (gas-phase mole fraction of CO₂), `q1_ref_mol_kg` and `q2_ref_mol_kg` (absolute loadings, mol/kg) |
 
 The two gases share the temperatures 298.15, 303.15, 313.15, 333.15 and 353.15 K in the volumetric tables. The workbench examples use `pure_1.csv`, `pure_2.csv`, and `validation.csv` or `validation_22C.csv`.
@@ -58,7 +58,7 @@ In the browser workbench, select **CALF-20: CO2 and N2 (measured)** or **CALF-20
 
 ### Temperature of the binary data points
 
-The source gives 22 °C for the breakthrough experiments. It has no pure isotherm at 22 °C. MixIsoBench needs pure isotherms at the temperature of each data point. Thus `validation.csv` has the temperature of the nearest pure isotherms, 298.15 K.
+The source gives 22 °C for the breakthrough experiments. It has no pure-component isotherm at 22 °C. MixIsoBench needs pure-component isotherms at the temperature of each data point. Thus `validation.csv` has the temperature of the nearest pure-component isotherms, 298.15 K.
 
 This table shows the size of the difference. It compares the single-component breakthrough loadings of the source (22 °C) with its volumetric isotherms.
 
@@ -69,7 +69,7 @@ This table shows the size of the difference. It compares the single-component br
 
 The two methods agree to approximately 3% for CO₂ and 10% for N₂. The effect of 3 K is of the same size. Do not use these data to separate workflows whose errors differ by less than these values. The N₂ loadings come from desorption experiments and have the larger uncertainty.
 
-`validation_22C.csv` has the data points at 295.15 K. Use it with a pure-component fit that has a temperature term. With the heat fit (`--temperature-fit heat`, or the switch **Temperature fit** in the workbench), each workflow gives predictions. With the site energies (`--temperature-fit sites`, or **Site energies**), only the 21 workflows with a Langmuir or dual-site Langmuir pure isotherm give predictions.
+`validation_22C.csv` has the data points at 295.15 K. Use it with a pure-component fit that has a temperature term. With the heat fit (`--temperature-fit heat`, or the switch **Temperature fit** in the workbench), each workflow gives predictions. With the site energies (`--temperature-fit sites`, or **Site energies**), only the 21 workflows with a Langmuir or dual-site Langmuir pure-component isotherm give predictions.
 
 ### Heat of adsorption
 

@@ -23,11 +23,11 @@ ATTRIBUTES = {
     # The model of non-ideal mixing in the adsorbed phase.
     "nonideality": ("none", "Wilson", "Flory-Huggins", "NRTL", "aNRTL", "mNRTL", "UNIQUAC", "van Laar", "ABC", "SPD",
                     "virial", "mean-field", "Margules", "osmotic", "regular solution"),
-    # An explicit description of a non-uniform surface in the mixture calculation. A pure isotherm with an
+    # An explicit description of a non-uniform surface in the mixture calculation. A pure-component isotherm with an
     # exponent (Sips, Toth) or with two terms as the input of a solution theory does not count.
     "heterogeneity": ("none", "two-site", "regions", "energy distribution", "site types"),
     # An explicit term or input for unequal molecular sizes or saturation capacities. The Flory-Huggins and
-    # UNIQUAC activity models also have size terms; these are in "nonideality".
+    # UNIQUAC activity coefficient models also have size terms; these are in "nonideality".
     "size_effect": ("none", "capacity correction", "regions", "multisite", "area ratio", "cage free volume", "covolume"),
 }
 

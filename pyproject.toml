@@ -5,8 +5,12 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "mixisobench"
 dynamic = ["version"]
-description = "Predict binary gas adsorption from two pure isotherms, screen the mixture models for thermodynamic consistency and benchmark them against binary data"
+description = "Predict binary gas adsorption from two pure-component isotherms, screen the mixture models for thermodynamic consistency and benchmark them against binary data"
 readme = "README.md"
+authors = [
+    {name = "Yongchul G. Chung"},
+    {name = "Tyler R. Josephson"},
+]
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"

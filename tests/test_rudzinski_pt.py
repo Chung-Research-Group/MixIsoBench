@@ -148,7 +148,7 @@ def test_train_fits_both_gases_and_flags_reference_fugacities():
         assert (q1, q2) == pytest.approx(reference(p)[:2], rel=1e-5)
         assert outside == reference(p)[2]
     assert not predict([1., 1.])[2]
-    assert predict([7.9, 1e-4])[2]          # p0 of gas 2 is far below its pure data
+    assert predict([7.9, 1e-4])[2]          # p0 of gas 2 is far below its pure-component data
 
 
 def test_bad_input():

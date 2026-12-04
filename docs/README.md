@@ -21,7 +21,7 @@ The folders [guides](guides/README.md), [models](models/README.md) and [literatu
 | Document | What you find there |
 | --- | --- |
 | [Workbench](guides/workbench.md) | The workbench in your browser: how to start it, the input tables, AIF files, the views, the temperature fit and the heat of adsorption, and how to select a workflow without binary data. |
-| [Composed workflows and the symmetry test](guides/composer.md) | A mixture model with a pure isotherm for each gas and a fitting procedure, the composed IDs, and the symmetry test of screening. |
+| [Composed workflows and the symmetry test](guides/composer.md) | A mixture model with a pure-component isotherm for each gas and a fitting procedure, the composed IDs, and the symmetry test of screening. |
 | [Paper benchmark](guides/paper-benchmark.md) | How to rank, replay and verify the saved CO₂/CH₄ benchmark from its Supplementary Data 1 archive. |
 | [Streamlit demo](../app/README.md) | A local Streamlit demo with the same workflow IDs: installation, the synthetic example, CSV uploads and its test. |
 
@@ -30,7 +30,7 @@ The folders [guides](guides/README.md), [models](models/README.md) and [literatu
 | Document | What you find there |
 | --- | --- |
 | [Thermodynamic consistency of mixture models](guides/thermodynamic-consistency.md) | Background on the spreading pressure and the Gibbs adsorption equation, the three consistency conditions, the stability and symmetry tests of screening, and screening with and without the symmetry test on three CO₂/N₂ data sets. |
-| [Calibrated consensus](guides/calibrated-consensus.md) | The equations of the calibrated consensus, the reason why the pure-fit NRMSE limit of screening is off by default, and the check on the measured CALF-20 example. |
+| [Calibrated consensus](guides/calibrated-consensus.md) | The equations of the calibrated consensus, the reason why the NRMSE of the pure-component fit limit of screening is off by default, and the check on the measured CALF-20 example. |
 
 ## Find the equations and the source of a model
 
@@ -40,7 +40,7 @@ Each model note gives the equations, the inputs and the check against the source
 | --- | --- |
 | [Binary adsorption models](workflows.md) | All workflows by model family, with the source paper of each model, the attributes across families and notes on the inputs. [`tools/render_catalog.py`](../tools/README.md) writes this file from the [workflow CSV](../src/mixture_isotherms/data/workflows.csv). |
 | [Site and occupancy models](models/site-models.md) | 30 workflows: extended Langmuir, LRC, competitive Toth, BET, dual-site pairings (aligned, crossed, EES, sequential), size-corrected forms, multisite Langmuir, IAST with Sips and segregated models, and the Python interface. |
-| [Wilkins workflow](models/wilkins.md) | Workflow 67 (`Wilkins_selected`): selection of the pure forms, site pairing, loading ranges for an unresolved pairing, pairing from binary calibration, and the F-200 example. |
+| [Wilkins workflow](models/wilkins.md) | Workflow 67 (`Wilkins_selected`): selection of the pure-component isotherm equations, site pairing, loading ranges for an unresolved pairing, pairing from binary calibration, and the F-200 example. |
 | [RAST with Margules activities](models/rast-margules.md) | Workflows 55 and 62 (fitted spreading-pressure damping), 68 and 69 (composition-only activities) and 70 (damping from the pure saturation capacities). All five fit binary calibration data and compare both gas loadings at held-out data points. |
 | [RAST with ordinary NRTL or UNIQUAC](models/sochard.md) | The two Sochard workflows: inputs, binary fit, parameter bounds and numerical checks. |
 | [Virial excess mixing coefficients](models/vemc.md) | `VEMC_T`: binary calibration, the solver and the numerical validation, with one open literature check. |
@@ -53,7 +53,7 @@ Each model note gives the equations, the inputs and the check against the source
 | [Two-dimensional equations of state](models/surface-eos.md) | The `EOS2D` workflows: equations, inputs, fit, checks and limits. |
 | [Zeolite models](models/zeolite-models.md) | `Nitta_heterogeneous` and `Ruthven_cage`: structural inputs in a `--model-inputs` JSON file, fit and the 5A examples. |
 | [Multispace adsorption and cavity filling](models/multispace-and-cavity.md) | `MSAM_Jensen` and `Ustinov_cavity`: near-wall and outer-space adsorption with the BPL carbon example, and ordered filling in a zeolite cage with the N₂/Ar check on NaX. |
-| [Workflows from the second literature search](models/literature-workflows.md) | 21 workflows: source equations, pure isotherm, check of the code and conventions. Also the workflows from the papers read later, and the papers that give no new workflow. |
+| [Workflows from the second literature search](models/literature-workflows.md) | 21 workflows: source equations, pure-component isotherm, check of the code and conventions. Also the workflows from the papers read later, and the papers that give no new workflow. |
 
 ## Prepare a formal (Lean) library
 

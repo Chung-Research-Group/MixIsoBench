@@ -54,7 +54,7 @@ NODES = np.array([0.2735, 0.8230, 1.3803, 1.9518])
 FRACTIONS = np.array([0.573, 0.317, 0.095, 0.015])
 # Reduced surface density of close packed discs, as printed with Eq. (31).
 PACKING = 0.907
-# A pure fit stays below this fraction of the critical attraction of one patch.
+# A pure-component fit stays below this fraction of the critical attraction of one patch.
 SUBCRITICAL = 0.98
 # A fit at this ratio of q0 to the largest measured loading does not identify q0.
 LARGEST_CAPACITY = 100.
@@ -179,10 +179,10 @@ def fit_pure(fugacity, loading, attraction=None):
             if np.isfinite(result.cost) and (best is None or result.cost < best.cost):
                 best = result
     if best is None:
-        raise ValueError("The mobile patch isotherm did not fit the pure isotherm.")
+        raise ValueError("The mobile patch isotherm did not fit the pure-component isotherm.")
     log_capacity, log_k, width = best.x[:3]
     if log_capacity > math.log(LARGEST_CAPACITY) - 1e-3:
-        raise ValueError("The pure isotherm is too close to a line: it does not identify the capacity q0.")
+        raise ValueError("The pure-component isotherm is too close to a line: it does not identify the capacity q0.")
     strength = best.x[3] if free == 4 else attraction
     return float(math.exp(log_capacity) * q_scale), float(log_k - math.log(f_scale)), float(width), float(strength)
 
@@ -192,7 +192,7 @@ class MobilePatchwise:
     """Binary mixture on the four patches of Table 1, with the same order of the patches for both gases.
 
     capacity is q0 (mol/kg) of each gas, log_affinity is ln K(m) with K in 1/bar and shape (2, 4), attraction is
-    u = v / kT of each gas, windows holds the fugacity range (bar) of each pure isotherm and interaction is k_12.
+    u = v / kT of each gas, windows holds the fugacity range (bar) of each pure-component isotherm and interaction is k_12.
     """
 
     capacity: np.ndarray
@@ -390,7 +390,7 @@ def train(workflow, pure, calibration=None):
     if workflow not in IDS:
         raise ValueError(f"Unknown mobile patch workflow {workflow!r}.")
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     fits = [fit_pure(f, q) for f, q in pure]
     windows = []
     for f, _ in pure:

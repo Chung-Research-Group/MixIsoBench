@@ -3,7 +3,7 @@
 AHEL: Kapoor, Ritter & Yang (1990), doi:10.1021/la00093a022. The analytical
 special case shares the uniform log-affinity half-width between components.
 HIAS: Valenzuela et al. (1988), doi:10.1002/aic.690340306, Eqs. 6–13 and
-Appendix. Our pure fits fix the binomial skew parameter at the tabulated 0.30,
+Appendix. Our pure-component fits fix the binomial skew parameter at the tabulated 0.30,
 profile the truncation index, and minimise absolute-loading squared residuals.
 """
 
@@ -21,17 +21,17 @@ IDS = {"AHEL_uniform", "HIAS_binomial"}
 
 def _inputs(pure, minimum):
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     checked = []
     for f, q in pure:
         f, q = np.asarray(f, dtype=float), np.asarray(q, dtype=float)
         if (f.ndim != 1 or f.shape != q.shape or not np.isfinite(f).all()
                 or not np.isfinite(q).all() or (f < 0).any() or (q < 0).any()
                 or np.any(q[f == 0] != 0)):
-            raise ValueError("Supply paired finite, nonnegative pure data with zero uptake at zero fugacity.")
+            raise ValueError("Supply paired finite, nonnegative pure-component data with zero uptake at zero fugacity.")
         positive = f > 0
         if np.unique(f[positive]).size < minimum or not np.any(q[positive] > 0):
-            raise ValueError(f"Supply at least {minimum} distinct positive pure fugacities and positive uptake.")
+            raise ValueError(f"Supply at least {minimum} distinct positive pure-component fugacities and positive uptake.")
         checked.append((f[positive], q[positive]))
     return checked
 
@@ -117,7 +117,7 @@ def fit_ahel(pure):
                           ftol=1e-11, xtol=1e-11, gtol=1e-11) for w in (.3, 2, 7)]
     good = [r for r in runs if r.success and np.isfinite(r.cost)]
     if not good:
-        raise ValueError("The shared-width AHEL pure fit did not converge.")
+        raise ValueError("The shared-width AHEL pure-component fit did not converge.")
     v = min(good, key=lambda r: r.cost).x
     return AHEL(maxima*np.exp(v[:2]), np.exp(v[2:4])/fscale, v[4], _pure_bounds(curves))
 
@@ -143,7 +143,7 @@ class BinomialPure:
         j, w = _binomial(self.cutoff, self.skew)
         if (not np.isfinite([self.capacity, self.log_b0, self.energy_step_RT]).all()
                 or self.capacity <= 0 or self.energy_step_RT < 0):
-            raise ValueError("Invalid binomial pure-isotherm parameters.")
+            raise ValueError("Invalid binomial pure-component isotherm parameters.")
         return self.log_b0 + j*self.energy_step_RT, w
 
     def loading(self, f):
@@ -156,7 +156,7 @@ class BinomialPure:
 
 
 def fit_binomial(f, q):
-    """Single-temperature pure fit using k=40, u=0.30 and k*=1,…,40."""
+    """Single-temperature pure-component fit using k=40, u=0.30 and k*=1,…,40."""
     qscale = q.max()
     log_f = np.log(f)
     mid = np.mean(log_f)
@@ -187,7 +187,7 @@ def fit_binomial(f, q):
         if best is not None and best[0] < 1e-20:
             break
     if best is None:
-        raise ValueError("The truncated-binomial pure fit did not converge.")
+        raise ValueError("The truncated-binomial pure-component fit did not converge.")
     return best[1]
 
 
@@ -195,7 +195,7 @@ class HIAS(_Predictor):
     def __init__(self, pure, bounds):
         self.pure = tuple(pure)
         if len(self.pure) != 2:
-            raise ValueError("HIAS needs two binomial pure fits.")
+            raise ValueError("HIAS needs two binomial pure-component fits.")
         self.cap = np.array([p.capacity for p in pure])
         self.bounds = np.asarray(bounds, dtype=float)
         sites = [p.sites() for p in pure]

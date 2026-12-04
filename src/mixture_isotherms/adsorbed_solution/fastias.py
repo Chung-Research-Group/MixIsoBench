@@ -1,9 +1,9 @@
-"""IAST with the O'Brien and Myers pure isotherm, solved by the FastIAS Newton iteration.
+"""IAST with the O'Brien and Myers pure-component isotherm, solved by the FastIAS Newton iteration.
 
 Sources:
 
 * O'Brien and Myers, Ind. Eng. Chem. Process Des. Dev. 24, 1188 (1985), DOI 10.1021/i200031a049.
-  Pure isotherm eq 4, reduced pressure eq 5, spreading pressure eq 6, mole fractions eq 9, total loading eq 3,
+  Pure-component isotherm eq 4, reduced pressure eq 5, spreading pressure eq 6, mole fractions eq 9, total loading eq 3,
   slope of the spreading pressure eq 22, rule for a positive step eqs 23 and 24, convergence test eq 25,
   Henry constant eq 29 and starting values eqs 32 and 33.
 * O'Brien and Myers, Ind. Eng. Chem. Res. 27, 2085 (1988), DOI 10.1021/ie00083a021.
@@ -11,10 +11,10 @@ Sources:
   solution of the linear system eqs 30 and 31, slope of the isotherm eq 38.
 * Moon and Tien, Ind. Eng. Chem. Res. 26, 2042 (1987), DOI 10.1021/ie00070a019, solve the same equations
   with the spreading pressure as the single unknown. The tests use their sample results (Table III).
-* The pure isotherm is from O'Brien and Myers, J. Chem. Soc., Faraday Trans. 1 80, 1467 (1984),
+* The pure-component isotherm is from O'Brien and Myers, J. Chem. Soc., Faraday Trans. 1 80, 1467 (1984),
   DOI 10.1039/F19848001467. This module takes it as printed in eq 4 of the 1985 paper.
 
-Pure isotherm (eq 4), with eta = K f:
+Pure-component isotherm (eq 4), with eta = K f:
 
     n = m [eta / (1 + eta) + sigma**2 eta (1 - eta) / (2 (1 + eta)**3)]
 
@@ -23,7 +23,7 @@ Spreading pressure (eq 6), psi = pi A / (R T) in the unit of the loading:
     psi = m [ln(1 + eta) + sigma**2 eta / (2 (1 + eta)**2)]
 
 FastIAS for given partial fugacities f_i (the 1988 paper calls this case 1). The unknowns are the reduced
-pure fugacities eta_i = K_i f_i0 at the spreading pressure of the mixture:
+pure-component fugacities eta_i = K_i f_i0 at the spreading pressure of the mixture:
 
     g_i = psi_i(eta_i) - psi_N(eta_N) = 0  for i < N       (1988 eq 28)
     g_N = sum_i K_i f_i / eta_i - 1 = 0                    (1985 eq 15, 1988 eq 32)
@@ -33,7 +33,7 @@ After convergence x_i = K_i f_i / eta_i (eq 9), 1 / n_t = sum_i x_i / n_i(eta_i)
 
 Limit of the iteration. The unknown is eta itself, as in the papers. Equal spreading pressure can need an
 eta above the largest double when the capacities differ much and the adsorbent is near saturation. The
-iteration then gives a ValueError. The pure fugacity of such a state is far above any pure data.
+iteration then gives a ValueError. The pure-component fugacity of such a state is far above any pure-component data.
 
 Monotone range. With c = eta / (1 + eta)**2, which is in (0, 1/4], eta times eq 38 of the 1988 paper is
 
@@ -118,9 +118,9 @@ class OBrienMyers:
 
 
 def fit_obrien_myers(fugacity, loading):
-    """Fit one pure isotherm to absolute loading residuals at one temperature, with sigma**2 in [0, 4].
+    """Fit one pure-component isotherm to absolute loading residuals at one temperature, with sigma**2 in [0, 4].
 
-    The papers do not give a fit rule. They fit eq 4 to the pure data and tabulate m, K and sigma.
+    The papers do not give a fit rule. They fit eq 4 to the pure-component data and tabulate m, K and sigma.
     """
     f, q = np.asarray(fugacity, dtype=float), np.asarray(loading, dtype=float)
     if (f.ndim != 1 or f.shape != q.shape or not np.isfinite(f).all() or not np.isfinite(q).all()
@@ -147,14 +147,14 @@ def fit_obrien_myers(fugacity, loading):
             if result.success and np.isfinite(result.cost) and (best is None or result.cost < best.cost):
                 best = result
     if best is None:
-        raise ValueError("The O'Brien and Myers pure fit did not converge.")
+        raise ValueError("The O'Brien and Myers pure-component fit did not converge.")
     log_m, log_k, variance = best.x
     return OBrienMyers(float(math.exp(log_m) * q_scale), float(math.exp(log_k) / f_scale),
                        float(min(max(variance, 0.), MONOTONE_VARIANCE)))
 
 
 def _spreading(eta, capacity, half):
-    """psi (eq 6), d psi / d eta (eq 22) and the pure loading eta d psi / d eta (eq 4) at reduced fugacities."""
+    """psi (eq 6), d psi / d eta (eq 22) and the pure-component loading eta d psi / d eta (eq 4) at reduced fugacities."""
     vacant = 1. / (1. + eta)
     slope = capacity * vacant * (1. + half * (1. - eta) * vacant * vacant)
     return capacity * (np.log1p(eta) + half * eta * vacant * vacant), slope, eta * slope
@@ -164,7 +164,7 @@ def fastias_state(pure, fugacity, tolerance=TOLERANCE, max_iterations=MAX_ITERAT
     """Solve the IAST equations of N gases at given partial fugacities with the FastIAS Newton iteration.
 
     pure is a sequence of OBrienMyers objects and fugacity the partial fugacities in the unit of 1 / K.
-    Returns the loadings n, the adsorbed mole fractions x, the pure fugacities P0 at the spreading pressure
+    Returns the loadings n, the adsorbed mole fractions x, the pure-component fugacities P0 at the spreading pressure
     of the mixture, the spreading pressure psi and the number of Newton iterations.
     """
     pure = tuple(pure)
@@ -174,7 +174,7 @@ def fastias_state(pure, fugacity, tolerance=TOLERANCE, max_iterations=MAX_ITERAT
     loading, x, reference = np.zeros(len(pure)), np.zeros(len(pure)), np.full(len(pure), np.nan)
     present = np.flatnonzero(f)
     if len(present) < 2:
-        # Vacuum or one gas. The mixture equations reduce to the pure isotherm.
+        # Vacuum or one gas. The mixture equations reduce to the pure-component isotherm.
         psi, iterations = 0., 0
         for i in present:
             loading[i], _, psi = pure[i].evaluate_log(math.log(f[i]))
@@ -201,9 +201,9 @@ def fastias_state(pure, fugacity, tolerance=TOLERANCE, max_iterations=MAX_ITERAT
             delta = np.append((-equal + slope[-1] * last) / slope[:-1], last)
             trial = eta + delta
         if not np.isfinite(trial).all():
-            # Equal spreading pressure needs a reduced pure fugacity above the largest double. This occurs
-            # for a large ratio of the capacities near saturation, far outside the range of any pure data.
-            raise ValueError("FastIAS cannot represent this state: a reduced pure fugacity K f0 exceeds "
+            # Equal spreading pressure needs a reduced pure-component fugacity above the largest double. This occurs
+            # for a large ratio of the capacities near saturation, far outside the range of any pure-component data.
+            raise ValueError("FastIAS cannot represent this state: a reduced pure-component fugacity K f0 exceeds "
                              "the range of double precision.")
         # A step to a value that is not positive is replaced by half of the old value (1985 eqs 23 and 24).
         eta = np.where(trial > 0, trial, .5 * eta)
@@ -224,7 +224,7 @@ def train(workflow, pure, calibration=None):
     if workflow not in IDS:
         raise ValueError(f"Unknown FastIAS workflow {workflow!r}.")
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     isotherms = [fit_obrien_myers(f, q) for f, q in pure]
     bounds = []
     for f, _ in pure:

@@ -57,7 +57,7 @@ th.num>.sort{flex-direction:row-reverse}
 #screen-table:not(.all-columns) .wf-form-inline{display:none}
 #screen-table.all-columns .verdict{min-width:170px}
 #screen-table .verdict .tag{margin-left:0}
-/* On a wide screen the model form stays on one line and a long reason wraps below its tag. */
+/* On a wide screen the model stays on one line and a long reason wraps below its tag. */
 @media (min-width:1040px){#screen-table:not(.all-columns) .wf-form{white-space:nowrap}#screen-table:not(.all-columns) .verdict{min-width:240px}}
 @media (max-width:960px){#screen-table.all-columns th,#screen-table.all-columns td{padding-left:8px;padding-right:8px}#screen-table.all-columns th{white-space:normal}}
 
@@ -81,7 +81,7 @@ th.num>.sort{flex-direction:row-reverse}
 #state-table .state-status .tag{margin-left:0}
 .state-wrap{max-height:320px;margin-top:12px}
 
-/* Narrow screens: the tables keep their columns and scroll in their box. The model form of the Screen table goes
+/* Narrow screens: the tables keep their columns and scroll in their box. The model of the Screen table goes
    below the workflow ID. */
 @media (max-width:640px){
   .result-table th,.result-table td{padding-left:8px;padding-right:8px}

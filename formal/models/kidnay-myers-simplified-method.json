@@ -29,12 +29,12 @@
       "id": "KidnayMyers",
       "number": 85,
       "pure_input": "Dual-site Langmuir",
-      "fit": "Dual-site Langmuir pure fits",
+      "fit": "Dual-site Langmuir pure-component fits",
       "site_assignment": "Pure standard states at the total loading of the mixture",
       "needs_binary_calibration": false,
       "needs_site_capacity": false,
       "observable": "loadings",
-      "provenance": "Eqs 3 to 9: the total loading is the root of f1/P1(n) + f2/P2(n) = 1, with P_i(n) the pure pressure at loading n. Equal to IAST only if the two pure isotherms differ by a shift along log pressure. The paper uses graphs; the dual-site Langmuir fit is a convention of this implementation.",
+      "provenance": "Eqs 3 to 9: the total loading is the root of f1/P1(n) + f2/P2(n) = 1, with P_i(n) the pure pressure at loading n. Equal to IAST only if the two pure-component isotherms differ by a shift along log pressure. The paper uses graphs; the dual-site Langmuir fit is a convention of this implementation.",
       "ingredients": {
         "nonideality": "none",
         "heterogeneity": "none",
@@ -51,7 +51,7 @@
     {
       "module": "mixture_isotherms.equal_loading.kidnay_myers",
       "file": "src/mixture_isotherms/equal_loading/kidnay_myers.py",
-      "documentation": "Simplified ideal adsorbed solution with the pure standard states at equal loading.\n\nKidnay and Myers, AIChE J. 12, 981 (1966), DOI 10.1002/aic.690120525.\n\nThe method replaces the equal spreading pressure of the ideal adsorbed solution by an equal amount adsorbed\nof the pure gases. Eqs 3 to 9 of the paper for two gases, with the partial fugacity f_i in place of P y_i:\n\n    f_1 = P0_1 x_1                      (3)\n    f_2 = P0_2 (1 - x_1)                (4)\n    P0_1 = P0_1(n0_1), P0_2 = P0_2(n0_2)    (5, 6)  the inverse pure isotherms\n    n_t = n0_1 = n0_2                   (7)\n    n_1 = x_1 n_t, n_2 = (1 - x_1) n_t  (8, 9)\n\nThe total loading n_t is the root of f_1 / P0_1(n_t) + f_2 / P0_2(n_t) = 1. It lies between the two pure\nloadings at the total fugacity (step 1 of the procedure of the paper).\n\nThe paper states that the method is thermodynamically consistent, and then equal to the ideal adsorbed\nsolution, only if the spreading pressures of the pure gases are equal at equal loading. This is true if the\npure isotherms coincide after a shift along the axis of log pressure. For other isotherms the method is an\napproximation that does not satisfy the Gibbs adsorption equation.\n\nThe comment of Tsuchiya, AIChE J. 14, 351 (1968), DOI 10.1002/aic.690140225, does not change an equation.\n\nFugacity is in bar and loading in mol/kg.",
+      "documentation": "Simplified ideal adsorbed solution with the pure standard states at equal loading.\n\nKidnay and Myers, AIChE J. 12, 981 (1966), DOI 10.1002/aic.690120525.\n\nThe method replaces the equal spreading pressure of the ideal adsorbed solution by an equal amount adsorbed\nof the pure gases. Eqs 3 to 9 of the paper for two gases, with the partial fugacity f_i in place of P y_i:\n\n    f_1 = P0_1 x_1                      (3)\n    f_2 = P0_2 (1 - x_1)                (4)\n    P0_1 = P0_1(n0_1), P0_2 = P0_2(n0_2)    (5, 6)  the inverse pure-component isotherms\n    n_t = n0_1 = n0_2                   (7)\n    n_1 = x_1 n_t, n_2 = (1 - x_1) n_t  (8, 9)\n\nThe total loading n_t is the root of f_1 / P0_1(n_t) + f_2 / P0_2(n_t) = 1. It lies between the two pure\nloadings at the total fugacity (step 1 of the procedure of the paper).\n\nThe paper states that the method is thermodynamically consistent, and then equal to the ideal adsorbed\nsolution, only if the spreading pressures of the pure gases are equal at equal loading. This is true if the\npure-component isotherms coincide after a shift along the axis of log pressure. For other isotherms the method is an\napproximation that does not satisfy the Gibbs adsorption equation.\n\nThe comment of Tsuchiya, AIChE J. 14, 351 (1968), DOI 10.1002/aic.690140225, does not change an equation.\n\nFugacity is in bar and loading in mol/kg.",
       "functions": [
         {
           "name": "DualSite",
@@ -176,7 +176,7 @@
             235,
             309
           ],
-          "doc": "Fit a single pure isotherm at constant T using absolute-loading residuals."
+          "doc": "Fit a single pure-component isotherm at constant T using absolute-loading residuals."
         },
         {
           "name": "_iast",

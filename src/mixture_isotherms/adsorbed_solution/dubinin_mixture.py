@@ -1,4 +1,4 @@
-"""Binary adsorption with Dubinin-Astakhov pure isotherms: MPD, MPDA and independent co-adsorption.
+"""Binary adsorption with Dubinin-Astakhov pure-component isotherms: MPD, MPDA and independent co-adsorption.
 
 Source: D. Wintgens, "Description de l'adsorption mixte, par les charbons nanoporeux, de vapeurs correspondant
 à des liquides miscibles et immiscibles", doctoral thesis, Université de Neuchâtel (December 1999; imprimatur
@@ -6,12 +6,12 @@ Source: D. Wintgens, "Description de l'adsorption mixte, par les charbons nanopo
 A. Lavanchy and M. Stöckli, Adsorpt. Sci. Technol. 15, 677 (1997), DOI 10.1177/026361749701500904, and
 D. Wintgens, A. Lavanchy and F. Stoeckli, Adsorpt. Sci. Technol. 17, 761 (1999).
 
-Pure isotherm, eqs 3, 11 and 12 (Dubinin-Astakhov, DA; n = 2 is Dubinin-Radushkevich, DR, eq 4):
+Pure-component isotherm, eqs 3, 11 and 12 (Dubinin-Astakhov, DA; n = 2 is Dubinin-Radushkevich, DR, eq 4):
 
     q = q0 exp[-(A / E)^n],   A = R T ln(f_s / f),   q0 = W0 / V_m,   E = beta E0.
 
 Myers-Prausnitz-Dubinin (MPD, eqs 35, 38, 40 to 44) and its DA form (MPDA, eq 46) are the ideal adsorbed
-solution theory with these pure isotherms. The integral of eq 40 is, with s = E / (R T) and
+solution theory with these pure-component isotherms. The integral of eq 40 is, with s = E / (R T) and
 y = ln(f_s / f) / s,
 
     psi(f) = q0 (s / n) Gamma(1/n, y^n)          (eq 46; for n = 2 this is eq 44, with erf)
@@ -25,12 +25,12 @@ linear equations give the explicit solution (my algebra)
 
     W_1 / W0 = theta_1 (1 - theta_2) / (1 - theta_1 theta_2),   and the same with 1 and 2 exchanged.
 
-Workflow ICA_DA uses DA pure fits for both gases. With Langmuir fillings this solution is the extended
+Workflow ICA_DA uses DA pure-component fits for both gases. With Langmuir fillings this solution is the extended
 Langmuir equation with a free capacity for each gas.
 
 Conventions of this module (the thesis does not fix them for a pure-data fit):
 
-- The saturation fugacity f_s of each gas is a fitted constant of its pure isotherm. For a gas above its
+- The saturation fugacity f_s of each gas is a fitted constant of its pure-component isotherm. For a gas above its
   critical temperature it is a pseudo-saturation fugacity with no physical meaning. The thesis uses the
   measured saturation pressures, the liquid molar volumes and the affinity coefficients; the fit replaces
   them by q0, f_s and s = E / (R T), so the temperature is not needed.
@@ -39,7 +39,7 @@ Conventions of this module (the thesis does not fix them for a pure-data fit):
 - The exponent is bounded to 1 <= n <= 7, the range that the thesis states after eq 12. For n >= 1 the
   isotherm is continuous, monotone and has a finite slope. The DA isotherm has no Henry law: at low fugacity
   the loading falls faster than any power of f, but psi(f) is finite and goes to zero.
-- In ICA_DA the volume fraction of gas i is q_i / q0_i. This assumes that both pure limits fill the same
+- In ICA_DA the volume fraction of gas i is q_i / q0_i. This assumes that both pure-component limits fill the same
   micropore volume W0, as eqs 50 and 51 do; then the liquid molar volumes cancel.
 - Fit: absolute loading residuals at one temperature, scaled by the largest loading, with a fixed set of
   starts from the linear form of eq 13.
@@ -169,7 +169,7 @@ def fit_dubinin(fugacity, loading, exponent=None):
             if np.isfinite(result.cost) and (best is None or result.cost < best.cost):
                 best = result
     if best is None:
-        raise ValueError("The DA pure fit did not converge.")
+        raise ValueError("The DA pure-component fit did not converge.")
     log_q, log_s, saturation, n = unpack(best.x)
     return DubininAstakhov(float(math.exp(log_q) * q_scale), float(math.exp(saturation) * f_scale),
                            float(math.exp(log_s)), float(n))

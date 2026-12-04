@@ -62,7 +62,7 @@ def test_state_satisfies_the_printed_equations(strength, decay):
     np.testing.assert_allclose(state["log_gamma"], log_gamma, rtol=1e-10)
     np.testing.assert_allclose(state["P0"] * np.exp(log_gamma) * state["x"], f, rtol=1e-8)      # eq 1
     assert state["x"].sum() == pytest.approx(1., abs=1e-14)                        # eq 3
-    # Eq 5 with the derivative of the factor 1 - exp(-C psi) at constant pure loadings and fractions.
+    # Eq 5 with the derivative of the factor 1 - exp(-C psi) at constant pure-component loadings and fractions.
     step = 1e-6 * state["psi"]
     slope = (general_log_gamma(state["x"], pure_loading, state["psi"] + step, strength, decay)
              - general_log_gamma(state["x"], pure_loading, state["psi"] - step, strength, decay)) / (2 * step)

@@ -10,11 +10,11 @@ energies of all gases is then one integral over F (eq 8). With the Langmuir equa
     theta_i = integral from 0 to 1 of  Kbar_i p_i exp[z_i(F)] / (1 + sum_j Kbar_j p_j exp[z_j(F)])  dF
 
 z_i(F) = E_i(F) - Ebar_i is the reduced energy of gas i at the fraction F, measured from its mean, and Kbar_i
-is the Langmuir constant at the mean energy. Both come from the pure isotherm of gas i (eq 11 with one gas).
+is the Langmuir constant at the mean energy. Both come from the pure-component isotherm of gas i (eq 11 with one gas).
 
 Convention of this module: the paper leaves the energy distribution open. Each pure gas has the UNILAN
 isotherm here, a uniform distribution of half-width s_i, so that z_i(F) = s_i (2 F - 1) and Kbar_i = 1 / c_i
-(see adsorbed_solution/unilan.py). The pure fits are independent. With equal widths the integral is the
+(see adsorbed_solution/unilan.py). The pure-component fits are independent. With equal widths the integral is the
 analytic equation of the workflow AHEL_uniform; with different widths it has no closed form and is done by
 Gauss-Legendre quadrature.
 """
@@ -69,7 +69,7 @@ class MatchedUnilan:
 
     def __call__(self, partial_f_bar):
         f = np.asarray(partial_f_bar, dtype=float)
-        # Convention: each gas keeps the capacity of its own pure fit, q_i = m_i theta_i.
+        # Convention: each gas keeps the capacity of its own pure-component fit, q_i = m_i theta_i.
         loading = np.asarray(self.parameters, dtype=float)[:, 0] * self.coverage(f)
         outside = np.any((f > 0) & ((f < self.windows[:, 0] * (1 - 1e-10)) | (f > self.windows[:, 1] * (1 + 1e-10))))
         return float(loading[0]), float(loading[1]), bool(outside)
@@ -80,7 +80,7 @@ def train(workflow, pure, calibration=None):
     if workflow not in IDS:
         raise ValueError(f"Unknown matched-energy workflow {workflow!r}.")
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     fits = [fit_unilan(f, q) for f, q in pure]
     windows = []
     for f, _ in pure:

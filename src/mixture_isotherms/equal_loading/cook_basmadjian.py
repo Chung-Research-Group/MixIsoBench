@@ -1,7 +1,7 @@
 """Cook–Basmadjian binary monolayer correlation, using Danner's linear-volume construction.
 
 Fugacities in bar (ideal gas), loadings in mol/kg, proportional to cc(STP)/g for both
-species. Danner (1966), section 5.4.6, Eqs. 5.31–5.36. Pure isotherms are monotone
+species. Danner (1966), section 5.4.6, Eqs. 5.31–5.36. Pure-component isotherms are monotone
 piecewise-linear tables. No continuation beyond the last measured loading or pressure.
 """
 from functools import lru_cache
@@ -37,7 +37,7 @@ def train(workflow, pure, calibration=None):
         if p[0] != 0:
             p, q = np.r_[0., p], np.r_[0., q]
         if q[0] != 0 or np.any(np.diff(p) <= 0) or np.any(np.diff(q) <= 0):
-            raise ValueError("Inverting the pure isotherm requires strictly increasing pressure and loading from the origin.")
+            raise ValueError("Inverting the pure-component isotherm requires strictly increasing pressure and loading from the origin.")
         curves.append((p, q))
 
     @lru_cache(maxsize=128)

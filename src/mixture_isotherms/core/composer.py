@@ -1,11 +1,11 @@
-"""Composed workflows: a pure isotherm for each gas, a mixture rule and a fit.
+"""Composed workflows: a pure-component isotherm for each gas, a mixture rule and a fit.
 
 A composed workflow has an ID with five parts. A hyphen separates the parts:
 
-    C-<rule>-<pure isotherm of gas 1>-<pure isotherm of gas 2>-<fit>
+    C-<rule>-<pure-component isotherm of gas 1>-<pure-component isotherm of gas 2>-<fit>
 
 For example, C-IAST-DSL-L-free is IAST with a dual-site Langmuir fit of gas 1 and a Langmuir fit of gas 2.
-Each gas is fitted alone with the same pure fits as the registered workflows (see ``_cohort_fit.free``).
+Each gas is fitted alone with the same pure-component fits as the registered workflows (see ``_cohort_fit.free``).
 
 A combination that is equal to a registered workflow resolves to that workflow. For example,
 C-IAST-DSL-DSL-free is IAST_DSL, and C-EXT-L-L-consistent is EL_common. Thus, only new combinations get
@@ -13,7 +13,7 @@ a composed ID.
 
 Rules:
 
-* IAST: ideal adsorbed solution theory with any two pure isotherms. A tabulated isotherm uses the pure
+* IAST: ideal adsorbed solution theory with any two pure-component isotherms. A tabulated isotherm uses the pure
   data as a table, as IAST_tabulated does.
 * EXT: the competitive extension of the Langmuir and Sips isotherms,
   q_i = q_si u_i / (1 + u_1 + u_2) with u_i = (b_i f_i)^n_i, and n_i = 1 for a Langmuir isotherm.
@@ -21,7 +21,7 @@ Rules:
   dq_1/dln f_2 = dq_2/dln f_1, and the loadings satisfy the Gibbs adsorption equation.
 * EDSL and SIAST with the site pairings of the registry. All these combinations are registered workflows.
 
-The composed workflows are not in workflows.csv. They do not vote in the consensus of the workbench
+The composed workflows are not in workflows.csv. They do not enter the consensus of the workbench
 unless the user includes them (see ``web.Session.report``).
 """
 
@@ -35,7 +35,7 @@ from .models import FittedPure, fit_pure
 
 
 PREFIX = "C"
-PURE = {"L": "Langmuir", "DSL": "Dual-site Langmuir", "S": "Sips", "T": "Toth", "tab": "Tabulated pure data"}
+PURE = {"L": "Langmuir", "DSL": "Dual-site Langmuir", "S": "Sips", "T": "Toth", "tab": "Tabulated pure-component data"}
 FITS = {
     "free": "Each gas fitted alone",
     "consistent": "One joint fit with q1/n1 = q2/n2",
@@ -108,9 +108,9 @@ def check(rule, pure_1, pure_2, fit):
     allowed = RULES[rule]
     for gas, pure in enumerate((pure_1, pure_2), start=1):
         if pure not in PURE:
-            raise ValueError(f"Unknown pure isotherm {pure!r} for gas {gas}. Use one of: {', '.join(PURE)}.")
+            raise ValueError(f"Unknown pure-component isotherm {pure!r} for gas {gas}. Use one of: {', '.join(PURE)}.")
         if pure not in allowed["pure"]:
-            raise ValueError(f"The rule {rule} needs a pure isotherm of {', '.join(allowed['pure'])} for each gas.")
+            raise ValueError(f"The rule {rule} needs a pure-component isotherm of {', '.join(allowed['pure'])} for each gas.")
     if fit not in allowed["fits"]:
         raise ValueError(f"The rule {rule} has the fits {', '.join(allowed['fits'])}.")
 
@@ -136,7 +136,7 @@ def resolve(rule, pure_1, pure_2, fit):
 def registry_row(key, template):
     """A registry row for a composed workflow, made from the row of the registered template workflow.
 
-    The row has the model family and model form of the template. The fit field gives the combination.
+    The row has the model family and model of the template. The fit field gives the combination.
     """
     rule, pure_1, pure_2, fit = parse(key)
     row = dict(template)
@@ -153,9 +153,9 @@ def registry_row(key, template):
 class ComposedModel:
     """A trained composed workflow. Call it with the two component fugacities in bar."""
     workflow: str
-    pure: tuple                 # the pure isotherm of each gas (L, DSL, S, T or tab)
+    pure: tuple                 # the pure-component isotherm of each gas (L, DSL, S, T or tab)
     parameters: tuple           # the parameters of each gas
-    windows: np.ndarray         # the positive fugacity range of the pure data of each gas (bar)
+    windows: np.ndarray         # the positive fugacity range of the pure-component data of each gas (bar)
 
     def __call__(self, partial_f_bar):
         f = np.asarray(partial_f_bar, dtype=float)
@@ -234,7 +234,7 @@ def _consistent(kinds, key, independent, limit):
 
 
 def train(workflow, pure, calibration=None):
-    """Fit the pure isotherms of a composed workflow and return a callable.
+    """Fit the pure-component isotherms of a composed workflow and return a callable.
 
     ``pure`` holds (fugacity_bar, absolute_loading_mol_kg) of each gas at one temperature. A composed
     workflow uses no binary data.

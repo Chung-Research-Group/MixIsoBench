@@ -7,7 +7,7 @@ of the pure gases. Eqs 3 to 9 of the paper for two gases, with the partial fugac
 
     f_1 = P0_1 x_1                      (3)
     f_2 = P0_2 (1 - x_1)                (4)
-    P0_1 = P0_1(n0_1), P0_2 = P0_2(n0_2)    (5, 6)  the inverse pure isotherms
+    P0_1 = P0_1(n0_1), P0_2 = P0_2(n0_2)    (5, 6)  the inverse pure-component isotherms
     n_t = n0_1 = n0_2                   (7)
     n_1 = x_1 n_t, n_2 = (1 - x_1) n_t  (8, 9)
 
@@ -16,7 +16,7 @@ loadings at the total fugacity (step 1 of the procedure of the paper).
 
 The paper states that the method is thermodynamically consistent, and then equal to the ideal adsorbed
 solution, only if the spreading pressures of the pure gases are equal at equal loading. This is true if the
-pure isotherms coincide after a shift along the axis of log pressure. For other isotherms the method is an
+pure-component isotherms coincide after a shift along the axis of log pressure. For other isotherms the method is an
 approximation that does not satisfy the Gibbs adsorption equation.
 
 The comment of Tsuchiya, AIChE J. 14, 351 (1968), DOI 10.1002/aic.690140225, does not change an equation.
@@ -94,7 +94,7 @@ class EqualLoading:
         def closure(n):
             return sum(v * gas.reciprocal_fugacity(n) for v, gas in zip(f, self.isotherms)) - 1.
 
-        # The closure decreases with n. It is not negative at the lower pure loading and not positive at the higher.
+        # The closure decreases with n. It is not negative at the lower pure-component loading and not positive at the higher.
         if high <= low or closure(low) <= 0:
             return low
         if closure(high) >= 0:
@@ -126,14 +126,14 @@ class EqualLoading:
 def train(workflow, pure, calibration=None):
     """Fit both gases at one temperature. The flag reports a pure reference fugacity outside the fitted range.
 
-    Convention that the paper does not fix: the paper reads the pure isotherms from graphs. Here each pure
+    Convention that the paper does not fix: the paper reads the pure-component isotherms from graphs. Here each pure
     isotherm is the dual-site Langmuir fit of the package (absolute loading residuals), the same fit as in
     the workflow IAST_DSL. Its inverse is the root of a quadratic equation.
     """
     if workflow not in IDS:
         raise ValueError(f"Unknown Kidnay and Myers workflow {workflow!r}.")
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     isotherms, windows = [], []
     for f, q in pure:
         f = np.asarray(f, dtype=float)

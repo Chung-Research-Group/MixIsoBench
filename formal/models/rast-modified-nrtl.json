@@ -35,7 +35,7 @@
       "needs_binary_calibration": true,
       "needs_site_capacity": false,
       "observable": "loadings",
-      "provenance": "Yancey et al. (2022), Eqs. 35–37 and SI Eqs. S89–S92 give the modified NRTL RAST workflow. Talu & Myers (1988), earlier explicit spreading-pressure correction for liquid excess Gibbs energy; includes NRTL among eligible activity models.",
+      "provenance": "Yancey et al. (2022), Eqs. 35–37 and SI Eqs. S89–S92 give the modified NRTL RAST workflow. Talu & Myers (1988), earlier explicit spreading-pressure correction for liquid excess Gibbs energy; includes NRTL among eligible activity coefficient models.",
       "ingredients": {
         "nonideality": "mNRTL",
         "heterogeneity": "none",
@@ -100,7 +100,7 @@
             104,
             119
           ],
-          "doc": "Fit two DSL pure isotherms and return a (q1, q2, extrapolated) predictor."
+          "doc": "Fit two DSL pure-component isotherms and return a (q1, q2, extrapolated) predictor."
         }
       ],
       "source_equation_mentions": [
@@ -256,7 +256,7 @@
             235,
             309
           ],
-          "doc": "Fit a single pure isotherm at constant T using absolute-loading residuals."
+          "doc": "Fit a single pure-component isotherm at constant T using absolute-loading residuals."
         },
         {
           "name": "_iast",

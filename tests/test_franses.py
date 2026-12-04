@@ -60,7 +60,7 @@ def test_scaled_particle_isotherm_is_the_printed_equation():
         loading = np.array(theta) * [g.capacity for g in GASES]
         printed = paper_spt_log_activity(*theta, GASES[0].capacity, GASES[1].capacity) - log_k
         np.testing.assert_allclose(surface.log_fugacity(loading)[0], printed, rtol=1e-12, atol=1e-12)
-    # One gas: eqs 13 and 15 reduce to the pure isotherm, eq 40.
+    # One gas: eqs 13 and 15 reduce to the pure-component isotherm, eq 40.
     q = GASES[0].loading(0.7)
     assert surface.log_fugacity(np.array([q, 1e-300]))[0][0] == pytest.approx(math.log(0.7), abs=1e-12)
 
@@ -129,7 +129,7 @@ def test_limits(kind):
     f = np.array([3e-9, 7e-9])
     henry = np.array([math.exp(g.log_affinity) * g.capacity for g in GASES])
     np.testing.assert_allclose(surface(f)[:2], henry * f, rtol=1e-6)
-    # Two identical gases share the pure loading at the total fugacity.
+    # Two identical gases share the pure-component loading at the total fugacity.
     twin = model(kind, (GASES[0], GASES[0]))
     np.testing.assert_allclose(twin([0.3, 0.9])[:2], np.array([0.25, 0.75]) * GASES[0].loading(1.2), rtol=1e-10)
     # Component order.
@@ -142,10 +142,10 @@ def test_limits(kind):
 
 
 def test_range_flags():
-    # Scaled-particle isotherm: a partial fugacity outside the pure data.
+    # Scaled-particle isotherm: a partial fugacity outside the pure-component data.
     surface = model(ScaledParticleMixture)
     assert surface([30., 1.])[2] and surface([1., 1e-4])[2] and not surface([3., 1.])[2]
-    # Ideal adsorbed solution: a pure reference fugacity outside the pure data, as for the other IAST workflows.
+    # Ideal adsorbed solution: a pure reference fugacity outside the pure-component data, as for the other IAST workflows.
     solution = model(ModifiedLangmuirIAS)
     assert not solution([0.02, 0.01])[2]
     assert solution([15., 15.])[2] and solution([1e-4, 1e-4])[2]
@@ -153,7 +153,7 @@ def test_range_flags():
 
 
 def test_equal_capacities_make_the_two_models_equal():
-    # With one capacity the mixture is ideal: x_i is proportional to K_i f_i, and the total is one pure isotherm.
+    # With one capacity the mixture is ideal: x_i is proportional to K_i f_i, and the total is one pure-component isotherm.
     gases = (ModifiedLangmuir(math.log(2.0), 1.7), ModifiedLangmuir(math.log(0.3), 1.7))
     f = np.array([0.4, 2.2])
     spt, ias = model(ScaledParticleMixture, gases)(f), model(ModifiedLangmuirIAS, gases)(f)

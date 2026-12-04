@@ -18,7 +18,7 @@ def read_conditions(path, labels):
     for field, expected in zip(("material", "component_1", "component_2"),
                                (data["material"], *data["components"])):
         if labels.get(field) and labels[field] != expected:
-            raise ValueError(f"gBET {field} does not match the pure isotherms.")
+            raise ValueError(f"gBET {field} does not match the pure-component isotherms.")
         labels[field] = expected
     if not isinstance(data.get("isotherms"), list) or not data["isotherms"]:
         raise ValueError("gBET input requires temperature-specific isotherms.")

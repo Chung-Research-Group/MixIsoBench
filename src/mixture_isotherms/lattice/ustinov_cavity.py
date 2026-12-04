@@ -96,7 +96,7 @@ def _fit_steps(f, q, scale, n, degree):
     if not fit.success or not np.isfinite(fit.x).all():
         raise ValueError("Ustinov unary cavity free-energy fit did not converge")
     if np.linalg.matrix_rank(fit.jac) < degree + 1:
-        raise ValueError("Pure data do not resolve the requested cavity free-energy polynomial")
+        raise ValueError("Pure-component data do not resolve the requested cavity free-energy polynomial")
     return np.diff(basis @ fit.x)
 
 
@@ -115,7 +115,7 @@ def train(workflow, pure, *, model_inputs):
     if not 0 <= degree < n:
         raise ValueError("Require 0 <= free_energy_degree < max_occupancy")
     if len(pure) != 2:
-        raise ValueError("Ustinov_cavity requires two pure isotherms at the same temperature")
+        raise ValueError("Ustinov_cavity requires two pure-component isotherms at the same temperature")
     steps, windows = [], []
     for series in pure:
         f, q = _training_data(series, degree + 1)

@@ -9,8 +9,8 @@ import FormatsSheet, { TABLES } from "./sheets/FormatsSheet.jsx";
 const tone = (i, n) => `hsl(${Math.round(215 + (n > 1 ? (155 * i) / (n - 1) : 0)) % 360} 68% 42%)`;
 
 const SLOTS = [
-  { key: "pure_1", title: "Pure isotherm 1", required: true, many: true, table: 0 },
-  { key: "pure_2", title: "Pure isotherm 2", required: true, many: true, table: 0 },
+  { key: "pure_1", title: "Pure-component isotherm 1", required: true, many: true, table: 0 },
+  { key: "pure_2", title: "Pure-component isotherm 2", required: true, many: true, table: 0 },
   { key: "states", title: "Binary data", table: 1 },
   { key: "calibration", title: "Binary calibration", table: 2 },
 ];
@@ -40,7 +40,7 @@ function brief(notes) {
 // A table slot in one compact box. The file input covers the box, so a click or a dropped file goes to it.
 // The tag gives the status: example, uploaded, error, required (no table yet) or optional.
 // While no table is loaded, each slot shows the header line of its table. The Table formats sheet shows the full layout.
-// A pure isotherm can be several files.
+// A pure-component isotherm can be several files.
 function Slot({ slot, value, converted, name, error, sample, onFile }) {
   const text = converted || (typeof value === "string" ? value : "");
   const rows = text ? text.trim().split(/\r?\n/).length - 1 : 0;
@@ -111,7 +111,7 @@ function WorkflowCheck({ c, checked, sites, onToggle }) {
   );
 }
 
-// The composer: a mixture model, a pure isotherm for each gas and a fitting procedure make one workflow. A combination that is a
+// The composer: a mixture model, a pure-component isotherm for each gas and a fitting procedure make one workflow. A combination that is a
 // workflow of the library selects that workflow. A new combination joins the list under Composed workflows.
 function Composer({ options, onCompose, names }) {
   const [rule, setRule] = useState("IAST");
@@ -147,7 +147,7 @@ function Composer({ options, onCompose, names }) {
         </label>
         {[0, 1].map((g) => (
           <label className="field" key={g}>
-            <span>Pure isotherm, <Chem text={names[g]} /></span>
+            <span>Pure-component isotherm, <Chem text={names[g]} /></span>
             <select id={`composer-pure-${g + 1}`} value={pure[g]} disabled={spec.pure.length < 2} onChange={(e) => { setPure((p) => p.map((v, i) => (i === g ? e.target.value : v))); setNote(null); }}>
               {spec.pure.map((k) => <option key={k} value={k}>{label(options.pure, k)}</option>)}
             </select>
@@ -190,7 +190,7 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
     for (const id of ids) (on ? next.add(id) : next.delete(id));
     onSelect(next);
   };
-  // The filter keeps the workflows whose ID, model form, fit or family contains each word of the query.
+  // The filter keeps the workflows whose ID, model, fit or family contains each word of the query.
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const matches = (c) => {
     const text = [c.workflow, c.form, c.fit, c.activity_label, familyOf(c)].join(" ").toLowerCase();
@@ -270,7 +270,7 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
         {/* The start text: shown until a table is loaded. */}
         {!SLOTS.some((slot) => files[slot.key]) ? (
           <p className="list-caption" id="start-note">
-            Screening uses the pure isotherms only. The stability test excludes a workflow whose calculation fails, that gives no value at any grid point or whose Jacobian matrix has a negative eigenvalue. The optional symmetry test also excludes a workflow whose Jacobian matrix does not have the symmetry that the Gibbs adsorption equation requires.
+            Screening uses the pure-component isotherms only. The stability test excludes a workflow whose calculation fails, that gives no value at any grid point or whose Jacobian matrix has a negative eigenvalue. The optional symmetry test also excludes a workflow whose Jacobian matrix does not have the symmetry that the Gibbs adsorption equation requires.
             {onGuide ? <>{" "}<button type="button" className="text-button" id="start-consistency" aria-haspopup="dialog" onClick={onGuide}>How the tests work</button></> : null}
           </p>
         ) : null}
@@ -354,7 +354,7 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
             {info && info.isotherms ? (
               <div className="chart-tools">
                 {info.isotherms.some((curves) => curves.some((iso) => !iso.shared)) ? <Term id="dashed">Dashed line</Term> : null}
-                <Segmented small label="Axes of the pure isotherms" value={axes} onChange={setAxes} options={[{ value: "lin", label: "Linear" }, { value: "log", label: "Log" }]} />
+                <Segmented small label="Axes of the pure-component isotherms" value={axes} onChange={setAxes} options={[{ value: "lin", label: "Linear" }, { value: "log", label: "Log" }]} />
               </div>
             ) : null}
           </div>
@@ -403,7 +403,7 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
             <div className="wf-tools">
               <label className="wf-filter">
                 <span className="visually-hidden">Filter the workflows</span>
-                <input type="search" id="wf-filter" value={query} placeholder="Filter by ID, model form or family" autoComplete="off" spellCheck={false} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setQuery("")} />
+                <input type="search" id="wf-filter" value={query} placeholder="Filter by ID, model or family" autoComplete="off" spellCheck={false} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setQuery("")} />
               </label>
               {words.length ? (
                 <span className="list-caption" id="wf-shown" aria-live="polite">{nShown} of {catalog.length} shown</span>
@@ -436,7 +436,7 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
             {areasFamily === null ? areaRow : null}
           </Disclosure>
           {onCompose ? (
-            <Disclosure id="compose" label="Compose a workflow" summary="A mixture model, a pure isotherm for each gas and a fitting procedure">
+            <Disclosure id="compose" label="Compose a workflow" summary="A mixture model, a pure-component isotherm for each gas and a fitting procedure">
               <Composer options={composerOptions} onCompose={onCompose} names={info ? [info.labels.component_1, info.labels.component_2] : ["gas 1", "gas 2"]} />
             </Disclosure>
           ) : null}
@@ -447,7 +447,7 @@ export default function DataView({ tfit, onTfit, tref, onTref, files, names, onF
         <h2 className="row-title" id="run-title">Run</h2>
         <div className="view-controls run-options">
           {temps.length > 1 ? gridT : null}
-          <span className="switch-place" title={oneT && !fitOn ? "Each gas needs pure isotherms at two temperatures or more." : undefined}>
+          <span className="switch-place" title={oneT && !fitOn ? "Each gas needs pure-component isotherms at two temperatures or more." : undefined}>
             <Switch id="heat-switch" label={<Term id="purefit">Temperature fit</Term>} checked={fitOn} onChange={(on) => onTfit(on ? "heat" : "")} disabled={oneT && !fitOn} />
             {oneT && !fitOn ? <span className="switch-note">Needs two temperatures or more for each gas</span> : null}
           </span>

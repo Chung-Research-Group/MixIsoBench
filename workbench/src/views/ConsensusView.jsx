@@ -77,7 +77,7 @@ function Calibrated({ cal, names, wf, onWorkflow, screen, onScreen, onOpenSurfac
           <thead>
             <tr>
               <th>Workflow</th>
-              <th>Model form</th>
+              <th>Model</th>
               <th className="num"><Term id="weight">Weight</Term> (%)</th>
               <th className="num"><Chem text={names[0]} /> error (%)</th>
               <th className="num"><Chem text={names[1]} /> error (%)</th>
@@ -190,7 +190,7 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
               {nRetained} <small>of {r.table.length}</small>
             </dd>
             <dd className="score-sub">
-              <Term id="consensus">{plural(forms, "model form")}</Term> in the consensus
+              <Term id="consensus">{plural(forms, "model")}</Term> in the consensus
             </dd>
           </div>
           <div>
@@ -207,8 +207,8 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
         <div className="score-foot">
           <p className="caution">
             <Term id="consensus">Agreement between models is not evidence of accuracy.</Term>
-            {forms && forms < 3 ? ` Only ${plural(forms, "model form")} contributed.` : ""}
-            {r.workflows.includes("Wilkins_selected") ? " The Wilkins selection uses the same family of site equations and adds no consensus vote." : ""}
+            {forms && forms < 3 ? ` Only ${plural(forms, "model")} contributed.` : ""}
+            {r.workflows.includes("Wilkins_selected") ? " The Wilkins selection uses the same family of site equations and adds no weight to the consensus." : ""}
           </p>
           <span className="score-actions">
             <button type="button" className="button" onClick={() => onOpenSurface("consensus")} disabled={!forms}>Consensus surface</button>
@@ -227,7 +227,7 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
       <Disclosure
         id="consensus-iast"
         label="IAST with the band"
-        summary="The IAST selectivity and the 16–84% band of the retained model forms"
+        summary="The IAST selectivity and the 16–84% band of the retained models"
         defaultOpen
       >
         <IastBand report={r} names={names} onDownload={onDownloadIast} onDiagrams={onIastDiagrams} showBand={showBand} onShowBand={onShowBand} />
@@ -382,7 +382,7 @@ export default function ConsensusView({ report, across, names, wf, onWorkflow, g
                     <th colSpan={2} className="group"><span>Fugacity (bar)</span></th>
                     <th rowSpan={2} className="num"><Term id="spread">Spread</Term> (%)</th>
                     <th colSpan={2} className="group">
-                      <span><Term id="spread" note="The two values are the 16th and the 84th percentile of the form medians at the grid point.">Loading range</Term> (mol/kg)</span>
+                      <span><Term id="spread" note="The two values are the 16th and the 84th percentile of the model medians at the grid point.">Loading range</Term> (mol/kg)</span>
                     </th>
                   </tr>
                   <tr>

@@ -79,7 +79,7 @@ class JensenSeaton:
 
 
 def fit_jensen_seaton(fugacity, loading):
-    """Fit one pure isotherm to absolute loading residuals at one temperature."""
+    """Fit one pure-component isotherm to absolute loading residuals at one temperature."""
     f, q = np.asarray(fugacity, dtype=float), np.asarray(loading, dtype=float)
     if (f.ndim != 1 or f.shape != q.shape or not np.isfinite(f).all()
             or not np.isfinite(q).all() or np.any(f < 0) or np.any(q < 0)
@@ -117,7 +117,7 @@ def fit_jensen_seaton(fugacity, loading):
         if best is not None and best.cost < 1e-25:
             break
     if best is None:
-        raise ValueError("Jensen–Seaton pure fit did not converge.")
+        raise ValueError("Jensen–Seaton pure-component fit did not converge.")
     h, a, k, c = best.x
     return JensenSeaton(math.exp(h + math.log(q_scale) - math.log(f_scale)),
                         math.exp(a) * q_scale, math.expm1(k) / f_scale, math.exp(c))
@@ -126,7 +126,7 @@ def fit_jensen_seaton(fugacity, loading):
 def train(pure):
     """Train IAST–JS and flag extrapolation using its two pure reference fugacities."""
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     fits = [fit_jensen_seaton(f, q) for f, q in pure]
     model = IASTModel(fits)
     bounds = []

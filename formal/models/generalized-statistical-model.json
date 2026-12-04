@@ -132,7 +132,7 @@
             319,
             333
           ],
-          "doc": "Fit both pure isotherms at one temperature and return the mixture model."
+          "doc": "Fit both pure-component isotherms at one temperature and return the mixture model."
         }
       ],
       "source_equation_mentions": [

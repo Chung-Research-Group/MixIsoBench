@@ -35,7 +35,7 @@
       "needs_binary_calibration": false,
       "needs_site_capacity": false,
       "observable": "loadings",
-      "provenance": "LeVan and Vermeulen derived a series approximation for ideal adsorbed solutions of gases with dissimilar pure isotherms. This workflow uses the Langmuir-input approximation.",
+      "provenance": "LeVan and Vermeulen derived a series approximation for ideal adsorbed solutions of gases with dissimilar pure-component isotherms. This workflow uses the Langmuir-input approximation.",
       "ingredients": {
         "nonideality": "none",
         "heterogeneity": "none",
@@ -344,7 +344,7 @@
             235,
             309
           ],
-          "doc": "Fit a single pure isotherm at constant T using absolute-loading residuals."
+          "doc": "Fit a single pure-component isotherm at constant T using absolute-loading residuals."
         },
         {
           "name": "_iast",

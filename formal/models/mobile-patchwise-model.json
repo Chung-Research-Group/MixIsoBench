@@ -29,7 +29,7 @@
       "id": "Nitta_mobile",
       "number": 84,
       "pure_input": "Scaled-particle hard discs with van der Waals attraction on four energy patches (eq 10)",
-      "fit": "Four pure parameters for each gas; k12 = 0",
+      "fit": "Four pure-component parameters for each gas; k12 = 0",
       "site_assignment": "Cross attraction by eq 36; disc areas from the capacities",
       "needs_binary_calibration": false,
       "needs_site_capacity": false,

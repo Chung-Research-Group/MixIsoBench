@@ -141,7 +141,7 @@ class TestLiteratureRAST(unittest.TestCase):
         model = CompositionMargulesRAST(pure, 3., 3.)
         with self.assertRaisesRegex(ValueError, "Coexisting"):
             model([.6, .6])
-        # Equal pure curves, positive repulsion. A slight fugacity bias picks the gas-rich phase.
+        # Equal pure-component curves, positive repulsion. A slight fugacity bias picks the gas-rich phase.
         left = model.state([.601, .6])
         self.assertGreater(left["x"][0], .9)
         np.testing.assert_allclose(left["n"], model([.6, .601])[::-1], atol=1.e-10)
@@ -170,9 +170,9 @@ class TestLiteratureRAST(unittest.TestCase):
                 np.testing.assert_allclose(fitted.state([1.e-9, 2.e-9])["log_gamma"], 0., atol=1.e-7)
         with self.assertRaisesRegex(ValueError, "saturation capacities"):
             capacity_damping([object(), pure[1]])
-        with self.assertRaisesRegex(ValueError, "two pure isotherms"):
+        with self.assertRaisesRegex(ValueError, "two pure-component isotherms"):
             capacity_damping([])
-        # The API also accepts pure-isotherm objects from external callers.
+        # The API also accepts pure-component isotherm objects from external callers.
         from types import SimpleNamespace
         for capacity in (0., -1., np.nan, np.inf, 1.e-320):
             invalid = SimpleNamespace(family="L", parameters=[capacity, 1.])

@@ -1,6 +1,6 @@
 # Multiregion Langmuir models
 
-This note covers two workflows: `MREL` (multiregion extended Langmuir) and `MR_MSL` (multiregion multisite Langmuir). Both fit the pure isotherms of each gas independently. The pure saturation capacities, or site inventories, then specify which regions each gas can occupy.
+This note covers two workflows: `MREL` (multiregion extended Langmuir) and `MR_MSL` (multiregion multisite Langmuir). Both fit the pure-component isotherms of each gas independently. The pure saturation capacities, or site inventories, then specify which regions each gas can occupy.
 
 ## Equations
 
@@ -17,7 +17,7 @@ The multicomponent construction of Bai and Yang orders the pure capacities and a
 
 ### Multiregion multisite Langmuir (MR-MSL)
 
-Here each adsorbed molecule occupies `n_i` sites. The pure fractional coverage is `theta_i = q_i/Q_i = K_i f_i (1−theta_i)^n_i`. The regional construction orders the components by their accessible **site** inventories `n_i Q_i`. A species with a smaller molecular saturation capacity can have access to more sites if it has a larger footprint. For a region with `ΔS` sites per unit mass, find the vacant fraction `v` from the first equation below. Then add the regional loadings of each gas. Only the gases that have access to the region enter the sum. [Bai, Deng & Yang, Eqs. 1–8 (2003)](https://doi.org/10.1021/la020838v)
+Here each adsorbed molecule occupies `n_i` sites. The pure fractional coverage is `theta_i = q_i/Q_i = K_i f_i (1−theta_i)^n_i`. The regional construction orders the components by their accessible **site** inventories `n_i Q_i`. A species with a smaller molecular saturation capacity can have access to more sites if it has a larger molecular area. For a region with `ΔS` sites per unit mass, find the vacant fraction `v` from the first equation below. Then add the regional loadings of each gas. Only the gases that have access to the region enter the sum. [Bai, Deng & Yang, Eqs. 1–8 (2003)](https://doi.org/10.1021/la020838v)
 
 ```text
 v + sum_i K_i f_i v^n_i = 1
@@ -30,7 +30,7 @@ A fit at the lower bound of `n_i` for every gas gives MREL. Equal site inventori
 
 Use component fugacities in bar, affinities in bar⁻¹ and absolute loadings in mol kg⁻¹. Bai and Yang used partial pressures for the gas mixtures in their examples.
 
-- `MREL`: the binary trainer fits only the pure data. The low-level `mrel` function also accepts arrays of states and three or more components. The last array axis is the gas index.
+- `MREL`: the binary trainer fits only the pure-component data. The low-level `mrel` function also accepts arrays of states and three or more components. The last array axis is the gas index.
 - `MR_MSL`: fit the three parameters `(Q_i, K_i, n_i)` independently for each gas. The workflow fits the absolute loading at one temperature with positive capacities and affinities. It allows real-valued site counts from 1 to 20. The upper bound is a numerical fitting choice, the same as for the single-region multisite workflow. The lower bound is one occupied site per molecule.
 
 ## Checks against the source
@@ -41,7 +41,7 @@ from mixture_isotherms.langmuir.multiregion import mrel, train
 # Table 1 and Fig. 1 of Bai and Yang: ethane/methane at 293.15 K.
 q = mrel([0.2044, 0.8176], capacities=[3.876, 2.588], affinities=[4.12, 0.458])
 
-# For two measured absolute pure isotherms at the same temperature:
+# For two measured absolute pure-component isotherms at the same temperature:
 # predict = train("MREL", [(f_ethane, q_ethane), (f_methane, q_methane)])
 # q_ethane_mix, q_methane_mix, outside_pure_range = predict([0.2044, 0.8176])
 ```
@@ -63,6 +63,6 @@ q = mr_msl([0.2043, 0.2043], capacities=[5.261, 1.702],
 
 ## Limits
 
-- Pure data alone give no mixture prediction error. To compare the mixing rules, supply the same unconstrained unary Langmuir fits to MREL, to free-capacity extended Langmuir and to the two size-corrected filling orders. Evaluate them on the same held-out component loadings. Use separate temperatures for temperature-specific fits, and report the measured fugacity range of each gas.
-- MR-MSL has three independently fitted parameters per gas. The constrained single-region model uses a common site inventory. Thus a difference between those workflows can include changes in the pure fits. For a fair comparison, fit the two models to the same pure observations and score them on the same held-out mixtures.
+- Pure-component data alone give no mixture prediction error. To compare the mixing rules, supply the same unconstrained unary Langmuir fits to MREL, to free-capacity extended Langmuir and to the two size-corrected filling orders. Evaluate them on the same held-out component loadings. Use separate temperatures for temperature-specific fits, and report the measured fugacity range of each gas.
+- MR-MSL has three independently fitted parameters per gas. The constrained single-region model uses a common site inventory. Thus a difference between those workflows can include changes in the pure-component fits. For a fair comparison, fit the two models to the same pure observations and score them on the same held-out mixtures.
 - Check the fitted footprints and the predicted loadings before you count agreement between MR-MSL and MREL as independent support.

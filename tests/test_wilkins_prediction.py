@@ -85,7 +85,7 @@ def test_calibration_predicts_on_independent_states_and_trial_is_provisional():
     fixed = train(WF, curves, calibration=observed,
                   model_inputs=dict(options, evidence="observed", accepted_pairing="PP"))
     assert fixed.pairing == "PP" and fixed.selection_basis == "accepted_observed"
-    with pytest.raises(ValueError, match="pole"):
+    with pytest.raises(ValueError, match="diverge"):
         trial([.2, 1e4])
     with pytest.raises(ValueError, match="calibration"):
         train(WF, curves, calibration=([[.25, .001]], [[0., np.nan]]), model_inputs=options)
@@ -106,7 +106,7 @@ def test_single_site_al_and_gab_specializations():
     curves[0] = (p, 2*1.8*p/((1-.1*p)*(1+1.7*p)))
     fitted = fit_pure_terms("BET", curves[0])
     np.testing.assert_allclose(pure_loadings(fitted, p), curves[0][1], rtol=2e-7)
-    with pytest.raises(ValueError, match="pole"):
+    with pytest.raises(ValueError, match="diverge"):
         pure_loadings(fitted, [101.])
     m_bet = train(WF, curves, model_inputs=choices(bet, gas_b))
     m_gab = train(WF, curves, model_inputs=choices(dict(bet, single_model="GAB"), gas_b))

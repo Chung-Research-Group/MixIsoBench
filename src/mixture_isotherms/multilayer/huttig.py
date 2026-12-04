@@ -57,7 +57,7 @@ def fit_huttig(fugacity, loading):
     x, target = f / f_scale, q / q_scale
     line = x * (x @ target) / (x @ x)
     if np.allclose(line, target, rtol=1e-10, atol=1e-12):
-        raise ValueError("A linear pure isotherm does not identify the Hüttig monolayer capacity.")
+        raise ValueError("A linear pure-component isotherm does not identify the Hüttig monolayer capacity.")
 
     def linear_problem(log_a):
         occupied = np.exp(log_a - np.logaddexp(0., log_a + np.log(x))) * x          # a x / (1 + a x)
@@ -76,7 +76,7 @@ def fit_huttig(fugacity, loading):
     log_a = float(best.x[0])
     (capacity, product), _ = linear_problem(log_a)
     if capacity <= 0 or not LOG_AFFINITY_RANGE[0] < log_a < LOG_AFFINITY_RANGE[1]:
-        raise ValueError("The pure isotherm does not identify the Hüttig monolayer capacity and first-layer constant.")
+        raise ValueError("The pure-component isotherm does not identify the Hüttig monolayer capacity and first-layer constant.")
     return capacity * q_scale, np.exp(log_a) / f_scale, product / capacity / f_scale
 
 
@@ -107,7 +107,7 @@ class HuttigMixture:
 
     def __call__(self, partial_f_bar):
         f = np.asarray(partial_f_bar, dtype=float)
-        # Convention: each gas keeps the monolayer capacity of its own pure fit, q_i = q_m,i theta_i.
+        # Convention: each gas keeps the monolayer capacity of its own pure-component fit, q_i = q_m,i theta_i.
         loading = np.asarray(self.parameters, dtype=float)[:, 0] * self.coverage(f)
         if not np.isfinite(loading).all():
             raise ValueError("Hüttig loading exceeds its finite numerical range.")

@@ -1,6 +1,6 @@
 # Heterogeneous adsorption surfaces
 
-This note covers two workflows: `AHEL_uniform` (analytical heterogeneous extended Langmuir) and `HIAS_binomial` (heterogeneous ideal adsorbed solution). Both take two pure-component isotherms measured at the same temperature. Both use a fixed rule to match the energies that each gas samples on the same surface. The pure isotherms determine the marginal adsorption behaviour. Binary experiments can test the adopted site matching.
+This note covers two workflows: `AHEL_uniform` (analytical heterogeneous extended Langmuir) and `HIAS_binomial` (heterogeneous ideal adsorbed solution). Both take two pure-component isotherms measured at the same temperature. Both use a fixed rule to match the energies that each gas samples on the same surface. The pure-component isotherms determine the marginal adsorption behaviour. Binary experiments can test the adopted site matching.
 
 ## Equations
 
@@ -15,7 +15,7 @@ $$
 
 At zero width this equation becomes extended Langmuir. The two capacities can be different. [Kapoor et al., Langmuir (1990)](https://doi.org/10.1021/la00093a022)
 
-The same paper describes a general HEL calculation with pure data at two or more temperatures. At a known temperature, `hel_patch_average(f, capacities, affinities, weights)` calculates the local extended Langmuir integral directly from independently specified patch affinities and weights. It calculates sums over discrete joint patches, including the quadrature of a continuous distribution. The CLI fits only the analytical common-width case.
+The same paper describes a general HEL calculation with pure-component data at two or more temperatures. At a known temperature, `hel_patch_average(f, capacities, affinities, weights)` calculates the local extended Langmuir integral directly from independently specified patch affinities and weights. It calculates sums over discrete joint patches, including the quadrature of a continuous distribution. The CLI fits only the analytical common-width case.
 
 ### Heterogeneous ideal adsorbed solution
 
@@ -34,7 +34,7 @@ Energy quantiles are matched in ascending order for the two gases. Each paired p
 Fugacities are in bar and absolute loadings in mol/kg. The nonlinear fits minimize the squared residuals in absolute loading.
 
 - `AHEL_uniform` fits two capacities $m_i$, two central affinities $b_i$ and one common log-affinity half-width $s$.
-- `HIAS_binomial` fixes the binomial probability at 0.30. This is the value that Tables A1 and A2 of the original work give for every gas. The original model permits other probabilities. For each pure isotherm the routine tries $k_i^*=1,\ldots,40$, fits the capacity, the base affinity and the energy spacing, and keeps a least-squares solution.
+- `HIAS_binomial` fixes the binomial probability at 0.30. This is the value that Tables A1 and A2 of the original work give for every gas. The original model permits other probabilities. For each pure-component isotherm the routine tries $k_i^*=1,\ldots,40$, fits the capacity, the base affinity and the energy spacing, and keeps a least-squares solution.
 
 The numerical search in `src/mixture_isotherms/langmuir/heterogeneous.py` has these limits:
 
@@ -45,7 +45,7 @@ The numerical search in `src/mixture_isotherms/langmuir/heterogeneous.py` has th
 
 ## Checks against the source
 
-Run `python -m pytest tests/test_heterogeneous.py`. The tests integrate AHEL numerically. They compare the HIAS patch loadings with the scalar IAST solver at the published H-mordenite parameters. They also check the pure limits, the invariance to gas order and a mixed-state cross derivative for HIAS. The printed propane parameters in Table A1 give $\sigma/(RT)=6.19405$; the table gives 6.193. The regression test keeps this small difference.
+Run `python -m pytest tests/test_heterogeneous.py`. The tests integrate AHEL numerically. They compare the HIAS patch loadings with the scalar IAST solver at the published H-mordenite parameters. They also check the pure-component limits, the invariance to gas order and a cross derivative at a mixture composition for HIAS. The printed propane parameters in Table A1 give $\sigma/(RT)=6.19405$; the table gives 6.193. The regression test keeps this small difference.
 
 ## Limits
 

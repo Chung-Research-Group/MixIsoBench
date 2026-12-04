@@ -49,7 +49,7 @@ class Classification(unittest.TestCase):
         def ids(name, value):
             return {key for key, row in self.rows.items() if row[name] == value}
 
-        # The local-composition activity models are in four families, not only in the family of gL.
+        # The local-composition activity coefficient models are in four families, not only in the family of gL.
         local = set().union(*(families("nonideality", value) for value in ("Wilson", "NRTL", "aNRTL", "mNRTL", "UNIQUAC")))
         self.assertEqual(local, {"Lattice and exchange models", "Multilayer forms", "Adsorbed solution theories",
                                  "Thermodynamic Langmuir models"})

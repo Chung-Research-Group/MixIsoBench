@@ -6,8 +6,8 @@ import { Chem } from "../charts/MathText.jsx";
 import { fin, halfGap, num, pct, selectivity } from "../shared/format.js";
 import { Disclosure, Segmented, Switch, Term } from "../shared/ui.jsx";
 
-// Text of the status codes of a grid point. Code 1: a prediction from a pure fugacity outside the measured range.
-const STATUS = ["", "Outside pure range", "No prediction", "No prediction", "Selection pending"];
+// Text of the status codes of a grid point. Code 1: a prediction from a pure-component fugacity outside the measured range.
+const STATUS = ["", "Outside pure-component range", "No prediction", "No prediction", "Selection pending"];
 // The legend has the same order in each chart: the selected workflow, the consensus, the other workflows, the reference data.
 const ORDER = { workflow: 0, consensus: 1, others: 2, reference: 3 };
 
@@ -82,7 +82,7 @@ export default function SurfaceView({ report, across, names, wf, source, onSourc
   const sel = r.consensus.selectivity;
   const calSel = r.calibrated ? r.calibrated.selectivity : null;
   // The selectivity against total pressure at one composition, as the selectivity curves of measured papers, or
-  // against composition at one pressure. The consensus line and the grey band are the vote of the form medians of
+  // against composition at one pressure. The consensus line and the grey band are the median of the model medians of
   // the selectivity; the calibrated source adds its band. The thin lines of the workflows can leave the axes: the
   // axes fit the band, the selected line and the binary data points.
   const selSection = (along) => {

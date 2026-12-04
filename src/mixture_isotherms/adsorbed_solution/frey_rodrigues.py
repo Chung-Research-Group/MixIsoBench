@@ -12,19 +12,19 @@ equation, eq 8:
 
     0 = Pi**2 sum_i c_i P_i + Pi (sum_i f_i P_i - 1) + sum_i a_i P_i
 
-The paper selects the root that gives the Henry constants of the pure isotherms at low pressure. The
+The paper selects the root that gives the Henry constants of the pure-component isotherms at low pressure. The
 loadings follow from the Gibbs adsorption equation, eq 6: q_i = P_i dPi/dP_i.
 
-Eq 7 is exact for the pure isotherm of eq 9:
+Eq 7 is exact for the pure-component isotherm of eq 9:
 
     q0 = [(1 - f P) / S - 1] / (2 c P),   S = sqrt((f**2 - 4 a c) P**2 - 2 f P + 1)
 
-Workflow IAST_explicit_FR fits eq 9 to each pure isotherm and uses eqs 8 and 6. It is the ideal adsorbed
+Workflow IAST_explicit_FR fits eq 9 to each pure-component isotherm and uses eqs 8 and 6. It is the ideal adsorbed
 solution of two isotherms of eq 9 without iteration.
 
-Workflow IAST_L_Pade_FR fits the Langmuir isotherm (eq 10) to each pure isotherm and uses the Pade
+Workflow IAST_L_Pade_FR fits the Langmuir isotherm (eq 10) to each pure-component isotherm and uses the Pade
 approximation of the Langmuir reference pressure (eq 18): a = q_m b, f = -b / 2, c = b / (12 q_m). Then eq 8 is
-eq 19 of the paper. The loadings follow from eqs 1 and 3 with the Langmuir pure loadings at P0_i of eq 18.
+eq 19 of the paper. The loadings follow from eqs 1 and 3 with the Langmuir pure-component loadings at P0_i of eq 18.
 This route gives the column "1/2 Pade Approx." of Table 1 of the paper (1.446 and 0.901 mol/kg). It is an
 approximation of IAST with Langmuir isotherms. It is not in the registry of workflows, because IAST_L gives the
 exact solution and eq 8 has no real root at some states. Call train with this name to use it.
@@ -45,15 +45,15 @@ APPROXIMATION = "IAST_L_Pade_FR"
 # The isotherm of eq 9 increases up to its limit pressure only if f / sqrt(a c) is above -10 / (3 sqrt 3).
 # The paper does not give this bound. It follows from d q0 / d Pi > 0 for Pi below sqrt(a / c).
 MONOTONE = -10. / (3. * math.sqrt(3.))
-# Largest f / sqrt(a c) of a pure fit. A positive value gives an isotherm that is convex from the origin.
+# Largest f / sqrt(a c) of a pure-component fit. A positive value gives an isotherm that is convex from the origin.
 LARGEST_RATIO = 50.
-# A pure fit keeps the largest measured fugacity below this fraction of the limit pressure of eq 9.
+# A pure-component fit keeps the largest measured fugacity below this fraction of the limit pressure of eq 9.
 LARGEST_FRACTION = 0.999
 
 
 @dataclass(frozen=True)
 class PadeIsotherm:
-    """Pure isotherm of eq 9 with the constants of eq 7.
+    """Pure-component isotherm of eq 9 with the constants of eq 7.
 
     henry is a (mol/kg/bar), linear is f (1/bar) and quadratic is c (kg/mol/bar). The isotherm is real and
     increasing below the limit fugacity 1 / (f + 2 sqrt(a c)). The loading has no upper limit there and
@@ -119,16 +119,16 @@ class PadeIsotherm:
         return self.evaluate_log(math.log(fugacity))[2] if fugacity else 0.
 
     def reference_fugacity(self, potential):
-        """Eq 7. The pure isotherm has this state only for a potential below sqrt(a / c)."""
+        """Eq 7. The pure-component isotherm has this state only for a potential below sqrt(a / c)."""
         return potential / (self.henry + self.linear * potential + self.quadratic * potential * potential)
 
 
 def fit_pade(fugacity, loading):
-    """Fit eq 9 to one pure isotherm with absolute loading residuals at one temperature.
+    """Fit eq 9 to one pure-component isotherm with absolute loading residuals at one temperature.
 
     Conventions that the paper does not fix. The fit variables are f / sqrt(a c) and the ratio of the largest
     measured fugacity to the limit fugacity. The Henry constant is the linear least squares solution at each
-    trial. The paper fitted the Henry region first and the other constants afterwards.
+    trial. The paper fitted the Henry's law region first and the other constants afterwards.
     """
     p, q = np.asarray(fugacity, dtype=float), np.asarray(loading, dtype=float)
     if (p.ndim != 1 or p.shape != q.shape or not np.isfinite(p).all() or not np.isfinite(q).all()
@@ -180,7 +180,7 @@ class ExplicitIAS:
 
     isotherms holds the constants of eq 7 of both gases and windows the fitted fugacity range of each gas.
     langmuir is None for eqs 8 and 6 with the isotherm of eq 9. If it holds the Langmuir constants
-    (q_m, b) of both gases, the loadings follow from eqs 1 and 3 with the Langmuir pure loadings (Table 1 route).
+    (q_m, b) of both gases, the loadings follow from eqs 1 and 3 with the Langmuir pure-component loadings (Table 1 route).
     """
 
     isotherms: tuple
@@ -204,7 +204,7 @@ class ExplicitIAS:
         potential = 2. * (a @ p) / (lead + root)
         for i, gas in enumerate(self.isotherms):
             if p[i] > 0 and potential >= gas.limit_potential:
-                raise ValueError(f"The spreading pressure is above the range of the pure isotherm of gas {i + 1}. "
+                raise ValueError(f"The spreading pressure is above the range of the pure-component isotherm of gas {i + 1}. "
                                  "Eq 7 has no pure reference state there.")
         return potential, root
 
@@ -235,7 +235,7 @@ def train(workflow, pure, calibration=None):
     if workflow not in IDS and workflow != APPROXIMATION:
         raise ValueError(f"Unknown Frey and Rodrigues workflow {workflow!r}.")
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     windows = []
     for p, _ in pure:
         p = np.asarray(p, dtype=float)

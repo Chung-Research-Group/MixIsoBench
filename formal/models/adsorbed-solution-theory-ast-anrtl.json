@@ -36,7 +36,7 @@
       "needs_binary_calibration": false,
       "needs_site_capacity": false,
       "observable": "loadings",
-      "provenance": "Tun & Chen (2020), estimated adsorbate–adsorbate interactions from pure-component interactions. Kaur, Tun, Sees & Chen (2019), adsorption NRTL activity model with an adsorbate–adsorbate interaction parameter. Chang, Tun & Chen (2020), single-gas thermodynamic Langmuir isotherm.",
+      "provenance": "Tun & Chen (2020), estimated adsorbate–adsorbate interactions from pure-component interactions. Kaur, Tun, Sees & Chen (2019), adsorption NRTL activity coefficient model with an adsorbate–adsorbate interaction parameter. Chang, Tun & Chen (2020), single-gas thermodynamic Langmuir isotherm.",
       "ingredients": {
         "nonideality": "aNRTL",
         "heterogeneity": "none",
@@ -339,7 +339,7 @@
             235,
             309
           ],
-          "doc": "Fit a single pure isotherm at constant T using absolute-loading residuals."
+          "doc": "Fit a single pure-component isotherm at constant T using absolute-loading residuals."
         },
         {
           "name": "_iast",

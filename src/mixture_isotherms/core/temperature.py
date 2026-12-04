@@ -1,12 +1,12 @@
-"""Pure-isotherm fits with a temperature term, for the Langmuir and dual-site Langmuir forms.
+"""Pure-component isotherm fits with a temperature term, for the Langmuir and dual-site Langmuir forms.
 
 Each affinity follows b(T) = b0 exp(-dU / (R T)). The fit uses the equal form
 b(T) = b_ref exp(u (T_ref / T - 1)) with dU = -u R T_ref. The saturation capacities do not
 change with temperature. One fit uses the isotherms of all temperatures. It gives the
 parameters at each temperature, also at a temperature that has no data.
 
-Only the workflows in ``IDS`` have this fit. Their pure isotherms are Langmuir or dual-site
-Langmuir isotherms. The other model forms of the package have no temperature term here.
+Only the workflows in ``IDS`` have this fit. Their pure-component isotherms are Langmuir or dual-site
+Langmuir isotherms. The other models of the package have no temperature term here.
 """
 
 from dataclasses import dataclass
@@ -30,25 +30,25 @@ _T_TOL = 1e-5
 
 
 def data_key(curves):
-    """Hashable pure data of the two gases: for each gas a tuple of (T, fugacities, loadings), sorted by T."""
+    """Hashable pure-component data of the two gases: for each gas a tuple of (T, fugacities, loadings), sorted by T."""
     if len(curves) != 2:
-        raise ValueError("two pure isotherm sets are required")
+        raise ValueError("two pure-component isotherm sets are required")
     packed = []
     for curve in curves:
         gas = []
         for temperature in sorted(curve):
             f, q = (np.asarray(v, dtype=float) for v in curve[temperature])
             if f.ndim != 1 or f.shape != q.shape or not (np.isfinite(f).all() and np.isfinite(q).all()):
-                raise ValueError("pure data must be paired, finite, one-dimensional arrays")
+                raise ValueError("pure-component data must be paired, finite, one-dimensional arrays")
             if np.any(f < 0) or np.any(q < 0):
                 raise ValueError("nonnegative fugacities and absolute loadings are required")
             keep = f > 0
             if len(np.unique(f[keep])) < 2 or not np.any(q[keep] > 0):
-                raise ValueError(f"insufficient positive-pressure pure data at {temperature} K")
+                raise ValueError(f"insufficient positive-pressure pure-component data at {temperature} K")
             order = np.argsort(f[keep], kind="stable")
             gas.append((float(temperature), tuple(f[keep][order]), tuple(q[keep][order])))
         if len(gas) < 2:
-            raise ValueError("A fit with a temperature term needs pure isotherms at two temperatures or more for each gas")
+            raise ValueError("A fit with a temperature term needs pure-component isotherms at two temperatures or more for each gas")
         packed.append(tuple(gas))
     return tuple(packed)
 
@@ -175,7 +175,7 @@ def _fit(workflow, key):
 
 @dataclass(frozen=True)
 class TemperatureModel:
-    """A workflow whose pure isotherms have a temperature term. Call ``at(T)`` for the model at one temperature."""
+    """A workflow whose pure-component isotherms have a temperature term. Call ``at(T)`` for the model at one temperature."""
 
     workflow: str
     t_ref: float
@@ -194,11 +194,11 @@ class TemperatureModel:
         return p
 
     def measured(self, temperature):
-        """For each gas: does it have pure data at this temperature?"""
+        """For each gas: does it have pure-component data at this temperature?"""
         return [any(abs(t - temperature) <= _T_TOL for t, _, _ in gas) for gas in self.ranges]
 
     def windows(self, temperature):
-        """Fugacity range of the pure data of each gas: at this temperature, or the range that all temperatures share."""
+        """Fugacity range of the pure-component data of each gas: at this temperature, or the range that all temperatures share."""
         found = []
         for gas in self.ranges:
             here = [(lo, hi) for t, lo, hi in gas if abs(t - temperature) <= _T_TOL]
@@ -233,13 +233,13 @@ class TemperatureModel:
 
 
 def train(workflow, curves):
-    """Fit the pure isotherms of the two gases at all their temperatures.
+    """Fit the pure-component isotherms of the two gases at all their temperatures.
 
     ``curves`` has, for each gas, a mapping from temperature (K) to (fugacity in bar, absolute
     loading in mol/kg). The two gases do not need the same temperatures.
     """
     if workflow not in IDS:
-        raise ValueError(f"{workflow!r} has no pure isotherm with a temperature term")
+        raise ValueError(f"{workflow!r} has no pure-component isotherm with a temperature term")
     key = data_key(curves)
     t_ref, reference, energy = _fit(workflow, key)
     reference, energy = np.array(reference, copy=True), np.array(energy, copy=True)

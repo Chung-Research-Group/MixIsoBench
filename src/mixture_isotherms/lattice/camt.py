@@ -33,7 +33,7 @@ class CAMT:
                              "finite lateral parameters and a nonnegative anisotropy factor.")
         if (windows.shape != (2, 2) or not np.isfinite(windows).all()
                 or np.any(windows <= 0) or np.any(windows[:, 1] < windows[:, 0])):
-            raise ValueError("Each gas needs positive ordered pure fugacity bounds.")
+            raise ValueError("Each gas needs positive ordered pure-component fugacity bounds.")
         interaction = np.diag(lateral.astype(float))
         if self.mixing == "arithmetic":
             if self.anisotropy != 1.:
@@ -98,7 +98,7 @@ def train(pure, *, site_capacity, anisotropy=1., mixing="geometric"):
     if site_capacity is None or not np.isfinite(site_capacity) or site_capacity <= 0:
         raise ValueError("Supply the shared site capacity in mol/kg for CAMT.")
     if len(pure) != 2:
-        raise ValueError("CAMT requires two pure isotherms.")
+        raise ValueError("CAMT requires two pure-component isotherms.")
     k, lateral, windows = [], [], []
     for dataset in pure:
         f, q = _training_data(dataset, 2)
@@ -109,7 +109,7 @@ def train(pure, *, site_capacity, anisotropy=1., mixing="geometric"):
         design = np.column_stack((np.ones_like(theta), theta))
         intercept, slope = np.linalg.lstsq(design, rhs, rcond=None)[0]
         if mixing == "geometric" and slope < -1e-12:
-            raise ValueError("Pure fit implies repulsion; the attractive CAMT geometric mean is inapplicable.")
+            raise ValueError("Pure-component fit implies repulsion; the attractive CAMT geometric mean is inapplicable.")
         k.append(float(np.exp(intercept)))
         lateral.append(max(0., float(slope)) if mixing == "geometric" else float(slope))
         windows.append((f[0], f[-1]))

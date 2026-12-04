@@ -95,11 +95,11 @@ class PureIsotherm:
         return float(n),float(slope),float(psi)
 
     def loading(self,f):
-        if f < 0: raise RouteDomainError('Negative pure fugacity.')
+        if f < 0: raise RouteDomainError('Negative pure-component fugacity.')
         return self.evaluate_log(-np.inf if f == 0 else math.log(f))[0]
 
     def spreading_pressure(self,f):
-        if f < 0: raise RouteDomainError('Negative pure fugacity.')
+        if f < 0: raise RouteDomainError('Negative pure-component fugacity.')
         return self.evaluate_log(-np.inf if f == 0 else math.log(f))[2]
 
 

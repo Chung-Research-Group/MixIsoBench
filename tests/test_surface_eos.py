@@ -105,7 +105,7 @@ def test_limits(form):
         assert out[1 - i] == 0.
         f[1 - i] = 1e-13
         assert surface(f)[i] == pytest.approx(out[i], rel=1e-9)
-    # Two identical gases share the pure loading at the total fugacity.
+    # Two identical gases share the pure-component loading at the total fugacity.
     twin = model(form, np.array([PARAMETERS[0], PARAMETERS[0]]))
     np.testing.assert_allclose(twin([0.3, 0.9])[:2], np.array([0.25, 0.75]) * pure_loading(1.2, *PARAMETERS[0], form)[0],
                                rtol=1e-9)

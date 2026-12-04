@@ -1,10 +1,10 @@
-"""Explicit binary IAST for two quadratic pure isotherms with a common capacity parameter.
+"""Explicit binary IAST for two quadratic pure-component isotherms with a common capacity parameter.
 
 Ilić, Flockerzi and Seidel-Morgenstern, J. Chromatogr. A 1217, 2132 (2010), DOI 10.1016/j.chroma.2010.02.006,
 eqs 4, 9 to 16 and A1 to A10. The erratum, J. Chromatogr. A 1218, 5730 (2011), DOI 10.1016/j.chroma.2011.06.076,
 replaces Fig. 2 only. It changes no equation.
 
-Pure isotherm of each gas (eq 4), with a capacity parameter Q* that is the same for both gases (eqs 6 and 9):
+Pure-component isotherm of each gas (eq 4), with a capacity parameter Q* that is the same for both gases (eqs 6 and 9):
 
     q0_i = Q* (b_i1 + 2 b_i2 c) c / (1 + b_i1 c + b_i2 c**2),   b_i1 > 0, b_i2 >= 0
 
@@ -144,7 +144,7 @@ class ExplicitQuadratic:
             raise ValueError("The quadratic pair requires finite Q* > 0, b_i1 > 0 and b_i2 >= 0.")
 
     def pure(self):
-        """The two pure isotherms as objects for _solution.IASTModel."""
+        """The two pure-component isotherms as objects for _solution.IASTModel."""
         return [Quadratic(self.capacity, *pair) for pair in self.quadratics]
 
     def __call__(self, partial_f_bar):
@@ -179,7 +179,7 @@ def fit_pair(pure):
     Returns Q*, ((b_11, b_12), (b_21, b_22)) and the sum of squares.
     """
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     (f1, q1), (f2, q2) = [_data(f, q) for f, q in pure]
     q_scale = max(q1.max(), q2.max())
     s1, s2 = f1.max(), f2.max()
@@ -209,10 +209,10 @@ def fit_pair(pure):
                     if trial.success and np.isfinite(trial.cost) and (found is None or trial.cost < found.cost):
                         found = trial
     if found is None:
-        raise ValueError("The quadratic pure fits with a common Q* did not converge.")
+        raise ValueError("The quadratic pure-component fits with a common Q* did not converge.")
     scaled = capacity(found.x)
     if not 0 < scaled <= LARGEST_CAPACITY:
-        raise ValueError("The pure isotherms do not identify a common capacity Q*: they are close to linear.")
+        raise ValueError("The pure-component isotherms do not identify a common capacity Q*: they are close to linear.")
     b11, b21 = math.exp(found.x[0]) / s1, math.exp(found.x[2]) / s2
     pairs = ((float(b11), float(found.x[1] * b11 * b11 / 4.)), (float(b21), float(found.x[3] * b21 * b21 / 4.)))
     return float(scaled * q_scale), pairs, float(2. * found.cost * q_scale * q_scale)

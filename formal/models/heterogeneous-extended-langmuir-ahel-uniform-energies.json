@@ -50,7 +50,7 @@
     {
       "module": "mixture_isotherms.langmuir.heterogeneous",
       "file": "src/mixture_isotherms/langmuir/heterogeneous.py",
-      "documentation": "Binary heterogeneous-surface equilibrium models at one temperature.\n\nAHEL: Kapoor, Ritter & Yang (1990), doi:10.1021/la00093a022. The analytical\nspecial case shares the uniform log-affinity half-width between components.\nHIAS: Valenzuela et al. (1988), doi:10.1002/aic.690340306, Eqs. 6–13 and\nAppendix. Our pure fits fix the binomial skew parameter at the tabulated 0.30,\nprofile the truncation index, and minimise absolute-loading squared residuals.",
+      "documentation": "Binary heterogeneous-surface equilibrium models at one temperature.\n\nAHEL: Kapoor, Ritter & Yang (1990), doi:10.1021/la00093a022. The analytical\nspecial case shares the uniform log-affinity half-width between components.\nHIAS: Valenzuela et al. (1988), doi:10.1002/aic.690340306, Eqs. 6–13 and\nAppendix. Our pure-component fits fix the binomial skew parameter at the tabulated 0.30,\nprofile the truncation index, and minimise absolute-loading squared residuals.",
       "functions": [
         {
           "name": "_inputs",
@@ -158,7 +158,7 @@
             158,
             191
           ],
-          "doc": "Single-temperature pure fit using k=40, u=0.30 and k*=1,…,40."
+          "doc": "Single-temperature pure-component fit using k=40, u=0.30 and k*=1,…,40."
         },
         {
           "name": "HIAS",

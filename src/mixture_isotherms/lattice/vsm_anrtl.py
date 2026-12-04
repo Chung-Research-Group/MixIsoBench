@@ -63,7 +63,7 @@ class UnaryVSM:
         """Return equilibrium pure uptake [mol/kg] at nonnegative fugacity [bar]."""
         f = np.asarray(fugacity_bar, dtype=float)
         if not np.isfinite(f).all() or np.any(f < 0):
-            raise ValueError("Pure fugacity must be finite and nonnegative.")
+            raise ValueError("Pure-component fugacity must be finite and nonnegative.")
         output = np.zeros(f.shape)
         positive = f > 0
         target = np.log(f[positive]) + np.log(self.henry) - np.log(self.capacity)
@@ -96,7 +96,7 @@ class Prediction(VacancyPrediction):
         windows = np.asarray(self.fit_ranges_bar)
         if (windows.shape != (2, 2) or not np.isfinite(windows).all()
                 or np.any(windows <= 0) or np.any(windows[:, 1] < windows[:, 0])):
-            raise ValueError("Supply both pure fugacity ranges in bar.")
+            raise ValueError("Supply both pure-component fugacity ranges in bar.")
         energy = np.array([-gas.tau_vi for gas in unary] + [0.])
         tau = energy[:, None] - energy[None, :]
         g = np.exp(-.3 * tau)
@@ -174,7 +174,7 @@ def train(workflow, pure, calibration=None):
     in the publication instead imposes Eq. 7 across several temperatures.
     """
     if workflow != "VSM_aNRTL" or len(pure) != 2 or calibration is not None:
-        raise ValueError("VSM_aNRTL uses only the two pure isotherms.")
+        raise ValueError("VSM_aNRTL uses only the two pure-component isotherms.")
     parameters, windows = [], []
     for dataset in pure:
         p, q = _training_data(dataset, 3)

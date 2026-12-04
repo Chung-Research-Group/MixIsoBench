@@ -9,9 +9,9 @@ SUPPORTED = REQUIRED | {WILKINS}
 
 def parse(data, labels, tolerance):
     if not isinstance(data, dict) or not isinstance(data.get("material"), str) or not data["material"].strip():
-        raise ValueError("Model inputs need a material name matching the pure data.")
+        raise ValueError("Model inputs need a material name matching the pure-component data.")
     if labels.get("material") != data["material"]:
-        raise ValueError("Model-input material must match the pure-isotherm material.")
+        raise ValueError("Model-input material must match the pure-component isotherm material.")
     components = [labels.get("component_1"), labels.get("component_2")]
     if not all(components) or data.get("components") != components:
         raise ValueError("Model-input components must match the named pure gases in order.")
@@ -37,7 +37,7 @@ def parse(data, labels, tolerance):
             if (not isinstance(records, list) or len(records) != 2 or
                     any(not isinstance(record, dict) for record in records) or
                     [record.get("name") for record in records] != components):
-                raise ValueError("Wilkins component names and order must match the two pure isotherms.")
+                raise ValueError("Wilkins component names and order must match the two pure-component isotherms.")
         if "temperature_K" in parameters:
             raise ValueError("Supply the condition temperature in T_K only.")
         bucket = result.setdefault(key, {})

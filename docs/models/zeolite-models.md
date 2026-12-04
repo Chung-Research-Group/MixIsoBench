@@ -21,7 +21,7 @@ At a given temperature, the model needs these parameters:
 | `occupancies` | Two rows in component order. Each entry gives the effective number of elementary sites occupied by that component's specified group (Eq. 24), including its multiplicity. A group shared by both molecules occupies one column. |
 | `energy_offsets_K` | One row per site type and one column per group. Each offset is the increase in binding energy over the first site type, divided by Boltzmann's constant (kelvin). The first row is zero. A positive value makes that site type more attractive. |
 
-The paper's 5A example (Table 2) at −200 °F has 7.84 mol sites/kg and site fractions 0.67 and 0.33. O₂ and N₂ each use one distinct group, with occupancies 1.375 and 1.624. The reported 5A CO energy contrast, when CO is used, was estimated by transfer from 10X. Measured site populations and an independently supported group assignment are important: many assignments can be consistent with two pure curves. See the [5A input example](../../examples/special/zeolite_models/nitta_5a.json).
+The paper's 5A example (Table 2) at −200 °F has 7.84 mol sites/kg and site fractions 0.67 and 0.33. O₂ and N₂ each use one distinct group, with occupancies 1.375 and 1.624. The reported 5A CO energy contrast, when CO is used, was estimated by transfer from 10X. Measured site populations and an independently supported group assignment are important: many assignments can be consistent with two pure-component curves. See the [5A input example](../../examples/special/zeolite_models/nitta_5a.json).
 
 ### Checks against the source
 
@@ -50,7 +50,7 @@ The [5A example](../../examples/special/zeolite_models/ruthven_5a.json) uses the
 
 ## Inputs common to the two models
 
-The CLI (`--model-inputs`) and the workbench (**Model-specific inputs**) accept the same JSON format. The file identifies the material, the ordered components, the workflow, the temperature and the parameters. Use the same material and component names as in the pure data. Supply pure data for each gas at the selected temperature. For example:
+The CLI (`--model-inputs`) and the workbench (**Model-specific inputs**) accept the same JSON format. The file identifies the material, the ordered components, the workflow, the temperature and the parameters. Use the same material and component names as in the pure-component data. Supply pure-component data for each gas at the selected temperature. For example:
 
 ```sh
 mixisobench predict --pure-1 O2.csv --pure-2 N2.csv --states states.csv --workflow Nitta_heterogeneous --model-inputs examples/special/zeolite_models/nitta_5a.json --output mixture.csv

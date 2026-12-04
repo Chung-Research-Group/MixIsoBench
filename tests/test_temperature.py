@@ -109,7 +109,7 @@ class TemperatureFit(unittest.TestCase):
         self.assertEqual(sequential.energy[j][0], sequential.energy[j][1])
 
     def test_inputs(self):
-        with self.assertRaisesRegex(ValueError, "no pure isotherm with a temperature term"):
+        with self.assertRaisesRegex(ValueError, "no pure-component isotherm with a temperature term"):
             temperature.train("Toth_consistent", self.curves)
         one = [{300.0: curve[300.0]} for curve in self.curves]
         with self.assertRaisesRegex(ValueError, "two temperatures or more"):
@@ -132,7 +132,7 @@ class TemperatureFit(unittest.TestCase):
             self.assertEqual(two[state, "DSL_free_aligned"]["status"], "ok")
             self.assertLess(two[state, "DSL_free_aligned"]["q1_abs_pct_error"], 0.1)
             self.assertEqual(two[state, "IAST_DSL"]["status"], "ok")
-        self.assertEqual(two["s1", "DSL_free_aligned"]["detail"], "temperature fit; no pure data at this temperature")
+        self.assertEqual(two["s1", "DSL_free_aligned"]["detail"], "temperature fit; no pure-component data at this temperature")
         self.assertEqual(two["s2", "DSL_free_aligned"]["detail"], "temperature fit")
         self.assertEqual(two["s1", "Toth_consistent"]["status"], "missing_pure_temperature")
         self.assertEqual(two["s2", "Toth_consistent"]["q1_pred_mol_kg"], one["s2", "Toth_consistent"]["q1_pred_mol_kg"])
@@ -140,7 +140,7 @@ class TemperatureFit(unittest.TestCase):
         self.assertFalse(plain.info()["temperature_fit"])
         self.assertEqual(sum(row["temperature"] for row in fitted.catalog()), 21)
 
-        # Analysis at 290 K, where the pure tables have no data.
+        # Analysis at 290 K, where the pure-component tables have no data.
         pressures, y1 = np.geomspace(0.05, 5.0, 5), np.linspace(0.1, 0.9, 5)
         fitted.analyze(workflows, [300.0, 290.0], pressures, y1)
         out = fitted.reports(floor=1.0)
@@ -157,7 +157,7 @@ class TemperatureFit(unittest.TestCase):
         self.assertLess(table["DSL_free_aligned"]["nrmse_mean"], 0.05)
         np.testing.assert_allclose(table["DSL_free_aligned"]["energy"][0], [-30.0, -20.0], rtol=1e-3)
         self.assertIsNone(table["Toth_consistent"]["energy"])
-        self.assertFalse(table["Toth_consistent"]["retained"])           # no pure data at 290 K and no temperature term
+        self.assertFalse(table["Toth_consistent"]["retained"])           # no pure-component data at 290 K and no temperature term
         self.assertIsNone(table["Toth_consistent"]["nrmse_mean"])        # its fits at other temperatures do not count here
         self.assertAlmostEqual(cold["best_nrmse"], min(table[w]["nrmse_mean"] for w in ("DSL_free_aligned", "IAST_DSL")))
         with self.assertRaisesRegex(ValueError, "290"):

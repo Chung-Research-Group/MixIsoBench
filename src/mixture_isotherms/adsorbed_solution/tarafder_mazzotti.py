@@ -2,7 +2,7 @@
 
 Tarafder and Mazzotti, Chem. Eng. Technol. 35, 102 (2012), DOI 10.1002/ceat.201100274.
 
-The paper treats pure isotherms with a logarithmic integral of q/c (eqs 13 to 16): Langmuir, anti-Langmuir,
+The paper treats pure-component isotherms with a logarithmic integral of q/c (eqs 13 to 16): Langmuir, anti-Langmuir,
 quadratic and BET. If the two gases have the same parameter q_s, the equal spreading pressure (eq 4) is an
 algebraic equation for the adsorbed fraction z_1. For gas 1 with the quadratic isotherm (eq 17) and gas 2
 with the BET isotherm (eq 18),
@@ -45,7 +45,7 @@ LARGEST_SECOND = 1e4
 
 @dataclass(frozen=True)
 class Quadratic:
-    """Pure isotherm of eq 8: q = q_s (Ka + 2 Kb f) f / (1 + Ka f + Kb f**2), with Ka > 0 and Kb >= 0."""
+    """Pure-component isotherm of eq 8: q = q_s (Ka + 2 Kb f) f / (1 + Ka f + Kb f**2), with Ka > 0 and Kb >= 0."""
 
     capacity: float
     first: float
@@ -148,16 +148,16 @@ def _data(fugacity, loading):
 
 
 def fit_pair(pure):
-    """Fit a quadratic and a Langmuir isotherm with a common q_s to the two pure isotherms.
+    """Fit a quadratic and a Langmuir isotherm with a common q_s to the two pure-component isotherms.
 
-    Conventions that the paper does not fix. The paper sets the equal q_s as a constraint of the pure fits
+    Conventions that the paper does not fix. The paper sets the equal q_s as a constraint of the pure-component fits
     and gives no fit rule. Here one least squares problem holds the absolute loading residuals of both gases
     with equal weight. Both assignments of the quadratic isotherm are fitted and the assignment with the
     smaller sum of squares is used. The first gas has the quadratic isotherm if the two sums are equal.
     Returns q_s, (K1a, K1b), K2a, the index of the gas with the quadratic isotherm and the sum of squares.
     """
     if len(pure) != 2:
-        raise ValueError("Two pure isotherms are required.")
+        raise ValueError("Two pure-component isotherms are required.")
     data = [_data(f, q) for f, q in pure]
     q_scale = max(q.max() for _, q in data)
     best = None
@@ -205,7 +205,7 @@ def fit_pair(pure):
         if best is None or candidate[4] < best[4]:
             best = candidate
     if best is None:
-        raise ValueError("The pure isotherms do not identify a common capacity q_s: they are close to linear, "
+        raise ValueError("The pure-component isotherms do not identify a common capacity q_s: they are close to linear, "
                          "or the fit did not converge.")
     return best
 

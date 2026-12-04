@@ -39,12 +39,12 @@ class MSAMPure:
 
     def __post_init__(self):
         if not all(map(math.isfinite, astuple(self))):
-            raise RouteDomainError("MSAM pure parameters must be finite.")
+            raise RouteDomainError("MSAM pure-component parameters must be finite.")
         if min(self.henry_near, self.henry_far, self.capacity) <= 0 or self.compressibility < 0:
             raise RouteDomainError("MSAM needs positive Henry coefficients and capacity, and κ >= 0.")
 
     def loading(self, pressure_bar, wall_fraction):
-        """Calculate the pure isotherm at one or more nonnegative pressures."""
+        """Calculate the pure-component isotherm at one or more nonnegative pressures."""
         _check_wall_fraction(wall_fraction)
         pressure = np.asarray(pressure_bar, dtype=float)
         if not np.isfinite(pressure).all() or (pressure < 0).any():

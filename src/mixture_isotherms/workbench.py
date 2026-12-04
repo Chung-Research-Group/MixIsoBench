@@ -38,7 +38,7 @@ def package_sources():
 
 def examples():
     """The bundled examples, in the order of the page: id, title, source, url, note, the tables as text,
-    and whether the example uses the pure fit with a temperature term."""
+    and whether the example uses the pure-component fit with a temperature term."""
     folder = files("mixture_isotherms").joinpath("app", "example")
     listed = []
     for entry in json.loads(folder.joinpath("examples.json").read_text(encoding="utf-8")):

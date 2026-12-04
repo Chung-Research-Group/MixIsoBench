@@ -19,7 +19,7 @@ The two JSON files have the fields `material`, `components` (in component order)
 | `ruthven_5a.json` | Parameters: `cage_density_mol_kg` (mol of accessible cages per kg), `molecular_volume_fractions` (effective molecular volume divided by the accessible cage volume, for each component) |
 | `check.py` | The comparison script. It uses the published affinities and the published model-curve readings of `tests/test_zeolite_models.py`. |
 
-The folder has no pure isotherms. The [note on heterogeneous sites and zeolite cages](../../../docs/models/zeolite-models.md) explains each parameter.
+The folder has no pure-component isotherms. The [note on heterogeneous sites and zeolite cages](../../../docs/models/zeolite-models.md) explains each parameter.
 
 ## Run
 
@@ -31,10 +31,10 @@ python examples/special/zeolite_models/check.py
 
 The script uses the published affinities in place of a fit to pure-component data. It calculates an equimolar gas at 1 atm and compares the adsorbed fractions with the published model curves.
 
-To predict a mixture from your own pure isotherms, give the file with `--model-inputs`:
+To predict a mixture from your own pure-component isotherms, give the file with `--model-inputs`:
 
 ```sh
 mixisobench predict --pure-1 O2.csv --pure-2 N2.csv --states states.csv --workflow Nitta_heterogeneous --model-inputs examples/special/zeolite_models/nitta_5a.json --output mixture.csv
 ```
 
-The material and component names in the pure files must agree with the JSON file.
+The material and component names in the pure-component files must agree with the JSON file.

@@ -128,7 +128,7 @@ def test_parameters_of_table_2_agree_with_the_binary_data_of_table_3():
         fitted = np.abs(deviation(pair, interaction)).mean(axis=0)
         assert predicted[0] > 0.6 and fitted[0] < 0.25
         assert fitted.max() < 0.35
-    # Pure loadings at 500 kPa, the ends of the curves of Fig. 3 (about 3.0 and 6.8 mol/kg).
+    # Pure-component loadings at 500 kPa, the ends of the curves of Fig. 3 (about 3.0 and 6.8 mol/kg).
     surface = paper_model("CH4", "C2H4")
     assert surface([5., 0.])[0] == pytest.approx(3.016, abs=2e-3)
     assert surface([0., 5.])[1] == pytest.approx(6.824, abs=2e-3)
@@ -151,7 +151,7 @@ def test_limits():
     henry = capacity / PACKING * (np.exp(log_k[:, None] + width[:, None] * NODES[None, :]) @ FRACTIONS)
     f = np.array([3e-9, 2e-8])
     np.testing.assert_allclose(surface(f)[:2], henry * f, rtol=1e-5)
-    # Two identical gases share the pure loading at the total fugacity.
+    # Two identical gases share the pure-component loading at the total fugacity.
     twin = model(np.array([PARAMETERS[0], PARAMETERS[0]]))
     alone = pure_loading(1.2, capacity[0], log_k[0] + width[0] * NODES, attraction[0])[0]
     np.testing.assert_allclose(twin([0.3, 0.9])[:2], np.array([0.25, 0.75]) * alone, rtol=1e-10)
@@ -162,7 +162,7 @@ def test_limits():
 
 
 def test_no_attraction_equal_area_and_equal_width_reduce_to_one_pure_isotherm():
-    # Then eta_i / eta = K_i f_i / sum_j K_j f_j on each patch and the total is the pure isotherm of the sum.
+    # Then eta_i / eta = K_i f_i / sum_j K_j f_j on each patch and the total is the pure-component isotherm of the sum.
     parameters = np.array([[6.0, -1.5, 2.5, 0.], [6.0, -3.0, 2.5, 0.]])
     surface = model(parameters)
     f = np.array([0.4, 2.2])
@@ -245,7 +245,7 @@ def test_bad_input_is_rejected():
         train("Nitta_mobile", [(PRESSURES, 0.01 * PRESSURES)] * 2)
     with pytest.raises(ValueError, match="below the critical value"):
         fit_pure(PRESSURES, 0.01 * PRESSURES, attraction=12.)
-    with pytest.raises(ValueError, match="Two pure isotherms"):
+    with pytest.raises(ValueError, match="Two pure-component isotherms"):
         train("Nitta_mobile", [(PRESSURES, 0.01 * PRESSURES)])
     with pytest.raises(ValueError, match="Unknown"):
         train("Nitta", [])

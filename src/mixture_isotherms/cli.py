@@ -1,4 +1,4 @@
-"""Fit binary adsorption models to two pure isotherms and evaluate supplied states."""
+"""Fit binary adsorption models to two pure-component isotherms and evaluate supplied states."""
 
 import argparse
 from bisect import bisect_left, bisect_right
@@ -31,8 +31,8 @@ ROUTES = {
     "IAST_tabulated": ("interpolated", "iast"),
 }
 CONTROL = "IAST_tabulated"
-# These workflows take the pure isotherms as tables. They fit no equation to the pure data, thus their
-# pure-component limit has no fit error and is not a reference for the pure-fit error of other workflows.
+# These workflows take the pure-component isotherms as tables. They fit no equation to the pure-component data, thus their
+# pure-component limit has no fit error and is not a reference for the pure-component fit error of other workflows.
 TABULATED_PURE = frozenset({CONTROL, "Cook_Basmadjian"})
 CHEN = {"Chen_gL_predictive", "Chen_gL"}
 # Modules that train registered workflows, as dotted paths below this package. Each has IDS and train.
@@ -111,14 +111,14 @@ def catalog(available=None):
             row["user_data_status"] = "paper_replay_only"
     registry[CONTROL] = {
         "workflow": CONTROL, "row": "", "model_family": "Adsorbed solution theories",
-        "model_form": "Ideal adsorbed solution theory (IAST)", "fit": "Tabulated pure inputs",
+        "model_form": "Ideal adsorbed solution theory (IAST)", "fit": "Tabulated pure-component inputs",
         "binary_calibration": "false", "area_ratios_required": "false", "user_data_status": "additional_control",
-        "pure_input": "Tabulated pure isotherms", "assignment": "none", "observable": "loadings",
+        "pure_input": "Tabulated pure-component isotherms", "assignment": "none", "observable": "loadings",
         "nonideality": "none", "heterogeneity": "none", "size_effect": "none",
         "site_capacity_required": "false", "vacancy_capacity_required": "false", "vle_required": "false", "uniquac_structure_required": "false", "model_inputs_required": "false", "origin_year": "1965", "origin_authors": "Myers & Prausnitz",
         "origin_role": "IAST mixture rule", "origin_url": "https://doi.org/10.1002/aic.690110125",
         "source_urls": "https://doi.org/10.1002/aic.690110125;https://doi.org/10.1016/j.cpc.2015.11.016",
-        "provenance": "Simon, Smit and Haranczyk (2016), interpolation of tabulated pure isotherms for IAST.",
+        "provenance": "Simon, Smit and Haranczyk (2016), interpolation of tabulated pure-component isotherms for IAST.",
     }
     return registry
 
@@ -159,7 +159,7 @@ def write_grouped_catalog(stream, registry):
 def read_table(path, required):
     text = path.read_text(encoding="utf-8-sig")
     if aif.is_aif(text):
-        # An Adsorption Information File: one pure isotherm, or the states of a binary mixture.
+        # An Adsorption Information File: one pure-component isotherm, or the states of a binary mixture.
         try:
             text = (aif.pure_table(text) if "f_bar" in required else aif.states_table(text))[0]
         except ValueError as exc:
@@ -206,7 +206,7 @@ def pure_input(path):
     for field in ("material", "component"):
         unique = {row[field] for _, row in rows if row.get(field)}
         if len(unique) > 1:
-            raise ValueError(f"{path}: use one {field} per pure isotherm file")
+            raise ValueError(f"{path}: use one {field} per pure-component isotherm file")
         labels[field] = next(iter(unique), "")
     return curves, labels
 
@@ -325,7 +325,7 @@ def wet_components(labels):
 
 
 def fit_mode(value):
-    """The pure-fit mode: None (each temperature), "heat" or "sites". True is "sites"."""
+    """The pure-component fit mode: None (each temperature), "heat" or "sites". True is "sites"."""
     if value in (None, False, "", "each"):
         return None
     if value is True:
@@ -336,12 +336,12 @@ def fit_mode(value):
 
 
 # These workflows have no fit that a heat can scale: one is fitted on an isobar and gives compositions only,
-# the other uses supplied dew-point data and has no pure fit.
+# the other uses supplied dew-point data and has no pure-component fit.
 NO_TEMPERATURE_TERM = frozenset({"RAST_DSL_SPD", "gBET_VLE", "Cook_Basmadjian"}) | supplied.SUPPORTED
 
 
 def has_temperature_term(mode, workflow):
-    """Does this workflow have a temperature term with the pure-fit mode ``mode``?"""
+    """Does this workflow have a temperature term with the pure-component fit mode ``mode``?"""
     if mode == "heat":
         return workflow not in NO_TEMPERATURE_TERM
     return mode == "sites" and workflow in temperature.IDS
@@ -353,7 +353,7 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
     """Yield one prediction row per state and workflow.
 
     Pass the same dict as cache in later calls to reuse the fitted models. It is
-    valid only for the same pure data, calibration data, model inputs and fit options.
+    valid only for the same pure-component data, calibration data, model inputs and fit options.
 
     temperature_fit is False, "heat" or "sites" (True is "sites").
 
@@ -361,9 +361,9 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
     that both gases have). One heat for each gas then scales the fugacity at the other
     temperatures, with the steps of AIM HeatFit (see heatfit). With equal_weights the heat comes
     from ln theta and not from theta. Each workflow then gives a prediction at each temperature,
-    also at a temperature without pure data. The workflows in NO_TEMPERATURE_TERM do not change.
+    also at a temperature without pure-component data. The workflows in NO_TEMPERATURE_TERM do not change.
 
-    "sites": the workflows in temperature.IDS fit their pure isotherms at all temperatures with
+    "sites": the workflows in temperature.IDS fit their pure-component isotherms at all temperatures with
     b(T) = b0 exp(-dU/(R T)) for each site. The other workflows do not change.
     """
     if cache is None:
@@ -465,7 +465,7 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
             temps = tuple(matching_temperature(curve, temp) for curve in curves)
             if None in temps and not by_temperature:
                 row["status"] = "missing_pure_temperature"
-                row["detail"] = "Both pure isotherms must be supplied at the requested temperature."
+                row["detail"] = "Both pure-component isotherms must be supplied at the requested temperature."
                 yield row
                 continue
             if workflow in CHEN and area_ratios is None:
@@ -538,7 +538,7 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
                 else:
                     row["detail"] = "temperature fit"
                 if None in temps:
-                    row["detail"] += "; no pure data at this temperature"
+                    row["detail"] += "; no pure-component data at this temperature"
                 fitted = fitted.at(temp)
             if workflow == supplied.WILKINS:
                 row.update(wilkins_pure_models="/".join(fitted.pure_models), wilkins_pairing=fitted.pairing,
@@ -648,13 +648,13 @@ def prediction_rows(path):
 
 
 def read_pure_pair(path_1, path_2):
-    """Read both pure-isotherm files and return (curves, labels) in component order."""
+    """Read both pure-component isotherm files and return (curves, labels) in component order."""
     pure1, label1 = pure_input(path_1)
     pure2, label2 = pure_input(path_2)
     if label1["material"] and label2["material"] and label1["material"] != label2["material"]:
-        raise ValueError("The pure files specify different materials")
+        raise ValueError("The pure-component files specify different materials")
     if label1["component"] and label1["component"] == label2["component"]:
-        raise ValueError("The two pure files specify the same component")
+        raise ValueError("The two pure-component files specify the same component")
     labels = {"material": label1["material"] or label2["material"],
               "component_1": label1["component"], "component_2": label2["component"]}
     return (pure1, pure2), labels
@@ -815,20 +815,20 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="mixisobench", description=__doc__)
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
-    workflows = sub.add_parser("workflows", help="List workflow IDs, model forms and fitting requirements")
+    workflows = sub.add_parser("workflows", help="List workflow IDs, models and fitting requirements")
     workflows.add_argument("--format", choices=("csv", "grouped"), default="csv",
                            help="CSV (default) or text grouped by model family and form")
     workflows.add_argument("--family", choices=FAMILIES, help="Show one family from the historical model diagram")
     wilkins = sub.add_parser("wilkins", help="Follow the Wilkins DSBET submodel and site-pairing guide (SI Figs. S3 and S4)")
-    wilkins.add_argument("input", type=Path, help="JSON with the two pure-fit assessments and any coadsorption evidence")
-    command = sub.add_parser("predict", help="Predict binary absolute uptake from pure isotherms under the ideal-gas assumption")
+    wilkins.add_argument("input", type=Path, help="JSON with the two pure-component fit assessments and any coadsorption evidence")
+    command = sub.add_parser("predict", help="Predict binary absolute uptake from pure-component isotherms under the ideal-gas assumption")
     for n in ("pure-1", "pure-2", "states", "output"):
         command.add_argument("--"+n, type=Path, required=True)
     command.add_argument("--area-ratios", nargs=2, metavar=("R1", "R2"), type=float, help="Component 1 and 2 molecular areas divided by vacancy area (dimensionless; Chen generalized Langmuir only)")
     command.add_argument("--temperature-fit", nargs="?", const="sites", choices=("heat", "sites"),
                          help="heat: fit each workflow at a reference temperature and one heat for each gas, with the "
-                              "steps of AIM HeatFit; each workflow then also predicts at a temperature without pure data. "
-                              "sites (also without a value): fit the Langmuir and dual-site Langmuir pure isotherms at all "
+                              "steps of AIM HeatFit; each workflow then also predicts at a temperature without pure-component data. "
+                              "sites (also without a value): fit the Langmuir and dual-site Langmuir pure-component isotherms at all "
                               "temperatures with b(T) = b0 exp(-dU/(R T)) for each site")
     heat_help = ("Reference temperature in K of the heat fit (default: the lowest temperature that both gases have)",
                  "Fit the heat to ln theta, so that each temperature has the same weight (AIM uses theta)")
@@ -845,7 +845,7 @@ def main(argv=None):
     command.add_argument("--comparison", type=Path, help="Compare supported workflows on the same held-out conditions")
     command.add_argument("--wilkins-decision", type=Path, help="Wilkins fit and pairing decision JSON for a single temperature; accepts a downloaded decision record or guide inputs.")
     command.add_argument("--workflow", action="append", help="Repeat a workflow ID or number. Use 'all' for the numbered catalogue or 'legacy44' for the original 44. The default selects by input availability. Select IAST_tabulated explicitly for the control.")
-    heat = sub.add_parser("heat", help="Heat of adsorption of each gas from pure isotherms at two temperatures or more "
+    heat = sub.add_parser("heat", help="Heat of adsorption of each gas from pure-component isotherms at two temperatures or more "
                                        "(the Clausius-Clapeyron and virial methods of AIM HeatFit)")
     for n in ("pure-1", "pure-2", "output"):
         heat.add_argument("--"+n, type=Path, required=True)
