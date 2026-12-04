@@ -1,5 +1,9 @@
 <h1><img src="docs/assets/mixisobench-logo.png" alt="MixIsoBench" width="430"></h1>
 
+<a href="docs/guides/workbench.md"><img src="docs/assets/workbench-overview.png" alt="The MixIsoBench workbench after a run of the CALF-20 example for CO₂ and N₂ at 298.15 K. The page shows the consensus selectivity with its band and the measured selectivities, the number of retained workflows, the spread of the loadings and the representative workflow." width="100%"></a>
+
+*The workbench after a run of the CALF-20 example (CO₂ and N₂ at 298.15 K). It shows the consensus selectivity with its band and the measured selectivities. To open the workbench, use `mixisobench app`.*
+
 MixIsoBench predicts binary gas adsorption from the pure-component isotherms of the two gases. It fits a catalogue of mixture models to your pure-component data. It then calculates the loading of each gas at the temperatures, pressures and gas compositions that you specify. A workflow is a mixture model together with its pure-component fits, site assignments and fitting procedure. A model can have more than one workflow.
 
 Screening tests each workflow for failed calculations and thermodynamic consistency. The consensus of the retained workflows and its band show how much the models disagree. Add independent mixture measurements or simulation results to calibrate the consensus and to see which models predict each component accurately over your operating range. MixIsoBench is for researchers and engineers who need binary loadings on an adsorbent and have few or no binary measurements.
