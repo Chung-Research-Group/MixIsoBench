@@ -29,7 +29,7 @@
     {
       "id": "Chen_gL_predictive",
       "number": 43,
-      "pure_input": "published gL unary limit",
+      "pure_input": "published gL pure-component limit",
       "fit": "Pure prediction",
       "site_assignment": "none",
       "needs_binary_calibration": false,
@@ -53,7 +53,7 @@
     {
       "id": "Chen_gL",
       "number": 44,
-      "pure_input": "published gL unary limit",
+      "pure_input": "published gL pure-component limit",
       "fit": "Binary calibration",
       "site_assignment": "none",
       "needs_binary_calibration": true,

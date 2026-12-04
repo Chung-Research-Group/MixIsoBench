@@ -28,7 +28,7 @@
     {
       "id": "SipsHenry_dry",
       "number": 65,
-      "pure_input": "Pure Sips plus Henry fits",
+      "pure_input": "Pure-component Sips plus Henry fits",
       "fit": "Independent Sips and Henry contributions for dry gases",
       "site_assignment": "Competitive Sips term and independent Henry uptake",
       "needs_binary_calibration": false,

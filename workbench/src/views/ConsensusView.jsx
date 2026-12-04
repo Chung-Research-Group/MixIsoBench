@@ -61,11 +61,11 @@ function Calibrated({ cal, names, wf, onWorkflow, screen, onScreen, onOpenSurfac
   return (
     <>
       <Stats id="calibrated-score">
-        <Stat label={<Term id="weight">Effective workflows</Term>} value={num(cal.n_effective, 3)} sub="1 / sum of squared weights" />
+        <Stat label={<Term id="weight">Effective number of workflows</Term>} value={num(cal.n_effective, 3)} sub="1 / sum of squared weights" />
         <Stat
-          label={<Term id="loo">Error at a held-out data point</Term>}
+          label={<Term id="loo">Validation error</Term>}
           value={loo.some(fin) ? <span className="consensus-values">{loo.map((v, c) => <span key={c}><Chem text={names[c]} /> {fin(v) ? pct(v, 1) : "–"}</span>)}</span> : "–"}
-          sub={cal.states.length > 1 ? "mean absolute percentage error" : "needs two binary data points"}
+          sub={cal.states.length > 1 ? "MAPE, each data point left out in turn" : "needs two binary data points"}
         />
         <Stat
           label="Closest workflow"
@@ -130,7 +130,7 @@ function atStatesOf(r) {
   return { states, held, measured, inside };
 }
 
-// The table of the binary data points as CSV text: measured and consensus values, the bands and the held-out
+// The table of the binary data points as CSV text: measured and consensus values, the bands and the validation
 // calibrated selectivity.
 function atStatesCsv(r, held) {
   const fields = ["state_id", "P_bar_abs", "y1", "q1_ref_mol_kg", "q2_ref_mol_kg", "selectivity_ref", "q1_consensus_mol_kg", "q1_low_mol_kg", "q1_high_mol_kg",
@@ -170,7 +170,7 @@ function AtStates({ r, at, onSave }) {
               <th className="num">Measured</th>
               <th className="num"><Term id="consensus">Consensus</Term></th>
               <th className="num"><Term id="selectivity">Band</Term></th>
-              {cal ? <th className="num"><Term id="loo">Calibrated, data point held out</Term></th> : null}
+              {cal ? <th className="num"><Term id="loo">Calibrated, data point left out</Term></th> : null}
             </tr>
           </thead>
           <tbody>
@@ -343,7 +343,7 @@ export default function ConsensusView({ report, across, info, names, wf, onWorkf
       </Fold>
 
       {cal ? (
-        <Fold id="consensus-calibrated" label="Calibrated with binary data" summary={`${plural(cal.states.length, "data point")}, ${num(cal.n_effective, 3)} effective workflows`}>
+        <Fold id="consensus-calibrated" label="Calibrated with binary data" summary={`${plural(cal.states.length, "data point")}, effective number of workflows ${num(cal.n_effective, 3)}`}>
           <Calibrated cal={cal} names={names} wf={wf} onWorkflow={onWorkflow} screen={screen} onScreen={onScreen} onOpenSurface={onOpenSurface} />
         </Fold>
       ) : null}

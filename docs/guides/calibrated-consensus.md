@@ -19,9 +19,9 @@ $$Q^*_i(P, y) = \exp\left[\sum_w \omega_w \ln q_{i,w}(P, y)\right]$$
 - $Z$ makes the sum of the weights equal to 1.
 - A workflow without a value at a measured data point that has a reference loading gets no weight.
 - The band of the calibrated surface is the weighted 16th to 84th percentiles of the workflow loadings.
-- The calibrated selectivity is $S^* = \exp\left[\sum_w \omega_w \ln S_w\right]$, with $S_w = (q_{1,w}/q_{2,w})/(y_1/y_2)$ of each workflow. Its band is the weighted 16th to 84th percentiles of $\ln S_w$. The error at held-out data points is also given for the selectivity.
+- The calibrated selectivity is $S^* = \exp\left[\sum_w \omega_w \ln S_w\right]$, with $S_w = (q_{1,w}/q_{2,w})/(y_1/y_2)$ of each workflow. Its band is the weighted 16th to 84th percentiles of $\ln S_w$. The validation error is also given for the selectivity.
 - The effective number of workflows is $1/\sum_w \omega_w^2$.
-- The error at held-out data points: each measured data point in turn is held out, and the weights from the other data points predict it. The value is the mean absolute percentage error of these predictions. The workbench shows it as **Error at a held-out data point**.
+- The validation error: each measured data point in turn is left out of the calibration, and the weights from the other data points predict it (leave-one-out validation). The value is the mean absolute percentage error of these predictions. The workbench shows it as **Validation error**.
 
 The code is `Session._calibrate` in `src/mixture_isotherms/web.py`.
 
@@ -47,11 +47,11 @@ The seven binary data points are at 0.97 bar from one breakthrough experiment at
 | 25 °C | none (consensus) | 1.94 | 44.4 |
 | 25 °C | 1 | 1.50 (1.21 to 1.81) | 7.2 (5.2 to 8.1) |
 | 25 °C | 2 | 1.49 (0.78 to 1.96) | 6.7 (4.4 to 10.1) |
-| 25 °C | 7, each held out in turn | 1.35 | 6.3 |
+| 25 °C | 7, each left out in turn | 1.35 | 6.3 |
 | Heat fit, 22 °C | none (consensus) | 2.69 | 53.0 |
 | Heat fit, 22 °C | 1 | 1.88 (1.65 to 2.22) | 6.4 (5.9 to 26.2) |
 | Heat fit, 22 °C | 2 | 1.91 (1.28 to 2.65) | 7.0 (3.2 to 9.3) |
-| Heat fit, 22 °C | 7, each held out in turn | 1.91 | 6.3 |
+| Heat fit, 22 °C | 7, each left out in turn | 1.91 | 6.3 |
 
 The selectivity (x1/x2)/(y1/y2) at the same data points, with the 25 °C fits and the same uncertainties:
 
@@ -61,7 +61,7 @@ The selectivity (x1/x2)/(y1/y2) at the same data points, with the 25 °C fits an
 | `IAST_DSL`, no binary data point | 92.6 |
 | Calibrated, 1 data point | 6.8 (5.0 to 8.0) |
 | Calibrated, 2 data points | 6.2 (3.6 to 9.7) |
-| Calibrated, 7 data points, each held out in turn | 5.9 |
+| Calibrated, 7 data points, each left out in turn | 5.9 |
 
 The measured selectivity falls from 162 at y1 = 0.05 to 25.9 at y1 = 0.8. The consensus band contains the measured value at all seven data points, but its width (84th divided by 16th percentile) increases from 2.0 at y1 = 0.05 to 18.2 at y1 = 0.8. Thus without binary data points the band shows how much the choice of model changes the selectivity, and the consensus selectivity is not more accurate than IAST. The retained IAST workflows use the IAST mixing rule, or an explicit approximation of it, with different pure-component isotherms. At y1 = 0.5 the 18 retained IAST workflows give N2 loadings from 5e-8 to 0.036 mol/kg. The measured value is 0.060 mol/kg.
 
@@ -70,6 +70,6 @@ With 10% for both gases at 25 °C, one data point gives an N2 error of 7.0% (5.4
 ## Limits of the check
 
 - There is one adsorbent and one gas pair.
-- The seven data points have one pressure and come from one experiment. Their errors are correlated, so the error at held-out data points is optimistic for other pressures and temperatures. Measure binary data points at the conditions that you will use.
+- The seven data points have one pressure and come from one experiment. Their errors are correlated, so the validation error is optimistic for other pressures and temperatures. Measure binary data points at the conditions that you will use.
 - The N2 loadings have an uncertainty of approximately 10%. Differences smaller than this are not significant.
 - The 25 °C fits are compared with data at 22 °C. The data README gives the size of this difference.

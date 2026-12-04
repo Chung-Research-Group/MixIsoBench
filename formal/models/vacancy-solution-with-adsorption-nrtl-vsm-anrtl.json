@@ -31,7 +31,7 @@
       "id": "VSM_aNRTL",
       "number": 51,
       "pure_input": "Vacancy solution with adsorbed-phase NRTL",
-      "fit": "Pure-data vacancy interaction fit at each temperature",
+      "fit": "Vacancy interaction fitted to the pure-component data at each temperature",
       "site_assignment": "none",
       "needs_binary_calibration": false,
       "needs_site_capacity": false,

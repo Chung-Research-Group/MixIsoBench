@@ -35,7 +35,7 @@
       "needs_binary_calibration": false,
       "needs_site_capacity": false,
       "observable": "loadings",
-      "provenance": "Yon and Turnock published the multicomponent loading-ratio correlation for molecular sieves. Capacities and unary exponents vary by gas here.",
+      "provenance": "Yon and Turnock published the multicomponent loading-ratio correlation for molecular sieves. Capacities and pure-component exponents vary by gas here.",
       "ingredients": {
         "nonideality": "none",
         "heterogeneity": "none",

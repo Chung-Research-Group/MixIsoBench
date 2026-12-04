@@ -8,7 +8,7 @@
     "authors": "Tun & Chen",
     "year": 2020,
     "url": "https://doi.org/10.1002/aic.16243",
-    "role": "Predictive pure-data closure for adsorbed-solution aNRTL"
+    "role": "Predictive closure from pure-component data for adsorbed-solution aNRTL"
   },
   "sources": [
     "https://doi.org/10.1002/aic.16243",
@@ -30,8 +30,8 @@
     {
       "id": "aNRTL_tL_predictive",
       "number": 42,
-      "pure_input": "independent thermodynamic Langmuir (tL) unary fits",
-      "fit": "tL, pure prediction",
+      "pure_input": "independent thermodynamic Langmuir (tL) pure-component fits",
+      "fit": "tL, from pure-component data only",
       "site_assignment": "none",
       "needs_binary_calibration": false,
       "needs_site_capacity": false,

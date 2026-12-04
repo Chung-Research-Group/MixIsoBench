@@ -116,7 +116,7 @@ def catalog(available=None):
         "pure_input": "Tabulated pure-component isotherms", "assignment": "none", "observable": "loadings",
         "nonideality": "none", "heterogeneity": "none", "size_effect": "none",
         "site_capacity_required": "false", "vacancy_capacity_required": "false", "vle_required": "false", "uniquac_structure_required": "false", "model_inputs_required": "false", "origin_year": "1965", "origin_authors": "Myers & Prausnitz",
-        "origin_role": "IAST mixture rule", "origin_url": "https://doi.org/10.1002/aic.690110125",
+        "origin_role": "IAST mixture model", "origin_url": "https://doi.org/10.1002/aic.690110125",
         "source_urls": "https://doi.org/10.1002/aic.690110125;https://doi.org/10.1016/j.cpc.2015.11.016",
         "provenance": "Simon, Smit and Haranczyk (2016), interpolation of tabulated pure-component isotherms for IAST.",
     }
@@ -842,7 +842,7 @@ def main(argv=None):
     command.add_argument("--uniquac-surface", nargs=2, type=float, metavar=("Q1", "Q2"), help="Dimensionless UNIQUAC surface parameters in component order")
     command.add_argument("--calibration", type=Path, help="Independent binary fitting states with both component loadings; must be disjoint from --states")
     command.add_argument("--summary", type=Path, help="Write MAE and MAPE on individually supported validation rows")
-    command.add_argument("--comparison", type=Path, help="Compare supported workflows on the same held-out conditions")
+    command.add_argument("--comparison", type=Path, help="Compare supported workflows on the same binary data points")
     command.add_argument("--wilkins-decision", type=Path, help="Wilkins fit and pairing decision JSON for a single temperature; accepts a downloaded decision record or guide inputs.")
     command.add_argument("--workflow", action="append", help="Repeat a workflow ID or number. Use 'all' for the numbered catalogue or 'legacy44' for the original 44. The default selects by input availability. Select IAST_tabulated explicitly for the control.")
     heat = sub.add_parser("heat", help="Heat of adsorption of each gas from pure-component isotherms at two temperatures or more "

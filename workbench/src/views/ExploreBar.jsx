@@ -3,7 +3,7 @@ import { ModelLink, PageHead, Panel, Segmented, Tag, Term } from "../shared/ui.j
 
 const plural = (n, one, many) => (n === 1 ? one : many);
 
-// Why the bar shows no Mean APE or no rank for the selected workflow. The counts come from the benchmark:
+// Why the bar shows no MAPE or no rank for the selected workflow. The counts come from the benchmark:
 // a data point is "extrapolated" if the prediction uses a pure-component fugacity outside the measured range, and "unavailable"
 // if the workflow gives no prediction there. Returns null if the bar shows both values.
 function rankNote(nStates, ranked, nRanked) {
@@ -23,7 +23,7 @@ function rankNote(nStates, ranked, nRanked) {
     else why = "no binary data point with reference loadings has a prediction";
     return <><b>Not ranked:</b> {why}.</>;
   }
-  if (!ranked.mape_rank && nRanked < 2) return <><b>Not ranked:</b> a rank needs two or more scored workflows.</>;
+  if (!ranked.mape_rank && nRanked < 2) return <><b>Not ranked:</b> a rank needs two compared workflows or more.</>;
   return null;
 }
 
@@ -122,7 +122,7 @@ export default function ExploreBar({ view, onGo, report, wf, onWorkflow, source,
                   <dd>{pct(row.distance)}</dd>
                 </div>
                 <div>
-                  <dt><Term id="mape">Mean APE</Term></dt>
+                  <dt><Term id="mape">MAPE</Term></dt>
                   <dd>{ranked && ranked.in_common_group ? pct(ranked.mape.component_mean) : "–"}</dd>
                 </div>
                 <div>
