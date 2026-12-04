@@ -167,6 +167,13 @@ MixIsoBench/
 
 The package also includes four specialist calculators with their own inputs (`mixture_isotherms.calculators`): [Grant–Manes for mixed vapours](docs/models/grant-manes.md), [Okazaki for wet activated carbon](docs/models/wet-carbon.md), [CO₂ uptake on prehydrated 13X](docs/models/prehydrated-13x.md) and [OFAST for flexible frameworks](examples/special/ofast/README.md).
 
+## Authors
+
+- Yongchul G. Chung, School of Chemical Engineering and Graduate School of Data Science, Pusan National University, Busan, Republic of Korea
+- Tyler R. Josephson, Department of Chemical, Biochemical and Environmental Engineering, University of Maryland, Baltimore County, Baltimore, Maryland, United States
+
+**Author contributions.** Yongchul G. Chung: Conceptualization, Data curation, Formal analysis, Funding acquisition, Investigation, Methodology, Project administration, Resources, Software, Supervision, Validation, Visualization, Writing – original draft, Writing – review & editing. Tyler R. Josephson: Formal analysis, Writing – review & editing.
+
 ## License
 
 MixIsoBench has the [MIT License](LICENSE). The example data have their own sources and conditions. See the guide of each example. The workbench contains third-party software. See [its licenses](src/mixture_isotherms/app/licenses/README.txt).
