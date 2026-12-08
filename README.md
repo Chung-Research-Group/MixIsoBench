@@ -92,9 +92,9 @@ The catalogue contains **114 workflows for 64 models in eight families**. Each w
 | [Surface equations of state](docs/workflows.md#surface-equations-of-state) | Nakahara (1986) | An equation of state for a mobile two-dimensional adsorbed phase | 4 | 8 | Two-dimensional van der Waals, ZGR, PR; scaled-particle hard discs |
 | [Thermodynamic Langmuir models](docs/workflows.md#thermodynamic-langmuir-models) | Hamid et al. (2022) | A Langmuir equilibrium with activity coefficients for the adsorbates and the vacant sites | 1 | 2 | Generalized Langmuir |
 
-Three physical effects occur in more than one family: non-ideal mixing (37 workflows), surface heterogeneity (31) and a size effect (26). [Attributes](docs/workflows.md#attributes-across-families)
+Three physical effects occur in more than one family: nonideal mixing (37 workflows), energetic heterogeneity (31) and a size effect (26). [Attributes](docs/workflows.md#attributes-across-families)
 
-![Three physical effects that occur in several families: non-ideal mixing in the adsorbed phase, surface heterogeneity and a size effect. The middle panel counts the models with each effect in each family, and the right panel counts the models in each combination of the three.](docs/assets/model-attributes.svg)
+![Three physical effects that occur in several families: nonideal mixing in the adsorbed phase, energetic heterogeneity and a size effect. The middle panel counts the models with each effect in each family, and the right panel counts the models in each combination of the three.](docs/assets/model-attributes.svg)
 <!-- model-index:end -->
 
 ## Examples
