@@ -145,7 +145,7 @@
           "kind": "function",
           "lines": [
             185,
-            252
+            253
           ],
           "doc": "Fit both pure-component isotherms at one T. Every gas receives equal RMS weight."
         }

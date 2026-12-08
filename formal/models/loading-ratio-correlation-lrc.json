@@ -219,7 +219,7 @@
           "kind": "function",
           "lines": [
             49,
-            71
+            73
           ],
           "doc": ""
         },
@@ -227,8 +227,8 @@
           "name": "_solve_fixed",
           "kind": "function",
           "lines": [
-            74,
-            92
+            76,
+            94
           ],
           "doc": "``_solve`` with the parameters at the indices of ``fixed`` held at the given values."
         },
@@ -236,8 +236,8 @@
           "name": "saturation_slopes",
           "kind": "function",
           "lines": [
-            95,
-            117
+            97,
+            119
           ],
           "doc": "The multilayer constants ell = 1/f_sat of the two gases, or None where the saturation fugacity is not given."
         },
@@ -245,8 +245,8 @@
           "name": "free",
           "kind": "function",
           "lines": [
-            121,
-            164
+            123,
+            166
           ],
           "doc": "Fit one pure-component isotherm. For BET and DBET, ``ell`` = 1/f_sat holds the multilayer constant of every site at a known saturation fugacity; None fits it."
         },
@@ -254,8 +254,8 @@
           "name": "parameters",
           "kind": "function",
           "lines": [
-            168,
-            238
+            170,
+            240
           ],
           "doc": "Fitted parameters of ``workflow`` for the pure-component data ``key``."
         },
@@ -263,8 +263,8 @@
           "name": "stronger",
           "kind": "function",
           "lines": [
-            241,
-            244
+            243,
+            246
           ],
           "doc": "Index of the gas with the larger Henry constant, sum of q*b over its sites."
         },
@@ -272,8 +272,8 @@
           "name": "place",
           "kind": "function",
           "lines": [
-            247,
-            261
+            249,
+            263
           ],
           "doc": "Sites of the weaker gas: one affinity b and the total capacity of the stronger gas."
         },
@@ -281,8 +281,8 @@
           "name": "sequential",
           "kind": "function",
           "lines": [
-            264,
-            282
+            266,
+            284
           ],
           "doc": "Sequential fit of Nguyen et al. (2022): the DSL of the stronger gas first, then one affinity of the other gas."
         },
@@ -290,8 +290,8 @@
           "name": "_paired",
           "kind": "function",
           "lines": [
-            285,
-            324
+            287,
+            326
           ],
           "doc": ""
         }

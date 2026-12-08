@@ -89,7 +89,7 @@
           "kind": "function",
           "lines": [
             88,
-            159
+            160
           ],
           "doc": "Fit the original relative-loading least-squares objective (Eq. 23)."
         },
@@ -97,8 +97,8 @@
           "name": "train",
           "kind": "function",
           "lines": [
-            162,
-            178
+            163,
+            179
           ],
           "doc": "Fit pure Toth (0.1 ≤ t ≤ 5) and calibrate mixing parameters at fixed T."
         }
@@ -185,7 +185,7 @@
           "kind": "function",
           "lines": [
             22,
-            38
+            39
           ],
           "doc": ""
         },
@@ -193,8 +193,8 @@
           "name": "_pure_activity",
           "kind": "function",
           "lines": [
-            42,
-            65
+            43,
+            66
           ],
           "doc": ""
         },
@@ -202,8 +202,8 @@
           "name": "_calibrate",
           "kind": "function",
           "lines": [
-            68,
-            97
+            69,
+            98
           ],
           "doc": ""
         },
@@ -211,8 +211,8 @@
           "name": "train",
           "kind": "function",
           "lines": [
-            100,
-            154
+            101,
+            155
           ],
           "doc": "Fit a workflow and return a function of two component fugacities (bar)."
         }
@@ -431,6 +431,9 @@
     }
   ],
   "tests": {
+    "test_multistart_limit.py": [
+      "test_sochard_nrtl_fit"
+    ],
     "test_sochard.py": [
       "test_forward_adsorption_at_known_composition_and_spreading_pressure",
       "test_independent_activity_values",

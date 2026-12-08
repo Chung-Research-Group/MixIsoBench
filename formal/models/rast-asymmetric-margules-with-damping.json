@@ -265,7 +265,7 @@
           "kind": "function",
           "lines": [
             22,
-            38
+            39
           ],
           "doc": ""
         },
@@ -273,8 +273,8 @@
           "name": "_pure_activity",
           "kind": "function",
           "lines": [
-            42,
-            65
+            43,
+            66
           ],
           "doc": ""
         },
@@ -282,8 +282,8 @@
           "name": "_calibrate",
           "kind": "function",
           "lines": [
-            68,
-            97
+            69,
+            98
           ],
           "doc": ""
         },
@@ -291,8 +291,8 @@
           "name": "train",
           "kind": "function",
           "lines": [
-            100,
-            154
+            101,
+            155
           ],
           "doc": "Fit a workflow and return a function of two component fugacities (bar)."
         }

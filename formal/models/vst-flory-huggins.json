@@ -114,7 +114,7 @@
           "kind": "function",
           "lines": [
             185,
-            252
+            253
           ],
           "doc": "Fit both pure-component isotherms at one T. Every gas receives equal RMS weight."
         }
@@ -129,6 +129,9 @@
     }
   ],
   "tests": {
+    "test_multistart_limit.py": [
+      "test_vacancy_fit"
+    ],
     "test_vacancy.py": [
       "test_equal_capacity_ideal_solution_and_pure_limits",
       "test_fit_synthetic_pure_isotherms",

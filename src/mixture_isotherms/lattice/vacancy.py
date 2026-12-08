@@ -240,13 +240,14 @@ def train(workflow, pure, calibration=None):
             start = np.clip(np.log(initial), lower + 1e-8, upper - 1e-8)
             opt = least_squares(residual, start, bounds=(lower, upper), max_nfev=600,
                                 ftol=1e-9, xtol=1e-9, gtol=1e-8)
-            if opt.success and np.isfinite(opt.cost) and (best is None or opt.cost < best.cost):
+            # Keep a start that stops at the evaluation limit too: it may have the lowest cost.
+            if np.isfinite(opt.cost) and (best is None or opt.cost < best.cost):
                 best = opt
             if best is not None and best.cost < 1e-23:
                 break
         if best is not None and best.cost < 1e-23:
             break
     if best is None:
-        raise ValueError("Vacancy pure-component isotherm parameter optimization did not converge")
+        raise ValueError("Vacancy pure-component isotherm parameter optimization gave no finite cost")
     return VacancyPrediction(workflow, tuple(map(tuple, unpack(best.x))),
                              tuple((p[0], p[-1]) for p, q in data))

@@ -1,6 +1,8 @@
 import unittest
+from unittest.mock import patch
 
 import numpy as np
+from scipy.optimize import OptimizeResult
 
 from mixture_isotherms.core._solution import IASTModel, PureIsotherm
 from mixture_isotherms.adsorbed_solution.yancey_nrtl import DampedNRTLRAST, fit_parameters, train
@@ -66,3 +68,21 @@ class ModifiedNRTLTests(unittest.TestCase):
         np.testing.assert_allclose(predict([.3, .6])[:2], IASTModel(self.pure)([.3, .6]),
                                    atol=2.e-6)
         self.assertTrue(predict([25., 0])[-1])
+
+    def test_fit_keeps_lowest_cost_start_that_reached_evaluation_limit(self):
+        # Keeping only converged starts discarded a better start that stopped at the evaluation
+        # limit, so rounding differences decided which solution was returned.
+        fcal = np.array([[.1, .5], [.75, .1], [.2, 1.1], [1.3, .8]])
+        qcal = np.array([self.model(point) for point in fcal])
+        stopped = np.array([-7.5, 4.2, -.4])
+
+        def fake_least_squares(residual, initial, **options):
+            if tuple(initial) == (-3., 1., -1.):
+                return OptimizeResult(x=stopped, cost=.46, fun=np.zeros(qcal.size), status=0,
+                                      success=False, nfev=options["max_nfev"])
+            return OptimizeResult(x=np.asarray(initial, dtype=float), cost=.51, fun=np.zeros(qcal.size),
+                                  status=2, success=True, nfev=20)
+
+        with patch("mixture_isotherms.adsorbed_solution.yancey_nrtl.least_squares", fake_least_squares):
+            model = fit_parameters(self.pure, (fcal, qcal))
+        np.testing.assert_array_equal(model.parameters[:2], stopped[:2])

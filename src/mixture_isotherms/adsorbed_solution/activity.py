@@ -29,7 +29,8 @@ def _best_fit(residual, starts, bounds, *, steps=180):
                                 ftol=1e-9, xtol=1e-9, gtol=1e-9, max_nfev=steps)
         except (ValueError, RuntimeError, FloatingPointError, OverflowError, np.linalg.LinAlgError):
             continue
-        if opt.success and np.isfinite(opt.cost) and np.max(abs(opt.fun)) < 1e4:
+        # Keep a start that stops at the evaluation limit too: it may have the lowest cost.
+        if np.isfinite(opt.cost) and np.max(abs(opt.fun)) < 1e4:
             solutions.append(opt)
         if solutions and solutions[-1].cost < 1e-23:
             break

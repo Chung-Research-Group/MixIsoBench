@@ -89,7 +89,7 @@
           "kind": "function",
           "lines": [
             57,
-            101
+            104
           ],
           "doc": "Calibrate against both component loadings at one temperature."
         },
@@ -97,8 +97,8 @@
           "name": "train",
           "kind": "function",
           "lines": [
-            104,
-            119
+            107,
+            122
           ],
           "doc": "Fit two DSL pure-component isotherms and return a (q1, q2, extrapolated) predictor."
         }

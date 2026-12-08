@@ -151,7 +151,8 @@ def fit_model(workflow, pure_fits, calibration, *, volume_parameters=None, surfa
             fit = least_squares(residual, starts[index], bounds=bounds, x_scale="jac",
                                 ftol=1.e-7, xtol=1.e-7, gtol=1.e-7, max_nfev=150)
             error = np.linalg.norm(fit.fun)
-            if fit.success and error < best_error:
+            # Keep a start that stops at the evaluation limit too: it may have the lowest error.
+            if error < best_error:
                 best, best_error = fit.x, error
                 if error < 1.e-9:
                     break
