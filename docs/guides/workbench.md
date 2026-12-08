@@ -77,7 +77,7 @@ The page has a start view and three steps. The top bar shows the steps: **1 Data
 
 ### Start
 
-The start view gives two ways to start. **Start with an example** loads the tables of an example and opens step 1. **Load my data** opens step 1 without tables. After the tables are loaded, the start view shows what is loaded and has a button to continue.
+The start view gives two ways to start. **Start with an example** loads the tables of an example and opens step 1. **Load my data** opens step 1 without tables. After the tables are loaded, the start view shows what is loaded and has a button to continue. Below the three steps, **A short history of mixture models** shows the models of the library by the decade of their first paper and the first model of each family.
 
 ### Step 1: Data
 
@@ -85,7 +85,7 @@ Load the two pure-component isotherms (**Gas 1** and **Gas 2**). The **Binary da
 
 ### Step 2: Models
 
-**Models to run.** The default selection is the workflows that need only the pure-component isotherms. **All** selects each available workflow, and **None** clears the selection. The line next to these buttons gives the number of selected workflows. **Workflow list** shows the workflows by family. Open a family to select single workflows. The filter finds a workflow by ID, model, fit or family. The name of a model is a link to the paper that first gave the model.
+**Models to run.** The default selection is the workflows that need only the pure-component isotherms. **All** selects each available workflow, and **None** clears the selection. The line next to these buttons gives the number of selected workflows. **Model families** shows the eight families as cards, each with a schematic of how its models describe the mixture. Select a card to select each available workflow of the family, and select it again to clear them. The mark of a card shows whether all, some or none of these workflows are selected. **Workflow list** shows the workflows by family. Open a family to select single workflows. The filter finds a workflow by ID, model, fit or family. The name of a model is a link to the paper that first gave the model.
 
 A workflow that does not have all its inputs cannot be selected. Its row tells you the input that it needs.
 

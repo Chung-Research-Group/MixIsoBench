@@ -7,6 +7,33 @@
 .picker #wf-count{font-weight:600}
 .picker .pk-choice .hint{margin-left:auto}
 
+/* The model families as cards (views/setup/FamilyCards.jsx). A card of a family without a selected workflow shows its
+   schematic in grey. The mark at the top right shows all (tick), some (dash) or none (empty) of the family. */
+.picker .fam-cards{margin:16px 0 14px}
+.picker .fam-cards-lead{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:0 0 8px}
+.picker .fam-cards-name{font-size:14.5px;font-weight:600;color:var(--ink)}
+.picker .fam-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.picker .fam-grid>li{display:flex;min-width:0}
+.picker .fam-card{display:grid;grid-template-rows:auto 1fr auto auto;gap:4px;width:100%;min-width:0;padding:10px 12px 10px;border:1px solid var(--rule-strong);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow-sm);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.picker .fam-card:hover{background:var(--hover);border-color:#aab3be}
+.picker .fam-card:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.picker .fam-card.is-all,.picker .fam-card.is-some{border-color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--ink-2)}
+.picker .fam-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.picker .fam-card-name{font-size:14.5px;font-weight:600;line-height:1.25}
+.picker .fam-check{flex:none;position:relative;width:18px;height:18px;margin-top:1px;border:1.5px solid var(--control-border);border-radius:4px;background:var(--surface)}
+.picker .fam-card.is-all .fam-check,.picker .fam-card.is-some .fam-check{border-color:var(--ink);background:var(--ink)}
+.picker .fam-card.is-all .fam-check::after{content:"";position:absolute;left:5px;top:1.5px;width:4px;height:9px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(45deg)}
+.picker .fam-card.is-some .fam-check::after{content:"";position:absolute;left:3px;right:3px;top:7px;height:2px;background:#fff}
+.picker .fam-art{display:block;width:100%;max-width:236px;height:auto;margin:2px auto 0;align-self:center;overflow:visible}
+.picker .fam-art text{font-family:var(--sans)}
+.picker .fam-card.is-none .fam-art,.picker .fam-card.is-off .fam-art{filter:grayscale(1);opacity:.55}
+.picker .fam-card-first{font-size:12.5px;color:var(--ink-3)}
+.picker .fam-card-count{font-size:13.5px;color:var(--ink-2)}
+.picker .fam-card.is-all .fam-card-count,.picker .fam-card.is-some .fam-card-count{color:var(--ink);font-weight:600}
+.picker .fam-card:disabled{cursor:not-allowed;box-shadow:none;background:var(--page)}
+.picker .fam-card:disabled:hover{border-color:var(--rule-strong)}
+.picker .fam-cards+.disclosure{margin-top:0}
+
 /* The parts that open: one line between two parts, and no second box in the panel. */
 .picker .disclosure{margin:0;border-top:1px solid var(--rule);border-bottom:0}
 .picker .pk-choice+.disclosure{margin-top:14px}

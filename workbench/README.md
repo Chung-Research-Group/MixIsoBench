@@ -16,9 +16,10 @@ workbench/
     ├── App.jsx         State of the page. It gives each view its data and puts the parts on the page.
     ├── nav.js          List of the views: the start view, the steps Data and Models, and the sections of the results.
     ├── shell/          Top bar with the logo and the three steps, navigation of the results, and a results view before a run.
-    ├── views/          One file for each view: Start, Data, Setup (step 2: Models), Overview, Consensus, Screening, Ranking,
-    │   │               and Surface (Maps) and Diagrams with ExploreBar for the Explore section.
-    │   ├── setup/      Parts of step 2: the workflow list, the conditions of the run and the Run bar.
+    ├── views/          One file for each view: Start (with StartHistory), Data, Setup (step 2: Models), Overview, Consensus,
+    │   │               Screening, Ranking, and Surface (Maps) and Diagrams with ExploreBar for the Explore section.
+    │   ├── setup/      Parts of step 2: the family cards, the workflow list, the conditions of the run and the Run bar.
+    │   │               familyArt.js holds the family schematics. scripts/family-art.mjs writes it.
     │   └── sheets/     One file for each sheet (dialog): Help, Thermodynamic consistency, Table formats and Wilkins.
     ├── charts/         SVG charts: line chart, heat map, mathematical text, scales and colours.
     ├── shared/         Parts that more than one file uses: controls (ui.jsx), table parts, number format, logo, host functions (host.js).
@@ -58,10 +59,11 @@ cd workbench
 npm run build
 ```
 
-The build does two steps:
+The build does three steps:
 
-1. `vite build` writes `dist/index.html`. The page has all JavaScript, CSS and fonts in one file.
-2. `scripts/install-template.mjs` makes sure that the page has the placeholder one time and loads no separate asset files. Then it copies the page to `src/mixture_isotherms/app/workbench.html`.
+1. `scripts/family-art.mjs` writes `src/views/setup/familyArt.js` from `docs/assets/model-families.svg`: the schematic of each model family for the cards of step 2. It finds a schematic by its attributes `data-family` and `data-first`.
+2. `vite build` writes `dist/index.html`. The page has all JavaScript, CSS and fonts in one file.
+3. `scripts/install-template.mjs` makes sure that the page has the placeholder one time and loads no separate asset files. Then it copies the page to `src/mixture_isotherms/app/workbench.html`.
 
 To check the page in a browser, run `mixisobench app` from the repository root after the build.
 
