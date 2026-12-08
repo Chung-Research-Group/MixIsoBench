@@ -1,0 +1,176 @@
+import { useMemo } from "react";
+import { labelEvery, scaler, useWidth } from "../charts/scales.js";
+import { Panel } from "../shared/ui.jsx";
+import { FAMILY_ART } from "./setup/familyArt.js";
+
+// A short history of the mixture models on the start view: the models of the library by the decade of their
+// first paper (bars), and the first model of each family (dots on the line below). The data are the workflow
+// table of the package (mixture_isotherms/data/workflows.csv), which the configuration of the page carries, and
+// the first model of each family from the family figure (familyArt.js). The page needs no Python for it.
+
+const TABLE = "mixture_isotherms/data/workflows.csv";
+
+// The rows of a CSV text as arrays of cells. A cell in double quotes can hold commas and doubled quotes.
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let quoted = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch !== '"') cell += ch;
+      else if (text[i + 1] === '"') { cell += '"'; i += 1; }
+      else quoted = false;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ",") { row.push(cell); cell = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i += 1;
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+    } else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter((r) => r.some((c) => c.trim()));
+}
+
+// The models of the library: a model is a family and a model form. Its year is the earliest year of its workflows.
+function modelsOf(text) {
+  const [head, ...rows] = parseCsv(String(text || "").replace(/^﻿/, ""));
+  if (!head) return [];
+  const at = (name) => head.indexOf(name);
+  const [family, form, year] = [at("model_family"), at("model_form"), at("origin_year")];
+  if (family < 0 || form < 0 || year < 0) return [];
+  const models = new Map();
+  for (const r of rows) {
+    const y = Number(r[year]);
+    if (!Number.isFinite(y) || y < 1800) continue;
+    const key = r[family] + "\u0000" + r[form];
+    models.set(key, Math.min(models.get(key) ?? Infinity, y));
+  }
+  return [...models.values()];
+}
+
+// The width of a label in px. The canvas measures it in the font of the page; without a canvas, an estimate.
+let canvas = null;
+function textWidth(text, size, bold) {
+  try {
+    canvas = canvas || document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    ctx.font = `${bold ? 600 : 400} ${size}px "Source Sans 3", system-ui, sans-serif`;
+    return ctx.measureText(text).width;
+  } catch {
+    return text.length * size * 0.52;
+  }
+}
+
+const SIZE = 13.5;      // label text, px
+const ROW = 20;         // height of a row of labels, px
+const GAP = 6;          // between a leader line and its label, px
+
+// The rows of the milestone labels below the line. The milestones are placed from the latest to the earliest, each in
+// the first row (from the line down) where its label touches no other label, its leader line crosses no label of a
+// row above it, and no leader line of a row below it crosses its label. A label that would pass the right edge ends
+// left of its leader line. As each label starts right of its own leader line, the earlier milestones end up lower,
+// and their leader lines pass left of the labels above them. A milestone is clean if its row met these conditions
+// and its label is inside the chart. On a narrow page, where some are not, the view lists the milestones instead.
+function placeLabels(items, x, right) {
+  const placed = [];
+  for (const it of [...items].sort((a, b) => b.year - a.year)) {
+    const xi = x(it.year);
+    const w = textWidth(`${it.year}`, SIZE, true) + 5 + textWidth(it.family, SIZE, false);
+    const leftOf = xi + GAP + w > right;
+    const x0 = leftOf ? xi - GAP - w : xi + GAP;
+    const x1 = x0 + w;
+    const free = (row) => !placed.some((p) =>
+      (p.row === row && x0 < p.x1 + 12 && x1 > p.x0 - 12)
+      || (p.row < row && xi > p.x0 - 3 && xi < p.x1 + 3)
+      || (p.row > row && p.xi > x0 - 3 && p.xi < x1 + 3));
+    const last = placed.length ? Math.max(...placed.map((p) => p.row)) + 1 : 0;
+    let row = 0;
+    while (row < last && !free(row)) row += 1;
+    placed.push({ ...it, xi, x0, x1, row, leftOf, clean: free(row) && x0 >= 0 });
+  }
+  return placed.sort((a, b) => a.year - b.year || a.row - b.row);
+}
+
+export default function StartHistory({ config }) {
+  const [ref, W] = useWidth(900);
+  const years = useMemo(() => modelsOf(config && config.package && config.package[TABLE]), [config]);
+  if (!years.length) return null;
+
+  const first = Math.min(...years);
+  const last = Math.max(...years);
+  const d0 = Math.floor(first / 10) * 10;
+  const d1 = Math.floor(last / 10) * 10;
+  const decades = [];
+  for (let d = d0; d <= d1; d += 10) decades.push({ d, n: years.filter((y) => Math.floor(y / 10) * 10 === d).length });
+  const top = Math.max(...decades.map((b) => b.n));
+
+  const pad = 6;
+  const x = scaler([d0 - 4, d1 + 14], [pad, W - pad]);
+  const barTop = 36;
+  const base = 98;
+  const h = (n) => ((base - barTop) * n) / top;
+  const centers = decades.map((b) => x(b.d + 5));
+  const decadeLabels = decades.map((b) => `${b.d}s`);
+  const showDecade = labelEvery(centers, decadeLabels.map((t) => textWidth(t, 12.5, false)), 8);
+  const rail = base + 56;
+  const milestones = placeLabels([...FAMILY_ART].sort((a, b) => a.year - b.year), x, W - pad);
+  const onRail = milestones.every((m) => m.clean);
+  const rows = Math.max(0, ...milestones.map((m) => m.row)) + 1;
+  const firstRow = rail + 28;
+  const H = onRail ? firstRow + (rows - 1) * ROW + 8 : base + 24;
+  const summary = `Models of the library by decade of their first paper: ${decades.map((b) => `${b.d}s, ${b.n}`).join("; ")}. `
+    + `First model of each family: ${milestones.map((m) => `${m.family}, ${m.authors} ${m.year}`).join("; ")}.`;
+
+  return (
+    <Panel id="start-history" className="start-history" title="A short history of mixture models" note={`The ${years.length} models of the library come from papers published from ${first} to ${last}.`}>
+      <div className="history-chart" ref={ref}>
+        <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={summary}>
+          <text className="history-key" x={pad} y={12}>Models by decade of their first paper</text>
+          {decades.map((b, i) => {
+            const xa = x(b.d) + 3;
+            const xb = x(b.d + 10) - 3;
+            return (
+              <g key={b.d}>
+                {b.n ? <rect className="history-bar" x={xa} y={base - h(b.n)} width={Math.max(1, xb - xa)} height={h(b.n)} rx="2" /> : null}
+                <text className="history-count" x={centers[i]} y={base - h(b.n) - 5} textAnchor="middle">{b.n}</text>
+                {showDecade[i] ? <text className="history-decade" x={centers[i]} y={base + 16} textAnchor="middle">{decadeLabels[i]}</text> : null}
+              </g>
+            );
+          })}
+          <line className="history-axis" x1={x(d0)} x2={x(d1 + 10)} y1={base} y2={base} />
+          {onRail ? <text className="history-key" x={pad} y={rail - 14}>First model of each family</text> : null}
+          {onRail ? <line className="history-rail" x1={x(d0)} x2={x(d1 + 10)} y1={rail} y2={rail} /> : null}
+          {onRail && milestones.map((m) => {
+            const y = firstRow + m.row * ROW;
+            return (
+              <g key={m.family} className="history-milestone">
+                <title>{`${m.family}. First model: ${m.authors} (${m.year})`}</title>
+                <line className="history-leader" x1={m.xi} x2={m.xi} y1={rail + 4} y2={y - 4} />
+                <circle className="history-dot" cx={m.xi} cy={rail} r="4.5" />
+                <text className="history-label" x={m.leftOf ? m.x1 : m.x0} y={y} textAnchor={m.leftOf ? "end" : "start"}>
+                  <tspan className="history-year">{m.year}</tspan>
+                  <tspan dx="5">{m.family}</tspan>
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+      {onRail ? null : (
+        <div className="history-list-block">
+          <p className="history-list-title">First model of each family</p>
+          <ol className="history-list">
+            {milestones.map((m) => (
+              <li key={m.family}><span className="history-year">{m.year}</span> {m.family} <span className="history-authors">({m.authors})</span></li>
+            ))}
+          </ol>
+        </div>
+      )}
+    </Panel>
+  );
+}

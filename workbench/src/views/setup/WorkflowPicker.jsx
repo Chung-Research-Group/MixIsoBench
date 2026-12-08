@@ -2,6 +2,7 @@ import { Fragment, useState } from "react";
 import { Chem } from "../../charts/MathText.jsx";
 import { shortForm } from "../../shared/format.js";
 import { Disclosure, ModelLink, NumberField, Tag, Term } from "../../shared/ui.jsx";
+import FamilyCards from "./FamilyCards.jsx";
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + "s"}`;
 // "A", "A and B", "A, B and C".
@@ -147,8 +148,9 @@ function Composer({ options, onCompose, names }) {
 // The families that are open. The page keeps them until it is loaded again, as a Disclosure does.
 const OPEN = new Set();
 
-// The workflows of the run. At the top: the selection (default, all or none) and its size. Below it, closed at
-// first: the list by family with a filter, the composer and the Wilkins options. The area ratios are in the
+// The workflows of the run. At the top: the selection (default, all or none) and its size, then the model families
+// as cards that select or clear a whole family. Below them, closed at first: the list by family with a filter, the
+// composer and the Wilkins options. The area ratios are in the
 // family of the workflows that need them.
 export default function WorkflowPicker({ session, selected, onSelect, tfit, areas, onAreas, onWilkins, onClearWilkins, composerOptions, onCompose }) {
   const info = session && session.info;
@@ -245,6 +247,8 @@ export default function WorkflowPicker({ session, selected, onSelect, tfit, area
           </p>
           <span className="hint"><Term id="presets">About these choices</Term></span>
         </div>
+
+        <FamilyCards families={families} selected={selected} onToggle={toggle} />
 
         <Disclosure id="workflows" label="Workflow list" summary={`Select single workflows${nOff ? `. ${nOff} of ${catalog.length} are not available` : ""}`}>
           <div className="pk-tools">

@@ -22,7 +22,7 @@
 <text x="46.0" y="180.0" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="21" font-weight="700" fill="#1F1F1F">Langmuir-type forms</text>
 <text x="46.0" y="202.0" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">First model: Markham &amp; Benton (1931)</text>
 <text x="46.0" y="221.0" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">11 models, 21 workflows</text>
-<g transform="translate(62.8,232.0) scale(3.4)">
+<g data-family="Langmuir-type forms" data-first="Markham &amp; Benton (1931)" transform="translate(62.8,232.0) scale(3.4)">
 <path d="M 29.00,27.00 L 29.00,23.00 L 29.90,23.00 Q 33.00,25.60 36.10,23.00 L 37.00,23.00 L 37.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 37.00,27.00 L 37.00,23.00 L 37.90,23.00 Q 41.00,25.60 44.10,23.00 L 45.00,23.00 L 45.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 45.00,27.00 L 45.00,23.00 L 45.90,23.00 Q 49.00,25.60 52.10,23.00 L 53.00,23.00 L 53.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -46,7 +46,7 @@
 <text x="500.0" y="180.0" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="21" font-weight="700" fill="#1F1F1F">Multilayer forms</text>
 <text x="500.0" y="202.0" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">First model: Hill (1946)</text>
 <text x="500.0" y="221.0" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">7 models, 14 workflows</text>
-<g transform="translate(516.8,232.0) scale(3.4)">
+<g data-family="Multilayer forms" data-first="Hill (1946)" transform="translate(516.8,232.0) scale(3.4)">
 <path d="M 13.00,29.00 L 13.00,25.00 L 13.90,25.00 Q 17.00,27.60 20.10,25.00 L 21.00,25.00 L 21.00,29.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 21.00,29.00 L 21.00,25.00 L 21.90,25.00 Q 25.00,27.60 28.10,25.00 L 29.00,25.00 L 29.00,29.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 29.00,29.00 L 29.00,25.00 L 29.90,25.00 Q 33.00,27.60 36.10,25.00 L 37.00,25.00 L 37.00,29.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -83,7 +83,7 @@
 <text x="46.0" y="427.2" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="21" font-weight="700" fill="#1F1F1F">Adsorbed solution theories</text>
 <text x="46.0" y="449.2" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">First model: Myers &amp; Prausnitz (1965)</text>
 <text x="46.0" y="468.2" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">21 models, 43 workflows</text>
-<g transform="translate(62.8,479.2) scale(3.4)">
+<g data-family="Adsorbed solution theories" data-first="Myers &amp; Prausnitz (1965)" transform="translate(62.8,479.2) scale(3.4)">
 <path d="M 3.00,27.00 L 3.00,26.29 L 3.30,26.24 L 3.61,26.18 L 3.91,26.12 L 4.21,26.05 L 4.51,25.98 L 4.82,25.91 L 5.12,25.83 L 5.42,25.74 L 5.72,25.65 L 6.03,25.55 L 6.33,25.45 L 6.63,25.34 L 6.93,25.22 L 7.24,25.09 L 7.54,24.96 L 7.84,24.82 L 8.14,24.67 L 8.45,24.51 L 8.75,24.34 L 9.05,24.16 L 9.35,23.98 L 9.66,23.78 L 9.96,23.57 L 10.26,23.35 L 10.56,23.13 L 10.87,22.89 L 11.17,22.64 L 11.47,22.38 L 11.77,22.11 L 12.08,21.84 L 12.38,21.55 L 12.68,21.25 L 12.98,20.94 L 13.29,20.63 L 13.59,20.31 L 13.89,19.98 L 14.19,19.64 L 14.50,19.30 L 14.80,18.96 L 15.10,18.61 L 15.40,18.25 L 15.71,17.90 L 16.01,17.54 L 16.31,17.19 L 16.61,16.83 L 16.92,16.48 L 17.22,16.13 L 17.52,15.79 L 17.82,15.45 L 18.13,15.12 L 18.43,14.79 L 18.73,14.47 L 19.03,14.16 L 19.34,13.85 L 19.64,13.56 L 19.94,13.27 L 20.24,13.00 L 20.55,12.73 L 20.85,12.48 L 21.15,12.23 L 21.45,12.00 L 21.76,11.77 L 22.06,11.56 L 22.36,11.36 L 22.66,11.16 L 22.97,10.98 L 23.27,10.81 L 23.57,10.64 L 23.87,10.48 L 24.18,10.34 L 24.48,10.20 L 24.78,10.07 L 25.08,9.94 L 25.32,27.00 Z" fill="#F9E3BE" stroke="none" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 3.00,2.00 L 3.00,27.00 L 40.00,27.00" fill="none" stroke="#5A6878" stroke-width="0.5" stroke-linecap="butt" stroke-linejoin="round"/>
 <path d="M 3.00,26.29 L 3.30,26.24 L 3.61,26.18 L 3.91,26.12 L 4.21,26.05 L 4.51,25.98 L 4.82,25.91 L 5.12,25.83 L 5.42,25.74 L 5.72,25.65 L 6.03,25.55 L 6.33,25.45 L 6.63,25.34 L 6.93,25.22 L 7.24,25.09 L 7.54,24.96 L 7.84,24.82 L 8.14,24.67 L 8.45,24.51 L 8.75,24.34 L 9.05,24.16 L 9.35,23.98 L 9.66,23.78 L 9.96,23.57 L 10.26,23.35 L 10.56,23.13 L 10.87,22.89 L 11.17,22.64 L 11.47,22.38 L 11.77,22.11 L 12.08,21.84 L 12.38,21.55 L 12.68,21.25 L 12.98,20.94 L 13.29,20.63 L 13.59,20.31 L 13.89,19.98 L 14.19,19.64 L 14.50,19.30 L 14.80,18.96 L 15.10,18.61 L 15.40,18.25 L 15.71,17.90 L 16.01,17.54 L 16.31,17.19 L 16.61,16.83 L 16.92,16.48 L 17.22,16.13 L 17.52,15.79 L 17.82,15.45 L 18.13,15.12 L 18.43,14.79 L 18.73,14.47 L 19.03,14.16 L 19.34,13.85 L 19.64,13.56 L 19.94,13.27 L 20.24,13.00 L 20.55,12.73 L 20.85,12.48 L 21.15,12.23 L 21.45,12.00 L 21.76,11.77 L 22.06,11.56 L 22.36,11.36 L 22.66,11.16 L 22.97,10.98 L 23.27,10.81 L 23.57,10.64 L 23.87,10.48 L 24.18,10.34 L 24.48,10.20 L 24.78,10.07 L 25.08,9.94 L 25.39,9.83 L 25.69,9.72 L 25.99,9.62 L 26.29,9.52 L 26.60,9.43 L 26.90,9.35 L 27.20,9.27 L 27.50,9.19 L 27.81,9.12 L 28.11,9.06 L 28.41,9.00 L 28.71,8.94 L 29.02,8.89 L 29.32,8.84 L 29.62,8.80 L 29.92,8.76 L 30.23,8.72 L 30.53,8.68 L 30.83,8.65 L 31.13,8.61 L 31.44,8.58 L 31.74,8.56 L 32.04,8.53 L 32.34,8.51 L 32.65,8.49 L 32.95,8.47 L 33.25,8.45 L 33.55,8.43 L 33.86,8.41 L 34.16,8.40 L 34.46,8.38 L 34.76,8.37 L 35.07,8.36 L 35.37,8.35 L 35.67,8.34 L 35.97,8.33 L 36.28,8.32 L 36.58,8.31 L 36.88,8.30 L 37.18,8.29 L 37.49,8.29 L 37.79,8.28 L 38.09,8.27 L 38.39,8.27 L 38.70,8.26 L 39.00,8.26" fill="none" stroke="#E9A23B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -103,7 +103,7 @@
 <text x="500.0" y="427.2" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="21" font-weight="700" fill="#1F1F1F">Equal-loading correlations</text>
 <text x="500.0" y="449.2" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">First model: Cook &amp; Basmadjian (1965)</text>
 <text x="500.0" y="468.2" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">3 models, 3 workflows</text>
-<g transform="translate(516.8,479.2) scale(3.4)">
+<g data-family="Equal-loading correlations" data-first="Cook &amp; Basmadjian (1965)" transform="translate(516.8,479.2) scale(3.4)">
 <path d="M 27.00,1.00 L 27.00,21.50 L 74.00,21.50" fill="none" stroke="#5A6878" stroke-width="0.6" stroke-linecap="butt" stroke-linejoin="round"/>
 <text id="f3_1" x="24.50" y="5.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="end" fill="#1F1F1F">Loading</text>
 <text id="f3_2" x="76.00" y="23.90" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="start" fill="#1F1F1F">Pressure</text>
@@ -124,7 +124,7 @@
 <text x="46.0" y="674.4" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="21" font-weight="700" fill="#1F1F1F">Lattice and exchange models</text>
 <text x="46.0" y="696.4" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">First model: Ruthven, Loughlin &amp; Holborow (1973)</text>
 <text x="46.0" y="715.4" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">13 models, 16 workflows</text>
-<g transform="translate(62.8,726.4) scale(3.4)">
+<g data-family="Lattice and exchange models" data-first="Ruthven, Loughlin &amp; Holborow (1973)" transform="translate(62.8,726.4) scale(3.4)">
 <path d="M 9.00,27.00 L 9.00,23.00 L 9.90,23.00 Q 13.00,25.60 16.10,23.00 L 17.00,23.00 L 17.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 17.00,27.00 L 17.00,23.00 L 17.90,23.00 Q 21.00,25.60 24.10,23.00 L 25.00,23.00 L 25.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 25.00,27.00 L 25.00,23.00 L 25.90,23.00 Q 29.00,25.60 32.10,23.00 L 33.00,23.00 L 33.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -153,7 +153,7 @@
 <text x="500.0" y="674.4" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="21" font-weight="700" fill="#1F1F1F">Size-corrected explicit forms</text>
 <text x="500.0" y="696.4" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">First model: LeVan &amp; Vermeulen (1981)</text>
 <text x="500.0" y="715.4" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">4 models, 7 workflows</text>
-<g transform="translate(516.8,726.4) scale(3.4)">
+<g data-family="Size-corrected explicit forms" data-first="LeVan &amp; Vermeulen (1981)" transform="translate(516.8,726.4) scale(3.4)">
 <path d="M 17.00,27.00 L 17.00,23.00 L 17.90,23.00 Q 21.00,25.60 24.10,23.00 L 25.00,23.00 L 25.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 25.00,27.00 L 25.00,23.00 L 25.90,23.00 Q 29.00,25.60 32.10,23.00 L 33.00,23.00 L 33.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 33.00,27.00 L 33.00,23.00 L 33.90,23.00 Q 37.00,25.60 40.10,23.00 L 41.00,23.00 L 41.00,27.00 Z" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -174,7 +174,7 @@
 <text x="46.0" y="921.6" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="21" font-weight="700" fill="#1F1F1F">Surface equations of state</text>
 <text x="46.0" y="943.6" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">First model: Nakahara (1986)</text>
 <text x="46.0" y="962.6" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">4 models, 8 workflows</text>
-<g transform="translate(62.8,973.6) scale(3.4)">
+<g data-family="Surface equations of state" data-first="Nakahara (1986)" transform="translate(62.8,973.6) scale(3.4)">
 <rect x="3.00" y="23.00" width="65.00" height="4.00" fill="#DCDFE4" stroke="#9AA2AD" stroke-width="0.5"/>
 <circle cx="9.00" cy="20.00" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
 <circle cx="19.00" cy="20.00" r="3.0" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
@@ -199,7 +199,7 @@
 <text x="500.0" y="921.6" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="21" font-weight="700" fill="#1F1F1F">Thermodynamic Langmuir models</text>
 <text x="500.0" y="943.6" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">First model: Hamid et al. (2022)</text>
 <text x="500.0" y="962.6" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="15" fill="#4A5563">1 model, 2 workflows</text>
-<g transform="translate(516.8,973.6) scale(3.4)">
+<g data-family="Thermodynamic Langmuir models" data-first="Hamid et al. (2022)" transform="translate(516.8,973.6) scale(3.4)">
 <circle cx="24.00" cy="12.50" r="8.6" fill="#F9E3BE" stroke="#5A6878" stroke-width="0.55" stroke-dasharray="1.4,1.0"/>
 <circle cx="8.00" cy="6.50" r="2.7" fill="#5B4FA6" stroke="#3A3178" stroke-width="0.55"/>
 <circle cx="14.40" cy="6.50" r="2.7" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>

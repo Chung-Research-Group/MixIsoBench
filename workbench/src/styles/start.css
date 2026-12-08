@@ -85,3 +85,23 @@
   .start-continue>.start-cta{width:100%}
   .start-own-go>.start-cta{width:100%}
 }
+
+/* A short history of the models (views/StartHistory.jsx): bars of the models by decade, and the first model of each
+   family as a dot on a line with its label below. */
+.history-chart{width:100%;overflow:hidden}
+.history-chart svg{display:block}
+.history-chart text{font-family:var(--sans);fill:var(--ink)}
+.history-key{font-size:12.5px;fill:var(--ink-3)!important}
+.history-bar{fill:#c7d0db}
+.history-count{font-size:12.5px;fill:var(--ink-2)!important;font-variant-numeric:tabular-nums}
+.history-decade{font-size:12.5px;fill:var(--ink-2)!important}
+.history-axis{stroke:var(--ink-3);stroke-width:1}
+.history-rail{stroke:var(--rule-strong);stroke-width:2;stroke-linecap:round}
+.history-dot{fill:var(--ink);stroke:var(--surface);stroke-width:1.5}
+.history-leader{stroke:var(--rule-strong);stroke-width:1}
+.history-label{font-size:13.5px}
+.history-year{font-weight:600}
+.history-list-block{margin-top:6px}
+.history-list-title{margin:0 0 4px;font-size:12.5px;color:var(--ink-3)}
+.history-list{display:grid;gap:3px;margin:0;padding:0;list-style:none;font-size:14px}
+.history-authors{color:var(--ink-3);font-size:13px}

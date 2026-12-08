@@ -1,8 +1,10 @@
 import { useMemo } from "react";
 import { Chem } from "../charts/MathText.jsx";
 import { PageHead, Panel, Tag, Term } from "../shared/ui.jsx";
+import StartHistory from "./StartHistory.jsx";
 
-// The start view: what the page does, the examples, the way to your own data and the three steps.
+// The start view: what the page does, the examples, the way to your own data, the three steps and a short history
+// of the models (StartHistory).
 // The logo in the top bar opens this view.
 //   examples   the bundled examples: { id, title, source, url, note, files, temperature_fit }
 //   example    the id of the loaded example, or null
@@ -232,6 +234,7 @@ export default function StartView({ config, examples, example, info, hasResults,
           </li>
         </ol>
       </Panel>
+      <StartHistory config={config} />
       <footer className="start-foot">
         <span>MixIsoBench {config.version}</span>
         {config.developer ? <span id="start-developer">Developed by {config.developer}</span> : null}
