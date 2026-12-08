@@ -45,7 +45,7 @@ FITS = {
 RULES = {
     "IAST": {"label": "Ideal adsorbed solution theory (IAST)", "pure": ("L", "DSL", "S", "T", "tab"),
              "fits": ("free",), "template": "IAST_DSL"},
-    "EXT": {"label": "Competitive Langmuir or Sips (extended Langmuir, LRC)", "pure": ("L", "S"),
+    "EXT": {"label": "Extended Langmuir or Sips (EL, LRC)", "pure": ("L", "S"),
             "fits": ("free", "consistent"), "template": "LRC_free"},
     "EDSL_aligned": {"label": "Extended dual-site Langmuir, aligned sites", "pure": ("DSL",),
                      "fits": ("free", "joint"), "template": "DSL_free_aligned"},

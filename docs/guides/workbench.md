@@ -42,7 +42,7 @@ All tables are CSV files in the formats of the command line tool. **Table format
 | Pure-component isotherm, component 1 | `T_K`, `f_bar`, `q_mol_kg`; optional `material`, `component` | Necessary |
 | Pure-component isotherm, component 2 | Same columns | Necessary |
 | Binary data | `T_K`, `P_bar_abs`, `y1`; optional `q1_ref_mol_kg`, `q2_ref_mol_kg`, `q_total_ref_mol_kg` | Optional. Reference loadings permit a ranking. |
-| Binary calibration | `T_K`, `P_bar_abs`, `y1`, `q1_ref_mol_kg`, `q2_ref_mol_kg` | Optional. The workflows with the tag *binary* fit their interaction parameters to these data points. These data points must not be in the **Binary data** table. |
+| Binary calibration | `T_K`, `P_bar_abs`, `y1`, `q1_ref_mol_kg`, `q2_ref_mol_kg` | Optional. The workflows with the tag *binary* fit their binary interaction parameters to these data points. These data points must not be in the **Binary data** table. |
 
 Fugacity and pressure are in bar. Loading is the absolute amount adsorbed in mol/kg. `y1` is the gas-phase mole fraction of component 1. A pure-component file can contain more than one temperature. The workbench uses the temperatures that the two pure-component files share.
 
@@ -91,7 +91,7 @@ A workflow that does not have all its inputs cannot be selected. Its row tells y
 
 | Tag | Necessary input |
 | --- | --- |
-| *binary* | A **Binary calibration** table. The workflow fits an interaction parameter to measured binary loadings. |
+| *binary* | A **Binary calibration** table. The workflow fits a binary interaction parameter to measured binary loadings. |
 | *areas* | Two area ratios, for the Chen generalized Langmuir workflows. R1 is the surface area that one adsorbed molecule of gas 1 covers, divided by the area of one vacant site. R2 is the same for gas 2. The page has no values for a gas. Use 1 and 1 for molecules that cover one site each. |
 | Command line tool only | An input that the page does not take. Use the command line tool. |
 
@@ -155,7 +155,7 @@ By default, the page fits the pure-component isotherms at each temperature separ
 
 1. Fit the workflow at the reference temperature T ref.
 2. For each other temperature, find the factor θ on the fugacity that brings the measured loadings onto the isotherm at T ref.
-3. Fit one heat ΔH for each gas to θ = exp(−ΔH/R (1/T − 1/T ref)).
+3. Fit one heat of adsorption ΔH for each gas to θ = exp(−ΔH/R (1/T − 1/T ref)).
 4. Fit the workflow again to the data of all temperatures at the scaled fugacities.
 
 The prediction at a temperature T is the prediction of this model at the component fugacities θ1 f1 and θ2 f2. The heat ΔH does not change with loading or temperature. The method does not use the form of the isotherm, so each workflow gets a temperature term. For the ideal adsorbed solution theory and the explicit Langmuir forms, the scaled fugacities give the same result as pure-component isotherms with the scaled affinities. For the other workflows, it is the same assumption: the workflow has no other temperature term.
@@ -199,7 +199,7 @@ A process calculation with each candidate workflow is the final test of a select
 ## Limits
 
 - The workbench calculates binary mixtures.
-- The heat fit uses one heat for each gas. This heat does not change with loading or temperature.
+- The heat fit uses one heat of adsorption for each gas. It does not change with loading or temperature.
 - With the site energies, only the Langmuir and dual-site Langmuir workflows have a temperature term. The other workflows then give results only at the temperatures of the pure-component data.
 - Gas-phase fugacities are ideal: f1 = y1 P and f2 = (1 − y1) P.
 - The grid has a maximum of 41 pressures and 41 compositions, and up to 8 more compositions from the binary data points and the list.

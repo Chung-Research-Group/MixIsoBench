@@ -71,7 +71,7 @@ $$J_{12} = -\frac{q_{s,1}\, b_1 f_1 \, b_2 f_2}{D^2}, \qquad J_{21} = -\frac{q_{
 
 Thus $J_{12}/J_{21} = q_{s,1}/q_{s,2}$. The matrix is symmetric only if the two gases have the same saturation capacity. A fit of each pure-component isotherm alone (`EL_free`) gives two different capacities, and the model then does not obey the Gibbs adsorption equation. A joint fit with one capacity (`EL_common`) obeys it.
 
-The competitive Sips form, $q_i = q_{s,i} u_i/(1 + u_1 + u_2)$ with $u_i = (b_i f_i)^{n_i}$, gives $J_{12}/J_{21} = (q_{s,1}/n_1)/(q_{s,2}/n_2)$. It obeys the equation if $q_{s,1}/n_1 = q_{s,2}/n_2$ (`LRC_consistent`, and the fit `consistent` of the [composer](composer.md)).
+The extended Sips form, $q_i = q_{s,i} u_i/(1 + u_1 + u_2)$ with $u_i = (b_i f_i)^{n_i}$, gives $J_{12}/J_{21} = (q_{s,1}/n_1)/(q_{s,2}/n_2)$. It obeys the equation if $q_{s,1}/n_1 = q_{s,2}/n_2$ (`LRC_consistent`, and the fit `consistent` of the [composer](composer.md)).
 
 ### What goes wrong when the matrix is not symmetric
 

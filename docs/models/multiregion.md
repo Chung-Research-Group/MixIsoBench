@@ -13,7 +13,7 @@ q_A = Q_B u_A/(1 + u_A + u_B) + (Q_A − Q_B) u_A/(1 + u_A)
 q_B = Q_B u_B/(1 + u_A + u_B)
 ```
 
-The multicomponent construction of Bai and Yang orders the pure capacities and applies the competitive Langmuir equation separately to each accessible region. Equal capacities give the ordinary common-capacity extended Langmuir equation. [Bai & Yang, Eqs. 2–9 (2001)](https://doi.org/10.1006/jcis.2001.7563)
+The multicomponent construction of Bai and Yang orders the pure capacities and applies the extended Langmuir equation separately to each accessible region. Equal capacities give the ordinary common-capacity extended Langmuir equation. [Bai & Yang, Eqs. 2–9 (2001)](https://doi.org/10.1006/jcis.2001.7563)
 
 ### Multiregion multisite Langmuir (MR-MSL)
 

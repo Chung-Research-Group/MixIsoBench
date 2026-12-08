@@ -14,7 +14,7 @@ Other calibrations exist. Wang and LeVan fitted only the CO₂ pressure in their
 
 ## Checks against the source
 
-The tests cover an analytical competitive Langmuir case, the recovery of known coefficients, an independent Toth quadrature at published 13X conditions, the pure-component limits and the numerical derivatives of loading and spreading pressure.
+The tests cover an analytical extended Langmuir case, the recovery of known coefficients, an independent Toth quadrature at published 13X conditions, the pure-component limits and the numerical derivatives of loading and spreading pressure.
 
 One literature check is open. With the 43 transcribed 13X measurements and the printed coefficients of Wang and LeVan, the code gives normalized errors of 16.44 for IAST and 7.23 for VEMC. Table 4 gives 16.6 and 3.4. A new fit of the three coefficients to the same 43 CO₂ pressures gives a minimum of 3.63 with the published objective. The test suite records this literature comparison as a strict expected failure. Agreement with the published 13X aggregate is not confirmed.
 
