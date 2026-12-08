@@ -71,8 +71,56 @@ def _solve(residual, initial, types, limit, alternatives=()):
     return np.exp(best.x)
 
 
+def _solve_fixed(residual, initial, types, limit, alternatives=(), fixed=None):
+    """``_solve`` with the parameters at the indices of ``fixed`` held at the given values.
+
+    Returns the full parameter vector, with the held values in place.
+    """
+    if not fixed:
+        return _solve(residual, initial, types, limit, alternatives)
+    keep = [i for i in range(len(types)) if i not in fixed]
+
+    def full(z):
+        v = np.empty(len(types))
+        v[keep] = z
+        for i, value in fixed.items():
+            v[i] = value
+        return v
+
+    z = _solve(lambda x: residual(full(x)), [initial[i] for i in keep], "".join(types[i] for i in keep), limit,
+               [[a[i] for i in keep] for a in alternatives])
+    return full(z)
+
+
+def saturation_slopes(saturation, data):
+    """The multilayer constants ell = 1/f_sat of the two gases, or None where the saturation fugacity is not given.
+
+    ``saturation`` holds one saturation fugacity (bar) or None for each gas. A BET term diverges at f = 1/ell,
+    so a given saturation fugacity must exceed the largest pure-component fugacity of its gas.
+    """
+    if saturation is None:
+        return (None, None)
+    if len(saturation) != 2:
+        raise ValueError("give one saturation fugacity or None for each of the two gases")
+    out = []
+    for i, (value, (f, q)) in enumerate(zip(saturation, data)):
+        if value is None:
+            out.append(None)
+            continue
+        value = float(value)
+        if not np.isfinite(value) or value <= 0:
+            raise ValueError(f"the saturation fugacity of gas {i + 1} must be positive and finite")
+        if value <= max(f):
+            raise ValueError(f"the saturation fugacity of gas {i + 1} ({value:g} bar) must exceed its largest "
+                             f"pure-component fugacity ({max(f):g} bar)")
+        out.append(1.0 / value)
+    return tuple(out)
+
+
 @lru_cache(maxsize=128)
-def free(kind, data, limit):
+def free(kind, data, limit, ell=None):
+    """Fit one pure-component isotherm. For BET and DBET, ``ell`` = 1/f_sat holds the multilayer constant
+    of every site at a known saturation fugacity; None fits it."""
     f, q = (np.asarray(x, float) for x in data)
     counts = {"L": 2, "DSL": 4, "S": 3, "T": 3, "BET": 3, "DBET": 6}
     if len(np.unique(f)) < counts[kind]:
@@ -100,7 +148,10 @@ def free(kind, data, limit):
         start = [*d[:2], limit*.002, *d[2:], limit*.2]
         extra = [[*d[:2], limit*.2, *d[2:], limit*.002],
                  [*d[:2], limit*.01, *d[2:], limit*.01]]
-    p = _solve(lambda v: (_unary(kind, f, v)-q)/norm, start, types, limit, extra)
+    fixed = None
+    if ell is not None:
+        fixed = {2: ell} if kind == "BET" else {2: ell, 5: ell}
+    p = _solve_fixed(lambda v: (_unary(kind, f, v)-q)/norm, start, types, limit, extra, fixed)
     if kind == "DBET" and p[1]-p[2] < p[4]-p[5]:
         p = np.r_[p[3:], p[:3]]
     if kind == "DBET":
@@ -114,7 +165,12 @@ def free(kind, data, limit):
 
 
 @lru_cache(maxsize=128)
-def parameters(workflow, key):
+def parameters(workflow, key, saturation=None):
+    """Fitted parameters of ``workflow`` for the pure-component data ``key``.
+
+    ``saturation``: a saturation fugacity (bar) or None for each gas. The BET and DBET workflows then hold
+    the multilayer constant of that gas at 1/f_sat. Other workflows ignore it.
+    """
     pure = [(np.asarray(f), np.asarray(q)) for f, q in key]
     # Keep the fugacity at which the multilayer loading diverges above the largest pure-component fugacity of the data.
     # This equals the paper's 0.095/bar bound for data covering 10 bar.
@@ -124,7 +180,8 @@ def parameters(workflow, key):
             "BET" if workflow.startswith("BET") else
             "S" if workflow.startswith("LRC_") or workflow == "IAST_S" else
             "T" if workflow.startswith("Toth_") else "L")
-    independent = np.array([free(kind, d, limit) for d in key])
+    ells = saturation_slopes(saturation, key) if kind in ("BET", "DBET") else (None, None)
+    independent = np.array([free(kind, d, limit, e) for d, e in zip(key, ells)])
     if workflow.startswith("DSL_sequential_"):
         return sequential(workflow.split("_")[-1], key, independent, limit)
     constrained = (workflow in {"EL_common", "LRC_consistent", "BET_common", "multisite_Langmuir"}
@@ -142,6 +199,7 @@ def parameters(workflow, key):
             raise ValueError("multisite Langmuir requires five independent unary observations")
         return _solve(multi_resid, start, "qaabb", limit)
     mean_q = np.sqrt(p[0]*r[0])
+    fixed = None                                     # indices of parameters held at a given value
     if workflow == "EL_common":
         types, start = "qbb", [mean_q, p[1], r[1]]
         def unpack(z):
@@ -152,6 +210,7 @@ def parameters(workflow, key):
             return [[z[0]*z[2],z[1],z[2]], [z[0]*z[4],z[3],z[4]]]
     elif workflow == "BET_common":
         types, start = "qblbl", [mean_q, *p[1:], *r[1:]]
+        fixed = {i: e for i, e in zip((2, 4), ells) if e is not None}
         def unpack(z):
             return [z[[0,1,2]], z[[0,3,4]]]
     elif workflow == "Toth_consistent":
@@ -163,11 +222,20 @@ def parameters(workflow, key):
         def unpack(z):
             return [z[[0,1,4]], z[[2,3,4]]]
     else:
-        types, start, unpack = _paired(kind, workflow.split("_")[-1], p, r)
+        pairing = workflow.split("_")[-1]
+        types, start, unpack = _paired(kind, pairing, p, r)
+        if kind == "DBET":
+            # The multilayer constants of gas 1 follow the five or six site parameters, then those of gas 2.
+            # In EES the second gas has no multilayer term.
+            n0 = 5 if pairing == "EES" else 6
+            slots = [(n0, ells[0]), (n0 + 1, ells[0])]
+            if pairing != "EES":
+                slots += [(n0 + 2, ells[1]), (n0 + 3, ells[1])]
+            fixed = {i: e for i, e in slots if e is not None}
     def resid(v):
         return np.concatenate([(_unary(kind, f, p_i)-q)/np.linalg.norm(q)
                                for (f,q),p_i in zip(pure,unpack(v))])
-    return np.asarray(unpack(_solve(resid, start, types, limit)))
+    return np.asarray(unpack(_solve_fixed(resid, start, types, limit, (), fixed)))
 
 
 def stronger(sites):

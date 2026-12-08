@@ -92,6 +92,13 @@ RAST–Margules has five workflows. The [equations and selection table](models/r
 
 Sochard's NRTL and UNIQUAC fits use ordinary, composition-dependent activities and separate binary adsorption data. UNIQUAC requires dimensionless molecular volume and surface parameters in component order (`--uniquac-volume R1 R2 --uniquac-surface Q1 Q2`). These equations may retain nonideal activity coefficients at vanishing total loading. [Sochard et al.](https://doi.org/10.1002/aic.12220)
 
+The extended BET workflows (`BET_free`, `BET_common` and the five `DBET_*` workflows) fit the multilayer constant ℓ of each gas by default. The BET terms of a gas diverge at the fugacity 1/ℓ. For a vapor with a known saturation fugacity, supply `--saturation-fugacity` with a CSV of `T_K`, `component` (the name in the pure-component file, or 1 or 2) and `f_sat_bar`. These workflows then hold ℓ = 1/f<sub>sat</sub> for that gas and temperature and fit only the other parameters. Well below the critical point, f<sub>sat</sub> is close to the vapor pressure. A gas or temperature without a row keeps the fitted ℓ. The saturation fugacity must exceed the largest pure-component fugacity of the gas. In `DBET_common_EES` the second gas has no multilayer term, so only the value of the first gas applies. The option cannot be combined with `--temperature-fit heat`.
+
+```
+T_K,component,f_sat_bar
+298.15,water,0.0317
+```
+
 For generalized BET supply `--gbet-input` with the temperature-specific first-layer parameters and dew points at the evaluated gas compositions. For `RAST_DSL_SPD_aNRTL` supply the independent reference vacancy capacity using `--vacancy-capacity` (mol/kg). ABC and damped van Laar use binary calibration at the evaluation temperature. [Literature survey](literature/README.md)
 
 Supply two pure-component isotherms at one temperature, component fugacities in bar and absolute loadings in mol/kg. RAST and calibrated generalized Langmuir also need separate binary data. Both generalized Langmuir variants require molecular area ratios, and CAMT needs the shared site capacity. The [workflow table](../src/mixture_isotherms/data/workflows.csv) lists inputs, calibration, fitting choices and sources by ID.

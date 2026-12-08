@@ -19,6 +19,7 @@ from .core import aif, composer, heatfit, model_inputs as supplied, temperature
 from .core.models import fit_pure, predict
 from .multilayer.gbet_input import read_conditions as read_gbet_conditions
 from .core.registry import FAMILIES, numbered_workflows
+from .langmuir.cohort import SATURATION_IDS
 
 
 ROUTES = {
@@ -237,6 +238,29 @@ def states_input(path, labels):
     return rows
 
 
+def read_saturation(path, labels):
+    """Saturation fugacities from a CSV with T_K, component and f_sat_bar.
+
+    component is the name of gas 1 or gas 2 (as in the pure-component files), or 1 or 2. Returns one
+    {T_K: f_sat_bar} dict for each gas; a gas or temperature without a row keeps a fitted multilayer constant.
+    """
+    out = ({}, {})
+    names = (labels["component_1"], labels["component_2"])
+    for line, row in read_table(path, ("T_K", "component", "f_sat_bar")):
+        name = row["component"]
+        if name in (names[0], "1"):
+            i = 0
+        elif name in (names[1], "2"):
+            i = 1
+        else:
+            raise ValueError(f"{path}:{line}: component must be {names[0]!r}, {names[1]!r}, 1 or 2")
+        temp = number(row, "T_K", path, line, positive=True)
+        if matching_temperature(out[i], temp) is not None:
+            raise ValueError(f"{path}:{line}: a second saturation fugacity for {names[i]} at {temp:g} K")
+        out[i][temp] = number(row, "f_sat_bar", path, line, positive=True)
+    return out
+
+
 def matching_temperature(temps, target):
     matches = [t for t in temps if abs(t-target) <= T_TOL_K]
     if len(matches) > 1:
@@ -349,7 +373,8 @@ def has_temperature_term(mode, workflow):
 
 def evaluate(curves, labels, states, workflows, registry, available, calibration, area_ratios,
              site_capacity=None, vacancy_capacity=None, gbet_tables=None, uniquac_volume=None, uniquac_surface=None,
-             cache=None, temperature_fit=False, reference_temperature=None, equal_weights=False, model_inputs=None):
+             cache=None, temperature_fit=False, reference_temperature=None, equal_weights=False, model_inputs=None,
+             saturation=None):
     """Yield one prediction row per state and workflow.
 
     Pass the same dict as cache in later calls to reuse the fitted models. It is
@@ -365,6 +390,9 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
 
     "sites": the workflows in temperature.IDS fit their pure-component isotherms at all temperatures with
     b(T) = b0 exp(-dU/(R T)) for each site. The other workflows do not change.
+
+    saturation: one {T_K: f_sat_bar} dict for each gas (see read_saturation). The extended BET workflows
+    (SATURATION_IDS) hold the multilayer constant of a gas at 1/f_sat at those temperatures instead of fitting it.
     """
     if cache is None:
         cache = {}
@@ -392,6 +420,13 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
             if key == "RAST_T_Sochard_UNIQUAC":
                 return available[key].train(key, pure, calibration=binary, volume_parameters=uniquac_volume,
                                             surface_parameters=uniquac_surface)
+            if saturation and key in SATURATION_IDS and tag is not None:
+                given = []
+                for table, temp in zip(saturation, tag):
+                    match = matching_temperature(table, temp)
+                    given.append(None if match is None else table[match])
+                if any(v is not None for v in given):
+                    return available[key].train(key, pure, calibration=binary, saturation_fugacity=tuple(given))
             return available[key].train(key, pure, calibration=binary)
         method, route = ROUTES[key]
         if tag is None:
@@ -666,8 +701,9 @@ def run_predictions(args):
     gbet_path = getattr(args, "gbet_input", None)
     parameters_path = getattr(args, "model_inputs", None)
     decision_path = getattr(args, "wilkins_decision", None)
+    saturation_path = getattr(args, "saturation_fugacity", None)
     input_paths = [p.resolve() for p in (args.pure_1, args.pure_2, args.states, args.calibration, gbet_path,
-                                         parameters_path, decision_path) if p]
+                                         parameters_path, decision_path, saturation_path) if p]
     output_paths = [p.resolve() for p in (args.output, args.summary, args.comparison) if p]
     if set(input_paths).intersection(output_paths) or len(set(output_paths)) != len(output_paths):
         raise ValueError("Output paths must differ from input files and from each other")
@@ -714,13 +750,22 @@ def run_predictions(args):
     labels["component_2"] = labels["component_2"] or "2"
     if labels["component_1"] == labels["component_2"]:
         raise ValueError("The two components must be different")
+    saturation = None
+    if saturation_path:
+        if getattr(args, "temperature_fit", None) == "heat":
+            raise ValueError("--saturation-fugacity applies to fits at one temperature; it cannot be combined with --temperature-fit heat")
+        if not SATURATION_IDS.intersection(workflows):
+            raise ValueError("--saturation-fugacity applies only to the extended BET workflows "
+                             f"({', '.join(sorted(SATURATION_IDS))}); none is selected")
+        saturation = read_saturation(saturation_path, labels)
     scores = {(wf, key): {**dict.fromkeys(SUMMARY_FIELDS, 0), "workflow": wf, "quantity": key}
               for wf in workflows for key in QUANTITIES}
     rows = evaluate((pure1, pure2), labels, states, workflows, registry, available, calibration,
                     args.area_ratios, site_capacity, vacancy_capacity, gbet_tables, uniquac_volume, uniquac_surface,
                     temperature_fit=getattr(args, "temperature_fit", None),
                     reference_temperature=getattr(args, "reference_temperature", None),
-                    equal_weights=getattr(args, "equal_temperature_weights", False), model_inputs=model_inputs)
+                    equal_weights=getattr(args, "equal_temperature_weights", False), model_inputs=model_inputs,
+                    saturation=saturation)
     with output_file(args.output) as out:
         writer = csv.DictWriter(out, fieldnames=PREDICTION_FIELDS, extrasaction="ignore", lineterminator="\n")
         writer.writeheader()
@@ -838,6 +883,11 @@ def main(argv=None):
     command.add_argument("--vacancy-capacity", type=float, metavar="MOL_PER_KG", help="Empty-surface reference capacity for SPD-aNRTL RAST (mol/kg)")
     command.add_argument("--gbet-input", type=Path, help="gBET parameters and composition-specific dew-point data in JSON")
     command.add_argument("--model-inputs", type=Path, help="Material, ordered components and temperature-specific model parameters in JSON")
+    command.add_argument("--saturation-fugacity", type=Path, metavar="CSV",
+                         help="Known saturation fugacities: a CSV with T_K, component and f_sat_bar (bar). The extended BET "
+                              "workflows (BET_*, DBET_*) then hold the multilayer constant of that gas at 1/f_sat, so that its "
+                              "BET terms diverge at the saturation fugacity, instead of fitting it. For a vapor well below its "
+                              "critical point, f_sat is close to the vapor pressure. A gas or temperature without a row is fitted")
     command.add_argument("--uniquac-volume", nargs=2, type=float, metavar=("R1", "R2"), help="Dimensionless UNIQUAC volume parameters in component order")
     command.add_argument("--uniquac-surface", nargs=2, type=float, metavar=("Q1", "Q2"), help="Dimensionless UNIQUAC surface parameters in component order")
     command.add_argument("--calibration", type=Path, help="Independent binary fitting states with both component loadings; must be disjoint from --states")
