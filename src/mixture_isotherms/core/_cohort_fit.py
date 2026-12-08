@@ -57,17 +57,19 @@ def _solve(residual, initial, types, limit, alternatives=()):
     rng = np.random.default_rng(603)
     starts = [np.asarray(initial), *alternatives]
     starts += [initial*np.exp(rng.normal(0, .55, len(types))) for _ in range(2)]
+    # Keep the lowest cost, also of a start that stops at the evaluation limit: keeping only
+    # converged starts discarded the best start or failed the fit when every start reached the limit.
     best = None
     for start in starts:
         x = np.clip(np.log(np.maximum(start, np.exp(lo))), lo+1e-10, hi-1e-10)
         trial = least_squares(lambda v: residual(np.exp(v)), x, bounds=(lo, hi),
                               max_nfev=550, ftol=1e-9, xtol=1e-9, gtol=1e-9)
-        if trial.success and np.isfinite(trial.cost) and (best is None or trial.cost < best.cost):
+        if np.isfinite(trial.cost) and (best is None or trial.cost < best.cost):
             best = trial
         if best is not None and best.cost < 1e-21:
             break
     if best is None:
-        raise ValueError("no bounded multistart solution converged for this isotherm")
+        raise ValueError("no bounded multistart solution gave a finite cost for this isotherm")
     return np.exp(best.x)
 
 
