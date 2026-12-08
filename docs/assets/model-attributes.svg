@@ -4,7 +4,7 @@
 <text id="txt_1" x="0.00" y="9.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="bold" text-anchor="start" fill="#1F1F1F" xml:space="preserve">(a) Three physical effects that occur in several families</text>
 <path d="M 0.00,12.50 L 424.80,12.50" fill="none" stroke="#1F1F1F" stroke-width="0.6" stroke-linecap="butt" stroke-linejoin="round"/>
 <rect x="0.00" y="18.00" width="136.27" height="66.00" rx="3.0" fill="#F7F8FA" stroke="#D5DAE1" stroke-width="0.5"/>
-<text id="txt_2" x="6.00" y="28.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="bold" text-anchor="start" fill="#1F1F1F" xml:space="preserve">Non-ideal mixing</text>
+<text id="txt_2" x="6.00" y="28.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="bold" text-anchor="start" fill="#1F1F1F" xml:space="preserve">Nonideal mixing</text>
 <text id="txt_3" x="6.00" y="36.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#3E4C5E" xml:space="preserve">26 of 64 models</text>
 <g transform="translate(15.13,41.00)"><path d="M 7.00,14.00 L 21.00,14.00" fill="none" stroke="#5A6878" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="7.00" cy="14.00" r="3.0" fill="#E9A23B" stroke="#A86E14" stroke-width="0.55"/>
@@ -20,7 +20,7 @@
 <text id="txt_pic0_3" x="86.00" y="25.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">A–B</text>
 <text id="txt_pic0_4" x="53.00" y="36.40" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">Unlike-pair interactions differ</text></g>
 <rect x="144.27" y="18.00" width="136.27" height="66.00" rx="3.0" fill="#F7F8FA" stroke="#D5DAE1" stroke-width="0.5"/>
-<text id="txt_4" x="150.27" y="28.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="bold" text-anchor="start" fill="#1F1F1F" xml:space="preserve">Surface heterogeneity</text>
+<text id="txt_4" x="150.27" y="28.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="bold" text-anchor="start" fill="#1F1F1F" xml:space="preserve">Energetic heterogeneity</text>
 <text id="txt_5" x="150.27" y="36.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="start" fill="#3E4C5E" xml:space="preserve">16 of 64 models</text>
 <g transform="translate(159.40,41.00)"><path d="M 17.00,28.00 L 17.00,23.00 L 17.90,23.00 Q 21.00,27.80 24.10,23.00 L 25.00,23.00 L 25.00,28.00 Z" fill="#B9C0CA" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 25.00,28.00 L 25.00,23.00 L 25.90,23.00 Q 29.00,27.80 32.10,23.00 L 33.00,23.00 L 33.00,28.00 Z" fill="#B9C0CA" stroke="#9AA2AD" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -60,9 +60,9 @@
 <text id="txt_pic2_3" x="53.00" y="36.40" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" text-anchor="middle" fill="#1F1F1F">Unequal molecular areas or capacities</text></g>
 <text id="txt_8" x="0.00" y="106.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="bold" text-anchor="start" fill="#1F1F1F" xml:space="preserve">(b) Models with each effect, by family</text>
 <path d="M 0.00,109.50 L 256.00,109.50" fill="none" stroke="#1F1F1F" stroke-width="0.6" stroke-linecap="butt" stroke-linejoin="round"/>
-<text id="txt_9" x="142.00" y="120.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="middle" fill="#1F1F1F" xml:space="preserve">Non-ideal</text>
+<text id="txt_9" x="142.00" y="120.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="middle" fill="#1F1F1F" xml:space="preserve">Nonideal</text>
 <text id="txt_10" x="142.00" y="128.20" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="middle" fill="#1F1F1F" xml:space="preserve">mixing</text>
-<text id="txt_11" x="190.00" y="120.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="middle" fill="#1F1F1F" xml:space="preserve">Surface</text>
+<text id="txt_11" x="190.00" y="120.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="middle" fill="#1F1F1F" xml:space="preserve">Energetic</text>
 <text id="txt_12" x="190.00" y="128.20" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="middle" fill="#1F1F1F" xml:space="preserve">heterogeneity</text>
 <text id="txt_13" x="237.00" y="120.00" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="middle" fill="#1F1F1F" xml:space="preserve">Size</text>
 <text id="txt_14" x="237.00" y="128.20" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="middle" fill="#1F1F1F" xml:space="preserve">effect</text>
@@ -155,7 +155,7 @@
 <rect x="412.21" y="202.30" width="6.57" height="8.70" rx="0.0" fill="#959DA6" stroke="none"/>
 <text id="txt_69" x="415.50" y="199.80" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="middle" fill="#1F1F1F" xml:space="preserve">2</text>
 <path d="M 336.00,211.00 L 424.80,211.00" fill="none" stroke="#3E4C5E" stroke-width="0.5" stroke-linecap="butt" stroke-linejoin="round"/>
-<text id="txt_70" x="333.00" y="222.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="end" fill="#1F1F1F" xml:space="preserve">Non-ideal mixing</text>
+<text id="txt_70" x="333.00" y="222.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="end" fill="#1F1F1F" xml:space="preserve">Nonideal mixing</text>
 <circle cx="341.30" cy="220.00" r="2.10" fill="#D5DAE1" stroke="none"/>
 <circle cx="351.90" cy="220.00" r="2.10" fill="#1F1F1F" stroke="none"/>
 <circle cx="362.50" cy="220.00" r="2.10" fill="#D5DAE1" stroke="none"/>
@@ -164,7 +164,7 @@
 <circle cx="394.30" cy="220.00" r="2.10" fill="#1F1F1F" stroke="none"/>
 <circle cx="404.90" cy="220.00" r="2.10" fill="#D5DAE1" stroke="none"/>
 <circle cx="415.50" cy="220.00" r="2.10" fill="#1F1F1F" stroke="none"/>
-<text id="txt_71" x="333.00" y="231.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="end" fill="#1F1F1F" xml:space="preserve">Surface heterogeneity</text>
+<text id="txt_71" x="333.00" y="231.50" font-family="Arial, Helvetica, FreeSans, sans-serif" font-size="7.0" font-weight="normal" text-anchor="end" fill="#1F1F1F" xml:space="preserve">Energetic heterogeneity</text>
 <circle cx="341.30" cy="229.00" r="2.10" fill="#D5DAE1" stroke="none"/>
 <circle cx="351.90" cy="229.00" r="2.10" fill="#D5DAE1" stroke="none"/>
 <circle cx="362.50" cy="229.00" r="2.10" fill="#1F1F1F" stroke="none"/>

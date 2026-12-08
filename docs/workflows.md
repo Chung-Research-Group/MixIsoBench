@@ -112,9 +112,9 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 
 ## Attributes across families
 
-![Three physical effects that occur in several families: non-ideal mixing in the adsorbed phase, surface heterogeneity and a size effect. The middle panel counts the models with each effect in each family, and the right panel counts the models in each combination of the three.](assets/model-attributes.svg)
+![Three physical effects that occur in several families: nonideal mixing in the adsorbed phase, energetic heterogeneity and a size effect. The middle panel counts the models with each effect in each family, and the right panel counts the models in each combination of the three.](assets/model-attributes.svg)
 
-**`nonideality`.** The model of non-ideal mixing in the adsorbed phase. Wilson, the NRTL forms and UNIQUAC are local-composition models.
+**`nonideality`.** The model of nonideal mixing in the adsorbed phase. Wilson, the NRTL forms and UNIQUAC are local-composition models.
 
 | Value | Families | Workflow IDs |
 | --- | --- | --- |
@@ -133,7 +133,7 @@ A family is the framework that builds the mixture equilibrium: an explicit equat
 | osmotic | Lattice and exchange models | `Osmotic_BSY` |
 | regular solution | Lattice and exchange models, Adsorbed solution theories | `Lee_lattice`, `RAST_Hildebrand` |
 
-**`heterogeneity`.** An explicit description of a non-uniform surface in the mixture calculation. A pure-component isotherm with an exponent (Sips, Toth) or with two terms as the input of a solution theory does not count.
+**`heterogeneity`.** An explicit description of energetic heterogeneity (sites of different adsorption energy) in the mixture calculation. A pure-component isotherm with an exponent (Sips, Toth) or with two terms as the input of a solution theory does not count.
 
 | Value | Families | Workflow IDs |
 | --- | --- | --- |

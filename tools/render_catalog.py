@@ -68,13 +68,13 @@ FAMILY_NOTES = {
 # The rule for the families and the meaning of the three attribute columns of the library.
 CLASSIFICATION = """A family is the framework that builds the mixture equilibrium: {frameworks}. A variant stays in the family of its parent equation. Three physical effects occur in more than one family. The library gives them as attributes; see [Attributes across families](#attributes-across-families)."""
 
-ATTRIBUTE_LABELS = {"nonideality": "non-ideal mixing", "heterogeneity": "surface heterogeneity", "size_effect": "a size effect"}
+ATTRIBUTE_LABELS = {"nonideality": "nonideal mixing", "heterogeneity": "energetic heterogeneity", "size_effect": "a size effect"}
 ATTRIBUTE_NOTES = {
-    "nonideality": "The model of non-ideal mixing in the adsorbed phase. Wilson, the NRTL forms and UNIQUAC are local-composition models.",
-    "heterogeneity": "An explicit description of a non-uniform surface in the mixture calculation. A pure-component isotherm with an exponent (Sips, Toth) or with two terms as the input of a solution theory does not count.",
+    "nonideality": "The model of nonideal mixing in the adsorbed phase. Wilson, the NRTL forms and UNIQUAC are local-composition models.",
+    "heterogeneity": "An explicit description of energetic heterogeneity (sites of different adsorption energy) in the mixture calculation. A pure-component isotherm with an exponent (Sips, Toth) or with two terms as the input of a solution theory does not count.",
     "size_effect": "An explicit term or input for unequal molecular sizes or saturation capacities. The Flory–Huggins and UNIQUAC activity coefficient models also have size terms; these are in `nonideality`.",
 }
-ATTRIBUTE_FIGURE_ALT = ("Three physical effects that occur in several families: non-ideal mixing in the adsorbed phase, surface heterogeneity and a size effect. The middle panel counts the models with each effect in each family, and the right panel counts the models in each combination of the three.")
+ATTRIBUTE_FIGURE_ALT = ("Three physical effects that occur in several families: nonideal mixing in the adsorbed phase, energetic heterogeneity and a size effect. The middle panel counts the models with each effect in each family, and the right panel counts the models in each combination of the three.")
 WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten"}
 
 NOTES = """## Reading the provenance
