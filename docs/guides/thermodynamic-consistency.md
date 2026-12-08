@@ -37,7 +37,7 @@ This equation is the key to the three conditions. It says that $\psi$ is a funct
 
 $$q_1 = \frac{\partial \psi}{\partial \ln f_1}, \qquad q_2 = \frac{\partial \psi}{\partial \ln f_2}$$
 
-A mixture model that comes from one function $\psi(\ln f_1, \ln f_2)$, or from a grand potential or a partition function, obeys the three conditions below. A model that gives $q_1$ and $q_2$ as two separate equations does not always obey them.
+A mixture model that comes from one function $\psi(\ln f_1, \ln f_2)$, for example from a grand partition function, obeys condition 2 below. One that comes from an exact grand partition function also obeys condition 3; an approximate one, such as a mean-field lattice model, can violate it. A model that gives $q_1$ and $q_2$ as two separate equations does not always obey conditions 2 and 3.
 
 ## 2. Condition 1: the pure-component limits
 
@@ -93,19 +93,19 @@ Two consequences are easy to see:
 - $J_{11} \ge 0$ and $J_{22} \ge 0$. When the fugacity of a gas increases, the loading of that gas does not decrease.
 - $J_{11} J_{22} \ge J_{12} J_{21}$. The competition between the two gases is not stronger than the response of each loading to the fugacity of its own gas.
 
-A model with a negative eigenvalue at a point ($f_1$, $f_2$) describes an adsorbed phase that can split into two phases. The model then gives a loading that is not the equilibrium loading. On the CALF-20 data of section 6, five workflows had a negative eigenvalue at a tested grid point: `DBET_free_aligned`, `DBET_free_crossed`, `ICA_DA`, `Jovanovic_mixture` and `PT_DA`.
+For a symmetric $J$, a negative eigenvalue at a point ($f_1$, $f_2$) means that the model describes an adsorbed phase that can split into two phases, and the model then gives a loading that is not the equilibrium loading. A model with a nonsymmetric $J$ has no function $\psi$. For it, the test on $(J + J^\mathsf{T})/2$ checks only that $\sum_i \Delta q_i \, \Delta \ln f_i$ is not negative for any small change of the two fugacities, which every stable phase obeys. A strongly nonsymmetric $J$ can fail this test although $J_{11}$, $J_{22}$ and the determinant of $J$ are positive. On the CALF-20 data of section 6, five workflows had a negative eigenvalue at a tested grid point: `DBET_free_aligned`, `DBET_free_crossed`, `ICA_DA`, `Jovanovic_mixture` and `PT_DA`. At every failing grid point of these five, $J_{11}$, $J_{22}$ and the determinant of $J$ were positive, so the exclusions come from the asymmetry of $J$, not from a predicted phase separation.
 
 ## 5. The tests in MixIsoBench
 
 | Condition | Test | Where | Default |
 | --- | --- | --- | --- |
-| 1. Pure-component limits | The test suite checks that each workflow gives zero loading for an absent gas and the pure-component isotherm of the other gas. Screening gives the NRMSE of the pure-component fit: it evaluates the workflow at $y_1 = 0$ and $y_1 = 1$ and compares it with the pure-component data. | Test suite; Screening view, columns **Pure-component fit NRMSE** | The NRMSE limit is off |
+| 1. Pure-component limits | The tests of the individual models check that the model gives zero loading for an absent gas and the pure-component isotherm of the other gas. Screening gives the NRMSE of the pure-component fit: it evaluates the workflow at $y_1 = 0$ and $y_1 = 1$ and compares it with the pure-component data. | Test suite; Screening view, columns **Pure-component fit NRMSE** | The NRMSE limit is off |
 | 2. Symmetric Jacobian matrix (symmetry test) | $D = \|J_{12} - J_{21}\| / \max_{ij}\|J_{ij}\|$ at each tested grid point. A workflow fails at a grid point if $D > 10^{-3}$. | Screening view, column **Not symmetric** and switch in **Limits**; `Session.report(gibbs_check=True)` | Reported. Excludes only when the symmetry test is on |
 | 3. Stable adsorbed phase (stability test) | The smallest eigenvalue of $(J + J^\mathsf{T})/2$ at each tested grid point. A workflow fails at a grid point if the eigenvalue is less than $-10^{-4} \max_{ij}\|J_{ij}\|$. | Screening view, reason "negative eigenvalue" | Excludes |
 
 Screening calculates $J$ by central differences. It changes $\ln f_1$ and $\ln f_2$ by $\pm 0.001$ at every second grid point. The symmetric workflows of the CALF-20 example give $D < 10^{-7}$ with this step. The workflows that fail give $D > 10^{-2}$. Thus the limit $10^{-3}$ is far from both groups.
 
-The stability test uses only the symmetric part of $J$. Thus a workflow with a nonsymmetric $J$ can pass it. For this reason, the symmetry test is a separate test.
+The stability test uses only the symmetric part of $J$. Thus a workflow with a nonsymmetric $J$ can pass it, and a strongly nonsymmetric $J$ can fail it. For this reason, the symmetry test is a separate test.
 
 **Stability test and symmetry test.** The stability test applies condition 3. It also excludes a workflow whose calculation fails at a grid point, and a workflow that gives no value at any grid point. A workflow that uses the pure-component tables directly gives no value where it needs the tables outside their range. Screening always uses the stability test. The symmetry test applies condition 2 and is optional. In the workbench, switch on **Exclude if the Jacobian matrix is not symmetric** in **Limits** on the Screening view. In Python:
 
