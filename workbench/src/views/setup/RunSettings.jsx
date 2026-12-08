@@ -6,6 +6,23 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const list = (items) => (items.length < 3 ? items.join(" and ") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`);
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
+// Saturation fugacities of the extended BET workflows, kept as the CSV text of --saturation-fugacity
+// (T_K, component 1 or 2, f_sat_bar). Key of a value: "T|component".
+const readSaturation = (text) => {
+  const out = {};
+  (text || "").split(/\r?\n/).slice(1).forEach((line) => {
+    const [t, c, f] = line.split(",").map((v) => v.trim());
+    if (t && c && f) out[`${Number(t)}|${c}`] = f;
+  });
+  return out;
+};
+const writeSaturation = (values) => {
+  const rows = Object.entries(values)
+    .filter(([, f]) => f !== "" && f != null)
+    .map(([key, f]) => `${key.replace("|", ",")},${f}`);
+  return rows.length ? ["T_K,component,f_sat_bar", ...rows].join("\n") + "\n" : "";
+};
+
 // The conditions of the run in one panel: the temperatures, the temperature fit, the grid of pressures and
 // compositions, and the inputs that some workflows need in addition to the tables.
 // A first run needs no change here, so the grid and the extra inputs are closed at first.
@@ -17,8 +34,14 @@ export default function RunSettings({ session, files, names, onFile, dataError, 
   const waiting = (input) => catalog.filter((c) => c.missing.includes(input)).map((c) => c.workflow);
   const needCapacity = waiting("a shared site capacity");
   const needParameters = waiting("temperature-specific model parameters");
-  const modelError = !!dataError && /^(Model parameters|Shared site capacity)/.test(dataError);
-  const given = [files.site_capacity ? `site capacity ${files.site_capacity} mol/kg` : "", files.model_inputs ? `parameters from ${names.model_inputs || "a file"}` : ""].filter(Boolean);
+  const modelError = !!dataError && /^(Model parameters|Shared site capacity|Saturation fugacity)/.test(dataError);
+  const saturation = readSaturation(files.saturation);
+  const nSaturation = Object.keys(saturation).length;
+  const given = [
+    files.site_capacity ? `site capacity ${files.site_capacity} mol/kg` : "",
+    nSaturation ? `${nSaturation} saturation ${nSaturation === 1 ? "fugacity" : "fugacities"}` : "",
+    files.model_inputs ? `parameters from ${names.model_inputs || "a file"}` : "",
+  ].filter(Boolean);
   const nWaiting = needCapacity.length + needParameters.length;
   const modelSummary = modelError
     ? "Error, see the message below"
@@ -36,6 +59,7 @@ export default function RunSettings({ session, files, names, onFile, dataError, 
       : "Off: a separate fit of the pure-component isotherms at each temperature.";
   const temps = info ? info.temperatures.map(String) : [];
   const gas1 = info ? info.labels.component_1 : "gas 1";
+  const gas2 = info ? info.labels.component_2 : "gas 2";
 
   const range = grid.pmin !== "" && grid.pmax !== "" ? ` from ${grid.pmin} to ${grid.pmax} bar` : "";
   const gridSummary = `${grid.np} pressures${range}, ${grid.log ? "log" : "linear"} spacing; ${grid.ny} compositions from y1 = ${grid.ymin} to ${grid.ymax}${grid.yextra ? `, also ${grid.yextra}` : ""}`;
@@ -148,6 +172,32 @@ export default function RunSettings({ session, files, names, onFile, dataError, 
             </span>
           </div>
         </div>
+        {temps.length ? (
+          <fieldset className="run-group" id="saturation">
+            <legend><Term id="fsat">Saturation fugacity of the BET workflows (bar)</Term></legend>
+            {tfit === "heat" ? (
+              <p className="run-needs">Not available with the heat fit, which fits each workflow at one reference temperature.</p>
+            ) : (
+              <div className="run-fields">
+                {temps.map((t) =>
+                  [1, 2].map((c) => {
+                    const key = `${Number(t)}|${c}`;
+                    return (
+                      <NumberField
+                        key={key}
+                        label={<><Chem text={c === 1 ? gas1 : gas2} /> at {t} K</>}
+                        min={0}
+                        width={110}
+                        value={saturation[key] || ""}
+                        onCommit={(v) => onFile("saturation", writeSaturation({ ...saturation, [key]: v }), "")}
+                      />
+                    );
+                  })
+                )}
+              </div>
+            )}
+          </fieldset>
+        ) : null}
         {nWaiting ? (
           <p className="run-needs" id="model-needs">
             {needCapacity.length ? `${list(needCapacity)} need${needCapacity.length === 1 ? "s" : ""} the site capacity. ` : ""}

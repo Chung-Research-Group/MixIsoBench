@@ -167,10 +167,11 @@ export default function DataView({ files, names, onFile, onSave, examples, examp
   // An error of one table shows in the box of that table. Each other error shows below the boxes.
   const inSlot = dataError ? slotError(dataError, files) : null;
   // An error of the model-specific inputs of step 2 closes the data. This view gives the way out.
-  const hasModelInputs = !!(files.model_inputs || files.site_capacity);
+  const hasModelInputs = !!(files.model_inputs || files.site_capacity || files.saturation);
   const removeModelInputs = () => {
     if (files.model_inputs) onFile("model_inputs", "", "");
     if (files.site_capacity) onFile("site_capacity", "", "");
+    if (files.saturation) onFile("saturation", "", "");
   };
 
   const hasFiles = Object.values(files).some(Boolean);

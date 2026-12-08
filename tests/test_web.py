@@ -29,6 +29,13 @@ SMOKE = ["EL_common", "LRC_consistent", "Toth_consistent", "DSL_common_EES", "MR
          "dsEL_arithmetic", "SEI_DSL_aligned", "Franses_SPT", "Nitta_mobile"]
 
 
+def cli_evaluate(session, workflows, states, saturation):
+    """The rows of cli.evaluate for the data of a session, with the given saturation fugacities."""
+    from mixture_isotherms import cli
+    return cli.evaluate(session.curves, session.labels, states, workflows, session.registry, session.available,
+                        session.calibration, session.area_ratios, saturation=saturation)
+
+
 def read(name):
     return (EXAMPLE / name).read_text(encoding="utf-8")
 
@@ -558,6 +565,37 @@ class WorkbenchDriver(unittest.TestCase):
             self.session.analyze(WORKFLOWS, 300.0, [1.0, 0.5], [0.1, 0.9])
         with self.assertRaisesRegex(ValueError, "310"):
             self.session.analyze(WORKFLOWS, 310.0, [0.5, 1.0], [0.1, 0.9])
+
+    def test_saturation_fugacity_reaches_the_bet_workflows(self):
+        # The CO2 data reach 80 bar. A saturation fugacity of 120 bar for CO2 holds its BET multilayer constant.
+        table = "T_K,component,f_sat_bar\n300,CO2,120\n"
+        session = Session(read("pure_1.csv"), read("pure_2.csv"), states=read("validation.csv"), saturation=table)
+        self.assertEqual(session.info()["saturation"], [{"300.0": 120.0}, {}])
+        states = session.states[:3]
+        _, rows = session.evaluate(["BET_free", "EL_free"], states)
+        labels = dict(session.labels)
+        expected = list(cli_evaluate(session, ["BET_free", "EL_free"], states, ({300.0: 120.0}, {})))
+        for got, want in zip(rows, expected):
+            with self.subTest(workflow=got["workflow"], state=got["state_id"]):
+                self.assertEqual(got["status"], want["status"])
+                self.assertEqual(got["q1_pred_mol_kg"], want["q1_pred_mol_kg"])
+        plain = Session(read("pure_1.csv"), read("pure_2.csv"), states=read("validation.csv"))
+        _, before = plain.evaluate(["BET_free"], states)
+        after = [r for r in rows if r["workflow"] == "BET_free"]
+        self.assertNotEqual([r["q1_pred_mol_kg"] for r in before], [r["q1_pred_mol_kg"] for r in after])
+        self.assertEqual([r["q1_pred_mol_kg"] for r in plain.evaluate(["EL_free"], states)[1]],
+                         [r["q1_pred_mol_kg"] for r in rows if r["workflow"] == "EL_free"])
+        self.assertEqual(labels, session.labels)
+
+    def test_saturation_fugacity_errors(self):
+        with self.assertRaisesRegex(ValueError, "^Saturation fugacity: .*component"):
+            Session(read("pure_1.csv"), read("pure_2.csv"), saturation="T_K,component,f_sat_bar\n300,Xe,10\n")
+        with self.assertRaisesRegex(ValueError, "^Saturation fugacity: .*heat fit"):
+            Session(*pure_tables((280.0, 300.0)), temperature_fit="heat", saturation="T_K,component,f_sat_bar\n300,1,50\n")
+        self.assertIsNone(Session(read("pure_1.csv"), read("pure_2.csv"), saturation="  ").info()["saturation"])
+        opened = json.loads(web.call("open", json.dumps({"pure_1": read("pure_1.csv"), "pure_2": read("pure_2.csv"),
+                                                         "saturation": "T_K,component,f_sat_bar\n300,2,500\n"})))
+        self.assertEqual(opened["info"]["saturation"], [{}, {"300.0": 500.0}])
 
     def test_json_bridge(self):
         opened = json.loads(web.call("open", json.dumps({"pure_1": read("pure_1.csv"), "pure_2": read("pure_2.csv"),

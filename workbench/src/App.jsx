@@ -196,7 +196,7 @@ export default function App({ config }) {
       return undefined;
     }
     engine.current
-      .call("open", { pure_1: files.pure_1, pure_2: files.pure_2, states: files.states || null, calibration: files.calibration || null, area_ratios: ratios.every((v) => v > 0) ? ratios : null, site_capacity: files.site_capacity || null, model_inputs: modelInputs, temperature_fit: tfit || false, reference_temperature: tfit === "heat" && tref ? Number(tref) : null })
+      .call("open", { pure_1: files.pure_1, pure_2: files.pure_2, states: files.states || null, calibration: files.calibration || null, area_ratios: ratios.every((v) => v > 0) ? ratios : null, site_capacity: files.site_capacity || null, saturation: files.saturation || null, model_inputs: modelInputs, temperature_fit: tfit || false, reference_temperature: tfit === "heat" && tref ? Number(tref) : null })
       .then((out) => {
         if (!live) return;
         const usable = out.catalog.filter((c) => !c.missing.length);
@@ -229,7 +229,7 @@ export default function App({ config }) {
     setFiles((f) => ({ ...f, [key]: text }));
     setNames((n) => ({ ...n, [key]: name }));
     // The model-specific inputs are not tables: the tables of an example stay the example.
-    if (key !== "model_inputs" && key !== "site_capacity") {
+    if (key !== "model_inputs" && key !== "site_capacity" && key !== "saturation") {
       setExample(null);
       setTref("");
     }
