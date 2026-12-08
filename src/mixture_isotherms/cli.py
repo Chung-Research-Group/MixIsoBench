@@ -383,7 +383,7 @@ def evaluate(curves, labels, states, workflows, registry, available, calibration
     temperature_fit is False, "heat" or "sites" (True is "sites").
 
     "heat": each workflow is fitted at reference_temperature (default: the lowest temperature
-    that both gases have). One heat for each gas then scales the fugacity at the other
+    that both gases have). One heat of adsorption for each gas then scales the fugacity at the other
     temperatures, with the steps of AIM HeatFit (see heatfit). With equal_weights the heat comes
     from ln theta and not from theta. Each workflow then gives a prediction at each temperature,
     also at a temperature without pure-component data. The workflows in NO_TEMPERATURE_TERM do not change.
@@ -871,7 +871,7 @@ def main(argv=None):
         command.add_argument("--"+n, type=Path, required=True)
     command.add_argument("--area-ratios", nargs=2, metavar=("R1", "R2"), type=float, help="Component 1 and 2 molecular areas divided by vacancy area (dimensionless; Chen generalized Langmuir only)")
     command.add_argument("--temperature-fit", nargs="?", const="sites", choices=("heat", "sites"),
-                         help="heat: fit each workflow at a reference temperature and one heat for each gas, with the "
+                         help="heat: fit each workflow at a reference temperature and one heat of adsorption for each gas, with the "
                               "steps of AIM HeatFit; each workflow then also predicts at a temperature without pure-component data. "
                               "sites (also without a value): fit the Langmuir and dual-site Langmuir pure-component isotherms at all "
                               "temperatures with b(T) = b0 exp(-dU/(R T)) for each site")
