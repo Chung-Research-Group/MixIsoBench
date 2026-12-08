@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { labelEvery, scaler, useWidth } from "../charts/scales.js";
 import { Panel } from "../shared/ui.jsx";
 import { FAMILY_ART } from "./setup/familyArt.js";
@@ -36,21 +36,23 @@ function parseCsv(text) {
   return rows.filter((r) => r.some((c) => c.trim()));
 }
 
-// The models of the library: a model is a family and a model form. Its year is the earliest year of its workflows.
+// The models of the library: a model is a family and a model form. Its year and authors are those of its earliest
+// workflow. The result is { year, form, family, authors } for each model, by year and then by name.
 function modelsOf(text) {
-  const [head, ...rows] = parseCsv(String(text || "").replace(/^﻿/, ""));
+  const [head, ...rows] = parseCsv(String(text || "").replace(/^\uFEFF/, ""));
   if (!head) return [];
   const at = (name) => head.indexOf(name);
-  const [family, form, year] = [at("model_family"), at("model_form"), at("origin_year")];
+  const [family, form, year, authors] = [at("model_family"), at("model_form"), at("origin_year"), at("origin_authors")];
   if (family < 0 || form < 0 || year < 0) return [];
   const models = new Map();
   for (const r of rows) {
     const y = Number(r[year]);
     if (!Number.isFinite(y) || y < 1800) continue;
     const key = r[family] + "\u0000" + r[form];
-    models.set(key, Math.min(models.get(key) ?? Infinity, y));
+    const known = models.get(key);
+    if (!known || y < known.year) models.set(key, { year: y, form: r[form], family: r[family], authors: authors < 0 ? "" : r[authors] });
   }
-  return [...models.values()];
+  return [...models.values()].sort((a, b) => a.year - b.year || a.form.localeCompare(b.form));
 }
 
 // The width of a label in px. The canvas measures it in the font of the page; without a canvas, an estimate.
@@ -96,17 +98,52 @@ function placeLabels(items, x, right) {
   return placed.sort((a, b) => a.year - b.year || a.row - b.row);
 }
 
+// The models of one decade in a box over the chart: the year, the model and its authors.
+function DecadeTip({ bar, left, top, width, wide }) {
+  return (
+    <div className={"history-tip" + (wide ? " is-wide" : "")} id="history-tip" role="tooltip" style={{ left, top, width }}>
+      <b>{bar.d}s: {bar.models.length} model{bar.models.length === 1 ? "" : "s"}</b>
+      <ul>
+        {bar.models.map((m) => (
+          <li key={m.family + m.form}>
+            <span className="history-year">{m.year}</span> {m.form}
+            {m.authors ? <span className="history-tip-authors"> ({m.authors})</span> : null}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export default function StartHistory({ config }) {
   const [ref, W] = useWidth(900);
-  const years = useMemo(() => modelsOf(config && config.package && config.package[TABLE]), [config]);
-  if (!years.length) return null;
+  // The decade whose models the box shows: a pointer over its bar, the focus on it, or a tap.
+  const [active, setActive] = useState(null);
+  const models = useMemo(() => modelsOf(config && config.package && config.package[TABLE]), [config]);
+  // Escape, or a tap outside the bars, closes the list.
+  useEffect(() => {
+    if (active === null) return undefined;
+    const close = (event) => event.key === "Escape" && setActive(null);
+    const away = (event) => !(event.target.closest && event.target.closest(".history-decade-group")) && setActive(null);
+    document.addEventListener("keydown", close);
+    document.addEventListener("pointerdown", away);
+    return () => {
+      document.removeEventListener("keydown", close);
+      document.removeEventListener("pointerdown", away);
+    };
+  }, [active]);
+  if (!models.length) return null;
+  const years = models.map((m) => m.year);
 
   const first = Math.min(...years);
   const last = Math.max(...years);
   const d0 = Math.floor(first / 10) * 10;
   const d1 = Math.floor(last / 10) * 10;
   const decades = [];
-  for (let d = d0; d <= d1; d += 10) decades.push({ d, n: years.filter((y) => Math.floor(y / 10) * 10 === d).length });
+  for (let d = d0; d <= d1; d += 10) {
+    const inside = models.filter((m) => Math.floor(m.year / 10) * 10 === d);
+    decades.push({ d, n: inside.length, models: inside });
+  }
   const top = Math.max(...decades.map((b) => b.n));
 
   const pad = 6;
@@ -127,15 +164,30 @@ export default function StartHistory({ config }) {
     + `First model of each family: ${milestones.map((m) => `${m.family}, ${m.authors} ${m.year}`).join("; ")}.`;
 
   return (
-    <Panel id="start-history" className="start-history" title="A short history of mixture models" note={`The ${years.length} models of the library come from papers published from ${first} to ${last}.`}>
+    <Panel id="start-history" className="start-history" title="A short history of mixture models" note={`The ${years.length} models of the library come from papers published from ${first} to ${last}. Point to or tap a bar to see its models.`}>
       <div className="history-chart" ref={ref}>
         <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={summary}>
           <text className="history-key" x={pad} y={12}>Models by decade of their first paper</text>
           {decades.map((b, i) => {
             const xa = x(b.d) + 3;
             const xb = x(b.d + 10) - 3;
+            const on = active === b.d;
+            // A bar with models opens its list: the pointer over the column, the focus (Tab), or a tap.
+            const events = b.n ? {
+              tabIndex: 0,
+              role: "button",
+              "aria-label": `${b.d}s: ${b.n} model${b.n === 1 ? "" : "s"}. Show the list.`,
+              "aria-describedby": on ? "history-tip" : undefined,
+              onPointerEnter: (e) => e.pointerType === "mouse" && setActive(b.d),
+              onPointerLeave: (e) => e.pointerType === "mouse" && setActive((v) => (v === b.d ? null : v)),
+              // The focus opens the list only from the keyboard. A tap focuses the bar too, and the click then opens it.
+              onFocus: (e) => e.currentTarget.matches(":focus-visible") && setActive(b.d),
+              onBlur: () => setActive((v) => (v === b.d ? null : v)),
+              onClick: (e) => (e.nativeEvent.pointerType === "mouse" ? setActive(b.d) : setActive((v) => (v === b.d ? null : b.d))),
+            } : {};
             return (
-              <g key={b.d}>
+              <g key={b.d} className={"history-decade-group" + (b.n ? " has-models" : "") + (on ? " is-on" : "")} {...events}>
+                <rect className="history-hit" x={x(b.d)} y={barTop - 24} width={x(b.d + 10) - x(b.d)} height={base + 22 - (barTop - 24)} />
                 {b.n ? <rect className="history-bar" x={xa} y={base - h(b.n)} width={Math.max(1, xb - xa)} height={h(b.n)} rx="2" /> : null}
                 <text className="history-count" x={centers[i]} y={base - h(b.n) - 5} textAnchor="middle">{b.n}</text>
                 {showDecade[i] ? <text className="history-decade" x={centers[i]} y={base + 16} textAnchor="middle">{decadeLabels[i]}</text> : null}
@@ -160,6 +212,15 @@ export default function StartHistory({ config }) {
             );
           })}
         </svg>
+        {active !== null ? (() => {
+          const i = decades.findIndex((b) => b.d === active);
+          if (i < 0 || !decades[i].n) return null;
+          // A long list goes in two columns where the page is wide enough.
+          const wide = decades[i].n > 8 && W >= 720;
+          const width = Math.min(wide ? 680 : 380, W - 8);
+          const left = Math.max(0, Math.min(W - width, centers[i] - width / 2));
+          return <DecadeTip bar={decades[i]} left={left} top={base + 24} width={width} wide={wide} />;
+        })() : null}
       </div>
       {onRail ? null : (
         <div className="history-list-block">

@@ -88,7 +88,7 @@
 
 /* A short history of the models (views/StartHistory.jsx): bars of the models by decade, and the first model of each
    family as a dot on a line with its label below. */
-.history-chart{width:100%;overflow:hidden}
+.history-chart{position:relative;width:100%}
 .history-chart svg{display:block}
 .history-chart text{font-family:var(--sans);fill:var(--ink)}
 .history-key{font-size:12.5px;fill:var(--ink-3)!important}
@@ -105,3 +105,16 @@
 .history-list-title{margin:0 0 4px;font-size:12.5px;color:var(--ink-3)}
 .history-list{display:grid;gap:3px;margin:0;padding:0;list-style:none;font-size:14px}
 .history-authors{color:var(--ink-3);font-size:13px}
+/* A bar with models: the column reacts to the pointer and to the focus, and the box lists the models. */
+.history-hit{fill:transparent}
+.history-decade-group.has-models{cursor:pointer;outline:none}
+.history-decade-group.has-models:hover .history-bar,.history-decade-group.is-on .history-bar{fill:#8f9cad}
+.history-decade-group.is-on .history-count{fill:var(--ink)!important;font-weight:600}
+.history-decade-group.has-models:focus-visible .history-hit{stroke:var(--focus);stroke-width:2}
+.history-tip{position:absolute;z-index:30;box-sizing:border-box;padding:10px 12px;background:var(--ink);color:#fff;border-radius:var(--radius);font-size:13.5px;line-height:1.4;box-shadow:0 6px 24px #18212c40;pointer-events:none}
+.history-tip b{display:block;margin-bottom:4px;font-weight:600}
+.history-tip ul{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+.history-tip.is-wide ul{display:block;columns:2;column-gap:20px}
+.history-tip.is-wide li{break-inside:avoid;margin-bottom:2px}
+.history-tip .history-year{font-weight:600;font-variant-numeric:tabular-nums}
+.history-tip-authors{color:#c9d1db}
