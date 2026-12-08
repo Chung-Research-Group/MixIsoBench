@@ -440,6 +440,7 @@
       "test_the_stronger_gas_gives_the_sites_in_either_order"
     ],
     "test_web.py": [
+      "test_saturation_fugacity_reaches_the_bet_workflows",
       "test_several_temperatures"
     ],
     "test_workbench.py": [

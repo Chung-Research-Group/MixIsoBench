@@ -203,12 +203,15 @@ class Session:
     """Two pure-component isotherms, optional binary data and calibration, and the fits made from them."""
 
     def __init__(self, pure_1, pure_2, *, states=None, calibration=None, area_ratios=None, temperature_fit=False,
-                 reference_temperature=None, equal_weights=False, site_capacity=None, model_inputs=None):
+                 reference_temperature=None, equal_weights=False, site_capacity=None, model_inputs=None,
+                 saturation=None):
         # temperature_fit is False, "heat" or "sites" (True is "sites"); see cli.evaluate.
         # "heat": each workflow is fitted at the reference temperature, and one heat for each gas scales the
         # fugacity at the other temperatures (the steps of AIM HeatFit). "sites": the Langmuir and dual-site
         # Langmuir workflows fit all temperatures with b(T) = b0 exp(-dU/(R T)) for each site.
         # With one of the two, a workflow with a temperature term also predicts at a temperature without pure-component data.
+        # saturation: CSV text with T_K, component and f_sat_bar, as for --saturation-fugacity. The extended BET
+        # workflows then hold the multilayer constant of a gas at 1/f_sat at that temperature (see cli.read_saturation).
         self.temperature_fit = cli.fit_mode(temperature_fit) or False
         self.equal_weights = bool(equal_weights)
         # A table is CSV text or AIF text. A pure-component table can also be a list of texts, one for each temperature.
@@ -259,6 +262,20 @@ class Session:
         self.curves, self.labels, self.states = curves, labels, rows
         self.calibration, self.area_ratios = binary, area_ratios
         self.reference_temperature = None
+        self.saturation = None
+        if saturation and saturation.strip():
+            if self.temperature_fit == "heat":
+                raise ValueError("Saturation fugacity: it applies to fits at one temperature; turn off the heat fit "
+                                 "or remove the saturation fugacities")
+            with tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / "saturation.csv"
+                path.write_text(saturation, encoding="utf-8", newline="")
+                try:
+                    table = cli.read_saturation(path, labels)
+                except ValueError as exc:
+                    raise ValueError("Saturation fugacity: " + str(exc).replace(str(path), "table")) from None
+            if any(table):
+                self.saturation = table
         if self.temperature_fit == "heat":
             self.reference_temperature = heatfit.reference_temperature(
                 curves, None if reference_temperature in (None, "") else float(reference_temperature))
@@ -315,6 +332,8 @@ class Session:
             "references": references,
             "calibration": {str(t): len(pairs[0]) for t, pairs in self.calibration.items()},
             "area_ratios": self.area_ratios,
+            "saturation": [{str(t): f for t, f in sorted(table.items())} for table in self.saturation] if self.saturation else None,
+            "saturation_workflows": sorted(cli.SATURATION_IDS),
             "wilkins_conditions": self.model_inputs.get("Wilkins_selected", {}),
             "default_workflows": cli.select_workflows(None, self.registry, bool(self.calibration)),
         })
@@ -422,7 +441,8 @@ class Session:
                                   self.calibration, self.area_ratios, site_capacity=self.site_capacity,
                                   model_inputs=self.model_inputs, cache=self._cache,
                                   temperature_fit=self.temperature_fit,
-                                  reference_temperature=self.reference_temperature, equal_weights=self.equal_weights)
+                                  reference_temperature=self.reference_temperature, equal_weights=self.equal_weights,
+                                  saturation=self.saturation)
         try:
             row = next(stream)
         except Exception as exc:        # a defect in one model must not stop the other workflows
@@ -1328,6 +1348,7 @@ def _steps(method, args, progress):
         _session = Session(args["pure_1"], args["pure_2"], states=args.get("states"),
                            calibration=args.get("calibration"), area_ratios=args.get("area_ratios"),
                            site_capacity=args.get("site_capacity"), model_inputs=args.get("model_inputs"),
+                           saturation=args.get("saturation"),
                            temperature_fit=args.get("temperature_fit"),
                            reference_temperature=args.get("reference_temperature"),
                            equal_weights=bool(args.get("equal_weights")))

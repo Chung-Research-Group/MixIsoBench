@@ -449,6 +449,7 @@
       "test_info_and_catalog",
       "test_manual_choice_and_limit_change_the_retained_set",
       "test_pure_fit_limit_is_off_by_default",
+      "test_saturation_fugacity_reaches_the_bet_workflows",
       "test_screen_and_consensus",
       "test_several_temperatures",
       "test_surfaces_and_pure_limits",
