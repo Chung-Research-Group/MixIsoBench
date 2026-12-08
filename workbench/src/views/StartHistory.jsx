@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { labelEvery, scaler, useWidth } from "../charts/scales.js";
 import { Panel } from "../shared/ui.jsx";
 import { FAMILY_ART } from "./setup/familyArt.js";
@@ -36,21 +36,23 @@ function parseCsv(text) {
   return rows.filter((r) => r.some((c) => c.trim()));
 }
 
-// The models of the library: a model is a family and a model form. Its year is the earliest year of its workflows.
+// The models of the library: a model is a family and a model form. Its year, authors and paper are those of its
+// earliest workflow. The result is { year, form, family, authors, url } for each model, by year and then by name.
 function modelsOf(text) {
-  const [head, ...rows] = parseCsv(String(text || "").replace(/^﻿/, ""));
+  const [head, ...rows] = parseCsv(String(text || "").replace(/^\uFEFF/, ""));
   if (!head) return [];
   const at = (name) => head.indexOf(name);
-  const [family, form, year] = [at("model_family"), at("model_form"), at("origin_year")];
+  const [family, form, year, authors, url] = [at("model_family"), at("model_form"), at("origin_year"), at("origin_authors"), at("origin_url")];
   if (family < 0 || form < 0 || year < 0) return [];
   const models = new Map();
   for (const r of rows) {
     const y = Number(r[year]);
     if (!Number.isFinite(y) || y < 1800) continue;
     const key = r[family] + "\u0000" + r[form];
-    models.set(key, Math.min(models.get(key) ?? Infinity, y));
+    const known = models.get(key);
+    if (!known || y < known.year) models.set(key, { year: y, form: r[form], family: r[family], authors: authors < 0 ? "" : r[authors], url: url < 0 ? "" : r[url] });
   }
-  return [...models.values()];
+  return [...models.values()].sort((a, b) => a.year - b.year || a.form.localeCompare(b.form));
 }
 
 // The width of a label in px. The canvas measures it in the font of the page; without a canvas, an estimate.
@@ -96,17 +98,70 @@ function placeLabels(items, x, right) {
   return placed.sort((a, b) => a.year - b.year || a.row - b.row);
 }
 
+// The models of one decade in a box below the bars: the year and the model. Pointing to a bar shows the box. A
+// double-click (or a tap, or Enter) keeps it open: then each model links to its paper and the box has a close button.
+function DecadeTip({ bar, left, top, width, wide, pinned, closeRef, onClose }) {
+  return (
+    <div className={"history-tip" + (wide ? " is-wide" : "") + (pinned ? " is-pinned" : "")} id="history-tip" role={pinned ? "group" : "tooltip"} aria-label={`Models of the ${bar.d}s`} style={{ left, top, width }}>
+      <div className="history-tip-head">
+        <b>{bar.d}s: {bar.models.length} model{bar.models.length === 1 ? "" : "s"}</b>
+        {pinned ? <button type="button" className="history-tip-close" ref={closeRef} aria-label="Close the list" onClick={onClose}>×</button> : null}
+      </div>
+      <ul>
+        {bar.models.map((m) => (
+          <li key={m.family + m.form}>
+            <span className="history-year">{m.year}</span>{" "}
+            {pinned && m.url
+              ? <a href={m.url} target="_blank" rel="noopener noreferrer" title={`${m.authors ? m.authors + ", " : ""}${m.year}. Opens the paper.`}>{m.form}</a>
+              : m.form}
+          </li>
+        ))}
+      </ul>
+      {pinned ? null : <p className="history-tip-hint">Double-click the bar to keep this list open and open the papers.</p>}
+    </div>
+  );
+}
+
 export default function StartHistory({ config }) {
   const [ref, W] = useWidth(900);
-  const years = useMemo(() => modelsOf(config && config.package && config.package[TABLE]), [config]);
-  if (!years.length) return null;
+  // The decade whose models the box shows, and whether the box stays open (pinned) or follows the pointer.
+  const [active, setActive] = useState(null);
+  const [pinned, setPinned] = useState(false);
+  const closeRef = useRef(null);
+  const fromKeys = useRef(false);
+  // The kind of the last pointer on a bar. A double tap also fires a double-click; only a mouse pins by double-click.
+  const lastPointer = useRef("mouse");
+  const models = useMemo(() => modelsOf(config && config.package && config.package[TABLE]), [config]);
+  const close = () => { setActive(null); setPinned(false); };
+  const pin = (d, keys = false) => { fromKeys.current = keys; setActive(d); setPinned(true); };
+  // Escape, or a pointer down outside the bars and the box, closes the box.
+  useEffect(() => {
+    if (active === null) return undefined;
+    const escape = (event) => event.key === "Escape" && close();
+    const away = (event) => !(event.target.closest && event.target.closest(".history-decade-group, .history-tip")) && close();
+    document.addEventListener("keydown", escape);
+    document.addEventListener("pointerdown", away);
+    return () => {
+      document.removeEventListener("keydown", escape);
+      document.removeEventListener("pointerdown", away);
+    };
+  }, [active]);
+  // A box kept open from the keyboard takes the focus, so that Tab goes through its links.
+  useEffect(() => {
+    if (pinned && fromKeys.current && closeRef.current) closeRef.current.focus();
+  }, [pinned, active]);
+  if (!models.length) return null;
+  const years = models.map((m) => m.year);
 
   const first = Math.min(...years);
   const last = Math.max(...years);
   const d0 = Math.floor(first / 10) * 10;
   const d1 = Math.floor(last / 10) * 10;
   const decades = [];
-  for (let d = d0; d <= d1; d += 10) decades.push({ d, n: years.filter((y) => Math.floor(y / 10) * 10 === d).length });
+  for (let d = d0; d <= d1; d += 10) {
+    const inside = models.filter((m) => Math.floor(m.year / 10) * 10 === d);
+    decades.push({ d, n: inside.length, models: inside });
+  }
   const top = Math.max(...decades.map((b) => b.n));
 
   const pad = 6;
@@ -127,15 +182,33 @@ export default function StartHistory({ config }) {
     + `First model of each family: ${milestones.map((m) => `${m.family}, ${m.authors} ${m.year}`).join("; ")}.`;
 
   return (
-    <Panel id="start-history" className="start-history" title="A short history of mixture models" note={`The ${years.length} models of the library come from papers published from ${first} to ${last}.`}>
+    <Panel id="start-history" className="start-history" title="A short history of mixture models" note={`The ${years.length} models of the library come from papers published from ${first} to ${last}. Point to a bar to see its models.`}>
       <div className="history-chart" ref={ref}>
         <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={summary}>
           <text className="history-key" x={pad} y={12}>Models by decade of their first paper</text>
           {decades.map((b, i) => {
             const xa = x(b.d) + 3;
             const xb = x(b.d + 10) - 3;
+            const on = active === b.d;
+            // A bar with models shows its list while the pointer (or the keyboard focus) is on it. A double-click, a tap
+            // or Enter keeps the list open. While a list is kept open, the other bars do not change it.
+            const events = b.n ? {
+              tabIndex: 0,
+              role: "button",
+              "aria-label": `${b.d}s: ${b.n} model${b.n === 1 ? "" : "s"}. Press Enter to open the list.`,
+              "aria-describedby": on ? "history-tip" : undefined,
+              onPointerEnter: (e) => e.pointerType === "mouse" && !pinned && setActive(b.d),
+              onPointerLeave: (e) => e.pointerType === "mouse" && !pinned && setActive((v) => (v === b.d ? null : v)),
+              onFocus: (e) => e.currentTarget.matches(":focus-visible") && !pinned && setActive(b.d),
+              onBlur: () => !pinned && setActive((v) => (v === b.d ? null : v)),
+              onPointerDown: (e) => { lastPointer.current = e.pointerType; },
+              onDoubleClick: () => lastPointer.current === "mouse" && pin(b.d),
+              onClick: (e) => e.nativeEvent.pointerType && e.nativeEvent.pointerType !== "mouse" && (pinned && active === b.d ? close() : pin(b.d)),
+              onKeyDown: (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), pin(b.d, true)),
+            } : {};
             return (
-              <g key={b.d}>
+              <g key={b.d} className={"history-decade-group" + (b.n ? " has-models" : "") + (on ? " is-on" : "")} {...events}>
+                <rect className="history-hit" x={x(b.d)} y={barTop - 24} width={x(b.d + 10) - x(b.d)} height={base + 22 - (barTop - 24)} />
                 {b.n ? <rect className="history-bar" x={xa} y={base - h(b.n)} width={Math.max(1, xb - xa)} height={h(b.n)} rx="2" /> : null}
                 <text className="history-count" x={centers[i]} y={base - h(b.n) - 5} textAnchor="middle">{b.n}</text>
                 {showDecade[i] ? <text className="history-decade" x={centers[i]} y={base + 16} textAnchor="middle">{decadeLabels[i]}</text> : null}
@@ -160,6 +233,15 @@ export default function StartHistory({ config }) {
             );
           })}
         </svg>
+        {active !== null ? (() => {
+          const i = decades.findIndex((b) => b.d === active);
+          if (i < 0 || !decades[i].n) return null;
+          // A long list goes in two columns where the page is wide enough.
+          const wide = decades[i].n > 8 && W >= 720;
+          const width = Math.min(wide ? 680 : 380, W - 8);
+          const left = Math.max(0, Math.min(W - width, centers[i] - width / 2));
+          return <DecadeTip bar={decades[i]} left={left} top={base + 24} width={width} wide={wide} pinned={pinned} closeRef={closeRef} onClose={close} />;
+        })() : null}
       </div>
       {onRail ? null : (
         <div className="history-list-block">

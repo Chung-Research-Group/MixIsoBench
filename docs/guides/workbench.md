@@ -77,7 +77,7 @@ The page has a start view and three steps. The top bar shows the steps: **1 Data
 
 ### Start
 
-The start view gives two ways to start. **Start with an example** loads the tables of an example and opens step 1. **Load my data** opens step 1 without tables. After the tables are loaded, the start view shows what is loaded and has a button to continue. Below the three steps, **A short history of mixture models** shows the models of the library by the decade of their first paper and the first model of each family.
+The start view gives two ways to start. **Start with an example** loads the tables of an example and opens step 1. **Load my data** opens step 1 without tables. After the tables are loaded, the start view shows what is loaded and has a button to continue. Below the three steps, **A short history of mixture models** shows the models of the library by the decade of their first paper and the first model of each family. Point to a bar to list the models of that decade. A double-click on the bar (a tap on a touch screen, or Enter) keeps the list open, and each model in it then links to its paper.
 
 ### Step 1: Data
 
