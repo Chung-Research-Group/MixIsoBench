@@ -87,17 +87,20 @@ def fit_parameters(pure, calibration, *, alpha=0.2):
         except (ValueError, OverflowError, FloatingPointError, np.linalg.LinAlgError):
             return np.full(q.size, 1.e5)
 
+    # Keep the lowest cost of all starts, including a start that stops at the evaluation limit.
+    # Keeping only converged starts made the result depend on whether the best start converged within
+    # the limit, which rounding differences (for example the order of the calibration rows) decide.
     best = None
     for initial in ((0., 0., 0.), (-3., 1., -1.), (1., -3., -1.),
                     (-6., 3., -4.), (3., -6., -4.)):
         opt = least_squares(residual, initial, bounds=([-20, -20, -12], [20, 20, 8]),
-                            ftol=1e-8, xtol=1e-8, gtol=1e-8, max_nfev=100)
-        if opt.success and np.max(np.abs(opt.fun)) < 1e4 and (best is None or opt.cost < best.cost):
+                            ftol=1e-8, xtol=1e-8, gtol=1e-8, max_nfev=1000)
+        if np.max(np.abs(opt.fun)) < 1e4 and (best is None or opt.cost < best.cost):
             best = opt
             if best.cost < 1.e-20:
                 break
     if best is None:
-        raise ValueError("Modified NRTL regression did not converge at any starting point.")
+        raise ValueError("Modified NRTL regression failed at every starting point.")
     return make_model(best.x)
 
 
